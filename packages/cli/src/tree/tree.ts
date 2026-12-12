@@ -199,7 +199,8 @@ const goodRung = (r: unknown) =>
   Number.isInteger(r.round) &&
   ['date', 'author', 'url', 'head'].every(k => typeof r[k] === 'string') &&
   isHealth(r.health) &&
-  isObject(r.open)
+  isObject(r.open) &&
+  (r.findings === undefined || Array.isArray(r.findings))
 
 const goodLadder = (l: unknown) =>
   isObject(l) &&

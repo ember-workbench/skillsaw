@@ -18,7 +18,7 @@ import {
 import { ladderContext, reportPage, writeLadders } from '../tree/tree'
 import type { Exec } from './exec'
 import { resolveRepo } from './post'
-import { NO_REPORT_PAGE, readRecord, reportKey } from './record'
+import { NO_REPORT_PAGE, STATES, readRecord, reportKey } from './record'
 
 /** The pull request of `gh pr view`. */
 interface PrView {
@@ -131,8 +131,16 @@ export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): nu
   const of = rung.rounds ? ` of ${rung.rounds}` : ''
   io.out(`${key}: round ${rung.round}${of}, ${healthText(rung.health)}`)
   io.out(parentLine(ladder))
+  io.out(findingsLine(rung.findings ?? []))
   written(io, paths)
   return 0
+}
+
+/** "findings: 3 (1 fixed, 1 accepted, 1 not-fixed)", or "findings: 0". */
+function findingsLine(findings: { state: string }[]): string {
+  const counts = STATES.map(s => [s, findings.filter(f => f.state === s).length] as const)
+  const parts = counts.filter(([, n]) => n > 0).map(([s, n]) => `${n} ${s}`)
+  return `findings: ${findings.length}${parts.length ? ` (${parts.join(', ')})` : ''}`
 }
 
 /** The files that a ladder command wrote: the round commit stages them. */

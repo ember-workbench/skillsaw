@@ -67,6 +67,21 @@ export interface Rung {
   health: [number | null, number | null]
   /** The count of the open findings (state not-fixed) by severity. */
   open: Record<string, number>
+  /** A short copy of each finding of the round, in record order. A rung from before 2026-12 has none. */
+  findings?: RungFinding[]
+}
+
+/** A short copy of one finding of a round record: no remediation, no reason and no author. */
+export interface RungFinding {
+  pass: string
+  severity: string
+  /** A metric ID, for example `CQ-CC`. */
+  id?: string
+  file: string
+  line?: number
+  state: string
+  /** The finding text, with one space for each run of white space, cut at `FINDING_CHARS`. */
+  finding: string
 }
 
 /** The rungs of one branch, with the state of its pull request. The CLI writes it. */
