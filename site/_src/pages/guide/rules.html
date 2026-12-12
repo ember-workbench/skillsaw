@@ -1,7 +1,7 @@
 <!--
 title: The rules
 nav: The rules
-description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses.
+description: Six rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario. The sixth sends the code review to a different AI lab.
 -->
 <p class="eyebrow">More</p>
 <h1>The rules</h1>
@@ -16,6 +16,8 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
   <li><a href="#state-machines">State machines</a></li>
   <li><a href="#enums">Enum comparisons</a></li>
   <li><a href="#interviews">Interviews</a></li>
+  <li><a href="#tests">Tests</a></li>
+  <li><a href="#cross-lab">Cross-lab review</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -35,6 +37,11 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
   <li><code>rules/</code> of the skillsaw plugin, when you use the Claude Code plugin.</li>
 </ul>
 <p>The files in your repo are yours. You can change each rule, and the skills then use your text.</p>
+<p>
+  A <a href="review-guide.html">review guide</a> is different from a rule. The agent reads a
+  rule for each task. Only the reviewer of one area reads a review guide, so the guide can be
+  long. It is in <code>.claude/review-guides/</code>.
+</p>
 
 <h2 id="ste">Simplified Technical English</h2>
 <p><code>simplified-technical-english.md</code></p>
@@ -109,7 +116,9 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
 <h2 id="interviews">Interviews</h2>
 <p><code>skillsaw-interviews.md</code></p>
 <p>
-  This rule is the method that each skill uses for its interview. The
+  This rule is the method that each skill uses for its interview: the required questions
+  first, then the gaps. It also has the table that gives the review level and the round limit
+  from the size of the diff. The
   <a href="index.html#interviews">start page</a> gives the method. The rule also has two
   procedures that run one time for each repo:
 </p>
@@ -118,6 +127,55 @@ description: Four rules ship with skillsaw: ASD-STE100 Simplified Technical Engl
   <li><strong>The folders.</strong> Look at <code>docs/</code> before the first page. If it has a different use, ask where the pages go.</li>
 </ul>
 <p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
+
+<h2 id="tests">Tests</h2>
+<p><code>skillsaw-tests.md</code></p>
+<p>
+  This rule connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
+  proves it. The test is a Gherkin scenario (Given, When, Then) in a feature file. The
+  <a href="e2e-tests.html"><code>e2e-tests</code></a>, <a href="qa-steps.html"><code>qa-steps</code></a>
+  and <a href="walkthrough.html"><code>walkthrough</code></a> skills use it.
+</p>
+<ul>
+  <li><strong>Two questions.</strong> Does the agent write the tests that are not in the repo? Does the agent run the tests and put the results on the page?</li>
+  <li><strong>The ref.</strong> The path of the feature file and the name of the scenario, for example <code>e2e/features/holds.feature#Place a hold on a title</code>. A plain test with its title is permitted too, and <code>manual</code> marks a check that a test cannot do.</li>
+  <li><strong>Where the ref goes.</strong> <code>data-test</code> on the <code>li</code> of a PRD criterion or on a Q/A <code>article.check</code>, and <code>"test"</code> on a walkthrough step.</li>
+  <li><strong>A missing test.</strong> With yes, the agent does the procedure of <code>e2e-tests</code>. With no, the page shows the scenario that the agent suggests, with a dashed border.</li>
+  <li><strong>A planned test.</strong> A scenario with the tag <code>@planned</code> shows as Planned. Its code is not there yet, and the runner skips it.</li>
+  <li><strong>The run.</strong> <code>build --run</code> runs the command of the <code>tests</code> config, and writes <code>run.json</code> and a GIF of each Q/A check.</li>
+  <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
+</ul>
+
+<h2 id="cross-lab">Cross-lab review</h2>
+<p><code>cross-lab-review.md</code></p>
+<p>
+  This rule applies only when you give <code>reviewer</code> to a review skill. The code
+  review, the security review and each
+  <a href="review-guide.html#area-review">area review</a> of a review guide then run on the CLI
+  of a different AI lab. The rule gives the read-only command for each lab:
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The CLI of each lab">
+  <table>
+    <thead><tr><th>Lab</th><th>CLI</th></tr></thead>
+    <tbody>
+      <tr><td><code>anthropic</code></td><td><code>claude -p --permission-mode plan</code></td></tr>
+      <tr><td><code>openai</code></td><td><code>codex exec --sandbox read-only</code></td></tr>
+      <tr><td><code>google</code></td><td><code>gemini -p</code></td></tr>
+      <tr><td>Each other lab: <code>xai</code>, <code>mistral</code>, <code>deepseek</code>, <code>alibaba</code>, <code>meta</code>, <code>moonshot</code> and more</td><td><code>opencode run --agent plan --model &lt;provider&gt;/&lt;model&gt;</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The rule also says how to find the labs that wrote the code. It says what to do when a
+  reviewer changes a file or its CLI fails. Each finding of the reviewer is a claim. The agent makes
+  sure that it is real before it fixes the code. The rule ends with the attribution: the
+  <code>Reviewed-by</code> trailer and the markers that a review app reads.
+</p>
+<p>
+  The skills that use it: <a href="polish-once.html#reviewer"><code>polish-once</code></a>,
+  <a href="polish-loop.html"><code>polish-loop</code></a>, <a href="pr.html"><code>pr</code></a>
+  and the <code>quality-reviewer</code> agent.
+</p>
 
 <h2 id="config">Config keys</h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>

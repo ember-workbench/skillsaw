@@ -1,0 +1,42 @@
+{
+  "starter": "rails",
+  "product": "Shelfmark, an invented library app",
+  "title": "Let a member renew a loan and add a note",
+  "summary": "A member changes the due date of a loan and adds a note. A mail tells the member about the renewal.",
+  "date": "2026-12-10",
+  "reviewer": "A subagent got the prompt of the area review (`skills/polish-once/reference/area-review.md`) with the starter text, the base and the changed files of the area. It got no other text.",
+  "findings": [
+    {
+      "path": "app/controllers/loans_controller.rb",
+      "line": 9,
+      "section": "Object access by id",
+      "severity": "Important",
+      "finding": "`update` finds the loan with `Loan.find(params[:id])`. The lookup has no scope for the member, so a member can renew or edit the loan of a different member. The new test covers only the own loan of the member. No test shows that a member with no access is refused on `update`.",
+      "remediation": "Use `current_member.loans.find(params[:id])`, as `show` does. Add a test that a `patch` to the loan of a different member gets 404."
+    },
+    {
+      "path": "app/controllers/loans_controller.rb",
+      "line": 20,
+      "section": "Strong parameters",
+      "severity": "Important",
+      "finding": "`loan_params` permits `:member_id`. That is the owner of the loan, which the server must own. A member can move a loan to a different member.",
+      "remediation": "Remove `:member_id` from `permit`. Keep `:due_on` and `:note`."
+    },
+    {
+      "path": "app/models/loan.rb",
+      "line": 8,
+      "section": "Callbacks",
+      "severity": "Important",
+      "finding": "The new callback `after_save :send_renewal_mail` enqueues `RenewalMailJob` (line 19). It runs on each save that changes `due_on`, and the renewal of this change is only one of them. It enqueues in `after_save`, before the commit, so the job can run before the row is committed, or for a save that rolls back.",
+      "remediation": "At minimum, use `after_commit`, for example `after_update_commit`. Better: enqueue the job in the renewal path of the controller after a successful update, so that other saves of `due_on` send no mail."
+    }
+  ],
+  "notFlagged": [
+    {
+      "path": "app/models/loan.rb",
+      "line": 7,
+      "section": "Callbacks",
+      "text": "`before_validation :strip_note` only normalizes an attribute of its own record. This is the `Do not flag` item of the section."
+    }
+  ]
+}

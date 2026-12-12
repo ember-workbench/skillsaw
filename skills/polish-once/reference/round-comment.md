@@ -8,8 +8,6 @@ The round record is the result of one round: a JSON file that you write.
 - One inline comment (the call) for each finding on a line of the diff.
 - One reply (the response) to each inline comment: the state and the remediation.
 
-The CLI resolves no thread, so each finding stays open on the pull request.
-
 ## Rules for the text
 
 - Write in ASD-STE100 Simplified Technical English.
@@ -24,7 +22,7 @@ The CLI resolves no thread, so each finding stays open on the pull request.
   review does not show "None.": it shows the state and the reason.
 - Write each `reason` as a full sentence with a capital letter, for example "Below the level of
   this round." The reply shows it after the state.
-- Give counts for the gates (passed, failed). Do not paste the gate output.
+- Give counts for the gates (passed, failed).
 
 ## The record
 
@@ -47,20 +45,21 @@ user, and commit that file with the round.
 | `report`   | Optional. The claude.ai link of the quality report, or with `report=repo` its page key (`quality/<folder>`). The header table, the line `The quality report:` after it and the AI line link it. |
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
 | `stop`     | Optional. The stop line of `polish-loop`, for example "The loop stopped after round 3: the round changed nothing." The Health section shows it.             |
-| `passes`   | One `{ "pass", "checked" }` for each pass. `checked` says what the pass read and checked; necessary for a pass with no finding (`stack-and-verify.md`). |
-| `guides`   | The paths that `polish guides` printed: the review guides that the code-review pass read. `polish review` refuses a record that does not list each guide of the diff. The details block names them. |
+| `passes`   | One `{ "pass", "checked" }` for each of the four passes and for each guide of the area review. `checked` says in one or two sentences what the pass read and checked. It is necessary for a pass with no finding. |
+| `guides`   | The paths that `polish guides` printed: each `REVIEW.md` of the diff. `polish review` refuses a record that leaves one out. The other guides of the area review are not in this list. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
+| `reviewer`, `authors` | Optional. The lab of steps 5 and 6, and the author labs (`cross-lab-review.md`). |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 
 | Finding field | Contents                                                                 |
 | ------------- | ------------------------------------------------------------------------ |
-| `pass`        | `Simplify`, `Code quality`, `Code review` or `Security review`.          |
+| `pass`        | `Simplify`, `Code quality`, `Code review` or `Security review`. For the area review: `Guide: <name> (<level>)`, for example `Guide: components (user)` (`area-review.md`). |
 | `severity`    | `Critical`, `Important` or `Nit`.                                        |
 | `id`          | Optional. The metric ID, for example `CQ-CC`.                            |
 | `state`       | `fixed`, `accepted` (in `accepted.json`) or `not-fixed`.                 |
 | `reason`      | Necessary for `accepted` and `not-fixed`, for example "below the level". |
 | `sha`         | Optional. The SHA of the fix. Absent: `commit`.                          |
-| `anchor`      | Optional. `{ "symbol", "snippet" }`: the function and a short unique part of the line. `polish remap` uses it after a rebase. |
+| `anchor`      | `{ "symbol", "snippet" }`, for each finding with a `line`: the function, class or field, and a short unique part of the line. `polish remap` uses it after a rebase. |
 
 Do not add a finding that an earlier round accepted. Give their count in `notes`.
 
@@ -105,10 +104,8 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
 
 The CLI writes it. Its first line is the hidden polish marker for review apps:
 `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`, with `report` only for a page
-key. A page key links its page in the bundle, else under `tracker.pagesUrl`, else shows its
-path. Each location links to its line at `head`, and each SHA to its commit.
-The crumbs and the history come from the ladder of the branch in `docs/tree.json`. The base is
-`--base`, else the base of the last quality report of the branch.
+key. The crumbs and the history come from the ladder of the branch in `docs/tree.json`. The
+base is `--base`, else the base of the last quality report of the branch.
 
 ```markdown
 ### 🪚 Polish round 2 of 5 · level medium
@@ -123,8 +120,6 @@ The crumbs and the history come from the ladder of the branch in `docs/tree.json
 
 **71 → 74** (▲ UP, +3). The loop continues: round 3 of 5.
 
-🛠️ 1 Nit is fixable at a higher level: `/skillsaw:polish-once level=high`
-
 #### Passes
 
 | Pass | Result | Checked |
@@ -133,6 +128,7 @@ The crumbs and the history come from the ladder of the branch in `docs/tree.json
 | 📏 Code quality | 1 finding: 1 ⏸️ | The changed functions. |
 | 🔍 Code review | 1 finding: 1 ✅ | The retry. |
 | 🛡️ Security review | No finding | The new input. |
+| 📘 Guide: jobs (user) | No finding | The retry, against each Must line. |
 
 #### Findings of the round
 
@@ -141,44 +137,12 @@ The crumbs and the history come from the ladder of the branch in `docs/tree.json
 | 1 | 🟠 Important | 🔍 Code review | `src/jobs/retry.ts:42` 💬 | The retry count does not go back to zero after a success. | ✅ Fixed in `3f9c2ab` |
 | 2 | 🟡 Nit | 📏 Code quality | `src/jobs/old.ts:3` | The docstring is not in the package style. | ⏸️ Not fixed: Below the level. · 🛠️ level high |
 
-💬 1 finding is an inline comment on its line. Its reply has the remediation and the reason.
-
 <details><summary>Notes (1) · Review guides (1) · Gates (1) · Verify: confirmed</summary>
 
-#### Notes
-
-- One finding of round 1 is accepted.
-
-…the guides, the gates and the verify result…
+…the notes, the guides, the gates and the verify result…
 
 </details>
-
-#### History of the branch
-
-Round 1 · 71 ▲ → **Round 2 · 74 ▲** · Knowledge base: WI-3
-
----
-
-<sub>An AI agent wrote this review with the skillsaw `polish-once` skill. The [quality report](…) also has the metrics by file, the coupling of the modules and the glossary.</sub>
 ```
-
-The inline comment (the call) and its reply (the response):
-
-```markdown
-🟠 **Important** · 🔍 Code review · finding 1 of 2 · round 2 · level medium
-
-The retry count does not go back to zero after a success.
-```
-
-```markdown
-**State** ✅ Fixed in `3f9c2ab`
-
-**Remediation** `finish()` now sets the count to zero. A new test shows the defect.
-```
-
-A metric ID comes after the severity: "🟠 **Important** · `CQ-CC` · 📏 Code quality". A
-reply starts with `**State**`: "✅ Fixed in `<sha>`", "🤝 Accepted: <reason>" or "⏸️ Not
-fixed: <reason>", and "🛠️ Level <x> fixes it." below the level.
 
 - The table has 20 rows or fewer, by severity. One line names the other findings.
 - 💬 marks an inline comment. A finding with no inline comment has its reason and its

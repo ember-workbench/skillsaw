@@ -21,7 +21,18 @@ import {
 } from '../polish/record'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan, type ReviewFacts } from '../polish/review'
-import { readStack } from '../polish/stack'
+import {
+  stackCheck,
+  stackInit,
+  stackLine,
+  stackOf,
+  stackOwner,
+  stackRestore,
+  stackSave,
+  stackStatus,
+  stackSummaryCommand,
+} from '../polish/wave'
+import { stackReportCommand } from '../polish/stack-report-run'
 import { formatProblem, lintBlocks } from '../prose/prose'
 import { readHistory } from '../quality/report'
 import { reportPage, reviewPlace } from '../tree/tree'
@@ -73,10 +84,67 @@ const USAGE = `skillsaw polish <action>
                        Write polish.app (the app ID, and the name in its URL; default
                        skillsaw-review) into .skillsaw/config.json.
 
-  stack [--repo OWNER/NAME]
-                       List the pull requests of the stack of the current branch, bottom up, with
-                       the base of each one: from \`gh stack view --json\`, else from the base
-                       branch of each open pull request.
+  stack [--pr NUMBER | --branch NAME] [--top NAME] [--json] [--repo OWNER/NAME]
+                       List the pull requests of a stack, bottom up, with the base of each one. With
+                       no --pr and no --branch: the stack of the current branch, from
+                       \`gh stack view --json\`, else from the base branch of each open pull
+                       request. With one of them, the stack goes down to the default branch and up
+                       to the top, also from a pull request in the middle. A stack with a fork
+                       needs --top: the top branch of one arm.
+
+  stack init [--pr NUMBER | --branch NAME] [--top NAME] [--rounds N] [--repo OWNER/NAME]
+                       Write the ledger of the stack, .skillsaw/polish/stack-<top>/ledger.json: the
+                       branches, the round (0) and the empty lists "contracts", "messages" and
+                       "decisions" (polish-stack/reference/ledger.md). A ledger that is there stays.
+
+  stack check [--ledger FILE]
+                       Check the ledger: the chain of the branches, each contract entry, each
+                       message and each decision, and that their text is STE. A closed finding or
+                       contract change needs an approved decision. Exit code 1 with a problem.
+                       With no --ledger, each stack action uses the ledger of the current branch.
+
+  stack save [--finish] [--ledger FILE]
+                       Start the next round: save the head of each branch in the ledger. With
+                       --finish, save the heads for the report pass, and keep the round. Refuses a
+                       working tree with a change.
+
+  stack restore [--ledger FILE]
+                       Put each branch back to its last saved head. It stops a rebase that did not
+                       complete. The changes of tracked files that are not committed go too.
+
+  stack status [--json] [--ledger FILE]
+                       Print the state of the round: for each branch, if its head changed, its open
+                       messages and if its loop reviews again. Then one "Restack:" line for each
+                       branch that is not on the head of its parent, if the stack is stable, and
+                       the one push command of the stack (--force-with-lease for a rebased branch
+                       only). It pushes nothing.
+
+  stack owner PATH:LINE [--at BRANCH] [--ledger FILE]
+                       Print the owner of a line: the pull request whose commit range last changed
+                       it (git blame). The line is a line of the file at the saved head of --at.
+                       Default: the top branch.
+
+  stack summary [--out FILE] [--post] [--repo OWNER/NAME] [--ledger FILE]
+                       Build the stack summary for the top pull request: the stack, the rounds, each
+                       message with where it was raised and fixed, the contract entries that
+                       changed and the decisions. Its first line is the stack marker, an HTML
+                       comment with the ledger of the round as JSON:
+                       <!-- skillsaw:polish-stack {"round":2,"stack":[…],"messages":[…]} -->.
+                       With "report" in the ledger, the summary links the stack report, and the
+                       marker has that link or page key. --post posts it as one comment, only when
+                       the pull request has the local head of the top branch.
+
+  stack report [--out DIR] [--link URL] [--repo OWNER/NAME] [--ledger FILE]
+                       Write the stack report: one page for the whole stack, from the ledger and
+                       the round records of each pull request (.skillsaw/polish/<branch-slug>/).
+                       It has the stack, bottom first, with the size, the health, the findings and
+                       the quality report of each pull request, the contract map, the messages with
+                       the decisions, the rounds, the reviews, the end state and the push command.
+                       With no --out, the page goes into the quality folder, as
+                       <date>-stack-<top>, and "report" of the ledger gets its page key. With
+                       --out, the page is DIR/index.html, for a claude.ai artifact. --link writes
+                       the link of the published page into "report" of the ledger, and builds no
+                       page.
 
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
@@ -334,12 +402,66 @@ function remap(exec: Exec, args: Args, io: IO): number {
   return 0
 }
 
-function stack(exec: Exec, args: Args, io: IO): number {
-  readStack(exec, io.cwd, flag(args, 'repo')).forEach((p, i) =>
-    io.out(
-      `${i + 1}. ${p.number === undefined ? '(no pull request)' : `#${p.number}`} ${p.head} on ${p.base}`,
-    ),
+/** Posts one comment on a pull request, as the app or as the user. Returns its URL. */
+async function comment(
+  exec: Exec,
+  deps: AppDeps,
+  io: IO,
+  repo: string,
+  pr: number,
+  body: (byUser: boolean) => string,
+): Promise<string> {
+  const t = await token(deps, io, repo)
+  const input = JSON.stringify({ body: body(!t) })
+  const path = `repos/${repo}/issues/${pr}/comments`
+  const r = exec(
+    'gh',
+    ['api', '-X', 'POST', path, '--input', '-'],
+    input,
+    t ? { GH_TOKEN: t } : undefined,
   )
+  if (!r || r.code !== 0)
+    throw new UsageError(`cannot post the summary: ${r?.stderr.trim() || 'gh is not installed'}`)
+  return (JSON.parse(r.stdout) as { html_url: string }).html_url
+}
+
+/** `polish stack`: lists a stack, or one action of a stack run (`polish-stack`). */
+function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
+  checkPr(flag(args, 'pr'))
+  const action = args.positionals[1]
+  if (action === 'summary') {
+    const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+    return stackSummaryCommand(
+      exec,
+      args,
+      io,
+      (r, pr, body) => comment(exec, deps, io, r, pr, body),
+      repo,
+    )
+  }
+  if (action === 'report') {
+    const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+    return stackReportCommand(exec, args, io, deps.now, repo)
+  }
+  const actions = {
+    init: stackInit,
+    check: stackCheck,
+    save: stackSave,
+    restore: stackRestore,
+    status: stackStatus,
+    owner: stackOwner,
+  }
+  if (action !== undefined) {
+    const run = actions[action as keyof typeof actions]
+    if (!run)
+      throw new UsageError(
+        `use \`polish stack\` with no action, or with ${Object.keys(actions).join(', ')}, summary or report`,
+      )
+    return run(exec, args, io)
+  }
+  const list = stackOf(exec, args, io.cwd)
+  if (args.flags.json) io.out(JSON.stringify(list, null, 2))
+  else list.forEach((p, i) => io.out(stackLine(p, i)))
   return 0
 }
 
@@ -404,9 +526,9 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack, show who posts, record the rounds in the knowledge base',
+      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
-      const args = parseArgs(argv, { booleans: ['post', 'write'] })
+      const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish'] })
       const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
       if (action) return action(exec, args, io, deps)
       throw new UsageError(

@@ -1,0 +1,13 @@
+/* The stack report of polish-stack. It adds to the styles of the quality report. */
+.ps-stack{list-style:none;margin:var(--space-4) 0 0;padding:0;counter-reset:ps}
+.ps-stack li{position:relative;margin:0 0 var(--space-6);counter-increment:ps}
+.ps-stack li+li::before{content:"";position:absolute;left:var(--space-6);top:calc(-1*var(--space-6));height:var(--space-6);border-left:2px solid var(--line-strong)}
+.ps-stack h3{margin:0 0 var(--space-1)}
+.ps-stack h3::before{content:counter(ps) ". ";color:var(--muted);font-weight:500}
+.ps-stack p{margin:0 0 var(--space-3)}
+.ps-stack code{overflow-wrap:anywhere}
+tr[data-changed="yes"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.ps-decision .tag{margin:0 2px}
+#messages table,#reviews table,#rounds table{font-size:14px}
+#messages td:nth-child(6),#messages td:nth-child(8){min-width:24ch}
+#reviews td,#rounds td:first-child{white-space:nowrap}

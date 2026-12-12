@@ -40,6 +40,8 @@ export interface Violation {
   file: string
   line: number | null
   name?: string
+  /** True for a `<template>` of a `.gts` or `.gjs` file. */
+  template?: true
   measured: string
   detail: string
   /** True for a linter rule that skillsaw adds and that the config of the repo does not enable. */

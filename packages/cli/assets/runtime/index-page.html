@@ -1,44 +1,22 @@
 <!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <title>__LABEL__ index</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- skillsaw:style --><!-- /skillsaw:style -->
-<style>
-.head{display:flex;flex-wrap:wrap;gap:var(--space-4) var(--space-8);align-items:end;justify-content:space-between}
-.head h1{margin-bottom:var(--space-1)}
-.count{color:var(--muted);font-size:14px;margin:0}
-.head .filter{width:280px}
-table.index{min-width:820px}
-td.rec{width:26%}
-td.rec a{font-weight:600;color:var(--ink);text-decoration:none}
-td.rec a:hover{color:var(--accent-strong);text-decoration:underline}
-td.rec .rid{display:block;font:500 12px/1.5 var(--font-mono);color:var(--muted)}
-td.sum{min-width:30ch;width:34%}
-td.sum .clamp{-webkit-line-clamp:3}
-td.who{white-space:nowrap}
-td.last time{display:block;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
-td.last .clamp{font-size:13px}
-.empty{padding:var(--space-8) var(--space-4);color:var(--muted);text-align:center}
-</style>
 
-<div class="shell single">
-<main class="sheet">
-  <div class="head">
-    <div>
-      <div class="overline">__TITLE__</div>
-      <h1>__LABEL__ index</h1>
-      <p class="count" id="count"></p>
-    </div>
-    <input class="filter" id="q" type="search" placeholder="Filter by title, status or author" aria-label="Filter">
-  </div>
-  <div class="table-wrap">
-    <table class="index">
-      <thead><tr><th>__LABEL__</th><th>Status</th><th>Summary</th><th>Author</th><th>Last change</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-    <div class="empty" id="empty" hidden></div>
-  </div>
-  <p class="foot">The <code>__SKILL__</code> skill of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index __KIND__</code>.</p>
+<div class="shell">
+<nav class="toc" aria-label="Pages"></nav>
+<main class="sheet sk-index" data-kind="__KIND__">
+  <header>
+    <div class="overline">Index</div>
+    <h1>__EMOJI__ __TITLE__</h1>
+    <p class="lead" id="count"></p>
+    <input class="filter" id="q" type="search" placeholder="Filter by title, status or owner" aria-label="Filter">
+  </header>
+  <ul class="idx-rows" id="rows"></ul>
+  <p class="idx-empty" id="empty" hidden></p>
+  <p class="foot">The <code>__SKILL__</code> __BY__ of skillsaw writes this index. Do not edit it by hand: run <code>skillsaw index __KIND__</code>.</p>
 </main>
 </div>
 <script type="application/json" id="records">__ROWS__</script>
@@ -49,24 +27,25 @@ td.last .clamp{font-size:13px}
   const rows = document.getElementById('rows'), empty = document.getElementById('empty');
   const count = document.getElementById('count'), q = document.getElementById('q');
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const pages = (n) => `${n} ${n === 1 ? 'page' : 'pages'}`;
+  // One row for each page: the title, the status, the summary, then the owner and the last change.
   function render() {
     const f = q.value.trim().toLowerCase();
     const shown = records.filter((r) => !f || [r.id, r.title, r.status, r.author, r.summary].join(' ').toLowerCase().includes(f));
     rows.replaceChildren(...shown.map((r) => {
-      const tr = el('tr');
-      const rec = el('td', 'rec');
+      const li = el('li', 'idx-row');
+      const head = el('div', 'idx-head');
       const a = el('a', null, r.title || r.id);
       a.href = r.href;
-      rec.append(a, el('span', 'rid', r.id));
-      const st = el('td'); st.dataset.status = String(r.state || '').replace(/[^a-z-]/g, ''); st.append(el('span', 'tag', r.status || 'Unknown'));
-      const sum = el('td', 'sum'); const s = el('span', 'clamp', r.summary); s.title = r.summary || ''; sum.append(s);
-      const last = el('td', 'last'); const c = el('span', 'clamp', r.change); c.title = r.change || '';
-      last.append(el('time', null, r.updated), c);
-      tr.append(rec, st, sum, el('td', 'who', r.author), last);
-      return tr;
+      const st = el('span'); st.dataset.status = String(r.state || '').replace(/[^a-z-]/g, ''); st.append(el('span', 'tag', r.status || 'Unknown'));
+      head.append(a, st);
+      li.append(head);
+      if (r.summary) li.append(el('p', 'idx-sum', r.summary));
+      li.append(el('p', 'idx-meta', [r.author, r.updated, r.change].filter(Boolean).join(' · ')));
+      return li;
     }));
-    count.textContent = `${records.length} ${records.length === 1 ? 'record' : 'records'}` + (f ? `, ${shown.length} shown` : '');
-    empty.textContent = records.length ? '' : 'No records yet. The __SKILL__ skill adds a row each time it writes a page.';
+    count.textContent = pages(records.length) + (f ? `, ${shown.length} shown` : '');
+    empty.textContent = records.length ? '' : 'No pages yet. The __SKILL__ __BY__ adds a row each time it writes a page.';
     empty.hidden = records.length > 0;
   }
   q.addEventListener('input', render);

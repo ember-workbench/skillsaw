@@ -40,7 +40,7 @@ Apply `state-machines.md` too.
 **TypeScript**
 
 Use a real-enums class from `@real-enums/core`. Test a value with an `@is()` or `@isNot()`
-predicate. Branch with `match().exhaustive()`. Documentation: https://joegaudet.com/real-enums/.
+predicate. Branch with `match().exhaustive()`. Documentation: https://ember-workbench.dev/real-enums/.
 
 ```ts
 // ❌ BAD: a typo ('faild') is a silent false

@@ -109,7 +109,7 @@ ignores the event and gives no error.
 
 | Language | Library or language feature | Notes |
 |----------|-----------------------------|-------|
-| TypeScript, JavaScript | Switchyard: `@switchyard-ts/core` and the other `@switchyard-ts/*` packages | See `switchyard-state-machines.md`. Guide: https://joegaudet.com/switchyard/guide/ |
+| TypeScript, JavaScript | Switchyard: `@switchyard-ts/core` and the other `@switchyard-ts/*` packages | See `switchyard-state-machines.md`. Guide: https://ember-workbench.dev/switchyard/guide/ |
 | Python | `python-statemachine` | Extend `StateMachine`. |
 | Ruby | `aasm` | Use `whiny_transitions: true` (the default), so that a refused event raises an error. |
 | Go | `github.com/looplab/fsm` | `Event` returns an error for an event that the state does not permit. |

@@ -1,6 +1,6 @@
 # @skillsaw/cli
 
-The CLI of [skillsaw](https://joegaudet.com/skillsaw/): skills for AI coding agents, each with
+The CLI of [skillsaw](https://ember-workbench.dev/skillsaw/): skills for AI coding agents, each with
 an adaptive interview and an HTML artifact in the livery of your repo.
 
 ```sh
@@ -20,6 +20,7 @@ The skills call the other commands to build and check their pages:
 | `one-pager`                                                    | `new`, `ui`, `build` and `check`.                                                                                                                                                              |
 | `review`                                                       | A design review: `new` (`--from-prd`, `--from-one-pager`), `build`, `check`, `status`, `close`, `round`, `remove-step`, `publish-record`, `merge`, `summary`, `invite`.                        |
 | `triage`                                                       | A triage run of tracker projects and epics: `new`, `add`, `next`, `build`, `check`, `status`, `publish-record`.                                                                                |
+| `note`                                                         | A note that a person writes: `new <title>` (`--owner`, `--date`, `--related <page>`, `--slug`), `build`, `check`. Any sections in any order; a prose problem is a warning.                     |
 | `walkthrough`                                                  | `profile`, `new`, `capture` (`--video`), `build` (`--inline`), `check`.                                                                                                                        |
 | `walkthrough voice`, `walkthrough video`, `walkthrough doctor` | Pick, install and test the voice of a video; set its aids, cards and pause; show what a video needs.                                                                                           |
 | `quality doctor`, `measure`, `report`, `check`                 | Measure a change and write the report in `<date>-<branch-slug>`, then `-02`, `-03`.                                                                                                            |
@@ -59,5 +60,5 @@ Each page records its interview in one table: question, answer and source.
 (`pipx install piper-tts`, then `walkthrough voice install <voice>`), the system voice, or a cloud
 engine with its key in `OPENAI_API_KEY` or `ELEVENLABS_API_KEY` and consent in the repo.
 
-Read the [guide](https://joegaudet.com/skillsaw/guide/) and the
+Read the [guide](https://ember-workbench.dev/skillsaw/guide/) and the
 [repo](https://github.com/joegaudet/skillsaw) for the full documentation.

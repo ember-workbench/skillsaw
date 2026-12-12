@@ -175,7 +175,8 @@
   });
 
   function place() {
-    const header = document.querySelector('main.sheet > header');
+    // A kind index keeps the Share button in the top bar, as the knowledge base does.
+    const header = document.querySelector('main.sheet:not(.sk-index) > header');
     if (header && !header.hidden && getComputedStyle(header).display !== 'none') {
       header.classList.add('sk-has-share');
       header.prepend(wrap);

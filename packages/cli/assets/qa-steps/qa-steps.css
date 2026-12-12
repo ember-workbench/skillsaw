@@ -1,0 +1,63 @@
+/* Q/A steps: the run (tester and Loom), the check cards with three result buttons, and the results. */
+#run{--tile-emoji:"\1F3A5"}#place-hold{--tile-emoji:"\1F4DA"}#check-in{--tile-emoji:"\1F4E5"}
+#expiry{--tile-emoji:"\231B"}#safety{--tile-emoji:"\1F6DF"}
+
+/* TL;DR: one sentence beside one picture, as on the one-pager (a copy of one-pager.css) */
+.tldr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-6);align-items:center;max-width:var(--wide)!important;margin:var(--space-6) 0 0}
+.tldr p{font-size:calc(var(--fs) + 3px);line-height:1.5;color:var(--ink);margin:0}
+.tldr img.shot{width:100%;height:auto}
+@media (max-width:760px){.tldr{grid-template-columns:minmax(0,1fr)}}
+
+.qa-field{display:grid;gap:4px;margin:0 0 var(--space-3);font:500 14px/1.4 var(--font-sans);color:var(--muted)}
+.qa-field input,.check .qa-note,.qa-json{font:400 16px/1.4 var(--font-sans);color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;width:100%;box-sizing:border-box}
+.qa-field input:focus-visible,.check .qa-note:focus-visible,.qa-json:focus-visible,.result button:focus-visible,.qa-export:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sheet section>.loom-frame{max-width:var(--wide)}
+.loom-frame{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2);margin:0 0 var(--space-3)}
+.loom-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sheet .loom-link{font-family:var(--font-sans);font-size:15px;overflow-wrap:anywhere;margin:0 0 var(--space-3)}
+.sheet .loom-error{font-family:var(--font-sans);font-size:15px;color:var(--ink);margin:0 0 var(--space-3)}
+.sheet .qa-progress{font-family:var(--font-sans);font-size:15px;color:var(--muted)}
+.qa-progress b{color:var(--ink);font-weight:600}
+.sheet .not-ready{font-family:var(--font-sans);font-size:15px;color:var(--muted)}
+
+/* a check: a card; status colours only on a pressed result button */
+.sheet section>.check{max-width:min(var(--wide),720px)}
+.check h3 .sk-run{margin-left:auto}
+.sheet section>.check.has-shot{max-width:min(var(--wide),920px);display:grid;grid-template-columns:minmax(0,1fr) 248px;column-gap:var(--space-4)}
+.check.has-shot>*{grid-column:1;min-width:0}
+.check.has-shot>.qa-shot{grid-column:2;grid-row:1/span 8;margin:0;align-self:start}
+.qa-shot img.shot{display:block;width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+.qa-shot figcaption{font:400 12px/1.5 var(--font-sans);color:var(--muted);margin-top:4px}
+@media (max-width:760px){.sheet section>.check.has-shot{display:block}.qa-shot{margin-top:var(--space-2)}}
+:root[data-density="compact"] .qa-shot{display:none}
+.check{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:calc(var(--space-4)*var(--sp) + 4px) var(--space-4);margin:0 0 var(--space-3)}
+.check h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 var(--space-2);font-size:17px}
+.check .qa-id{font:600 13px/1.6 var(--font-mono);color:var(--muted)}
+.check dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px var(--space-3);margin:0 0 var(--space-2)}
+.check dt{font:600 14px/1.7 var(--font-sans);color:var(--ink)}
+.check dd{margin:0}
+.sheet .check .covers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 var(--space-3);font:400 13px/1.5 var(--font-sans);color:var(--muted)}
+.chip{display:inline-block;font:500 12px/1.6 var(--font-mono);padding:0 6px;border-radius:6px;background:var(--tile);color:var(--accent-strong);text-decoration:none;white-space:nowrap}
+a.chip:hover{text-decoration:underline}
+.result{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.result button,.qa-export{font:500 14px/1 var(--font-sans);padding:9px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);cursor:pointer;transition:background var(--motion),border-color var(--motion)}
+.result button:hover:not(:disabled){border-color:var(--muted)}
+.result button[data-result="pass"][aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.result button[data-result="fail"][aria-pressed="true"]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.result button[data-result="blocked"][aria-pressed="true"]{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.result button:disabled,.check .qa-note:disabled{opacity:.5;cursor:not-allowed}
+.check .qa-note{flex:1 1 14em;width:auto;font-size:15px;padding:7px 10px}
+.check[data-ready="no"]{background:var(--surface-2)}
+.qa-actions{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;margin:0 0 var(--space-3)}
+.sheet section>.qa-json{max-width:var(--wide)}
+.qa-json{font:13px/1.5 var(--font-mono);min-height:14em}
+:root[data-density="compact"] .check{padding:var(--space-3)}
+
+@media (max-width:640px){.check dl{grid-template-columns:1fr}.check dt{margin-top:4px}}
+@media print{
+  .tldr{grid-template-columns:1fr 1.1fr;gap:12px;margin-top:6px}
+  .loom-frame,.qa-export,.qa-json,.loom-error{display:none!important}
+  .check{break-inside:avoid;padding:6px 8px;margin:0 0 6px}
+  .result button:not([aria-pressed="true"]){display:none}
+  .qa-field input{border:0;padding:0}
+}

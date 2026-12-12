@@ -12,6 +12,8 @@ describe('the metrics file', () => {
     for (const lang of Object.values(spec.languages)) {
       expect(spec.tools[lang.linter.tool]).toBeDefined()
       for (const id of Object.keys(lang.linter.rules)) expect(ids.has(id)).toBe(true)
+      // skillsaw measures the coupling of TypeScript itself: that is not a tool of the list.
+      if (lang.coupling?.tool === 'skillsaw') continue
       if (lang.coupling) expect(spec.tools[lang.coupling.tool]).toBeDefined()
       else expect(lang.couplingNote).toBeTruthy()
     }

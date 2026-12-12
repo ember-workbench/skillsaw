@@ -4,6 +4,7 @@
   "defaults": {
     "cc": 10,
     "floc": 50,
+    "tfloc": 150,
     "param": 5,
     "nest": 5,
     "loc": 400,
@@ -32,9 +33,9 @@
       "id": "CQ-FLOC",
       "key": "floc",
       "name": "Code lines of a function",
-      "threshold": "≤ {floc}",
+      "threshold": "≤ {floc}; ≤ {tfloc} for a template",
       "measuredBy": "lizard (NLOC)",
-      "description": "The lines of a function, with no blank lines and no comment lines.",
+      "description": "The lines of a function, with no blank lines and no comment lines. Each `<template>` of a `.gts` or `.gjs` file is one function: skillsaw counts its lines, its branches (`{{#if}}`, `{{#unless}}`, `{{#each}}`, `{{else if}}`, and the inline `if`, `unless`, `and`, `or`) and its nested blocks.",
       "fix": "Extract the steps of the function into functions with clear names."
     },
     {
@@ -84,7 +85,7 @@
       "id": "CQ-COUP",
       "name": "Coupling: Ce, Ca and instability",
       "threshold": "instability goes up by no more than {coupDelta} on a module with {coupImporters} or more importers",
-      "measuredBy": "the dependency tool of the language",
+      "measuredBy": "skillsaw for TypeScript and JavaScript, else the dependency tool of the language",
       "description": "Ce is the number of project modules that a module imports. Ca is the number of project modules that import it. Instability is Ce/(Ca+Ce): 0 is stable, 1 is unstable. A module with many importers must stay stable.",
       "fix": "Remove the new import, or put the dependency behind an interface that the module owns."
     },
@@ -143,12 +144,6 @@
       "install": "npm install --save-dev eslint",
       "url": "https://eslint.org"
     },
-    "depcruise": {
-      "bin": ["node_modules/.bin/depcruise", "depcruise"],
-      "check": ["--version"],
-      "install": "npm install --save-dev dependency-cruiser",
-      "url": "https://github.com/sverweij/dependency-cruiser"
-    },
     "ruff": {
       "bin": [".venv/bin/ruff", "ruff"],
       "check": ["--version"],
@@ -202,7 +197,7 @@
   "languages": {
     "typescript": {
       "name": "TypeScript and JavaScript",
-      "ext": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"],
+      "ext": [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".gts", ".gjs"],
       "thresholds": { "param": 4 },
       "linter": {
         "tool": "eslint",
@@ -217,14 +212,16 @@
         "config": { "format": "eslint-config", "args": ["--print-config"] },
         "rules": {
           "CQ-BRANCH": ["max-statements"],
-          "CQ-SIMP": ["no-else-return", "no-lonely-if", "no-unneeded-ternary", "no-useless-return", "no-nested-ternary"]
+          "CQ-SIMP": [
+            "no-else-return",
+            "no-lonely-if",
+            "no-unneeded-ternary",
+            "no-useless-return",
+            "no-nested-ternary"
+          ]
         }
       },
-      "coupling": {
-        "tool": "depcruise",
-        "format": "depcruise-json",
-        "args": ["--no-config", "--output-type", "json", "--exclude", "node_modules|dist|build|coverage", "."]
-      }
+      "coupling": { "tool": "skillsaw", "format": "imports", "args": [] }
     },
     "python": {
       "name": "Python",
@@ -234,7 +231,15 @@
         "tool": "ruff",
         "scope": "files",
         "format": "ruff-json",
-        "args": ["check", "--select", "PLR0911,PLR0912,PLR0915,SIM,RET", "--output-format", "json", "--exit-zero", "--no-fix"],
+        "args": [
+          "check",
+          "--select",
+          "PLR0911,PLR0912,PLR0915,SIM,RET",
+          "--output-format",
+          "json",
+          "--exit-zero",
+          "--no-fix"
+        ],
         "rules": { "CQ-BRANCH": ["PLR0911", "PLR0912", "PLR0915"], "CQ-SIMP": ["SIM", "RET"] }
       },
       "coupling": { "tool": "ruff", "format": "ruff-graph", "args": ["analyze", "graph", "."] }
@@ -255,7 +260,12 @@
         ],
         "rules": {
           "CQ-BRANCH": ["Metrics/AbcSize", "Metrics/PerceivedComplexity"],
-          "CQ-SIMP": ["Style/GuardClause", "Style/RedundantReturn", "Style/SoleNestedConditional", "Style/NestedTernaryOperator"]
+          "CQ-SIMP": [
+            "Style/GuardClause",
+            "Style/RedundantReturn",
+            "Style/SoleNestedConditional",
+            "Style/NestedTernaryOperator"
+          ]
         }
       },
       "couplingNote": "Ruby loads constants with no import statement, so no standard tool gives a file graph."
@@ -294,7 +304,12 @@
         ],
         "rules": {
           "CQ-BRANCH": ["CognitiveComplexity", "NPathComplexity"],
-          "CQ-SIMP": ["CollapsibleIfStatements", "SimplifyBooleanReturns", "SimplifiedTernary", "SimplifyConditional"]
+          "CQ-SIMP": [
+            "CollapsibleIfStatements",
+            "SimplifyBooleanReturns",
+            "SimplifiedTernary",
+            "SimplifyConditional"
+          ]
         }
       },
       "couplingNote": "jdeps needs compiled classes. This version does not build the project."
@@ -311,7 +326,12 @@
         "args": ["--input"],
         "rules": {
           "CQ-BRANCH": ["CognitiveComplexMethod", "ComplexCondition", "ReturnCount"],
-          "CQ-SIMP": ["CollapsibleIfStatements", "UnnecessaryLet", "UselessCallOnNotNull", "UseIfInsteadOfWhen"]
+          "CQ-SIMP": [
+            "CollapsibleIfStatements",
+            "UnnecessaryLet",
+            "UselessCallOnNotNull",
+            "UseIfInsteadOfWhen"
+          ]
         }
       },
       "couplingNote": "jdeps needs compiled classes. This version does not build the project."
@@ -324,8 +344,17 @@
         "tool": "dotnet",
         "scope": "project",
         "format": "msbuild-text",
-        "args": ["build", "--no-incremental", "--nologo", "-v:q", "-clp:NoSummary", "-p:EnforceCodeStyleInBuild=true"],
-        "rules": { "CQ-SIMP": ["IDE0045", "IDE0046", "IDE0029", "IDE0031", "IDE0054", "IDE0074", "IDE0075"] }
+        "args": [
+          "build",
+          "--no-incremental",
+          "--nologo",
+          "-v:q",
+          "-clp:NoSummary",
+          "-p:EnforceCodeStyleInBuild=true"
+        ],
+        "rules": {
+          "CQ-SIMP": ["IDE0045", "IDE0046", "IDE0029", "IDE0031", "IDE0054", "IDE0074", "IDE0075"]
+        }
       },
       "couplingNote": "No standard command gives a file graph for C#."
     },
@@ -337,7 +366,14 @@
         "tool": "clippy",
         "scope": "project",
         "format": "cargo-jsonl",
-        "args": ["clippy", "--quiet", "--message-format=json", "--", "-W", "clippy::cognitive_complexity"],
+        "args": [
+          "clippy",
+          "--quiet",
+          "--message-format=json",
+          "--",
+          "-W",
+          "clippy::cognitive_complexity"
+        ],
         "rules": {
           "CQ-BRANCH": ["clippy::cognitive_complexity"],
           "CQ-SIMP": [

@@ -18,7 +18,7 @@ CLI. The CLI writes `docs/adr/index.html` and `docs/adr/_assets/` (Mermaid); do 
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 | [reference/diagrams.md](reference/diagrams.md) | The markup contract of a diagram |
-| [reference/example.html](reference/example.html) | A complete ADR of an invented repo. Copy its patterns. Use the paths and links of your repo. |
+| [reference/example.html](reference/example.html) | A complete ADR of an invented repo. Use it for the kind of content. For the markup, follow the skeleton that `adr new` writes. |
 
 A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
 `<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source; `build` fills them.
@@ -83,16 +83,35 @@ When the decision stops tickets of the target, the `tickets` skill sets the rela
 
 Replace each `{{…}}` placeholder. Keep the sections and their order.
 
+**The top.** The header is the shared top: the overline, the title, the decision in one sentence
+(`p.lead`), and the meta cells. An ADR has no picture: do not add a `.tldr` or an `img`. Right
+under the header, the callout `div.callout.ok#decide` holds `p.chosen[data-option="OPT-n"]`:
+the choice and the drivers that it is best on, in one sentence.
+
+**Progressive disclosure.** Each section has its `h2` as the first child, then one summary
+sentence in a `p`, then the detail. Put long detail in a fold, and give the fold a summary that
+names what is inside:
+
+```html
+<details class="more"><summary>Show the query and the index</summary><div class="more-body">…</div></details>
+```
+
+The runtime changes "Show" to "Hide" while a fold is open. Do not fold the drivers, the options,
+the matrix or the consequences: the reader must see them. Do not type an emoji in an `h2`.
+
 | Section | Contents |
 |---------|----------|
-| `#context` | The problem and its forces, as facts. Cite code as `<code class="path">path:line</code>`. A `figure.uml` diagram ([reference/diagrams.md](reference/diagrams.md)) is good here. |
-| `#drivers` | `ol.drivers`, each `li` with the id `D-n`. Give a number where you can measure. |
-| `#options` | Two or more `article.option` (`OPT-n`), each with a sentence, `ul.pros` and `ul.cons`. Then `table.matrix`: a `th[data-option]` column for each option, a `tr[data-driver]` row for each driver, and in each cell `data-score` (`good`, `neutral`, `bad`) with a short reason. |
-| `#decision` | `p.chosen[data-option="OPT-n"]`: the choice, the drivers that it is best on, and what it gives away. |
-| `#consequences` | `ul.consequences`, each `li` with `data-kind`: `good`, `bad` or `neutral`. |
-| `#confirmation` | The test, lint rule, review check or metric that shows that the team obeys the decision. |
-| `#interview` | `table.interview`: question, answer and source for each question. |
-| `#changelog` | Rows of date, author and change. An agent row has the owner name and "(agent)" (`skillsaw-interviews.md`, section 5). |
+| `#context` | One sentence: the problem. Then a fold with the forces, as facts. Cite code as `<code class="path">path:line</code>`. A `figure.uml` diagram ([reference/diagrams.md](reference/diagrams.md)) can go in the fold. |
+| `#drivers` | One sentence, then `ol.drivers`: each `li` with the id `D-n` and `<b>D-n</b>` first. Give a number where you can measure. |
+| `#options` | One sentence, then two or more `article.option` (`OPT-n`), each with a sentence, `ul.pros` and `ul.cons`. The chosen option has the pill `<span data-status="accepted"><span class="tag">Chosen</span></span>` in its `h3`. Then `table.matrix`: a `th[data-option]` column for each option, a `tr[data-driver]` row for each driver, and in each cell `data-score` (`good`, `neutral`, `bad`) with a short reason. The style shows ✅, ➖ or ❌ from `data-score`: do not type the emoji. |
+| `#decision` | One sentence that points to the callout at the top (`<a href="#decide">`), and says what the decision gives away. |
+| `#consequences` | One sentence, then `ul.consequences`, each `li` with `data-kind`: `good`, `bad` or `neutral`. |
+| `#confirmation` | One sentence, then the tests, lint rules, review checks or metrics. A fold holds the code that does the decision, and when to revisit the ADR. |
+| `#interview` | One sentence ("5 questions made this ADR."), then `table.interview` in a closed fold "Show the questions": question, answer and source for each question. |
+| `#changelog` | One sentence with the last change, then the table in a closed fold: date, author and change. An agent row has the owner name and "(agent)" (`skillsaw-interviews.md`, section 5). |
+
+An open decision of a feature lives in the open questions of the PRD or in an ADR, never in the
+one-pager. When the ADR is Proposed, the callout gives the recommended option.
 
 This skill starts no design review. When a closed review covers the decision (`p.review` on the
 PRD card, or the user names one), read it (`npx @skillsaw/cli review summary <dir>`), link it

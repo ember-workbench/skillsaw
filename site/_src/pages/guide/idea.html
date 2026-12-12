@@ -1,0 +1,92 @@
+<!--
+title: idea
+nav: idea
+description: The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe.
+-->
+<p class="eyebrow">Plan</p>
+<h1><code>idea</code></h1>
+<p class="lead">The first page of a feature, in your words.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#questions">The questions</a></li>
+  <li><a href="#polish">The polish</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  An idea that an agent writes up grows. It gets a goal, three personas and a roadmap that
+  nobody asked for. This skill keeps the idea yours. You give the idea in your own words, then
+  you choose from real options. The agent reads the code that your choices name, finds the blast
+  radius, and proposes a polish that keeps your voice.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when you have an idea, before anyone plans it. Run <code>/skillsaw:idea</code>. The
+  order of the pages of a feature is:
+</p>
+<ol>
+  <li><strong>The idea</strong> (this skill). It can have open questions.</li>
+  <li><strong>One PRD or more</strong>: <code>/skillsaw:prd &lt;idea&gt;</code>. Each open decision becomes an <a href="adr.html">ADR</a>.</li>
+  <li><strong>The release one-pager</strong>: <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>, when the PRD is approved and each ADR is closed.</li>
+</ol>
+
+<h2 id="questions">The questions</h2>
+<p>
+  The agent asks one free-text question: the idea, in your own words. You can give it after the
+  command. Then it asks rounds of real choices with its question tool. Each choice that you make
+  gets a follow-up. The agent reads the code between the rounds, so the options are the real
+  models, jobs and screens. You write in "Other" only what the options do not give.
+</p>
+<ol>
+  <li><strong>Round 0:</strong> the idea, in your own words.</li>
+  <li><strong>Round 1:</strong> who has the problem, what it touches, the worst case, and how we know it worked.</li>
+  <li><strong>Round 2:</strong> a follow-up for each choice: which data, which jobs, which systems, which screens.</li>
+  <li><strong>Round 3:</strong> how people solve the problem now, what is not part of the idea, and what we do not know yet.</li>
+  <li><strong>Round 4:</strong> what is on each screen. The rough mock-ups show only those parts.</li>
+  <li><strong>Last:</strong> is there anything else to add?</li>
+</ol>
+
+<h2 id="polish">The polish</h2>
+<p>
+  For each section, the agent shows the section name. Then it shows your words (A) and its polish
+  (B) side by side, and the facts that it added. All of it is above the choice. The polish corrects the
+  spelling and the grammar, and keeps your words and your order. It adds only facts that it can show, such as a table that the idea writes to. Each added fact
+  has its source on the page. You choose one for each section:
+</p>
+<ul>
+  <li><strong>Accept</strong>: use the polish.</li>
+  <li><strong>Edit</strong>: change the polish, then use it.</li>
+  <li><strong>Keep my text</strong>: use your words with no change.</li>
+</ul>
+<p>
+  An answer can be an image, such as a screenshot. The page shows it with a caption and alt text.
+</p>
+<p>
+  From your answer to question 7, the agent draws one rough mock-up for each screen, in the
+  design system of your app. It draws only what you said: the layout and the main action.
+</p>
+
+<h2 id="artifact">An example</h2>
+<p>
+  This example idea is for an invented library app. The words in each section are the words of
+  the user. The agent added one fact, with its source in the page.
+</p>
+<figure class="frame">
+  <figcaption><span>The idea one-pager</span><span><a href="../examples/ideas/2026-03-01-bulk-tags/index.html">Open the full page</a> · <a href="../examples/ideas/2026-03-01-bulk-tags/ui/tag-picker.html">The rough mock-up</a></span></figcaption>
+  <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html" title="The idea one-pager of the bulk tags example" loading="lazy"></iframe>
+</figure>
+
+<h2 id="commands">The commands</h2>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli idea new bulk-tags --title "Tag many books at one time" --owner "Sam Rivera"
+npx @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker --title "The tag picker"
+npx @skillsaw/cli idea build docs/ideas/2026-03-01-bulk-tags
+npx @skillsaw/cli idea check docs/ideas/2026-03-01-bulk-tags
+npx @skillsaw/cli prd new bulk-tags --title "Bulk tags" --owner "Sam Rivera" --idea docs/ideas/2026-03-01-bulk-tags</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the idea commands">Copy</button>
+</div>
+<p>The key <code>docs.idea</code> of <code>.skillsaw/config.json</code> changes the folder. The default is <code>docs/ideas</code>.</p>

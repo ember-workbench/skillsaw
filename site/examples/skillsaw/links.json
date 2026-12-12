@@ -8,9 +8,14 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 2,
+      "min": null,
       "reqs": [
         "FR-1"
       ],
+      "state": null,
+      "team": "Maintainer",
       "title": "The coverage object gives its report as data"
     },
     "prd/2026-12-02-coverage-command#WI-2": {
@@ -26,12 +31,17 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 3,
+      "min": null,
       "reqs": [
         "FR-2",
         "NFR-1",
         "NFR-2",
         "NFR-4"
       ],
+      "state": null,
+      "team": "Maintainer",
       "title": "writeCoverage writes report files in Node runners"
     },
     "prd/2026-12-02-coverage-command#WI-3": {
@@ -46,10 +56,15 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-3",
         "NFR-4"
       ],
+      "state": null,
+      "team": "Maintainer",
       "title": "Browser runs give their data to the runner, with testem first"
     },
     "prd/2026-12-02-coverage-command#WI-4": {
@@ -63,6 +78,9 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-5",
@@ -70,6 +88,8 @@
         "FR-7",
         "FR-9"
       ],
+      "state": null,
+      "team": "Maintainer",
       "title": "switchyard coverage reads, merges and prints"
     },
     "prd/2026-12-02-coverage-command#WI-5": {
@@ -82,10 +102,15 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 5,
+      "min": null,
       "reqs": [
         "FR-8",
         "NFR-3"
       ],
+      "state": null,
+      "team": "Maintainer",
       "title": "switchyard coverage --html writes the coverage page"
     }
   },
@@ -113,5 +138,5 @@
     }
   },
   "tracker": null,
-  "version": 1
+  "version": 2
 }

@@ -6,7 +6,8 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv .sk-top{flex:none}
 .kbv-view{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
 .kbv-tree.toc{position:static;max-height:none;display:block;overflow-y:auto;padding:var(--space-4) var(--space-2) var(--space-8);border-right:1px solid var(--line);background:var(--surface-2)}
-.kbv-search{display:block;box-sizing:border-box;width:100%;height:34px;margin:0 0 var(--space-3);padding:0 var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.kbv-find{display:flex;gap:6px;align-items:center;margin:0 0 var(--space-3)}
+.kbv-search{display:block;box-sizing:border-box;flex:1;min-width:0;width:100%;height:34px;margin:0;padding:0 var(--space-3);border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 .kbv-said{margin:0;font-size:12px;color:var(--muted)}
 .kbv-said:empty{display:none}
 .kbv-results{list-style:none;margin:0 0 var(--space-4);padding:0}
@@ -17,13 +18,28 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv-results a span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .kbv-results mark{background:var(--accent-soft);color:var(--accent-ink)}
 .kbv-fixed{list-style:none;margin:0 0 var(--space-4);padding:0}
-.kbv-kind>button{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:4px var(--space-3);font-size:13px;color:var(--muted);cursor:pointer;border-radius:var(--radius-sm)}
-.kbv-kind>button:hover{background:var(--accent-soft);color:var(--accent-strong)}
-.kbv-kind>button:focus-visible{box-shadow:var(--focus-ring)}
-.kbv-kind>button::before{content:"\25B8";font-size:11px;transition:transform .15s}
-.kbv-kind>button[aria-expanded="true"]::before{transform:rotate(90deg)}
-.kbv-kind>button span{margin-left:auto;font:500 11px/1.4 var(--font-mono)}
-.kbv-kind>ul{margin:0 0 0 var(--space-3);padding-left:var(--space-2);border-left:1px solid var(--line)}
+.kbv-kind>button,.kbv-old>button{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:4px var(--space-2) 4px 10px;font-size:13px;color:var(--muted);cursor:pointer}
+.kbv-kind>button:hover,.kbv-old>button:hover{background:var(--surface-2);color:var(--ink)}
+.kbv-kind>button:focus-visible,.kbv-old>button:focus-visible{box-shadow:var(--focus-ring)}
+.kbv-kind>button::before,.kbv-old>button::before{content:"";flex:none;width:5px;height:5px;margin:0 3px 0 1px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.kbv-kind>button[aria-expanded="true"]::before,.kbv-old>button[aria-expanded="true"]::before{transform:rotate(45deg)}
+.kbv-kind>button span,.kbv-old>button span{font-size:12px}
+.kbv-kind>button span{margin-left:auto}
+/* The pages of a plan: one card for each stage (idea, decisions, build, release, walkthroughs). */
+.kbv-tree .sk-project>ul{margin:4px 0 var(--space-2);padding:0;border:0}
+.kbv-tree .sk-kind svg{display:inline-block;vertical-align:-2px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kbv-tree .sk-kind{display:inline-block;align-self:center;line-height:0}
+.kbv-sec ul{list-style:none;margin:0;padding:0}
+.kbv-sec{list-style:none;margin:0 0 6px;padding:3px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.kbv-sec-head{display:flex;gap:6px;margin:0;padding:4px var(--space-2) 2px 8px;font:500 12px/1.4 var(--font-sans);color:var(--muted)}
+.kbv-sec .sk-doc>a{display:flex;gap:8px;align-items:baseline;padding:4px var(--space-2) 4px calc(8px + var(--kbv-depth, 0) * 16px);border-radius:6px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.kbv-kind .sk-doc>a,.kbv-old .sk-doc>a{padding-left:28px}
+.kbv-sec .sk-doc>a:hover{background:var(--surface-2);color:var(--ink)}
+.toc .sk-tree .kbv-sec a[aria-current]{border-left:0;padding-left:calc(8px + var(--kbv-depth, 0) * 16px);background:var(--surface-2);color:var(--ink);font-weight:600}
+.kbv-kind .sk-doc>a[aria-current],.kbv-old .sk-doc>a[aria-current]{padding-left:28px}
+.kbv-tree .sk-kind{flex:none;margin-right:0}
+.kbv-tree a .sk-kind{margin-right:7px}
+.kbv-sec .sk-doc>a .sk-kind{margin-right:0}
 /* Two frames: the page on show, and under it the next page while it loads. The swap waits until
    the next page says that it is ready, so a click never shows an empty frame. */
 .kbv-stage{position:relative;min-width:0;background:var(--paper)}
@@ -42,12 +58,31 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv .sk-crumbs a{color:var(--accent-strong);text-decoration:none}
 .kbv .sk-crumbs a:hover{text-decoration:underline}
 .kbv .sk-crumbs ol:empty{display:none}
-.kbv-pages{display:none}
-@media (prefers-reduced-motion:reduce){.kbv-kind>button::before{transition:none}.kbv-bar::after{animation:none;left:0;width:100%}}
+/* The sidebar button, next to the search: it hides the tree on a wide screen. A rail keeps the
+   button where it was. The button of the top bar opens the tree as a drawer on a narrow screen. */
+.kbv-pages,.kbv-drawer{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;flex:none;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--muted);cursor:pointer}
+.kbv-pages:hover,.kbv-drawer:hover{background:var(--surface-2);color:var(--ink)}
+.kbv-pages:focus-visible,.kbv-drawer:focus-visible{box-shadow:var(--focus-ring);outline:0}
+.kbv-drawer{display:none;margin-right:var(--space-2)}
+@media (min-width:761px){
+  .kbv-nopages .kbv-view{grid-template-columns:48px minmax(0,1fr)}
+  .kbv-nopages .kbv-tree.toc{padding:var(--space-4) 6px;overflow:hidden}
+  .kbv-nopages .kbv-tree>:not(.kbv-find),.kbv-nopages .kbv-find>:not(.kbv-pages){display:none}
+}
+/* A group title folds its plans. It has no chevron: only a plan has one, so the two never mirror. */
+.kbv-tree button.sk-group-title{all:unset;box-sizing:border-box;display:block;width:100%;font:600 12px/1.6 var(--font-sans);color:var(--muted);padding:12px var(--space-2) 4px;cursor:pointer;border-radius:var(--radius-sm)}
+.kbv-tree .sk-project{position:relative;padding-left:20px}
+.kbv-twist{all:unset;position:absolute;left:2px;top:6px;width:16px;height:20px;display:grid;place-items:center;color:var(--muted);cursor:pointer;border-radius:var(--radius-sm)}
+.kbv-tree button.sk-group-title:hover,.kbv-twist:hover{color:var(--ink)}
+.kbv-tree button.sk-group-title:focus-visible,.kbv-twist:focus-visible{box-shadow:var(--focus-ring)}
+.kbv-twist::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.kbv-twist[aria-expanded="true"]::before{transform:rotate(45deg)}
+.kbv-tree .sk-project-link{display:flex;gap:0;align-items:baseline;font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.kbv-kind>button::before,.kbv-old>button::before,.kbv-twist::before{transition:none}.kbv-bar::after{animation:none;left:0;width:100%}}
 /* A narrow screen: the tree is a drawer. */
 @media (max-width:760px){
   .kbv-view{grid-template-columns:minmax(0,1fr)}
-  .kbv-pages{display:inline-block}
+  .kbv-drawer{display:inline-grid}
   .kbv-tree.toc{display:block;position:fixed;z-index:30;left:0;bottom:0;width:min(340px,88vw);top:var(--top,64px);box-shadow:var(--shadow-pop);transform:translateX(-105%);transition:transform .2s;visibility:hidden}
   .kbv-tree.toc.open{transform:none;visibility:visible}
 }

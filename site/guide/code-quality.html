@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>code-quality · skillsaw guide</title>
 <meta name="description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.">
-<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/code-quality.html">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/code-quality.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="code-quality · skillsaw guide">
 <meta property="og:description" content="The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.">
-<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/code-quality.html">
-<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/code-quality.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
@@ -26,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -37,6 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
 <li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -50,10 +54,10 @@
 <li><a href="tree.html">tree</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
-<li><a href="feature-one-pager.html">feature-one-pager</a></li>
-<li><a href="design-review.html">design-review</a></li>
+<li><a href="idea.html">idea</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
 <li><a href="ticket.html">ticket</a></li>
@@ -62,12 +66,20 @@
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html" aria-current="page">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -90,7 +102,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   "Review this code" gives an opinion. The opinion changes from one run to the next. It also
   talks about old code that the change did not touch. A team cannot track an opinion. This
@@ -98,7 +110,7 @@
   The numbers come from tools that you can run without skillsaw.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>Use it when you plan, write or review code, and before a pull request. It has three roles:</p>
 <ul>
   <li><strong>Plan.</strong> The agent uses the rules and the limits while it designs a change.</li>
@@ -131,14 +143,14 @@
 </div>
 <p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines. Go has a complexity limit of 15.</p>
 
-<h3 id="hints">Hints after each edit</h3>
+<h3 id="hints"><a class="anchor" href="#hints">Hints after each edit</a></h3>
 <p>
   <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
 
-<h2 id="limits">The limits of the measurement</h2>
+<h2 id="limits"><a class="anchor" href="#limits">The limits of the measurement</a></h2>
 <ul>
   <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
   <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. The tools are ESLint, ruff, RuboCop and Clippy.</li>
@@ -148,7 +160,7 @@
   <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
 </ul>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The request named the role and the base. So the agent asked only about the missing tools
   and about where to keep the report. The third question is the livery question: the agent
@@ -264,7 +276,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The change is the branch <code>feat/design-skill</code> of switchyard: 52 files and 7,467 added
   lines. There are three reports, one for each point: the review, and the two
@@ -305,7 +317,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   <figure><img src="../images/quality-phone.png" alt="The quality report on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>dependency-cruiser was missing, and the maintainer chose "lizard only". So the coupling metric shows as "not measured" in this run.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">python3</span> <span class="tok-flag">-m</span> venv <span class="tok-ph">&lt;S&gt;</span>/examples/venv <span class="tok-op">&amp;&amp;</span> <span class="tok-ph">&lt;S&gt;</span><span class="tok-cmd">/examples/venv/bin/pip</span> install <span class="tok-flag">-q</span> lizard
@@ -327,7 +339,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> <span class="tok-ph">&lt;S&gt;</span>/examples/tmp/shots.mjs <span class="tok-ph">&lt;report&gt;</span> <span class="tok-ph">&lt;index&gt;</span> <span class="tok-ph">&lt;out&gt;</span>/screens review<span class="c">   # headless Chromium: no console errors, filters used</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>The review took 20 minutes of agent time. Most of that was the read of 4,600 lines of TypeScript. The quality runs found 23 problems.</p>
 <ul class="learned">
   <li class="fixed">
@@ -368,7 +380,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   against a real tool run. A finding of the level Good can replace a measured limit in the report.
 </p>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to the report.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -383,14 +395,14 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="triage.html" rel="prev"><span>Before</span>triage</a>
-<a class="pager-next" href="polish-once.html" rel="next"><span>Next</span>polish-once</a>
+<a class="pager-next" href="review-guide.html" rel="next"><span>Next</span>review-guide</a>
 </nav>
 </main>
 </div>
 <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
@@ -400,21 +412,40 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
 </ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

@@ -34,11 +34,11 @@ description: The pr skill opens a pull request. Then it polishes the pull reques
 </p>
 <ol>
   <li><strong>Read the state.</strong> The branch, the base, the commits and the diff. The agent finds the case: GitHub or not.</li>
-  <li><strong>Interview.</strong> How much polish, the order, the level and the round limit. A value in the config answers its question.</li>
+  <li><strong>Interview.</strong> The agent asks the required questions each time. They are the open pull request, the branch, the base and two titles. Then draft or ready, how much polish, the level, the round limit, the reviews and the order. A value in the config or the size of the diff gives the first option. It does not skip the question.</li>
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
 <h3>With no GitHub</h3>

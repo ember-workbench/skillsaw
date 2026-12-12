@@ -52,14 +52,15 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
 
 1. `place[key].parent`, when it is there.
 2. Else the pages that the header of the page links to, of an earlier kind: one-pager, then
-   PRD, then design review and ADR, then walkthrough, quality report and triage run. The
-   oldest of them is the parent. The page shows *Also cites* links to the others.
+   PRD, then design review and ADR, then walkthrough, quality report, triage run and note. The
+   oldest of them is the parent. The page shows *Also cites* links to the others. A note links
+   its parent in its Related cell (`note new --related <page>`).
 3. Else the page is a root. It goes in `place[key].group`. With no group, it goes in the group
    of its tracker project (the `data-tracker="project"` cell of its header), with the name of
    that project. With neither, it goes under *Not placed*.
 
-A child is always in the group of its root. A replaced ADR (status Superseded, with a link)
-stays in its place, dimmed, with *Replaced by*.
+A child is always in the group of its root. A replaced ADR or note (status Superseded, with a
+link) stays in its place, dimmed, with *Replaced by*.
 
 ## How the CLI finds the parent of a ladder
 

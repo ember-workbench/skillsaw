@@ -13,7 +13,7 @@ This document shows the example “Fetch, with retries” on the Getting started
 - You need no account. The guide has no sign-in.
 - You need no data. The example has its own pretend API, which gives an answer after approximately 1 second.
 - Use a desktop browser. The screenshots are 1280 pixels wide.
-- Published guide: open `https://joegaudet.com/switchyard/guide/`.
+- Published guide: open `https://ember-workbench.dev/switchyard/guide/`.
 - Local guide, for a test of a change: from the repo root, run `pnpm install` and `pnpm build`. Then run `pnpm --filter docs-app exec vite --port 4327 --strictPort` and open `http://localhost:4327/switchyard/guide/`. This dev server does not load the site stylesheet `site.css`, so the colours of the buttons are not the same as in the screenshots.
 - Load the page again before a second run. This puts the “The API is down” checkbox back to its initial condition.
 

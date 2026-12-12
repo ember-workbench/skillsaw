@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "trunk": "main",
+  "round": 2,
+  "rounds": 5,
+  "branches": [
+    {
+      "branch": "holds-model",
+      "base": "main",
+      "pr": 21,
+      "title": "Add the Hold model and its states"
+    },
+    {
+      "branch": "holds-api",
+      "base": "holds-model",
+      "pr": 22,
+      "title": "Add the routes of the holds"
+    },
+    {
+      "branch": "holds-queue",
+      "base": "holds-api",
+      "pr": 23,
+      "title": "Show the place in the queue"
+    },
+    {
+      "branch": "holds-filter",
+      "base": "holds-queue",
+      "pr": 24,
+      "title": "Filter the queue page by status"
+    }
+  ],
+  "waves": [
+    {
+      "round": 1,
+      "start": {
+        "holds-model": "c45be5b961166e730db1ecd7c372b644e019d8c5",
+        "holds-api": "34b5feec3f1ffe842d078ac45f80f3e9cf6f371a",
+        "holds-queue": "c19076b41b98f419b35359a002e0b14c191b993d",
+        "holds-filter": "f3e98e18eaf33068325f04669e827b92d3cd636c"
+      }
+    },
+    {
+      "round": 2,
+      "start": {
+        "holds-model": "c45be5b961166e730db1ecd7c372b644e019d8c5",
+        "holds-api": "7792abb3c597dfabbfc555e8cf27c4e66926a6e3",
+        "holds-queue": "be3d3c93e70215e2af144153852ecb3f3058d7fe",
+        "holds-filter": "c78a9070f8170dc40facf291ac38d68e438b80d1"
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "C-1",
+      "kind": "enum",
+      "name": "`HoldStatus`",
+      "owner": "holds-model",
+      "users": [
+        "holds-api",
+        "holds-filter"
+      ],
+      "where": "server/holds/models.py",
+      "note": "The values are `waiting`, `ready` and `expired`."
+    },
+    {
+      "id": "C-2",
+      "kind": "response shape",
+      "name": "`GET /api/holds`",
+      "owner": "holds-api",
+      "users": [
+        "holds-queue",
+        "holds-filter"
+      ],
+      "where": "server/holds/routes.py",
+      "note": "The users read `items` and `next`.",
+      "changed": [
+        1
+      ]
+    },
+    {
+      "id": "C-3",
+      "kind": "error code",
+      "name": "`409 hold_exists`",
+      "owner": "holds-api",
+      "users": [
+        "holds-queue"
+      ],
+      "where": "server/holds/routes.py"
+    },
+    {
+      "id": "C-4",
+      "kind": "query parameter",
+      "name": "`status`",
+      "owner": "holds-api",
+      "users": [
+        "holds-filter"
+      ],
+      "where": "server/holds/routes.py"
+    }
+  ],
+  "messages": [
+    {
+      "id": "M-1",
+      "round": 1,
+      "type": "finding",
+      "from": "holds-filter",
+      "to": [
+        "holds-api"
+      ],
+      "file": "server/holds/routes.py",
+      "line": 42,
+      "text": "The route ignores the `status` filter when the page is 2 or more.",
+      "decision": "D-1",
+      "state": "closed",
+      "fixedIn": "holds-api"
+    },
+    {
+      "id": "M-2",
+      "round": 1,
+      "type": "contract-change",
+      "from": "holds-api",
+      "to": [
+        "holds-queue",
+        "holds-filter"
+      ],
+      "contract": "C-2",
+      "text": "`next` changes from a page number to a cursor.",
+      "decision": "D-2",
+      "state": "closed"
+    },
+    {
+      "id": "M-3",
+      "round": 1,
+      "type": "restack",
+      "from": "holds-api",
+      "to": [
+        "holds-queue",
+        "holds-filter"
+      ],
+      "text": "The files `server/holds/routes.py` and its test changed below.",
+      "state": "closed"
+    },
+    {
+      "id": "M-4",
+      "round": 1,
+      "type": "finding",
+      "from": "seam",
+      "to": [
+        "holds-model"
+      ],
+      "file": "server/holds/models.py",
+      "line": 18,
+      "text": "The value `expired` has no label for the filter.",
+      "decision": "D-3",
+      "state": "refused"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-1",
+      "round": 1,
+      "question": "Do you approve the fix of the `status` filter in #22?",
+      "effect": "One line and one test change in #22. #23 and #24 get a restack.",
+      "branches": [
+        "holds-api",
+        "holds-queue",
+        "holds-filter"
+      ],
+      "state": "approved"
+    },
+    {
+      "id": "D-2",
+      "round": 1,
+      "question": "Do you approve the change of `next` to a cursor?",
+      "effect": "The route changes in #22. One line and one test change in #23. #24 does not change.",
+      "branches": [
+        "holds-api",
+        "holds-queue",
+        "holds-filter"
+      ],
+      "state": "approved"
+    },
+    {
+      "id": "D-3",
+      "round": 1,
+      "question": "Do you approve a label for `expired` in #21?",
+      "effect": "One line changes in #21. The three upper branches get a restack.",
+      "branches": [
+        "holds-model",
+        "holds-api",
+        "holds-queue",
+        "holds-filter"
+      ],
+      "state": "refused"
+    }
+  ]
+}

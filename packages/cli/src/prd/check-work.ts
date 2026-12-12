@@ -1,4 +1,4 @@
-import { type Node } from '../core/html'
+import { cardTitle, type Node } from '../core/html'
 import { GHERKIN, HTTPS, PRIMARY, REQ_ID, unknownReqErrors, words } from './check-base'
 
 const POINTS = /^\d+(\.\d+)?$/
@@ -66,8 +66,14 @@ export function workItemErrors(w: Node, ids: string[], reqIds: string[]): string
   const wid = w.attrs.id ?? ''
   if (!/^WI-\d+$/.test(wid)) errors.push(`work item id "${wid}" must look like WI-1`)
   if (ids.filter(x => x === wid).length > 1) errors.push(`duplicate work item id ${wid}`)
-  if (!w.findAll('h3').some(h => h.text().replace(wid, '').trim()))
-    errors.push(`${wid} has no title (h3)`)
+  const h3 = w.findAll('h3')[0]
+  if (!cardTitle(h3).replace(wid, '').trim()) errors.push(`${wid} has no title (h3)`)
+  // The points in the row are a copy of data-estimate, so the two must agree.
+  const pts = h3?.findAll('span', 'pts')[0]
+  const shown = pts?.text().match(/\d+(\.\d+)?/)?.[0]
+  const estimate = w.attrs['data-estimate'] ?? ''
+  if (pts && POINTS.test(estimate) && shown !== undefined && Number(shown) !== Number(estimate))
+    errors.push(`${wid} shows ${shown} points, but its data-estimate is ${estimate}`)
   if (!words(w, 'data-reqs').length) errors.push(`${wid} covers no requirements (data-reqs)`)
   errors.push(...unknownReqErrors(w, wid, reqIds))
   errors.push(...workFieldErrors(w, wid))

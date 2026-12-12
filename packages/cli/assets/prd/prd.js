@@ -686,7 +686,8 @@
   function buildWorkItems() {
     const items = [...document.querySelectorAll('article.work')];
     if (!items.length) return;
-    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && n.classList.contains('work-id'))).map((n) => n.textContent).join('').trim();
+    // The title of a card: the h3 with no id chip, status pill or points (cardTitle in src/core/html.ts).
+    const title = (el) => [...el.querySelector('h3')?.childNodes || []].filter((n) => !(n.classList && (n.classList.contains('work-id') || n.classList.contains('pts') || n.hasAttribute('data-status')))).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
     const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
     // The estimate with its range (Kiln Tracker FR-5), and the words of a state category (FR-8).
     // src/markdown/page.ts has the same two functions.
@@ -707,11 +708,12 @@
       const link = /^https:\/\//.test(issue)
         ? `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`
         : '<span class="work-new">No issue yet</span>';
-      el.insertAdjacentHTML(
+      // A card with a fold gets its facts in the fold. A card with a status pill shows its state there.
+      (el.querySelector('.more-body') || el).insertAdjacentHTML(
         'beforeend',
         `<dl class="work-meta"><div><dt>Covers</dt><dd>${reqs}</dd></div><div><dt>Depends on</dt><dd>${deps}</dd></div>` +
           `<div><dt>Estimate</dt><dd>${esc(estimateText(el))}</dd></div>` +
-          (el.dataset.state ? `<div><dt>State</dt><dd>${esc(stateText(el.dataset.state))}</dd></div>` : '') +
+          (el.dataset.state && !el.querySelector('[data-status]') ? `<div><dt>State</dt><dd>${esc(stateText(el.dataset.state))}</dd></div>` : '') +
           `<div><dt>Team</dt><dd>${esc(el.dataset.team || '')}</dd></div>` +
           `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`
       );
@@ -764,7 +766,7 @@
     const links = (ids) => ids.map((r) => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ') || 'None';
     document.querySelectorAll('article.future').forEach((el) => {
       const kind = el.dataset.kind === 'spike' ? 'Spike' : 'Stretch goal';
-      el.insertAdjacentHTML(
+      (el.querySelector('.more-body') || el).insertAdjacentHTML(
         'beforeend',
         `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
           (el.dataset.timebox ? `<div><dt>Time box</dt><dd>${esc(el.dataset.timebox)}</dd></div>` : '') +
@@ -796,6 +798,10 @@
     });
     diagrams.forEach((d) => d.render());
     window.addEventListener('resize', () => diagrams.forEach((d) => !d.touched && d.fit()));
+    // A diagram in a closed fold has no width, so it fits again when its fold opens.
+    document.addEventListener('toggle', (e) => {
+      if (e.target.open) diagrams.forEach((d) => !d.touched && e.target.contains(d.fig) && d.fit());
+    }, true);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') diagrams.forEach((d) => d.fig.classList.contains('is-full') && d.toggleFull(false));
     });
@@ -806,6 +812,8 @@
     };
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rerender);
     document.addEventListener('skillsaw:theme', rerender);
+    // Mermaid measures the labels with the web fonts, so it renders again when they arrive.
+    if (document.fonts) document.fonts.ready.then(rerender);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

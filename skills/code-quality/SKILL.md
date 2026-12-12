@@ -21,10 +21,10 @@ When a caller (for example `polish-once`) gives the role and the base, ask nothi
 Read the rules for the paths of the task, usually `state-machines.md` and
 `enum-comparisons.md`. A rule wins over a metric; say so in the finding.
 
-Read each review guide of the repo: each `REVIEW.md` that
+Read each `REVIEW.md` that
 `npx @skillsaw/cli polish guides --base <base>` prints (the root and each folder above a changed
-file), and `CONTRIBUTING.md`. A guide sets the levels and adds rules. A break of a guide rule is a
-finding with the id `REVIEW`.
+file), and `CONTRIBUTING.md`. A `REVIEW.md` sets the levels and adds rules. A break of one of its
+rules is a finding with the id `REVIEW`.
 
 ## 3. Metrics
 
@@ -36,13 +36,13 @@ only.
 |----|--------|-----------|-------------|
 | CQ-HEALTH | Health | does not go down; 80 or more is healthy | skillsaw, from the lizard values |
 | CQ-CC | Cyclomatic complexity of a function | ≤ 10 | lizard (CCN) |
-| CQ-FLOC | Code lines of a function | ≤ 50 | lizard (NLOC) |
+| CQ-FLOC | Code lines of a function | ≤ 50; ≤ 150 for a template | lizard (NLOC) |
 | CQ-PARAM | Parameters of a function | ≤ 5 | lizard (PARAM) |
 | CQ-NEST | Nested control structures of a function | ≤ 5 | lizard -ENS (NS) |
 | CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the defaults of the linter | the linter of the language |
 | CQ-SIMP | Simplification smells | 0 new findings | the linter of the language |
 | CQ-LOC | Code lines of a file | a file does not grow past 400 | lizard (file NLOC) |
-| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | the dependency tool of the language |
+| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | skillsaw for TypeScript and JavaScript, else the dependency tool of the language |
 | CQ-LCOM4 | Cohesion of a class | a class does one job | review |
 | SM-RULE | State machine rule | 0 new breaks | review, with rules/state-machines.md |
 | CQ-ENUM | String comparison where an enum is necessary | 0 new | review, with rules/enum-comparisons.md |
@@ -51,7 +51,7 @@ only.
 
 | Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |
 |----------|-------|---------|----------|---------|--------|--------|---------|
-| TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | depcruise |
+| TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | skillsaw |
 | Python (`python`) | 10 | 50 | 5 | 5 | 400 | ruff: CQ-BRANCH, CQ-SIMP | ruff |
 | Ruby (`ruby`) | 10 | 25 | 5 | 5 | 400 | rubocop: CQ-BRANCH, CQ-SIMP | not measured |
 | Go (`go`) | 15 | 60 | 5 | 5 | 400 | staticcheck: CQ-SIMP | go |
@@ -86,7 +86,9 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines
 - **`warnings`** not empty: find the cause, and measure again while no other tool writes files.
 - **A tool is absent:** its metrics are "not measured". Install it only when the user agrees,
   with the `quality doctor` command.
-- **`.gts`, `.mts`, `.cts`, `.vue`** are not measured. In Review, read each changed function,
+- **`.gts`, `.gjs`:** lizard measures the script. skillsaw counts each `<template>` as one
+  function, with the limit 150 for its code lines.
+- **`.mts`, `.cts`, `.vue`, `.svelte`** are not measured. In Review, read each changed function,
   and add one finding that names these files (`Nit` if no other).
 
 ## 5. Hints after each edit

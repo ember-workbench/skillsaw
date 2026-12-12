@@ -13,7 +13,8 @@
 <header>
 <div class="overline">Walkthrough</div>
 <h1>__TITLE__</h1>
-<p class="lead" data-todo>Write one or two sentences: the flow that this document shows, and the result of the flow.</p>
+<!-- After the capture, put one screenshot after the lead in .tldr: an img.shot of shots/NN-<id>.png, with alt text, width and height. -->
+<div class="tldr"><p class="lead" data-todo>Write one sentence: the feature that this tour explains, and the flows that it shows.</p></div>
 <dl class="meta">
 <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
 <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
@@ -21,39 +22,46 @@
 </dl>
 </header>
 
-<section id="before">
-<h2>Before you start</h2>
-<ul data-todo>
+<div class="callout"><p data-todo><strong>Before you start:</strong> Write one sentence: the app and the setting that the reader needs.</p>
+<details class="more"><summary>Show the accounts and the data</summary><div class="more-body"><ul data-todo>
+<li>Write the address of the app.</li>
 <li>Write the account or the role that the reader needs.</li>
-<li>Write the data that must be there, and where the app is.</li>
-</ul>
-</section>
+<li>Write the data that must be there.</li>
+</ul></div></details></div>
 
 <section id="steps">
-<h2>Steps</h2>
+<h2>Tour</h2>
+<p>Pick a flow, then move through its steps with Back and Next, or with the arrow keys.__SWITCH__</p>
 <!-- `skillsaw walkthrough build` writes the steps between these markers, from steps.json and shots/. Do not edit between them. -->
 <!-- walkthrough:steps --><!-- /walkthrough:steps -->
 </section>
 
+<section id="tests">
+<h2>Tests</h2>
+<!-- `skillsaw walkthrough build` writes the tests of the steps here, from the "test" of each step in steps.json. -->
+<!-- sk-tests --><!-- /sk-tests -->
+</section>
+
 <section id="interview">
 <h2>Interview record</h2>
-<p>Each question for this document with its answer and its source. A fact from the code or a document, and an assumption, are rows too.</p>
-<div class="table-wrap"><table class="interview">
+<p data-todo>Write one sentence with the number of questions, for example "10 questions made this walkthrough."</p>
+<details class="more"><summary data-todo>Show the N questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
 <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
 <tbody>
 <tr data-todo><td>Write the question.</td><td>Write the answer.</td><td>User, Code, the name of a document, or Assumption</td></tr>
 </tbody>
-</table></div>
+</table></div></div></details>
 </section>
 
 <section id="changelog">
 <h2>Changelog</h2>
-<div class="table-wrap"><table>
+<p>The last change was on __DATE__.</p>
+<details class="more"><summary>Show the 1 change</summary><div class="more-body"><div class="table-wrap"><table>
 <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
 <tbody>
 <tr><td>__DATE__</td><td>__OWNER__</td><td>Made the first draft.</td></tr>
 </tbody>
-</table></div>
+</table></div></div></details>
 </section>
 
 <p class="foot">The screenshots come from <code>steps.json</code> in this folder. After a change of the app, run the capture again.</p>

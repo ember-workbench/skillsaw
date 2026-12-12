@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qa-steps · skillsaw guide</title>
+<meta name="description" content="The qa-steps skill writes the Q/A steps of a feature as one HTML page of check cards, from the one-pager and the PRD. A check can name its Gherkin scenario, and the page shows the scenario, its step definitions, the harnesses, the result of the last run and a GIF.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/qa-steps.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="qa-steps · skillsaw guide">
+<meta property="og:description" content="The qa-steps skill writes the Q/A steps of a feature as one HTML page of check cards, from the one-pager and the PRD. A check can name its Gherkin scenario, and the page shows the scenario, its step definitions, the harnesses, the result of the last run and a GIF.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/qa-steps.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html" aria-current="page">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Prove</p>
+<h1><code>qa-steps</code></h1>
+<p class="lead">A page of checks for a tester. Each check has the steps, the expected result, the requirements that it proves and a Pass, Fail or Blocked result. A check can also name the Gherkin scenario that does the same check.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#page">The page</a></li>
+  <li><a href="#tests">Tests</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  A PRD gives each requirement an acceptance criterion. A tester needs the same criteria as
+  steps to do and results to see, with a place for the result. This skill writes one card for
+  each check and links each card to the requirements that it proves. The tester marks each card
+  in the page and exports the results as JSON.
+</p>
+<p>
+  A check that a test can do names that test. The page then shows the scenario, its code and the
+  result of the last run. So the tester sees which checks a machine already did.
+</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<p>
+  Use it after the PRD, when a person must test a feature by hand. Ask for Q/A steps, a test
+  plan, manual test steps or acceptance checks.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Q/A steps and a walkthrough">
+  <table>
+    <thead><tr><th></th><th><a href="walkthrough.html"><code>walkthrough</code></a></th><th><code>qa-steps</code></th></tr></thead>
+    <tbody>
+      <tr><td>Source</td><td>The running app: a real screenshot of each step</td><td>The one-pager and the PRD: the requirements and the release steps</td></tr>
+      <tr><td>Reader</td><td>A tester or a user who follows one flow</td><td>A tester who checks each requirement and records a result</td></tr>
+      <tr><td>Result</td><td>A script or a guide</td><td>A Pass, Fail or Blocked result for each check, and a JSON export</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The two pages can link: the Related cell of the Q/A steps page names the walkthrough.</p>
+<ol>
+  <li><strong>Read.</strong> The one-pager, the PRD and its requirements, the release steps and the work items. Also the address, the flag, the accounts and the seed data of the test app.</li>
+  <li><strong>Interview.</strong> Required each time: the requirements, where the tester runs the checks, the accounts and data, and the owner. Then the gaps: a medium task, 4 to 10 questions. When the repo has automated tests, the agent adds the two test questions.</li>
+  <li><strong>Make the page.</strong> <code>qa-steps new</code> writes a small page and the index.</li>
+  <li><strong>Write the checks.</strong> One section for each area, in the order of the release steps. One card for each behaviour.</li>
+  <li><strong>Write the missing tests, as an option.</strong> When you want them, the agent does the procedure of <a href="e2e-tests.html"><code>e2e-tests</code></a>.</li>
+  <li><strong>Build and check.</strong> <code>build</code> fills the page. <code>check</code> finds each problem in the cards, the links and the text.</li>
+</ol>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli qa-steps new hold-queue <span class="tok-flag">--title</span> <span class="tok-str">"Q/A steps: Hold queue"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Ada Lovelace"</span> <span class="tok-cont">\</span>
+  <span class="tok-flag">--one-pager</span> docs/one-pagers/2026-03-01-hold-queue <span class="tok-flag">--prd</span> docs/prd/2026-03-06-hold-queue
+<span class="tok-cmd">npx</span> @skillsaw/cli qa-steps build docs/qa-steps/2026-03-01-hold-queue <span class="tok-flag">--run</span>
+<span class="tok-cmd">npx</span> @skillsaw/cli qa-steps check docs/qa-steps/2026-03-01-hold-queue</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the qa-steps commands">Copy</button>
+</div>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The qa-steps commands">
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>new &lt;slug&gt;</code></td><td>Writes <code>docs/qa-steps/YYYY-MM-DD-slug/index.html</code> and the index. <code>--one-pager</code> and <code>--prd</code> write the Related links. <code>--prd</code> also links each requirement chip to the PRD. <code>--loom</code> links one Loom video of the test.</td></tr>
+      <tr><td><code>build &lt;file&gt;</code></td><td>Puts the livery, the styles, the script and the tests into the page, and writes the index again. <code>--run</code> runs the tests first.</td></tr>
+      <tr><td><code>check &lt;file&gt;</code></td><td>Validates the header, the sections, each card, each requirement link, the Loom link, the tests and the prose. It prints <code>ok</code>, or one line for each problem with exit code 1.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="page"><a class="anchor" href="#page">The parts of the page</a></h2>
+<p>
+  The example is "Shelfmark", an invented public library app. Its feature lets a reader put a
+  hold on a book that is on loan. The pictures come from a real build of its Q/A steps page,
+  with a real run of its tests.
+</p>
+<div class="shots">
+  <figure><img src="../images/qa-scenario-light.png" alt="The check QA-1 in the light theme: Do, Expect, the requirement chips, the status Passed, the GIF of the run and the open Scenario tab" width="784" height="731" loading="lazy"><figcaption>Light</figcaption></figure>
+  <figure><img src="../images/qa-scenario-dark.png" alt="The same check QA-1 in the dark theme" width="784" height="731" loading="lazy"><figcaption>Dark</figcaption></figure>
+  <figure><img src="../images/qa-phone.png" alt="The same check QA-1 on a phone at 400 px" width="368" height="1103" loading="lazy"><figcaption>Phone, 400 px</figcaption></figure>
+</div>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a Q/A steps page">
+  <table>
+    <thead><tr><th>Part</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>Header</td><td>The title, one sentence about the checks, the status, the owner and the Related links.</td></tr>
+      <tr><td><code>#run</code></td><td>The name of the tester and the Loom link of the video of the test.</td></tr>
+      <tr><td><code>#before</code></td><td>The app, the address and the flag. The accounts and the access are in a closed fold.</td></tr>
+      <tr><td>An area</td><td>One section for each release step, with its check cards.</td></tr>
+      <tr><td>A check card</td><td>The id <code>QA-n</code> and a title, Do and Expect, a chip for each requirement, and the buttons Pass, Fail and Blocked with a note. A check that waits for a release step shows "Not ready yet", and its controls are off.</td></tr>
+      <tr><td><code>#results</code></td><td>The count of each result, and the export as JSON.</td></tr>
+      <tr><td><code>#tests</code></td><td>The summary of the tests, the table of the harnesses, the code of each custom harness and the table of the run. <code>build</code> writes it.</td></tr>
+      <tr><td><code>#coverage</code></td><td>Each requirement with no check, and the reason.</td></tr>
+      <tr><td><code>#interview</code>, <code>#changelog</code></td><td>The interview record and the changes of the page.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="tests"><a class="anchor" href="#tests">Tests</a></h2>
+<p>
+  A check can name the Gherkin scenario (Given, When, Then) that does the same check. The rule
+  <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
+  <a href="e2e-tests.html"><code>e2e-tests</code></a> skill writes the scenarios. The
+  <a href="prd.html#tests">PRD</a> and the <a href="walkthrough.html#tests">walkthrough</a> use
+  the same rule.
+</p>
+<h3 id="name-the-test"><a class="anchor" href="#name-the-test">Name the test</a></h3>
+<p>
+  Put <code>data-test</code> on the card. The value is the path of the feature file from the repo
+  root, <code>#</code>, and the name of the scenario. A plain test is permitted too, with the
+  title of the test. Use <code>manual</code> for a check that a test cannot do, for example a
+  check with a screen reader.
+</p>
+<p><code>&lt;article class="check" id="QA-1" data-test="e2e/features/holds.feature#Place a hold on a title"&gt;</code></p>
+<p><code>build</code> then adds these parts to the card:</p>
+<ul>
+  <li><strong>A status pill</strong> in the title. The status is Not run, Passed, Failed, Planned, Suggested or Manual.</li>
+  <li><strong>A "Show the test" fold</strong> with two tabs. <strong>Scenario</strong> shows the Gherkin, with the Background of the file. <strong>Implementation</strong> shows the step definitions that match the steps, with their file and line.</li>
+  <li><strong>The harnesses that the steps drive.</strong> The chips come from the step files. Each harness is Shipped (a component ships it, such as <code>FormHarness</code> of Formwright), Custom (the app or its package has it) or Suggested.</li>
+</ul>
+<div class="shots pair">
+  <figure><img src="../images/qa-impl-light.png" alt="The Implementation tab of QA-1: four step definitions from e2e/steps/holds.steps.ts, each with its line" width="784" height="1076" loading="lazy"><figcaption>The Implementation tab, light</figcaption></figure>
+  <figure><img src="../images/qa-impl-dark.png" alt="The same Implementation tab in the dark theme" width="784" height="1076" loading="lazy"><figcaption>The Implementation tab, dark</figcaption></figure>
+</div>
+<p>The step definitions drive the harnesses and assert with the <code>should</code> matchers of Harnessed:</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">When(</span><span class="tok-str">'the reader places a hold at {string}'</span><span class="tok-cmd">,</span> async ({ world }, branch: string) =<span class="tok-op">&gt;</span> {
+  <span class="tok-cmd">await</span> world.page(TitlePageHarness).openHoldDialog()
+  <span class="tok-cmd">const</span> form = world.page(HoldFormHarness)
+  <span class="tok-cmd">await</span> form.branch.select(branch)
+  <span class="tok-cmd">await</span> form.submit()
+<span class="tok-cmd">})</span>
+<span class="tok-cmd">Then(</span><span class="tok-str">'the page says {string}'</span><span class="tok-cmd">,</span> async ({ world }, text: string) =<span class="tok-op">&gt;</span> {
+  <span class="tok-cmd">await</span> world.page(TitlePageHarness).read(<span class="tok-str">'queueLine'</span>).should.equal(text)
+<span class="tok-cmd">})</span></code></pre>
+</div>
+
+<h3 id="a-failed-planned-or-partial-test"><a class="anchor" href="#a-failed-planned-or-partial-test">A failed, planned or partial test</a></h3>
+<ul>
+  <li><strong>Failed.</strong> The fold shows the error of the run under the scenario.</li>
+  <li><strong>Planned.</strong> A scenario with the tag <code>@planned</code> shows as Planned. Its code is not there yet. The skill also tags it <code>@fixme</code>, so playwright-bdd skips it.</li>
+  <li><strong>No step definition.</strong> The Implementation tab lists each step that matches no step definition.</li>
+</ul>
+<div class="shots pair">
+  <figure><img src="../images/qa-failed-light.png" alt="The check QA-4 with the status Failed: the scenario and the error expected true to be false" width="784" height="829" loading="lazy"><figcaption>Failed</figcaption></figure>
+  <figure><img src="../images/qa-failed-dark.png" alt="The same failed check QA-4 in the dark theme" width="784" height="829" loading="lazy"><figcaption>Failed, dark</figcaption></figure>
+  <figure><img src="../images/qa-planned-light.png" alt="The check QA-5 with the status Planned and the tags @planned and @fixme on its scenario" width="720" height="648" loading="lazy"><figcaption>Planned</figcaption></figure>
+  <figure><img src="../images/qa-planned-dark.png" alt="The same planned check QA-5 in the dark theme" width="720" height="648" loading="lazy"><figcaption>Planned, dark</figcaption></figure>
+  <figure><img src="../images/qa-no-steps-light.png" alt="The check QA-9: the Implementation tab lists three steps that have no step definition" width="720" height="566" loading="lazy"><figcaption>No step definition</figcaption></figure>
+  <figure><img src="../images/qa-no-steps-dark.png" alt="The same check QA-9 in the dark theme" width="720" height="566" loading="lazy"><figcaption>No step definition, dark</figcaption></figure>
+</div>
+
+<h3 id="suggested-tests"><a class="anchor" href="#suggested-tests">Suggested tests</a></h3>
+<p>
+  The interview asks if the agent writes the tests that are not in the repo. With yes, the agent
+  does the procedure of <a href="e2e-tests.html"><code>e2e-tests</code></a>: the scenarios, the
+  step definitions and each missing harness. With no, the agent puts the scenario that it
+  suggests in the card, in <code>&lt;script type="text/x-suggested-test"&gt;</code>. The page
+  shows a suggested test with the status Suggested and a dashed border.
+</p>
+
+<h3 id="run-the-tests-and-cut-a-gif"><a class="anchor" href="#run-the-tests-and-cut-a-gif">Run the tests and cut a GIF</a></h3>
+<p>
+  <code>build --run</code> runs the test command of the config and reads its report. It writes
+  <code>run.json</code> beside the page. From the video of each Playwright test, it cuts a GIF
+  of the check: <code>shots/&lt;id&gt;.gif</code>, 640 pixels wide and 15 seconds at most. The
+  card shows the GIF as a picture next to the steps. Commit <code>run.json</code> and
+  <code>shots/</code> with the page.
+</p>
+<figure class="frame">
+  <figcaption><span>The GIF of check QA-1, from the run</span><span>640 × 400</span></figcaption>
+  <img src="../images/qa-steps-run.gif" alt="The run of the check QA-1: the test opens a title page, places a hold for the branch Central and sees the queue line" width="640" height="400" loading="lazy">
+</figure>
+<ul>
+  <li>For a GIF, use Playwright with <code>use: { video: 'on' }</code> and the JSON reporter. The CLI needs ffmpeg to cut the GIF.</li>
+  <li>A JUnit XML report from a different runner gives the results only, with no GIF.</li>
+  <li><code>build</code> with no <code>--run</code> uses the last <code>run.json</code>. It never runs the command.</li>
+  <li><code>check</code> gives an error for a path that is not in the repo. It also gives an error for a test that is not in its file and has no suggested code. A check with no test gets a warning.</li>
+</ul>
+<p>The Tests section of the page gives the summary, the harnesses, the code of each custom harness and the run:</p>
+<div class="shots pair">
+  <figure><img src="../images/qa-tests-light.png" alt="The Tests section: 5 of the 20 checks have a test, the pills of each status, the harness table, the custom harnesses and the table of the run" width="784" height="1435" loading="lazy"><figcaption>The Tests section, light</figcaption></figure>
+  <figure><img src="../images/qa-tests-dark.png" alt="The same Tests section in the dark theme" width="784" height="1435" loading="lazy"><figcaption>The Tests section, dark</figcaption></figure>
+</div>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The config keys of the tests">
+  <table>
+    <thead><tr><th>Key</th><th>Default</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>tests.run</code></td><td>empty</td><td>The command that runs the tests, for example <code>pnpm playwright test</code>. <code>build --run</code> needs it.</td></tr>
+      <tr><td><code>tests.report</code></td><td>empty</td><td>The report file of the run: Playwright JSON or JUnit XML, for example <code>test-results/report.json</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="install">
+  <pre><code><span class="tok-cmd">{</span>
+  <span class="tok-str">"tests"</span><span class="tok-cmd">:</span> { <span class="tok-str">"run"</span>: <span class="tok-str">"pnpm playwright test"</span>, <span class="tok-str">"report"</span>: <span class="tok-str">"test-results/report.json"</span> }
+<span class="tok-cmd">}</span></code></pre>
+</div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="walkthrough.html" rel="prev"><span>Before</span>walkthrough</a>
+<a class="pager-next" href="e2e-tests.html" rel="next"><span>Next</span>e2e-tests</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>

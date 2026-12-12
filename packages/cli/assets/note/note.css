@@ -1,0 +1,3 @@
+/* Note styles. `skillsaw note build` inlines this file after base.css. A note has no fixed parts:
+   base.css styles its sections. The status "current" is the status of a note that the team uses. */
+[data-status="current"] .tag{background:var(--ok-bg);color:var(--ok)}

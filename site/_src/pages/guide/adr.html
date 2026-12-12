@@ -32,7 +32,7 @@ description: The adr skill records one architecture decision as an interactive p
 </p>
 <ol>
   <li><strong>Read.</strong> The request, the ADRs near the decision, and the code. The agent collects <code>path:line</code> references.</li>
-  <li><strong>Interview.</strong> One decision is a medium task: 4 to 10 questions, and fewer when a PRD gives the context.</li>
+  <li><strong>Interview.</strong> Required each time: the options, the chosen option, who decides, and the link to a PRD or a tracker epic. Then the gaps: a medium task, 4 to 10 questions, and fewer when a PRD gives the context.</li>
   <li><strong>Make the page.</strong> <code>adr new</code> gives the next number, from 0001. With <code>--prd</code>, it links the PRD in the two directions.</li>
   <li><strong>Write the page.</strong> The context, the drivers, and the options with advantages and disadvantages. A matrix of drivers and options, the decision, the consequences, and how the team confirms it.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds fewer than two options, an option with no disadvantage, and a matrix cell with no score.</li>
@@ -49,7 +49,7 @@ description: The adr skill records one architecture decision as an interactive p
 <p>
   This ADR is for decision DEC-3 of the PRD. Look at the first two questions. The recommended
   option that the maintainer saw is not the first option of the list. An earlier free-text
-  answer, in the <a href="feature-one-pager.html#interview">one-pager interview</a>, changed it.
+  answer, in the <a href="one-pager.html#interview">one-pager interview</a>, changed it.
 </p>
 <!--@chat adr-->
 <p class="iv-after">The full record of the same interview, by part:</p>

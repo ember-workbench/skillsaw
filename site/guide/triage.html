@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>triage · skillsaw guide</title>
 <meta name="description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker. It reviews them one at a time, worst first. Each item gets a verdict. The agent applies the verdict after your yes.">
-<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/triage.html">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/triage.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="triage · skillsaw guide">
 <meta property="og:description" content="The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker. It reviews them one at a time, worst first. Each item gets a verdict. The agent applies the verdict after your yes.">
-<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/triage.html">
-<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/triage.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
@@ -26,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -37,6 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
 <li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -50,10 +54,10 @@
 <li><a href="tree.html">tree</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
-<li><a href="feature-one-pager.html">feature-one-pager</a></li>
-<li><a href="design-review.html">design-review</a></li>
+<li><a href="idea.html">idea</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
 <li><a href="ticket.html">ticket</a></li>
@@ -62,12 +66,20 @@
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -86,7 +98,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A tracker becomes old. Projects have no description, no owner and no end. Epics stay open after
   the work shipped or after nobody wants it. Nobody reads the board, because the board is wrong.
@@ -94,17 +106,17 @@
   tracker shows.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <ol>
   <li><strong>Collect.</strong> The agent reads the projects and epics in the scope. The CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
   <li><strong>Read.</strong> For each item, the agent reads the description, the comments and the child tickets. It also reads the linked pull requests and the pages of the repo.</li>
-  <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
+  <li><strong>Interview.</strong> Required for the run: its scope, and the open run or a new one. Required for each item: the verdict, with the proposed verdict as the first option. Then 2 to 5 gaps for each item.</li>
   <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
   <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
 </ol>
 <p>A run can stop and continue in a later session. To write a new ticket, use <a href="ticket.html"><code>ticket</code></a>.</p>
 
-<h2 id="verdicts">The verdicts</h2>
+<h2 id="verdicts"><a class="anchor" href="#verdicts">The verdicts</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The verdicts of triage">
   <table>
     <thead><tr><th>Verdict</th><th>When</th><th>What the tracker gets</th></tr></thead>
@@ -113,14 +125,14 @@
       <tr><td>Merge</td><td>Another item has the same goal.</td><td>The open tickets move to the target, with links on the two items.</td></tr>
       <tr><td>Split</td><td>Two or more goals that can ship one at a time.</td><td>A new item for each part, and the tickets move.</td></tr>
       <tr><td>Defer</td><td>Wanted, but not in this period.</td><td>A paused status, and a date when there is one.</td></tr>
-      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="feature-one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
+      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
       <tr><td>Describe</td><td>Wanted now and clear, but the description is empty or wrong.</td><td>A short interim description: why, done when, open questions.</td></tr>
       <tr><td>Keep</td><td>The item is correct.</td><td>A comment that records the review.</td></tr>
     </tbody>
   </table>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -140,7 +152,7 @@
 <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
@@ -150,21 +162,40 @@
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
 </ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

@@ -67,6 +67,7 @@ describe('skillsaw', () => {
     const shown = run(['docs', 'show'], r.cwd)
     expect(await shown.code).toBe(0)
     expect(JSON.parse(shown.out.join('\n'))).toEqual({
+      idea: 'docs/ideas',
       adr: 'decisions',
       prd: 'docs/prd',
       'one-pager': 'plans',
@@ -74,6 +75,8 @@ describe('skillsaw', () => {
       quality: 'docs/quality',
       'design-review': 'docs/design-reviews',
       triage: 'docs/triage',
+      note: 'docs/notes',
+      'qa-steps': 'docs/qa-steps',
       tree: 'docs',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')
@@ -87,6 +90,7 @@ describe('skillsaw', () => {
     expect(nested.err.join('\n')).toContain(
       'triage: skillsaw/triage (the folder of the other kinds)',
     )
+    expect(nested.err.join('\n')).toContain('note: skillsaw/notes (the folder of the other kinds)')
     const triage = run(['docs', 'set', '--triage', 'plans/triage'], r.cwd)
     expect(await triage.code).toBe(0)
     expect(triage.err.join('\n')).toContain('triage: plans/triage (config)')

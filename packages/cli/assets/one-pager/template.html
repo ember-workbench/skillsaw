@@ -12,124 +12,101 @@
 <main class="sheet">
 
 <header>
-  <div class="overline">Feature one-pager</div>
+  <div class="overline">Release one-pager</div>
   <h1>__TITLE__</h1>
-  <p class="lead todo">The summary: what changes for the user, and why, in two or three sentences. The first sentence shows in the index.</p>
+  <div class="tldr"><p class="lead todo">The TL;DR: one sentence that says what changes for the user. It shows in the index.</p>
+  <img class="shot todo" src="screens/result.png" alt="The screen after the change, in one sentence" width="1600" height="700"></div>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
-    <div><dt>Date</dt><dd data-meta="date">__DATE__</dd></div>
+    <div><dt>Updated</dt><dd data-meta="date">__DATE__</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
     <div><dt>Draft PR</dt><dd data-meta="pr">None</dd></div>
   </dl>
 </header>
 
+<!-- Each div.authored holds the words of the user from the interview, after the user accepts
+     the polish: keep all of them at 500 words or fewer. A fact that the agent added goes in
+     <span class="added" data-source="Code: path">…</span>. -->
 <section id="change">
-  <h2>The change and its purpose</h2>
-  <p class="todo">What changes, for whom, and the problem that it solves. Then one numbered tile for each key concept or decision (2 to 6 tiles). Remove the tiles if the feature has one concept only.</p>
-  <div class="grid concepts">
-    <div class="card"><span class="id">1</span><h3 class="todo">The concept</h3><p>The decision and its reason, in one or two sentences.</p></div>
-  </div>
+  <h2>The Overall Change + Purpose</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>The overall change and its purpose, in 1 to 3 sentences.</p></div>
+  <p class="todo">Who uses the feature, the problem of today, and what the change gives them, in two or three sentences.</p>
+  <ul class="concepts-list todo"><li><b>The key idea.</b> One sentence about it. Write 2 to 6 items.</li></ul>
+  <details class="more"><summary>Show what is not in scope</summary><div class="more-body"><ul><li class="todo">A thing that this feature does not do.</li></ul></div></details>
 </section>
 
-<!-- UI examples. Use this section when the feature changes an interface: remove this comment
-     line and the line that closes the comment. One tab and one panel for each delivery slice,
-     in delivery order. Make each page with `npx @skillsaw/cli one-pager ui <dir> <name> --title …`.
-     If no interface changes, delete this block and put data-ui="none" on section#interface.
+<!-- How it works: one article.slice for each slice that changes a screen, in the order of the
+     release steps. Make each mock-up with `npx @skillsaw/cli one-pager ui <dir> <name> --title …`.
+     If no screen changes, delete this section and put data-ui="none" on section#interface. -->
 <section id="examples">
-  <h2>UI examples, in delivery order</h2>
-  <p>Each page is interactive. The tabs follow the order of the release steps.</p>
-  <div class="tabs" data-group="ui">
-    <button data-tab="slice-one"><span class="id">1</span>The first slice</button>
-  </div>
-  <div class="tab-panel" data-group="ui" data-tab="slice-one">
-    <div class="viewer">
-      <div class="viewer-bar">
-        <p class="viewer-say">What this page shows and what the reader can do on it.</p>
-        <a href="ui/slice-one.html" target="_blank" rel="noopener">Open full page</a>
-      </div>
-      <iframe src="ui/slice-one.html" title="The first slice" loading="lazy"></iframe>
-    </div>
-    <div class="hood">
-      <span class="overline">Under the hood of slice 1</span>
-      <h3>The models and how it works</h3>
-      <div class="models">
-        <div class="entity new"><h4>NewModel <span class="tag">new</span></h4><ul><li class="new">field</li></ul></div>
-        <div class="entity"><h4>OldModel</h4><ul><li>field</li><li class="changed">changed_field</li></ul></div>
-      </div>
-      <ol class="flow">
-        <li><span class="where">Where it occurs</span><div><b>The step</b>What occurs in this step.</div></li>
-      </ol>
-    </div>
-  </div>
+  <h2>How It Works</h2>
+  <p class="todo">One sentence: how many slices change a screen. The numbers on each screen match the steps under it.</p>
+  <article class="slice spot todo" data-slice="slice-one"><p class="caption viewer-say">The name of the slice <span data-status="planned"><span class="tag">Step 1</span></span></p><div class="spot-pic"><img class="shot" src="screens/slice-one.png" alt="What the screen shows" width="1600" height="700" loading="lazy"><span class="pin" style="left:30%;top:40%" aria-hidden="true">1</span></div><ol><li><span><b>What the user does.</b> What the screen shows then.</span></li></ol><!-- After `one-pager ui`, add the links: <p class="slice-links"><a href="ui/slice-one.html">Open the mock-up</a><span class="chips">In the PRD: <a class="chip" href="../../prd/<dir>/index.html#FR-1">FR-1</a></span></p> --></article>
 </section>
--->
 
 <section id="codebase">
-  <h2>Parts of the codebase</h2>
-  <p class="todo">One row for each area that changes. Give real paths. Put the link to the draft PR in the header if one exists.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
-    <tbody>
-      <tr><td>Area</td><td><code>path/to/folder/</code></td><td>What changes there.</td></tr>
-    </tbody>
-  </table></div>
+  <h2>Which Parts of the Codebase Are Involved</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>The parts of the codebase, listed by app or package.</p></div>
+  <p class="todo">One sentence with the main folder in <code>path/to/folder/</code>. The PRD lists each path.</p>
 </section>
 
 <section id="release">
-  <h2>Release logistics</h2>
-  <p class="todo">The ordered steps of the build. Each step is one slice that can ship alone. Give what ships and how to roll back for each step. Then name the point after which there is no rollback.</p>
-  <ol class="steps">
-    <li>
-      <h3>The first step</h3>
-      <dl class="parts">
-        <dt>Ships</dt><dd data-part="ships">What ships in this step, and behind which feature flag.</dd>
-        <dt>Rollback</dt><dd data-part="rollback">How to roll back this step.</dd>
-      </dl>
-    </li>
+  <h2>Release Logistics</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Does it have to release in stages?</p></div>
+  <p class="todo">One sentence: the count of steps, and the flag. Each step ships alone. Select a step to see what ships and how to roll it back.</p>
+  <ol class="steps stepper">
+    <li data-state="building"><div class="node"><span class="dot" aria-hidden="true">🛠️</span><b class="todo">Short step title</b><small>PR</small></div><dl class="parts"><dt>Ships</dt><dd data-part="ships">What ships, and behind which flag.</dd><dt>Rollback</dt><dd data-part="rollback">How to roll back this step.</dd></dl></li>
+    <li data-state="planned"><div class="node"><span class="dot" aria-hidden="true">⏳</span><b class="todo">Short step title</b><small>PR</small></div><dl class="parts"><dt>Ships</dt><dd data-part="ships">What ships.</dd><dt>Rollback</dt><dd data-part="rollback">How to roll back this step, or "Not possible."</dd></dl></li>
   </ol>
-  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> the step and the event after which a rollback is not possible, or "Each step has a rollback."</p></div>
+  <div class="step-detail" aria-live="polite"></div>
+  <div class="callout warn" data-part="no-return"><p class="todo"><strong>No rollback after step N.</strong> The reason, or "Each step has a rollback."</p></div>
 </section>
 
 <section id="interface">
-  <h2>Interface components</h2>
-  <p class="todo">Each screen, component, API endpoint or command that changes for a user. If none changes, put data-ui="none" on this section and write one sentence, for example "Nothing changes for end users."</p>
+  <h2>Interface Components Being Changed</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What will feel unfamiliar to longtime users? What is totally new?</p></div>
+  <p class="todo">One sentence: the count of screens, components, endpoints or commands that change. If none changes, put data-ui="none" on this section and write "Nothing changes for end users."</p>
 </section>
 
 <section id="risks">
-  <h2>Key risks</h2>
-  <p class="todo">The risks that can stop or hurt the release, each with its mitigation. If there is none, say so in one sentence.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
-    <tbody>
-      <tr><td>The risk.</td><td>What it does.</td><td>How the plan decreases it.</td></tr>
-    </tbody>
-  </table></div>
+  <h2>Key Risks</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What could go wrong, from security risks to angry users?</p></div>
+  <p class="todo">One sentence: the risk that can hurt the release most. Show the top three, and put the others in the fold.</p>
+  <div class="table-wrap"><table><thead><tr><th>Risk</th><th>What decreases it</th></tr></thead><tbody>
+    <tr class="todo"><td>The risk.</td><td>How the plan decreases it.</td></tr>
+  </tbody></table></div>
+  <details class="more"><summary>Show N more risks</summary><div class="more-body"><div class="table-wrap"><table><thead><tr><th>Risk</th><th>What decreases it</th></tr></thead><tbody>
+    <tr class="todo"><td>A smaller risk.</td><td>How the plan decreases it.</td></tr>
+  </tbody></table></div></div></details>
 </section>
 
 <section id="migrations">
   <h2>Migrations</h2>
-  <p class="todo">Each schema or data migration, in the order it runs, and if it can go back. If there is none, write "This feature has no migration."</p>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Which apps have migrations? Data migrations? Other schema changes? An impact on search indices?</p></div>
+  <p class="todo">One sentence: the count of migrations and the one that cannot go back. Or "This feature has no migration."</p>
 </section>
 
 <section id="infrastructure">
-  <h2>Infrastructure changes</h2>
-  <p class="todo">New services, queues, jobs, environment variables, permissions or costs. If there is none, write "This feature changes no infrastructure."</p>
+  <h2>Infrastructure Changes</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Does any infrastructure change? Does it go first, and can it ship apart?</p></div>
+  <p class="todo">One sentence: new jobs, flags, alarms, services or costs. Or "This feature changes no infrastructure."</p>
 </section>
 
 <section id="interview">
-  <h2>Interview record</h2>
-  <p>Each question of the interview with its answer and its source. A fact from the code or a document, and an assumption, are rows too.</p>
-  <div class="table-wrap"><table class="interview">
+  <h2>Interview Record</h2>
+  <p class="todo">N questions made this plan.</p>
+  <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
       <tr class="todo"><td>The question.</td><td>The answer.</td><td>User, Code, the name of a document, or Assumption.</td></tr>
     </tbody>
-  </table></div>
+  </table></div></div></details>
 </section>
 
 <section id="changelog">
   <h2>Changes</h2>
+  <p>Draft on __DATE__.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
@@ -138,7 +115,7 @@
   </table></div>
 </section>
 
-<p class="foot">The <code>feature-one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
+<p class="foot">The <code>one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
 </main>
 </div>
 <!-- skillsaw:script --><!-- /skillsaw:script -->

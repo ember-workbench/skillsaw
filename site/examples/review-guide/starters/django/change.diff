@@ -1,0 +1,92 @@
+diff --git a/loans/serializers.py b/loans/serializers.py
+index 5412d3f..8c16f2b 100644
+--- a/loans/serializers.py
++++ b/loans/serializers.py
+@@ -8,3 +8,14 @@ class LoanSerializer(serializers.ModelSerializer):
+         model = Loan
+         fields = ["id", "book", "due_on", "returned_on"]
+         read_only_fields = ["id", "returned_on"]
++
++
++class OverdueLoanSerializer(serializers.ModelSerializer):
++    title = serializers.SerializerMethodField()
++
++    class Meta:
++        model = Loan
++        fields = "__all__"
++
++    def get_title(self, loan):
++        return loan.book.title
+diff --git a/loans/tests/test_views.py b/loans/tests/test_views.py
+index 06bfb5b..3e2d245 100644
+--- a/loans/tests/test_views.py
++++ b/loans/tests/test_views.py
+@@ -22,3 +22,15 @@ def test_a_member_reads_the_loan_of_that_member(client, member, loan):
+ def test_a_different_member_gets_404(client, other_member, loan):
+     client.force_login(other_member)
+     assert client.get(reverse("loan-detail", args=[loan.pk])).status_code == 404
++
++
++def test_a_member_renews_a_loan_for_14_days(client, member, loan):
++    client.force_login(member)
++    response = client.post(reverse("loan-renew", args=[loan.pk]))
++    assert response.json()["due_on"] == "2027-01-03"
++
++
++def test_the_overdue_list_has_the_title_of_the_book(client, member, loan):
++    Loan.objects.filter(pk=loan.pk).update(due_on=datetime.date(2026, 1, 5))
++    client.force_login(member)
++    assert client.get(reverse("loan-overdue")).json()[0]["title"] == "The Dispossessed"
+diff --git a/loans/urls.py b/loans/urls.py
+index cc08fe8..5c565c2 100644
+--- a/loans/urls.py
++++ b/loans/urls.py
+@@ -4,4 +4,6 @@ from . import views
+ 
+ urlpatterns = [
+     path("loans/<int:pk>/", views.LoanDetail.as_view(), name="loan-detail"),
++    path("loans/overdue/", views.OverdueLoans.as_view(), name="loan-overdue"),
++    path("loans/<int:pk>/renew/", views.renew, name="loan-renew"),
+ ]
+diff --git a/loans/views.py b/loans/views.py
+index 9af6fbe..5a879dd 100644
+--- a/loans/views.py
++++ b/loans/views.py
+@@ -1,8 +1,14 @@
++import datetime
++
++from django.shortcuts import get_object_or_404
++from django.utils import timezone
+ from rest_framework import generics
++from rest_framework.decorators import api_view, permission_classes
+ from rest_framework.permissions import IsAuthenticated
++from rest_framework.response import Response
+ 
+ from .models import Loan
+-from .serializers import LoanSerializer
++from .serializers import LoanSerializer, OverdueLoanSerializer
+ 
+ 
+ class MemberLoans:
+@@ -16,3 +22,21 @@ class MemberLoans:
+ 
+ class LoanDetail(MemberLoans, generics.RetrieveAPIView):
+     serializer_class = LoanSerializer
++
++
++class OverdueLoans(MemberLoans, generics.ListAPIView):
++    serializer_class = OverdueLoanSerializer
++
++    def get_queryset(self):
++        today = timezone.localdate()
++        return super().get_queryset().filter(due_on__lt=today, returned_on=None)
++
++
++@api_view(["POST"])
++@permission_classes([IsAuthenticated])
++def renew(request, pk):
++    loan = get_object_or_404(Loan, pk=pk)
++    loan.due_on += datetime.timedelta(days=14)
++    loan.renewals += 1
++    loan.save(update_fields=["due_on", "renewals"])
++    return Response(LoanSerializer(loan).data)

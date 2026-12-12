@@ -1,7 +1,7 @@
 <!--
 title: prd
 nav: prd
-description: The prd skill writes the low-level requirements of a feature from the approved one-pager. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.
+description: The prd skill writes the low-level requirements of a feature from the accepted idea. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.
 -->
 <p class="eyebrow">Plan</p>
 <h1><code>prd</code></h1>
@@ -11,6 +11,7 @@ description: The prd skill writes the low-level requirements of a feature from t
   <li><a href="#when">When and how</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -27,15 +28,15 @@ description: The prd skill writes the low-level requirements of a feature from t
 
 <h2 id="when">When to use it</h2>
 <p>
-  Use it after you approve the one-pager, or when you ask for a product spec or a requirements
+  Use it after the team accepts the <a href="idea.html">idea</a>, or when you ask for a product spec or a requirements
   document. It has two variants. Standard is for a change to a thing that exists. Greenfield is
   for a new product with no code to describe.
 </p>
 <ol>
-  <li><strong>Find the one-pager.</strong> An approved one-pager is the first source. If it is not approved, the agent tells you and recommends that you wait.</li>
+  <li><strong>Find the idea.</strong> An accepted idea is the first source. If it is not accepted, the agent tells you and recommends that you wait.</li>
   <li><strong>Read.</strong> The code that the feature touches, the config, and prior art from other products.</li>
-  <li><strong>Interview.</strong> With an approved one-pager, few questions remain. With no one-pager, a PRD is a large task: 11 to 20 questions.</li>
-  <li><strong>Make the page.</strong> <code>prd new</code> writes a small page and links it with the one-pager, in the two directions.</li>
+  <li><strong>Interview.</strong> First, rounds of choices from the idea and the code. They ask for the source and the owner, what must be true, what it must never do, the scope and the users. Then one follow-up for each open question of the idea: an answer now, an ADR, or an open question. Then three required choice questions, with the best guess first: the source idea, the owner and approver, and the release and rollback. Then the choice questions that remain.</li>
+  <li><strong>Make the page.</strong> <code>prd new --idea</code> writes a small page and links it with the idea, in the two directions.</li>
   <li><strong>Write the page.</strong> The current state and the proposed state. FR and NFR requirements with Given / When / Then criteria, decisions, diagrams and work items. Each mock-up uses the <a href="configure.html#design">design system</a> of your app.</li>
   <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
@@ -46,7 +47,7 @@ description: The prd skill writes the low-level requirements of a feature from t
 
 <h2 id="interview">The interview from a real run</h2>
 <p>
-  The one-pager answered most questions, so the agent found 16 answers and asked 2. The
+  This run came before the idea page and the free-text questions: a one-pager came first. The one-pager answered most questions, so the agent found 16 answers and asked 2. The
   one-pager was In review and not approved. The task told the agent to continue, so the PRD
   stays a Draft.
 </p>
@@ -73,6 +74,28 @@ description: The prd skill writes the low-level requirements of a feature from t
   <figure><img src="../images/prd-light.png" alt="The PRD in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/prd-dark.png" alt="The PRD in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/prd-phone.png" alt="The PRD on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+
+<h2 id="tests">The tests of the criteria</h2>
+<p>
+  Each Given / When / Then criterion can name the Gherkin scenario that proves it. The
+  <a href="e2e-tests.html"><code>e2e-tests</code></a> skill writes the scenarios from the
+  criteria, and the rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the
+  procedure. Put <code>data-test</code> on the <code>li</code> of the criterion in
+  <code>ul.ac</code>:
+</p>
+<p><code>&lt;li data-test="e2e/features/holds.feature#A second hold on the same title"&gt;</code></p>
+<ul>
+  <li><strong>The criterion</strong> gets a status pill and the "Show the test" fold. The fold has the Scenario tab and the Implementation tab, as on the <a href="qa-steps.html#tests">Q/A steps</a> page.</li>
+  <li><strong>A test that is not in the repo</strong> can stay as a suggested scenario, in <code>&lt;script type="text/x-suggested-test"&gt;</code> in the criterion.</li>
+  <li><strong>The optional <code>#tests</code> section</strong> shows the coverage of each requirement: the criteria with a test, and the results. It also has the table of the harnesses.</li>
+  <li><strong><code>prd build --run</code></strong> runs the tests first. <code>prd check</code> warns about each FR with a criterion that has no test.</li>
+</ul>
+<div class="shots pair">
+  <figure><img src="../images/prd-criteria-tests-light.png" alt="The requirement FR-2 of the Shelfmark PRD: one criterion with the status Failed and its error, and one with the status Planned" width="784" height="1196" loading="lazy"><figcaption>The criteria of FR-2, light</figcaption></figure>
+  <figure><img src="../images/prd-criteria-tests-dark.png" alt="The same criteria of FR-2 in the dark theme" width="784" height="1196" loading="lazy"><figcaption>The criteria of FR-2, dark</figcaption></figure>
+  <figure><img src="../images/prd-coverage-light.png" alt="The Tests section of the PRD: 1 of the 28 requirements has a test for each criterion, and a table of the criteria with a test and the results of each requirement" width="784" height="900" loading="lazy"><figcaption>The coverage, light</figcaption></figure>
+  <figure><img src="../images/prd-coverage-dark.png" alt="The same Tests section in the dark theme" width="784" height="900" loading="lazy"><figcaption>The coverage, dark</figcaption></figure>
 </div>
 
 <h2 id="commands">The commands</h2>

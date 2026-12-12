@@ -161,4 +161,53 @@ describe('parseSteps', () => {
   it('accepts an empty list of steps, for a new page', () => {
     expect(parseSteps(file([])).steps).toEqual([])
   })
+
+  it('has no flows by default', () => {
+    expect(parseSteps(file([step()])).flows).toEqual([])
+  })
+
+  it('reads the flows of a tour and the flow of each step', () => {
+    const f = parseSteps(
+      file([step({ flow: 'hold' }), step({ id: 'check', flow: 'checkin' })], {
+        flows: [
+          { id: 'hold', title: 'Place a hold', text: 'Reserve a title.' },
+          { id: 'checkin', title: 'Check in' },
+        ],
+      }),
+    )
+    expect(f.flows).toEqual([
+      { id: 'hold', title: 'Place a hold', text: 'Reserve a title.' },
+      { id: 'checkin', title: 'Check in', text: '' },
+    ])
+    expect(f.steps.map(s => s.flow)).toEqual(['hold', 'checkin'])
+  })
+
+  it('refuses bad flows, a step with no flow, a flow that is not known and an empty flow', () => {
+    const msg = problems(
+      file([step({ flow: 'hold' }), step({ id: 'two' }), step({ id: 'three', flow: 'gone' })], {
+        flows: [
+          { id: 'hold', title: 'Place a hold' },
+          { id: 'hold', title: 'Again' },
+          { id: 'Bad Id', title: 'Bad' },
+          { id: 'empty', title: '' },
+          { id: 'extra', title: 'Extra', color: 'red' },
+        ],
+      }),
+    )
+    expect(msg).toMatch(/flows\[1\]\.id: "hold" is used two times/)
+    expect(msg).toMatch(/flows\[2\]\.id: /)
+    expect(msg).toMatch(/flows\[3\]\.title: must be text/)
+    expect(msg).toMatch(/flows\[4\]: has a key that is not known: color/)
+    expect(msg).toMatch(/steps\[1\]\.flow: .*each step needs one/)
+    expect(msg).toMatch(/steps\[2\]\.flow: "gone" is not in `flows`/)
+    expect(msg).toMatch(/flows\[3\]: "empty" has no steps/)
+    expect(problems(file([step({ flow: 'hold' })]))).toMatch(/steps\[0\]\.flow: .*no `flows`/)
+    expect(problems(file([step()], { flows: 'hold' }))).toMatch(/flows: must be a list/)
+  })
+
+  it('accepts a flow with no steps when the file has no steps yet, as after `new`', () => {
+    const f = parseSteps(file([], { flows: [{ id: 'main', title: 'Main' }] }))
+    expect(f.flows).toEqual([{ id: 'main', title: 'Main', text: '' }])
+    expect(f.steps).toEqual([])
+  })
 })

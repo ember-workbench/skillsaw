@@ -1,22 +1,133 @@
 /* ADR styles. `skillsaw adr build` inlines this file after base.css and prd.css.
-   The parts: drivers, options, the driver and option matrix, the decision, the consequences. */
-.drivers li{margin:0 0 var(--space-2);scroll-margin-top:var(--space-6)}
-.drivers li::marker{font:500 12px/1 var(--font-mono);color:var(--muted)}
-.option{border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4);margin:0 0 var(--space-3);scroll-margin-top:var(--space-6)}
-.option h3{margin:0 0 var(--space-2);font-size:16px}
-.option-id{font:600 12px/1.5 var(--font-mono);background:var(--accent-soft);color:var(--accent-ink);padding:2px 8px;border-radius:var(--radius-sm);margin-right:var(--space-2);vertical-align:1px}
-.option .pros,.option .cons{list-style:none;padding:0;margin:var(--space-2) 0 0}
-.option .pros li::before{content:"+ ";color:var(--ok);font-weight:600}
-.option .cons li::before{content:"− ";color:var(--bad);font-weight:600}
-.option:target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-table.matrix td[data-score]::before{display:inline-block;min-width:1.5em;font-weight:600}
-table.matrix td[data-score="good"]::before{content:"+";color:var(--ok)}
-table.matrix td[data-score="neutral"]::before{content:"0";color:var(--muted)}
-table.matrix td[data-score="bad"]::before{content:"−";color:var(--bad)}
-p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-4);background:var(--accent-soft);color:var(--ink);border-radius:0 var(--radius-sm) var(--radius-sm) 0}
-.consequences{list-style:none;padding:0}
-.consequences li{margin:0 0 var(--space-2);padding-left:1.6em;text-indent:-1.6em}
-.consequences li::before{display:inline-block;width:1.6em;text-indent:0;font-weight:600}
-.consequences li[data-kind="good"]::before{content:"+";color:var(--ok)}
-.consequences li[data-kind="bad"]::before{content:"−";color:var(--bad)}
-.consequences li[data-kind="neutral"]::before{content:"·";color:var(--muted)}
+   The parts: the decision callout, drivers, options, the driver and option matrix, the consequences.
+   Colour rule of the house style: the accent only on links and controls, so each mark is an emoji. */
+main.sheet > .callout.ok {
+  max-width: var(--measure);
+  margin: calc(var(--space-8) * var(--sp)) 0 0;
+}
+.callout p.chosen {
+  margin: 0;
+  font-size: calc(var(--fs) + 1px);
+  color: var(--ink);
+}
+.drivers {
+  list-style: none;
+  padding: 0;
+}
+.drivers li {
+  margin: 0 0 var(--space-2);
+  scroll-margin-top: var(--space-6);
+}
+.drivers b,
+.option-id {
+  font: 600 12.5px/1.6 var(--font-mono);
+  color: var(--muted);
+  margin-right: var(--space-2);
+}
+.option {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: var(--space-3) var(--space-4);
+  margin: 0 0 var(--space-3);
+  scroll-margin-top: var(--space-6);
+}
+.option h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 17px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+.option p,
+.option li {
+  margin: 0 0 var(--space-1);
+}
+.option .pros,
+.option .cons {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+}
+.option .pros li::before {
+  content: '\1F44D  ';
+}
+.option .cons li::before {
+  content: '\1F44E  ';
+}
+.option:target {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+table.matrix th {
+  white-space: normal;
+}
+table.matrix td[data-score]::before {
+  margin-right: 6px;
+}
+table.matrix td[data-score='good']::before {
+  content: '\2705';
+}
+table.matrix td[data-score='neutral']::before {
+  content: '\2796';
+}
+table.matrix td[data-score='bad']::before {
+  content: '\274C';
+}
+.consequences {
+  list-style: none;
+  padding: 0;
+}
+.consequences li {
+  padding-left: 1.8em;
+  text-indent: -1.8em;
+}
+.consequences li::before {
+  display: inline-block;
+  width: 1.8em;
+  text-indent: 0;
+}
+.consequences li[data-kind='good']::before {
+  content: '\2705';
+}
+.consequences li[data-kind='bad']::before {
+  content: '\26A0\FE0F';
+}
+.consequences li[data-kind='neutral']::before {
+  content: '\2796';
+}
+/* a phone: each driver row is a block, and each cell names its option */
+@media (max-width: 640px) {
+  table.matrix thead {
+    display: none;
+  }
+  table.matrix tr,
+  table.matrix th,
+  table.matrix td {
+    display: block;
+    border-right: 0;
+  }
+  table.matrix tr {
+    counter-reset: opt;
+    border-top: 1px solid var(--line);
+  }
+  table.matrix td {
+    counter-increment: opt;
+    border-top: 0;
+    padding-top: 2px;
+  }
+  table.matrix td[data-score='good']::before {
+    content: 'OPT-' counter(opt) ' \2705';
+  }
+  table.matrix td[data-score='neutral']::before {
+    content: 'OPT-' counter(opt) ' \2796';
+  }
+  table.matrix td[data-score='bad']::before {
+    content: 'OPT-' counter(opt) ' \274C';
+  }
+}
+@media print {
+  .option {
+    break-inside: avoid;
+  }
+}

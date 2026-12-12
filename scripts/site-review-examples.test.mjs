@@ -8,7 +8,7 @@ import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const SITE_URL = 'https://joegaudet.com/skillsaw/'
+const SITE_URL = 'https://ember-workbench.dev/skillsaw/'
 
 describe('the polish review examples', () => {
   for (const n of [1, 2]) {

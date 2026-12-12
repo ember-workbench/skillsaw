@@ -5,11 +5,11 @@
 Skills for AI coding agents. Each skill starts with an interview that adapts to your repo, and
 most skills make an interactive HTML page in the livery of your repo: your name, logo and colour.
 
-skillsaw is part of [Ember Workbench](https://joegaudet.com/ember-workbench/), but it works in
+skillsaw is part of [Ember Workbench](https://ember-workbench.dev/), but it works in
 any repo and with any agent that can read a `SKILL.md` file.
 
-- **Site and guide:** https://joegaudet.com/skillsaw/
-- **Guide, with a real interview and a real artifact for each skill:** https://joegaudet.com/skillsaw/guide/
+- **Site and guide:** https://ember-workbench.dev/skillsaw/
+- **Guide, with a real interview and a real artifact for each skill:** https://ember-workbench.dev/skillsaw/guide/
 
 ## Why
 
@@ -29,29 +29,39 @@ skillsaw gives the agent a method for each of those parts:
 
 ## The skills
 
-| Skill                             | What it does                                                                                                                                                     | Artifact                                                                                                                        |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `code-quality`                    | A quality method for plan, code and review work in 8 languages, with metric IDs and thresholds for changed code only.                                            | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                         |
-| `feature-one-pager`               | The high-level plan of one feature. It works as a planning mode: the agent writes the plan and no product code.                                                  | A one-pager with clickable UI mock-ups, release steps and rollback.                                                             |
-| `prd`                             | The low-level requirements, written from the approved one-pager.                                                                                                 | A PRD with requirements, acceptance criteria, diagrams and work items.                                                          |
-| `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                                        | An ADR, numbered from 0001.                                                                                                     |
-| `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them.           | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close. |
-| `configure`                       | One interview after the install: the livery, the folders and the issue tracker of the repo.                                                                      | `.skillsaw/config.json`.                                                                                                        |
-| `ticket`                          | One ticket in Linear, GitHub Issues, Jira or another tracker: build, decision or tracking, with size, priority, epic or project, and page links.                 | A ticket in the tracker, or its text to paste.                                                                                  |
-| `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project. It sets the dependency path in and between epics or projects.                   | Tickets in the tracker, and their URLs on the PRD work items.                                                                   |
-| `tree`                            | Builds the knowledge base: each page of the repo in one tree, with search, filters and a What's new feed. Each page gets a breadcrumb back to its parents.       | One knowledge base page, and the pages on claude.ai.                                                                            |
-| `triage`                          | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview. Each one gets a verdict that you approve before it is written. | A comment on each item, and a triage page that a run can continue from.                                                         |
-| `walkthrough`                     | A feature script that you approve, then a test script for QA, a help guide for users, or both, for each feature, from real screenshots.                          | A walkthrough page for each feature, with its screenshots and, as an option, its narrated video.                                |
-| `polish-once`                     | One round on the current diff: simplify, code quality, code review, security review. It fixes each actionable finding.                                           | A round record, and a PR comment if you want one.                                                                               |
-| `polish-loop`                     | Runs `polish-once` until a round changes nothing, the score stops going up, or the round limit.                                                                  | One record for each round.                                                                                                      |
-| `pr`                              | Opens a pull request, then polishes it. Each round can post one review as the `skillsaw-review` app: each finding on its line, with the remediation as a reply.  | The pull request and its comments.                                                                                              |
-| `switchyard`, `switchyard-design` | Write and design Switchyard state machines. Copied from `@switchyard-ts/skills`.                                                                                 | A machine and its design page.                                                                                                  |
+| Skill                             | What it does                                                                                                                                                                                                   | Artifact                                                                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `code-quality`                    | A quality method for plan, code and review work in 8 languages, with metric IDs and thresholds for changed code only.                                                                                          | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                            |
+| `idea`                            | The first page of a feature, in the words of the user: a free-text interview finds the blast radius.                                                                                                           | An idea one-pager with rough mock-ups of the screens that the user describes.                                                      |
+| `one-pager`                       | The release one-pager, from a finished PRD, in the words of the user, with technical facts that the agent adds.                                                                                                | A one-pager with the change, the codebase, release steps and rollback, risks and migrations.                                       |
+| `release-checklist`               | The release checklist of each application, in one file for each. Then a check of each release against it, with a proof for each item and a verdict: Ready or Not ready.                                        | A checklist file for each application, and the result of each check on the release pull request or ticket.                         |
+| `prd`                             | The low-level requirements, written from the accepted idea, with a free-text interview.                                                                                                                        | A PRD with requirements, acceptance criteria, diagrams and work items.                                                             |
+| `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                                                                                      | An ADR, numbered from 0001.                                                                                                        |
+| `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them.                                                         | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close.    |
+| `configure`                       | One interview after the install: the livery, the folders and the issue tracker of the repo.                                                                                                                    | `.skillsaw/config.json`.                                                                                                           |
+| `ticket`                          | One ticket in Linear, GitHub Issues, Jira or another tracker: build, decision or tracking, with size, priority, epic or project, and page links.                                                               | A ticket in the tracker, or its text to paste.                                                                                     |
+| `tickets`                         | A set of tickets from a work item, a one-pager or a PRD, in one epic or project. It sets the dependency path in and between epics or projects.                                                                 | Tickets in the tracker, and their URLs on the PRD work items.                                                                      |
+| `tree`                            | Builds the knowledge base: each page of the repo in one tree, with search, filters and a What's new feed. Each page gets a breadcrumb back to its parents.                                                     | One knowledge base page, and the pages on claude.ai.                                                                               |
+| `triage`                          | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview. Each one gets a verdict that you approve before it is written.                                               | A comment on each item, and a triage page that a run can continue from.                                                            |
+| `walkthrough`                     | A feature script that you approve, then a test script for QA, a help guide for users, or both, for each feature, from real screenshots.                                                                        | A walkthrough page for each feature, with its screenshots and, as an option, its narrated video.                                   |
+| `qa-steps`                        | Q/A steps for a tester, from the one-pager and the PRD. Each check is a card with the steps, the expected result and the requirement IDs.                                                                      | A Q/A steps page with Pass, Fail and Blocked buttons on each check, a JSON export and an optional Loom video.                      |
+| `e2e-tests`                       | End-to-end tests from the PRD criteria: Gherkin scenarios in feature files, step definitions that drive harnesses, and a harness for each component that has none.                                             | Feature files and step definitions, linked to the PRD, the Q/A steps and the walkthrough, which show each scenario and its result. |
+| `review-guide`                    | The review knowledge of one area of responsibility: the globs of its files, and its sections with their severity. Only the reviewer of that area reads it. It has starters for Django, Rails, Ember and React. | A review guide in `.claude/review-guides/`, for the repo or only for you.                                                          |
+| `polish-once`                     | One round on the diff: simplify, code quality, code review, security review. It fixes each finding. Each review guide that matches gets an area review.                                                        | A round record, and a PR comment if you want one.                                                                                  |
+| `polish-loop`                     | Runs `polish-once` until a round changes nothing, the score stops going up, or the round limit.                                                                                                                | One record for each round.                                                                                                         |
+| `polish-stack`                    | Polishes a stack of pull requests as one change. Each pull request has a loop, and the loops send findings to the owner of the code. It gives one push command.                                                | A ledger, one review for each pull request, a stack summary and one stack report.                                                  |
+| `pr`                              | Opens a pull request, then polishes it. Each round can post one review as the `skillsaw-review` app: each finding on its line, with the remediation as a reply.                                                | The pull request and its comments.                                                                                                 |
+| `switchyard`, `switchyard-design` | Write and design Switchyard state machines. Copied from `@switchyard-ts/skills`.                                                                                                                               | A machine and its design page.                                                                                                     |
 
-Each ADR, PRD, one-pager, walkthrough, design review, triage and report page gets a row in the index page of its
+Each ADR, PRD, one-pager, walkthrough, Q/A steps, design review, triage, report and note page gets a row in the index page of its
 folder. The CLI writes the index again each time it builds a page.
 
 - **Folders.** The pages are in `docs/<kind>`. When `docs/` of your repo has a different use,
   they are in `skillsaw/<kind>` at the repo root. `docs set` writes the folders.
+- **Notes.** A note is a page that a person writes, with no skill: `note new <title>` makes
+  `docs/notes/<date>-<slug>/index.html`. It has the header of each page, its own sections in any
+  order, and a changelog. `--related <page>` links a page, and the knowledge base puts the note
+  under it. `note check` gives a sentence that is not ASD-STE100 as a warning.
 - **Small pages.** A PRD or ADR page loads Mermaid from the `_assets/` folder of its kind.
   `build --inline` also writes one portable file with all in it.
 - **Markdown for an LLM.** Each page has a **Markdown** button next to the light / dark toggle.
@@ -82,6 +92,10 @@ folder. The CLI writes the index again each time it builds a page.
   stylesheets of the page and until no animation runs (`walkthrough.settle`).
   `walkthrough build --inline` also writes `index.inline.html`, one file with the screenshots
   in it.
+- **Tests on the page.** A Q/A check or a walkthrough step names its test (`data-test`). The page
+  shows the test code, the harnesses that it drives, and the result of the last run. `build --run`
+  runs the test command of the config and, from Playwright videos, cuts a GIF of each Q/A check.
+  A test that is not in the repo shows as a suggestion.
 - **Walkthrough videos.** `walkthrough capture --video` also records a narrated MP4 (1920×1080,
   H.264 and AAC) with captions and chapters, and the page gets a **Video** tab. The voice is
   local by default (Piper, else the system voice); a cloud voice needs consent in the repo. The
@@ -89,8 +103,9 @@ folder. The CLI writes the index again each time it builds a page.
   missing.
 
 The rules that ship with the skills: `state-machines`, `enum-comparisons`,
-`simplified-technical-english` (ASD-STE100, so that text is clear to all readers) and
-`skillsaw-interviews`.
+`simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
+`skillsaw-interviews`, `skillsaw-tests` (the tests of Q/A steps and walkthroughs) and
+`cross-lab-review` (a code review by the CLI of a different AI lab).
 
 ## Install
 
@@ -104,7 +119,7 @@ claude plugin install skillsaw@skillsaw
 The plugin gives the skills, the optional subagents, the structure hints hook and the STE hook.
 The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. It also
 reads `gh pr`, `gh issue` and `gh api` commands in the shell, so a code review comment is STE
-too. A skill is then `/skillsaw:<name>`, for example `/skillsaw:feature-one-pager`. After the
+too. A skill is then `/skillsaw:<name>`, for example `/skillsaw:idea`. After the
 install, run `/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
 ### Any agent, with npm
@@ -168,6 +183,8 @@ npx @skillsaw/cli help
 | `review`                                       | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
 | `tree`                                         | `build`, `show`, `check`, `stale` and `publish-record` of the knowledge base.                                                                            |
 | `triage`                                       | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
+| `qa-steps`                                     | `new`, `build` and `check` a Q/A steps page.                                                                                                             |
+| `note`                                         | `new`, `build` and `check` a note: a page that a person writes, with any sections.                                                                       |
 | `quality doctor`, `measure`, `report`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `hints`                                        | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
 | `prose check`, `prose hook`                    | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |

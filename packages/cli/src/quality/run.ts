@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { Spec, Tool } from './spec'
 
 /**
@@ -36,6 +36,24 @@ export function findTool(spec: Spec, id: string, root: string, run: Run): string
     } else if (run(bin, tool!.check, { cwd: root, timeout: 20_000 })?.code === 0) return bin
   }
   return undefined
+}
+
+/**
+ * The nearest folder, at or above `file`, that has its own copy of a tool, with the command.
+ * An app in a subfolder of the repo has its own `node_modules`, with its linter and the plugins.
+ */
+export function toolHome(
+  spec: Spec,
+  id: string,
+  root: string,
+  file: string,
+): { dir: string; bin: string } | undefined {
+  const paths = (spec.tools[id]?.bin ?? []).filter(b => b.includes('/'))
+  for (let dir = dirname(file); ; dir = dirname(dir)) {
+    const bin = paths.map(b => join(root, dir, b)).find(b => existsSync(b))
+    if (bin) return { dir, bin }
+    if (dir === '.') return undefined
+  }
 }
 
 const PIP: [cmd: string, install: (pkg: string) => string][] = [

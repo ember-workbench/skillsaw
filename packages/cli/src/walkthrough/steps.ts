@@ -69,6 +69,8 @@ export interface Action {
 export interface Step {
   id: string
   title: string
+  /** The id of the flow of the step, in a tour. Absent: the walkthrough has no flows. */
+  flow?: string
   /** These run before the screenshot. */
   actions: Action[]
   /** These run after the screenshot: usually the click on the element that the screenshot marks. */
@@ -90,6 +92,10 @@ export interface Step {
   warning: string
   /** Video: the text that the voice speaks, written for the ear. Empty: the voice speaks `help`. */
   narration: string
+  /** The test of the step: `<path>#<test name>`, or `manual`. Empty: no test. */
+  test: string
+  /** The code of a suggested test, for a test that is not in the repo yet. */
+  suggestedTest: string
 }
 
 export const AUDIENCES = ['qa', 'users', 'both'] as const
@@ -107,8 +113,18 @@ export interface VideoSection {
   helpUrl: string
 }
 
+/** One flow of a tour: a tab with its steps, one step at a time. */
+export interface Flow {
+  id: string
+  title: string
+  /** One or two sentences under the tab: what the flow does. */
+  text: string
+}
+
 export interface StepsFile {
   audience: Audience
+  /** The flows of a tour. Empty: the page is a test script and a help guide. */
+  flows: Flow[]
   /** True: the capture also makes a set of screenshots at phone width. */
   phone: boolean
   /** Origins other than the base URL that a `goto` can open. */
@@ -352,6 +368,7 @@ function readStep(bad: Bad, seen: Set<string>, s: unknown, i: number): Step {
   return {
     id: String(v.id),
     title: String(v.title),
+    ...(v.flow === undefined ? {} : { flow: String(v.flow) }),
     actions: readActions(bad, v.actions, `${at}.actions`),
     after,
     highlight:
@@ -363,7 +380,47 @@ function readStep(bad: Bad, seen: Set<string>, s: unknown, i: number): Step {
     tip: optional(bad, v.tip, `${at}.tip`),
     warning: optional(bad, v.warning, `${at}.warning`),
     narration: spokenText(bad, v.narration, `${at}.narration`),
+    test: optional(bad, v.test, `${at}.test`),
+    suggestedTest: optional(bad, v.suggestedTest, `${at}.suggestedTest`),
   }
+}
+
+/** Reads `flows`, and checks the `flow` of each step against it. */
+function readFlows(bad: Bad, v: unknown, steps: Step[], raw: unknown[]): Flow[] {
+  if (v !== undefined && !Array.isArray(v)) bad('flows', 'must be a list of flows')
+  const list = Array.isArray(v) ? v : []
+  const seen = new Set<string>()
+  const flows = list.map((f: unknown, i): Flow => {
+    const at = `flows[${i}]`
+    const o = isObject(f) ? f : {}
+    if (!isObject(f)) bad(at, 'must be an object with `id` and `title`')
+    const unknown = Object.keys(o).filter(k => !['id', 'title', 'text'].includes(k))
+    if (unknown.length) bad(at, `has a key that is not known: ${unknown.join(', ')}`)
+    if (typeof o.id !== 'string' || !SLUG.test(o.id))
+      bad(`${at}.id`, 'must be lower-case words with hyphens, for example "check-in"')
+    else if (seen.has(o.id)) bad(`${at}.id`, `"${o.id}" is used two times`)
+    else seen.add(o.id)
+    if (!isText(o.title)) bad(`${at}.title`, 'must be text')
+    return {
+      id: String(o.id),
+      title: String(o.title ?? ''),
+      text: optional(bad, o.text, `${at}.text`),
+    }
+  })
+  steps.forEach((s, i) => {
+    const at = `steps[${i}].flow`
+    const given = isObject(raw[i]) && (raw[i] as Rec).flow !== undefined
+    if (!list.length) {
+      if (given) bad(at, 'names a flow, and the file has no `flows`')
+    } else if (!given) bad(at, 'is not there; the file has `flows`, so each step needs one')
+    else if (!seen.has(s.flow!)) bad(at, `"${s.flow}" is not in \`flows\``)
+  })
+  // A file with no steps (as after `new`) can have empty flows; `check` reports "no steps".
+  flows.forEach((f, i) => {
+    if (steps.length && seen.has(f.id) && !steps.some(s => s.flow === f.id))
+      bad(`flows[${i}]`, `"${f.id}" has no steps`)
+  })
+  return flows
 }
 
 function parseJson(text: string, name: string): unknown {
@@ -402,6 +459,8 @@ export function parseSteps(text: string, name = 'steps.json'): StepsFile {
     readStep(bad, seen, s, i),
   )
 
+  const flows = readFlows(bad, root.flows, steps, Array.isArray(root.steps) ? root.steps : [])
+
   const spoken = {
     intro: spokenText(bad, root.intro, 'intro'),
     outro: spokenText(bad, root.outro, 'outro'),
@@ -409,7 +468,7 @@ export function parseSteps(text: string, name = 'steps.json'): StepsFile {
   }
 
   if (problems.length) throw problemsError(name, problems)
-  return { audience: audience!, phone: root.phone === true, allowOrigins, steps, ...spoken }
+  return { audience: audience!, flows, phone: root.phone === true, allowOrigins, steps, ...spoken }
 }
 
 /** Reads `steps.json` in the folder of a walkthrough. */

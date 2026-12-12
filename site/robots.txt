@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /skillsaw/_src/
 
-Sitemap: https://joegaudet.com/skillsaw/sitemap.xml
+Sitemap: https://ember-workbench.dev/skillsaw/sitemap.xml

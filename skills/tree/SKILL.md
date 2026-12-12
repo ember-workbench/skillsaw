@@ -1,6 +1,6 @@
 ---
 name: tree
-description: Build the knowledge base of the repo - one page that shows each skillsaw page (one-pager, design review, PRD, ADR, walkthrough, quality report, triage run) in two columns - initiatives and projects at the side, the documents of the selected project in the main column - with search and a What's new feed - and a breadcrumb on each page back to its parents. Publishes the pages to claude.ai. Use when the user asks for a knowledge base, a doc tree, a project tree or a map of the docs, asks where a document is, or asks to place, group or publish the docs.
+description: Build the knowledge base of the repo - one page that shows each skillsaw page (one-pager, design review, PRD, ADR, walkthrough, quality report, triage run, note) in two columns - initiatives and projects at the side, the documents of the selected project in the main column - with search and a What's new feed - and a breadcrumb on each page back to its parents. Publishes the pages to claude.ai. Use when the user asks for a knowledge base, a doc tree, a project tree or a map of the docs, asks where a document is, or asks to place, group or publish the docs.
 ---
 
 # Tree
@@ -28,6 +28,8 @@ at that part. Each page has a **Share** button that copies its links.
 | [reference/tree-json.md](reference/tree-json.md) | The shape of `tree.json`, and how the CLI finds the parent of a page |
 
 - The CLI writes the knowledge base page and the breadcrumbs. Do not edit them.
+- A note is a page that a person writes (`npx @skillsaw/cli note new <title>`). Its Related
+  cell links its parent page, as the PRD cell of an ADR does.
 - Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
   CLI cannot know: the groups, the order, and the parents of pages with no link.
 - The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.

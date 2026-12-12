@@ -11,6 +11,7 @@ import { measure } from '../../src/quality/measure'
 import { writeReport } from '../../src/quality/report'
 import { makeRepo as reviewRepo, sample, writeSample } from '../design-review/helpers'
 import { example, onePager, walkthrough } from '../markdown/helpers'
+import { makeRepo, notePage } from '../note/helpers'
 import { fakeRun, pyRepo } from '../quality/helpers'
 
 export const io = (root: string): IO => ({ cwd: root, out: () => {}, err: () => {} })
@@ -77,7 +78,7 @@ async function triage(): Promise<string> {
 }
 
 /**
- * One built page of each of the nine page types: the seven kinds, a kind index and the knowledge
+ * One built page of each of the ten page types: the eight kinds, a kind index and the knowledge
  * base. name → [file, where the Share button goes: the header of the page, or the top bar].
  */
 export async function pageTypes(): Promise<Record<string, [string, 'header' | 'bar']>> {
@@ -97,6 +98,7 @@ export async function pageTypes(): Promise<Record<string, [string, 'header' | 'b
   const m = measure(qroot, { base: 'main', run: fakeRun(qroot) })
   pages['a quality report'] = [writeReport(qroot, m, undefined, { owner: 'Dev' }).path, 'header']
   pages['a triage run'] = [await triage(), 'header']
+  pages['a note'] = [notePage(makeRepo()), 'header']
   pages['a kind index'] = [join(prd.root, 'docs/prd/index.html'), 'bar']
   pages['the knowledge base'] = [join(prd.root, 'docs/index.html'), 'bar']
   return pages

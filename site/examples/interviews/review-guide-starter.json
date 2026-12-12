@@ -1,0 +1,65 @@
+{
+  "skill": "review-guide",
+  "id": "review-guide-starter",
+  "request": "/skillsaw:review-guide starter=django",
+  "case": "Shelfmark, an invented library app in Django, with one app folder, `loans/`. It is the repo of the `django` example above.",
+  "note": "A subagent did this run on 2026-12-10, with no person at the console. So it asked nothing. It used its recommended option for each required question and recorded each one as an assumption. A run with a person asks the five required questions, with these options.",
+  "found": [
+    {
+      "question": "A starter matches the framework of this repo. Do you want to start from it?",
+      "answer": "`django`. The starters `django` and `django-migrations` match the repo.",
+      "source": "The request: the argument `starter=django`. `pyproject.toml` names `django>=5.1`."
+    },
+    {
+      "question": "What is the name of the area?",
+      "answer": "`django`. No guide of the chain has this name, so the guide replaces nothing.",
+      "source": "The starter: `name: django`. The repo has no `CODEOWNERS`."
+    },
+    {
+      "question": "Which files are in the area?",
+      "answer": "Four globs of the starter match one file each: `**/models.py`, `**/views.py`, `**/serializers.py` and `**/urls.py`. The other seven globs match nothing.",
+      "source": "Code: `git ls-files -- ':(glob)<glob>'` for each of the 11 globs of the starter."
+    },
+    {
+      "question": "Who gets this guide: each person who works in the repo, or only you?",
+      "answer": "`repo`. The file is `.claude/review-guides/django.md`. The repo has no `.agents/` folder, so there is no second copy.",
+      "source": "The default of the skill. The request gave no `level`."
+    },
+    {
+      "question": "Which sections does the guide have, and what is the severity of each one?",
+      "answer": "The eight sections of the starter. Six are Important, Ethos is a Nit, and each line of Tests has its own severity.",
+      "source": "The starter: the headings of `starters/django.md`."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "A rule or a `REVIEW.md` of the repo has this topic. Where do you want it?",
+      "why": "The repo has no rule and no `REVIEW.md`, so no topic of the guide is in one."
+    }
+  ],
+  "asked": [],
+  "assumptions": [
+    "The guide starts from `django`. The other options were `django-migrations`, and `Write the guide from the code`.",
+    "The name of the area is `django`, from the starter. The other options were `loans`, from the one app folder, and `loans-api`, from its views and serializers.",
+    "The guide keeps the four globs that match. The skill removed the seven globs that match nothing: `**/models/**/*.py`, `**/views/**/*.py`, `**/viewsets.py`, `**/forms.py`, `**/signals.py`, `**/tasks.py` and `**/admin.py`. The other options were a smaller set, `loans/**/*.py`, and a larger set, `**/*.py`, which also has the tests.",
+    "The level is `repo`. The other option was `user`: the file is in the home folder, and no other person sees it.",
+    "The guide keeps the eight sections of the starter with no change. One option was the starter with no Signals section and no Tasks and queues section: the repo has no `signals.py` and no `tasks.py` now, and the skill removed their globs. A new `signals.py` gets no review from this guide until a person adds its glob again."
+  ],
+  "commands": [
+    "# 1. read",
+    "ls .claude/review-guides .agents/review-guides ~/.claude/review-guides   # no such folder: the chain has no guide",
+    "ls CLAUDE.md AGENTS.md REVIEW.md CODEOWNERS .agents   # none exists",
+    "git ls-files -- ':(glob)**/pyproject.toml' ':(glob)**/requirements*.txt' ':(glob)**/Gemfile' ':(glob)**/package.json'   # pyproject.toml, at the repo root",
+    "grep -in django pyproject.toml   # line 3: the starters django and django-migrations match",
+    "# 2. interview: no person at the console, so each required question is an assumption",
+    "# 3. copy",
+    "git ls-files -- ':(glob)**/models.py'   # 1 file. The same command for each of the 11 globs: 4 match, 7 match nothing",
+    "mkdir -p .claude/review-guides",
+    "cp <skill>/starters/django.md .claude/review-guides/django.md",
+    "(remove the 7 globs that match nothing from `paths`)",
+    "# 4. check",
+    "git ls-files -- ':(glob)**/views.py'   # 1 file. The same for the 4 globs that stay",
+    "skillsaw prose check .claude/review-guides/django.md   # ok",
+    "git status --short   # ?? .claude/"
+  ]
+}

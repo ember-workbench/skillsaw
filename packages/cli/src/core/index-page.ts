@@ -142,11 +142,15 @@ export function updateIndex(
     }
   }
   rows.sort((a, b) => b.id.localeCompare(a.id))
-  const { label, title, skill } = KINDS[kind]
+  const type = KINDS[kind]
+  // The writer of the pages: the skill of the kind, or the command of a kind that a person writes.
+  const [writer, by] = 'skill' in type ? [type.skill, 'skill'] : [kind, 'command']
   const text = readFileSync(assetDir('runtime', 'index-page.html'), 'utf8')
-    .replaceAll('__LABEL__', label)
-    .replaceAll('__TITLE__', title)
-    .replaceAll('__SKILL__', skill)
+    .replaceAll('__LABEL__', type.label)
+    .replaceAll('__TITLE__', type.title)
+    .replace('__EMOJI__', type.emoji)
+    .replaceAll('__SKILL__', writer)
+    .replaceAll('__BY__', by)
     .replaceAll('__KIND__', kind)
     .replace('__ROWS__', () => inlineJson(rows))
   mkdirSync(dir, { recursive: true })

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tag many books at one time</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Idea one-pager</div>
+  <h1>Tag many books at one time</h1>
+  <p class="lead">Staff select books in the search results and give all of them one tag.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="in-review"><span class="tag">In review</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Sam Rivera</dd></div>
+    <div><dt>Updated</dt><dd data-meta="date">2026-03-01</dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+  </dl>
+</header>
+
+<!-- Each div.authored holds the words of the user from the interview, after the user accepts
+     the polish. data-author="agent" marks a section that the user asked the agent to write.
+     A fact that the agent added goes in <span class="added" data-source="Code: path">…</span>. -->
+<section id="idea">
+  <h2>The Idea</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Let staff tag a lot of books at once. You search, tick the ones you want, pick a tag and it's done. And you can undo it if you got it wrong.</p></div>
+</section>
+
+<section id="problem">
+  <h2>Who Has the Problem</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Branch staff who build displays. Today they open each book and add the tag by hand, so a summer reading list of 40 books takes most of an afternoon.</p></div>
+</section>
+
+<section id="blast-radius">
+  <h2>Blast Radius</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Every branch can use it. It writes tags on books, and the public catalogue shows those tags, so readers see a wrong tag right away. <span class="added" data-source="Code: src/catalogue/tags.ts">Tags also feed the "More like this" list on each book page.</span></p></div>
+</section>
+
+<section id="worst-case">
+  <h2>Worst Case</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Someone tags the wrong 400 books and the catalogue is a mess for a day before anyone notices.</p></div>
+</section>
+
+<section id="success">
+  <h2>How We Know It Worked</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>A display list takes ten minutes, not an afternoon. Branch managers stop asking us for a script.</p></div>
+</section>
+
+<section id="scope">
+  <h2>Not Part of This Idea</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>No bulk delete of tags, no tags for members, no new tag colours.</p></div>
+</section>
+
+<!-- One article.mockup for each screen that the user described. Make each rough mock-up with
+     `npx @skillsaw/cli idea ui <dir> <name> --title …`. With no screen, delete the articles and
+     put data-ui="none" on the section. -->
+<section id="mockups">
+  <h2>Rough Mock-ups</h2>
+  <p>One screen changes: the search results get a tag action.</p>
+  <article class="mockup" data-mockup="tag-picker"><div class="viewer"><div class="viewer-bar"><p class="viewer-say">A check box on each search result, and a "Tag N books" button that asks for one tag. A message with Undo shows after the tag action.</p><a href="ui/tag-picker.html">Open the rough mock-up</a></div><iframe src="ui/tag-picker.html" title="Rough mock-up: tag picker" loading="lazy"></iframe></div></article>
+</section>
+
+<section id="open-questions">
+  <h2>Open Questions</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Is there a limit on how many books one tag action can change? Does the undo need to work after the page reloads?</p></div>
+</section>
+
+<section id="interview">
+  <h2>Interview Record</h2>
+  <p>8 questions made this idea.</p>
+  <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>What is the idea, in your own words?</td><td>In the section "the idea".</td><td>User</td></tr>
+      <tr><td>Who has the problem, and how do they work around it today?</td><td>In the section "who has the problem".</td><td>User</td></tr>
+      <tr><td>Who and what does it touch?</td><td>In the section "blast radius". The agent added the link to "More like this".</td><td>User; Code (src/catalogue/tags.ts)</td></tr>
+      <tr><td>What is the worst thing that can happen if we get it wrong?</td><td>In the section "worst case".</td><td>User</td></tr>
+      <tr><td>How will we know it worked?</td><td>In the section "how we know it worked".</td><td>User</td></tr>
+      <tr><td>What is not part of this idea?</td><td>In the section "not part of this idea".</td><td>User</td></tr>
+      <tr><td>What screens do you picture?</td><td>One screen: the search results with a tag action.</td><td>User</td></tr>
+      <tr><td>What do you not know yet?</td><td>In the section "open questions".</td><td>User</td></tr>
+    </tbody>
+  </table></div></div></details>
+</section>
+
+<section id="changelog">
+  <h2>Changes</h2>
+  <p>In review since 2026-03-01.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>2026-03-01</td><td>Sam Rivera (agent)</td><td>Draft from the interview.</td></tr>
+      <tr><td>2026-03-01</td><td>Sam Rivera (agent)</td><td>Sent for review.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>idea</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli idea build</code> and <code>idea check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

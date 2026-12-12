@@ -10,9 +10,17 @@ it and gives one line for each problem in it.
   "audience": "both",
   "phone": false,
   "allowOrigins": [],
+  "flows": [
+    {
+      "id": "sign-in",
+      "title": "Sign in",
+      "text": "Open the app and sign in. The dashboard shows your open orders."
+    }
+  ],
   "steps": [
     {
       "id": "sign-in",
+      "flow": "sign-in",
       "title": "Sign in",
       "actions": [
         { "goto": "/login" },
@@ -22,16 +30,16 @@ it and gives one line for each problem in it.
       "highlight": { "role": "button", "name": "Sign in" },
       "after": [{ "click": { "role": "button", "name": "Sign in" } }],
       "expected": "The form has the email address, and the password shows as dots.",
-      "expectedAfter": "The dashboard shows, with the name of the account in the header.",
       "help": "Enter your email address and your password. Then select Sign in.",
       "tip": "Your browser can keep the password for you.",
       "warning": "Five incorrect passwords lock the account for 15 minutes."
     },
     {
       "id": "dashboard",
+      "flow": "sign-in",
       "title": "See the dashboard",
       "actions": [{ "waitFor": { "role": "heading", "name": "Dashboard" } }],
-      "expected": "The dashboard lists the open orders.",
+      "expected": "The dashboard lists the open orders (FR-2).",
       "help": "The dashboard shows your open orders."
     }
   ]
@@ -40,11 +48,17 @@ it and gives one line for each problem in it.
 
 ## The file
 
-- `audience` (necessary): `qa` (test script), `users` (help guide) or `both` (two tabs).
+- `audience` (necessary): `both` (the switch shows Reviewers or End users), `qa` (the
+  Reviewers text only) or `users` (the End users text only).
+- `flows`: one item for each flow, in the order of the tabs. `id` is lower-case words with
+  hyphens, `title` is the name of the tab, and `text` is one or two sentences under the tab:
+  what the reader does and the result. A file with no `flows` makes the old test script and
+  help guide. Do not use that form for a new walkthrough.
 - `phone`: `true` also makes `shots/phone/` at 390×844. Set it only when the user asked for
   phone screenshots. Default `false`.
 - `allowOrigins`: other origins that a `goto` can open, for example `["https://id.example.com"]`.
-- `steps`: the steps, in sequence. One step gives one screenshot.
+- `steps`: the steps, in sequence, flow by flow. One step gives one screenshot. A file with
+  `flows` needs a `flow` on each step, and each flow needs one step or more.
 - `video` (optional): the walkthrough has a video. `detail` is `brief`, `standard` (default) or
   `detailed`. `language` is the voice locale, for example `en-US` (empty: the profile locale).
   `helpUrl` is the `http(s)` URL of the published help guide for the end card (empty: the card
@@ -56,6 +70,7 @@ it and gives one line for each problem in it.
 
 - `id` (necessary): lower-case words with hyphens, each one time. The screenshot is
   `shots/NN-<id>.png`.
+- `flow`: the `id` of the tab of the step.
 - `title` (necessary): the heading of the step.
 - `actions`: the actions that prepare the screen.
 - `settle`: the wait before the screenshot. `"animations"` (default) waits until no CSS
@@ -66,12 +81,15 @@ it and gives one line for each problem in it.
   to the centre.
 - `after`: the actions after the screenshot, usually the click on the `highlight` element. The
   screenshot then shows the element before the click.
-- `expected` (test script): what the tester sees after `actions`, as the screenshot shows it.
-  Do not put the result of `after` in it. The check needs it for `qa` and `both`.
-- `expectedAfter` (test script, only with `after`): the result of the `after` actions.
-- `help` (help guide): the instruction in the words of the user, with no code names. An empty
+- `expected` (the Reviewers text): what the screenshot shows after `actions`, and the `FR-n`
+  that it shows. It explains the feature; it is not a test. Do not put the result of `after` in
+  it. The check needs it for `qa` and `both`.
+- `expectedAfter` (only with `after`, the old test script only): the result of the `after`
+  actions.
+- `help` (the End users text): the task in the words of the user, with no code names. An empty
   line starts a paragraph. The check needs it for `users` and `both`.
-- `tip`, `warning` (help guide): add them only when they help the user.
+- `tip`, `warning`: add them only when they help the reader. The tour shows the warning before
+  the text, and the tip after it.
 - `narration` (video): the spoken text (`video.md`). Empty: the voice speaks `help`.
 
 The sequence of a step is `actions`, the wait for the page (the `load` event, the fonts and each

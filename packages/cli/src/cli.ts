@@ -7,16 +7,19 @@ import { command as adr } from './commands/adr'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
 import { command as hints } from './commands/hints'
+import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
 import { command as livery } from './commands/livery'
+import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
 import { command as polish } from './commands/polish'
 import { command as prd } from './commands/prd'
 import { command as prose } from './commands/prose'
 import { command as publish } from './commands/publish'
+import { command as qaSteps } from './commands/qa-steps'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
 import { command as tracker } from './commands/tracker'
@@ -32,6 +35,7 @@ export const COMMANDS: Command[] = [
   design,
   tracker,
   index,
+  idea,
   adr,
   prd,
   onePager,
@@ -42,6 +46,8 @@ export const COMMANDS: Command[] = [
   walkthrough,
   review,
   triage,
+  note,
+  qaSteps,
   tree,
   markdown,
   publish,

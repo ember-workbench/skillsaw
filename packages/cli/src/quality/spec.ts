@@ -7,6 +7,8 @@ import { assetDir } from '../core/paths'
 export interface Thresholds {
   cc: number
   floc: number
+  /** The code lines of a `<template>` of a `.gts` or `.gjs` file. */
+  tfloc: number
   param: number
   nest: number
   loc: number
@@ -86,7 +88,7 @@ const CODE_EXT = new Set(
   ).split(' '),
 )
 
-/** True for a source file that no language of the spec measures, for example `.gts` or `.vue`. */
+/** True for a source file that no language of the spec measures, for example `.svelte` or `.vue`. */
 export function hasNoTool(spec: Spec, path: string): boolean {
   return CODE_EXT.has(extname(path).toLowerCase()) && !languageOf(spec, path)
 }

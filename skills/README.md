@@ -8,19 +8,25 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | Skill | What it does | Artifact | CLI commands |
 |-------|--------------|----------|--------------|
 | `configure` | Configures skillsaw for a repo one time after the install: the livery, the folders, the issue tracker and the design system of the mock-ups. | `.skillsaw/config.json` | `livery set`, `docs set`, `tracker set`, `design set` |
-| `feature-one-pager` | Plans one feature at a high level, with UI mock-ups, release steps and rollback. It comes first. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new`, `ui`, `build`, `check` |
-| `prd` | Writes the low-level specification of the feature from the approved one-pager. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
+| `idea` | Catches a feature idea in the words of the user, with the blast radius and rough mock-ups. It comes first. | `docs/ideas/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `idea new`, `ui`, `build`, `check` |
+| `one-pager` | The release one-pager, from a finished PRD, in the words of the user: the change, the codebase, release steps and rollback, risks, migrations. It comes after the PRD. | `docs/one-pagers/YYYY-MM-DD-slug/index.html` and `ui/*.html` | `one-pager new --prd`, `ui`, `build`, `check` |
+| `release-checklist` | Writes the release checklist of one application. The checklist has the items before, during and after the release, the items that block the release, and how the agent checks each item. Then it checks each release against the checklist of each application that the release changes, and gives a verdict. It reads the one-pager of the release. It never deploys and never changes a flag. | `.skillsaw/release-checklists/<app>.md`, one file for each application. The result of a check goes to the release pull request, the release ticket or the chat. | `prose check` |
+| `prd` | Writes the low-level specification of the feature from the accepted idea, with a free-text interview. | `docs/prd/YYYY-MM-DD-slug/index.html`, and Mermaid in `docs/prd/_assets/` | `prd new`, `build` (`--inline`), `check` |
 | `adr` | Records one architecture decision, with its options. It can link one PRD and one of its decision cards. | `docs/adr/NNNN-slug/index.html`, and Mermaid in `docs/adr/_assets/` | `adr new`, `build` (`--inline`), `check` |
 | `design-review` | Collects the verdicts and notes of several reviewers on the alternatives of a plan (PRD decision cards, one-pager mock-ups). The page works on claude.ai and from a file. The owner decides each split; the results go into the PRD and are evidence for an ADR. | `docs/design-reviews/YYYY-MM-DD-slug/` with `review.json` (the source), `index.html`, `stages/`, `responses/*.json` and `responses.json` | `review new`, `build`, `check`, `status`, `close`, `round`, `merge`, `summary`, `invite` |
 | `walkthrough` | Proposes a feature script from the work and stops until the user approves it. Then it makes a test script, a help guide or the two for each feature, from real screenshots of its flow. As an option, each feature also gets a narrated video. It reads the branch, the PRD or the one-pager. | One `docs/walkthroughs/YYYY-MM-DD-slug/` for each feature, with `index.html`, `steps.json` and `shots/`, and `video/` for a video | `walkthrough profile`, `new`, `capture`, `build`, `check`, `voice`, `video`, `doctor` |
+| `qa-steps` | Writes the Q/A steps of a feature from the one-pager and the PRD. Each check is a card with the steps, the expected result and the requirement IDs. The tester marks each check Pass, Fail or Blocked, and can link one Loom video. | `docs/qa-steps/YYYY-MM-DD-slug/index.html` | `qa-steps new`, `build`, `check` |
+| `e2e-tests` | Writes the end-to-end tests of a feature from the PRD criteria, as Gherkin scenarios with step definitions that drive Harnessed harnesses. Writes a harness for each component that has none, and links each scenario to the PRD, the Q/A steps and the walkthrough. | `e2e/features/*.feature` and their step files | `prd`, `qa-steps` and `walkthrough` `build`, `check` |
 | `code-quality` | Gives the quality method for plan, code and review work, and builds the quality report. | `docs/quality/YYYY-MM-DD-branch/index.html` (then `-02`, `-03` for the next reports of that day and branch) and `.skillsaw/quality-history.json` | `quality doctor`, `measure`, `report` (`--no-save`, `--accepted`), `check`; `hints` |
-| `polish-once` | Runs one polish round on the diff: simplify, code quality, code review, security review. Its code-quality pass is the Review role of `code-quality`. | A round record. With `comments=yes`: one commit and one pull request comment, or a comment file in `.skillsaw/polish/<branch-slug>/` when there is no pull request. One quality report for the round, built after its fixes and gates. The accepted findings in `.skillsaw/polish/<branch-slug>/accepted.json`. | `quality measure`, `quality report` |
-| `polish-loop` | Calls `polish-once` for each round until the diff is stable. | One round record and one quality report for each round | `quality measure` |
+| `review-guide` | Writes, changes or switches off a review guide: one Markdown file for one area of responsibility. It has the review knowledge of the area, the globs of its files, and its sections with their severity. It can start from a starter for Django, Rails, Ember or React. The area review of `polish-once` reads it. | `.claude/review-guides/<name>.md` in the repo (and `.agents/review-guides/<name>.md` when the repo has an `.agents/` folder), or `~/.claude/review-guides/<name>.md` for the user | None |
+| `polish-once` | Runs one polish round on the diff: simplify, code quality, code review, security review. Its code-quality pass is the Review role of `code-quality`. Its code-review pass ends with one area review for each review guide that matches the changed files. | A round record. With `comments=yes`: one commit and one pull request comment, or a comment file in `.skillsaw/polish/<branch-slug>/` when there is no pull request. One quality report for the round, built after its fixes and gates. The accepted findings in `.skillsaw/polish/<branch-slug>/accepted.json`. | `quality measure`, `quality report` |
+| `polish-loop` | Calls `polish-once` for each round until the diff is stable. It works on one branch. For a branch of a stack, it tells the user to use `polish-stack`. | One round record and one quality report for each round | `quality measure`, `polish stack` |
+| `polish-stack` | Polishes a stack of pull requests as one change. One loop of `polish-once` rounds runs for each pull request. The loops send findings and contract changes to each other through a ledger. Each fix goes in the branch that owns the code. A seam reviewer reads the two sides of each contract entry. The skill does not push: it gives one push command for the stack. | The ledger `.skillsaw/polish/<stack-slug>/ledger.json`. One round record for each pull request and round. With `comments=yes`: one review for each pull request and one stack summary for the top pull request. One quality report for each pull request, and one stack report for the whole stack. | `polish stack` (`init`, `check`, `save`, `restore`, `status`, `owner`, `summary`, `report`), `polish remap`, `polish review` |
 | `ticket` | Writes or reviews one ticket in the issue tracker (build, decision or tracking). The ticket has its size, its priority, its epic or project and links back to the pages. | A ticket in the tracker, or its text when the agent has no tool for the tracker | `tracker show`, `tracker url` |
 | `tickets` | Cuts a feature, a work item, a one-pager or a PRD into a set of tickets in one epic or project. Sets the dependency path in the target and between targets. | Tickets in the tracker, and `data-issue` on the PRD work items | `tracker show`, `tracker url`, `prd build`, `prd check` |
 | `tree` | Builds the knowledge base: each skillsaw page in one tree of initiatives, projects and documents, with a What's new feed. Each page gets the same frame: the tree, a search and a breadcrumb back to its parents. The agent places the pages that have no link, and publishes the pages to claude.ai. | `<docs>/index.html` and `tree.json` (folder `docs.tree`) | `tree build`, `show`, `check`, `stale`, `publish-record` |
 | `triage` | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview for each one. Each item gets a verdict (PRD, interim description, close, keep, merge, split, defer), and the agent applies it after the user says yes. A run can stop and continue. | `docs/triage/YYYY-MM-DD-slug/` with `triage.json` (the source and the state of the run) and `index.html` | `tracker show`, `tracker url`, `triage new`, `add`, `next`, `build`, `check`, `status`, `publish-record` |
-| `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
+| `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`, or `polish-stack` for a stack. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
 | `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
 
 The skills that make a page also use `livery show` and `livery set` for the look of the pages.
@@ -52,6 +58,18 @@ A skill names a rule by its file name. The file is in `.claude/rules/` (npm inst
 Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the skillsaw plugin
 (`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code).
 
+## Review guides
+
+A review guide is different from a rule: only the reviewer of its area reads it, so it stays
+out of the main context of the agent. `review-guide/reference/guide-format.md` defines its
+format, the severity of its sections and the four folders where an agent looks for it. A
+`REVIEW.md` in a folder below the repo root is a review guide for that folder.
+
+skillsaw ships no active review guide. It ships six starters in `review-guide/starters/`:
+`django`, `django-migrations`, `rails`, `rails-migrations`, `ember` and `react`. A starter is a
+guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
+team owns its guide.
+
 ## Config keys
 
 All keys are optional. They are in `.skillsaw/config.json` of the host repo. "Agent" in the
@@ -67,11 +85,14 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `livery.fontsUrl` | empty | An https stylesheet URL for web fonts. | CLI. `livery set --fonts-url`. |
 | `docs.adr` | `docs/adr` | The folder of the ADR pages. | CLI: `src/core/config.ts`. Write the folders with `docs set`. |
 | `docs.prd` | `docs/prd` | The folder of the PRD pages. | CLI |
-| `docs.one-pager` | `docs/one-pagers` | The folder of the one-pagers. | CLI |
+| `docs.idea` | `docs/ideas` | The folder of the idea one-pagers. | CLI |
+| `docs.one-pager` | `docs/one-pagers` | The folder of the release one-pagers. | CLI |
+| `onePager.questions` | The questions of the release template | The words of the free-text questions of the release one-pager, in their order, for example to name the apps of the team. | `one-pager` skill |
 | `docs.walkthrough` | `docs/walkthroughs` | The folder of the walkthroughs. | CLI |
 | `docs.quality` | `docs/quality` | The folder of the quality reports. | CLI |
 | `docs.design-review` | `docs/design-reviews` | The folder of the design reviews. | CLI |
 | `docs.triage` | `docs/triage` | The folder of the triage runs. | CLI |
+| `docs.note` | `docs/notes` | The folder of the notes: pages that a person writes, with `note new`. | CLI |
 | `docs.tree` | The common parent of the kind folders, else `docs` | The folder of the knowledge base page and `tree.json`. It is not a kind. | CLI. `docs set --tree`. |
 | `design.system` | empty | The name of the design system of the app. The mock-ups use it. | CLI: `src/commands/design.ts`. Write with `design set --system`. |
 | `design.tokens` | empty | The CSS files with the tokens of the app. `design mockup` puts them in each mock-up. | CLI. `design set --tokens`. |
@@ -109,10 +130,11 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `walkthrough.pronunciations` | `{}` | A word, and how the voice says it. Only the text for the engine changes. | CLI. `walkthrough voice say <word> "<how>"`. |
 | `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
 | `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
-| `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `pr` |
-| `polish.rounds` | `5` | The default round limit of `polish-loop`. | Agent: `polish-loop`, `pr` |
-| `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. | Agent: `polish-once`, `polish-loop`, `pr` |
-| `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `pr` |
+| `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
+| `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
+| `polish.rounds` | `5` | The default round limit of `polish-loop` and `polish-stack`. | Agent: `polish-loop`, `polish-stack`, `pr` |
+| `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. `polish-stack` writes each review to a file, and posts it only after the user pushed. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
+| `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of `polish-stack` goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |

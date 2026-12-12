@@ -1,0 +1,137 @@
+/* Feature one-pager. Colour comes from the base variables only, so the livery themes the page. */
+.todo{border:1px dashed var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:var(--radius-md);padding:var(--space-2) var(--space-3);font-size:14px}
+
+/* concept tiles: .grid.concepts > .card, each with a span.id number */
+.concepts{counter-reset:concept}
+.concepts .card h3{font-size:16px;margin-bottom:var(--space-1)}
+.concepts .card p{font-size:14px;margin:0}
+.concepts .card .id{display:inline-block;margin-bottom:var(--space-2)}
+
+/* UI examples: one tab for each slice, an embedded mock-up page, then the under-the-hood part */
+.tabs .id{margin-right:var(--space-2)}
+.tabs .pr{font-size:12px;font-weight:600;color:var(--muted);margin-left:var(--space-2)}
+.viewer{border:1px solid var(--line-strong);border-radius:var(--radius-md);overflow:hidden;background:var(--surface-2)}
+.viewer-bar{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);justify-content:space-between;align-items:baseline;padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--line-strong);font-size:14px}
+.viewer-say{margin:0;flex:1 1 320px;color:var(--text)}
+.viewer-bar a{white-space:nowrap;font-weight:600}
+.viewer iframe{display:block;width:100%;height:640px;border:0;background:var(--paper)}
+.hood{margin-top:var(--space-8)}
+.hood>.overline{display:block;color:var(--accent-ink)}
+.hood h3{margin-top:var(--space-1)}
+.hood h4{margin-top:var(--space-6)}
+
+/* models: .models > .entity, with li.new and li.changed for the fields that the feature adds or changes */
+.models{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:var(--space-4) 0 var(--space-6)}
+.entity{flex:1 1 200px;max-width:320px;border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);min-width:0}
+.entity h4{margin:0;padding:var(--space-2) var(--space-3);border-bottom:1px solid var(--line-strong);display:flex;justify-content:space-between;align-items:center;gap:var(--space-2)}
+.entity.new{border-color:var(--accent-line)}
+.entity.new h4{background:var(--accent-soft);color:var(--accent-ink);border-radius:var(--radius-md) var(--radius-md) 0 0}
+.entity ul{list-style:none;margin:0;padding:var(--space-2) var(--space-3);font:400 13px/1.7 var(--font-mono);color:var(--muted)}
+.entity li{margin:0;overflow-wrap:anywhere}
+.entity li.new,.entity li.changed{color:var(--ink)}
+.entity li.new::before{content:"+ ";color:var(--ok);font-weight:600}
+.entity li.changed::before{content:"~ ";color:var(--warn);font-weight:600}
+.entity small{font-family:var(--font-sans);color:var(--muted)}
+
+/* how it works: ol.flow > li, each with a span.where (the place in the system) and a div (b + text) */
+.flow{list-style:none;margin:var(--space-4) 0 var(--space-6);padding:0;counter-reset:flow}
+.flow>li{display:grid;grid-template-columns:28px 200px minmax(0,1fr);gap:var(--space-3);padding:var(--space-3) 0;margin:0;border-top:1px solid var(--line);counter-increment:flow;align-items:start}
+.flow>li::before{content:counter(flow);font:600 13px/1.9 var(--font-mono);color:var(--accent-ink)}
+.flow .where{font:400 12.5px/1.5 var(--font-mono);color:var(--accent-ink);background:var(--accent-soft);border-radius:var(--radius-sm);padding:3px 8px;overflow-wrap:anywhere}
+.flow b{display:block;color:var(--ink);font-weight:600}
+.flow div{font-size:15px}
+@media (max-width:640px){.flow>li{grid-template-columns:28px minmax(0,1fr)}.flow>li>div{grid-column:2}}
+
+/* release logistics: ol.steps > li, each with an h3 and a dl.parts */
+.steps{list-style:none;margin:var(--space-4) 0;padding:0;counter-reset:step}
+.steps>li{position:relative;border:1px solid var(--line-strong);border-radius:var(--radius-md);padding:var(--space-4) var(--space-4) var(--space-4) 60px;margin:0 0 var(--space-3);counter-increment:step;background:var(--surface)}
+.steps>li::before{content:counter(step);position:absolute;left:var(--space-4);top:var(--space-4);width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font:600 13px/28px var(--font-mono);text-align:center}
+.steps h3{margin:0 0 var(--space-2);font-size:17px}
+.steps h3 .tag{margin-left:var(--space-2);vertical-align:2px}
+.parts{display:grid;grid-template-columns:110px minmax(0,1fr);gap:var(--space-1) var(--space-4);margin:0;font-size:15px}
+.parts dt{font:500 11px/2 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.parts dd{margin:0}
+@media (max-width:640px){.steps>li{padding-left:var(--space-4);padding-top:52px}.parts{grid-template-columns:minmax(0,1fr)}}
+.sheet section>.steps,.sheet section>.models,.sheet section>.flow{max-width:none}
+@media print{.viewer iframe{display:none}}
+
+/* ===== 2026-12: the one-pager is the living summary and the hub ===== */
+/* the hub: a row of chips to the other documents of the feature */
+.hub{display:flex;flex-wrap:wrap;gap:8px;margin:var(--space-6) 0 0;padding:0;list-style:none;max-width:var(--wide)!important}
+.hub li{margin:0}
+.hub a{display:inline-flex;align-items:center;gap:6px;font:500 14px/1 var(--font-sans);padding:8px 12px;border-radius:99px;border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);text-decoration:none;transition:border-color var(--motion),background var(--motion)}
+.hub a:hover{border-color:var(--accent);background:var(--surface-2)}
+.hub a .tag{font-size:11.5px;padding:1px 7px 1px 5px}
+/* a screen with numbered hotspots, and the same numbers as a list */
+.spot{max-width:var(--wide)!important;margin:var(--space-4) 0 var(--space-8)}
+.spot-pic{position:relative}
+.spot-pic img{display:block;width:100%}
+/* a pin sits above and left of its point, so it never covers the control that it names */
+.spot-pic .pin{position:absolute;transform:translate(-100%,-100%);width:22px;height:22px;border-radius:50% 50% 0 50%;background:var(--accent);color:#fff;font:600 12px/22px var(--font-sans);text-align:center;box-shadow:0 0 0 2px var(--paper),0 2px 5px rgba(0,0,0,.25);pointer-events:none}
+.spot ol{margin:var(--space-4) 0 0;padding:0;list-style:none;counter-reset:pin;display:grid;gap:calc(var(--space-2)*var(--sp))}
+.spot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:var(--space-3);margin:0;counter-increment:pin;max-width:var(--measure)}
+.spot ol li::before{content:counter(pin);width:24px;height:24px;border-radius:50%;background:var(--tile);color:var(--ink);font:600 13px/24px var(--font-sans);text-align:center;margin-top:3px}
+.spot ol li b{font-family:var(--font-sans);font-weight:600;color:var(--ink)}
+.spot .caption{font:500 15px/1.4 var(--font-sans);color:var(--ink);margin:0 0 var(--space-3)}
+/* release: a horizontal stepper; the steps stay ol.steps > li for the check */
+.sheet ol.steps.stepper{display:flex;gap:0;margin:var(--space-4) 0 0;padding:0;counter-reset:none;max-width:var(--wide)}
+.sheet ol.steps.stepper>li{flex:1 1 0;min-width:0;position:relative;border:0;background:none;padding:0;margin:0;cursor:pointer}
+.sheet ol.steps.stepper>li::before{display:none}
+.stepper .node{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:0 4px}
+.stepper .node .dot{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--surface-2);border:2px solid var(--line-strong)}
+.stepper>li:not(:last-child) .node::after{content:"";position:absolute;top:20px;left:calc(50% + 22px);right:calc(-50% + 22px);height:2px;background:var(--line-strong)}
+.stepper>li[data-state="shipped"] .dot{background:var(--ok-bg);border-color:var(--ok)}
+.stepper>li[data-state="shipped"]:not(:last-child) .node::after{background:var(--ok)}
+.stepper>li[data-state="building"] .dot{background:var(--warn-bg);border-color:var(--warn)}
+.stepper .node b{font:600 14px/1.3 var(--font-sans);color:var(--ink)}
+.stepper .node small{font:400 12.5px/1.3 var(--font-sans);color:var(--muted)}
+.stepper>li[aria-selected="true"] .node b{text-decoration:underline;text-underline-offset:4px}
+.stepper>li:focus-visible{outline:none}.stepper>li:focus-visible .dot{box-shadow:var(--focus-ring)}
+.stepper .parts{display:none}
+.step-detail{margin:var(--space-6) 0 0;padding:var(--space-4) var(--space-4);border-radius:10px;background:var(--surface-2);max-width:var(--wide)!important}
+.step-detail h3{margin:0 0 var(--space-2);font-size:16px}
+.step-detail dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:var(--space-1) var(--space-4);margin:0}
+.step-detail dt{font:500 13px/1.7 var(--font-sans);color:var(--muted)}
+.step-detail dd{margin:0}
+@media (max-width:640px){.stepper .node small{display:none}.stepper .node .dot{width:34px;height:34px;font-size:16px}}
+@page{margin:10mm}
+@media print{
+  .sheet section[id]>h2{break-after:avoid}
+  /* the two short last sections share one row */
+  .sheet>section#migrations,.sheet>section#infrastructure{display:inline-block;width:calc(50% - 10px);vertical-align:top}
+  .sheet>section#migrations{margin-right:16px}
+  .tldr{grid-template-columns:1fr 1.1fr;gap:12px}
+  .hub a{padding:3px 8px;font-size:10px}
+  .spot{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:start;margin:6px 0 10px;break-inside:avoid}
+  .spot .caption{grid-column:1 / -1;margin:0}
+  /* a short screen keeps the page on 2 sheets of Letter or A4 paper */
+  .spot-pic{width:fit-content;max-width:100%}
+  .spot-pic img{max-height:32mm;width:auto;max-width:100%}
+  .tldr img.shot{max-height:34mm;width:auto;max-width:100%}
+  .spot ol{margin:0}
+  .spot .slice-links,.spot details.more{grid-column:1 / -1}
+  .sheet ol.steps.stepper{display:block}
+  .sheet ol.steps.stepper>li{display:grid;grid-template-columns:22px 1fr;gap:2px 8px;margin:0 0 4px;break-inside:avoid}
+  .stepper .node{display:contents}
+  .stepper .node .dot{width:20px;height:20px;font-size:11px;border-width:1px}
+  .stepper>li .node::after{display:none!important}
+  .stepper .node small{display:none}
+  .stepper .node b{text-align:left;font-size:11px}
+  .stepper .parts{display:grid;grid-column:2;grid-template-columns:60px 1fr;gap:0 6px;font-size:10.5px}
+  .step-detail,.foot,.sk-share{display:none!important}
+  .sheet section[id]>h2{margin:6px 0 2px;font-size:14.5px}
+  .sheet section[id]>h2::before{width:22px;height:22px;font-size:12px}
+  .table-wrap{margin:4px 0 6px}
+  #changelog,#interview{display:none}
+  .stepper .parts dt{text-transform:none;letter-spacing:0;font-size:10px}
+  .concepts-list{columns:2;column-gap:18px;margin:4px 0}
+  .sheet li{margin-bottom:2px}
+  .sheet p{margin-bottom:5px}
+  .spot{grid-template-columns:.85fr 1fr}
+  .spot .slice-links{display:none}
+  .tldr{margin-top:6px}
+  .hub{margin-top:6px}
+}
+
+.slice-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-family:var(--font-sans);font-size:14px}
+.slice-links .chips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}

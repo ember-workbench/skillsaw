@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Q/A steps</div>
+  <h1>{{TITLE}}</h1>
+  <p class="lead">{{One sentence: what the checks test, and where the tester does them.}}</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Date</dt><dd data-meta="date"><time>{{DATE}}</time></dd></div>
+    <div><dt>Related</dt><dd data-meta="related">{{RELATED}}</dd></div>
+  </dl>
+</header>
+
+<section id="run">
+  <h2>Tester and video</h2>
+  <p class="qa-progress" aria-live="polite" data-md="skip">No result yet.</p>
+  {{VIDEO}}
+  <label class="qa-field">Tester <input type="text" id="qa-tester" autocomplete="name"></label>
+  <label class="qa-field">Loom video of the test <input type="url" id="qa-loom" inputmode="url" placeholder="https://www.loom.com/share/…"></label>
+  <p class="loom-error" id="qa-loom-error" role="alert" hidden>This is not a Loom share link. Paste a link of the form https://www.loom.com/share/ and the video id.</p>
+  <div class="loom-frame" id="qa-loom-player" data-md="skip" hidden></div>
+  <p class="loom-link" id="qa-loom-link" data-md="skip" hidden></p>
+</section>
+
+<section id="before">
+  <h2>Before you start</h2>
+  <p>{{One sentence: the app, its address and the flag that the tester uses.}}</p>
+  <details class="more"><summary>Show the accounts and the access that the checks need</summary><div class="more-body"><ul><li>{{The accounts, the data and the access that the checks need. Write Unknown for a fact that you do not know, and tell the tester to mark the check Blocked without it.}}</li></ul></div></details>
+</section>
+
+<!-- One section for each area of the feature, in the order of the release steps. A check that
+     waits for a release step gets data-ready="no", the pill
+     <span data-status="planned"><span class="tag">Not ready yet</span></span> after its title,
+     and the attribute disabled on each button and on the note field. Put
+     <p class="not-ready">⏳ Not ready yet. …</p> after the summary of its section. -->
+<section id="{{The id of the area, in lower case words with hyphens, such as place-hold}}">
+  <h2>{{The name of the area}}</h2>
+  <p>{{One sentence: the number of checks in this area, and the release step that adds them.}}</p>
+  <article class="check" id="QA-1" data-covers="{{FR-n}}" data-test="{{The test of the check: path#test name, or manual}}"><h3><span class="qa-id">QA-1</span> <span class="qa-title">{{The name of the check}}</span></h3><dl><dt>Do</dt><dd>{{The steps, as instructions to the tester}}</dd><dt>Expect</dt><dd>{{The result that the tester sees}}</dd></dl><p class="covers">Covers <a class="chip" href="{{PRD}}#{{FR-n}}">{{FR-n}}</a></p><div class="result" role="group" aria-label="Result of QA-1"><button type="button" data-result="pass" aria-pressed="false">✅ Pass</button><button type="button" data-result="fail" aria-pressed="false">❌ Fail</button><button type="button" data-result="blocked" aria-pressed="false">⏸️ Blocked</button><input type="text" class="qa-note" placeholder="Note" aria-label="Note for QA-1"></div></article>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <p class="qa-progress" data-md="skip">No result yet.</p>
+  <p>The results stay in this browser only. Export them as JSON, then copy the text into the ticket or the PR.</p>
+  <div class="qa-actions"><button type="button" class="qa-export" id="qa-export">Export JSON</button></div>
+  <textarea class="qa-json" id="qa-json" readonly hidden aria-label="The results as JSON"></textarea>
+</section>
+
+<section id="tests">
+  <h2>Tests</h2>
+  <!-- sk-tests --><!-- /sk-tests -->
+</section>
+
+<section id="coverage">
+  <h2>Coverage</h2>
+  <p>{{One sentence: the number of requirements that the checks cover, of the requirements that ship now.}}</p>
+  <details class="more"><summary>Show the requirements of each check</summary><div class="more-body"><div class="table-wrap"><table><thead><tr><th>Check</th><th>Title</th><th>Covers</th><th>State</th></tr></thead><tbody><tr><td>QA-1</td><td>{{The name of the check}}</td><td><a class="chip" href="{{PRD}}#{{FR-n}}">{{FR-n}}</a></td><td>Ready</td></tr></tbody></table></div></div></details>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>{{N}} questions made these checks.</p>
+  <details class="more"><summary>Show the {{N}} questions</summary><div class="more-body"><div class="table-wrap"><table class="interview"><thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead><tbody><tr><td>{{The question}}</td><td>{{The answer}}</td><td>{{The source: User, Code, the name of a document, or Assumption}}</td></tr></tbody></table></div></div></details>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>{{DATE}}</td><td>{{OWNER}}</td><td>Made the first draft.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The HTML in this file is the source of truth. After each change, run <code>npx @skillsaw/cli qa-steps build</code> and <code>qa-steps check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

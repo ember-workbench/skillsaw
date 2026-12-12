@@ -1,3 +1,5 @@
+import { runTests } from '../tests/run'
+import { prdRunItems, prdTestWarnings } from './tests'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs, type Args } from '../core/args'
@@ -29,7 +31,7 @@ function readArgs(argv: string[], booleans: string[]): Args {
 }
 
 /** The page file of an argument: a page, or a folder with an `index.html`. */
-function pagePath(root: string, file: string): string {
+export function pagePath(root: string, file: string): string {
   let path = resolve(root, file)
   if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
   if (!existsSync(path)) throw new UsageError(`${file} does not exist`)
@@ -50,12 +52,12 @@ export const INLINE_NAME = 'index.inline.html'
 function buildOne(page: { file: string; path: string }, kind: PageKind, inline: boolean, io: IO) {
   const { file, path } = page
   const text = readFileSync(path, 'utf8')
-  writeFileSync(path, buildPage(text, io.cwd, kind))
+  writeFileSync(path, buildPage(text, io.cwd, kind, false, dirname(path)))
   syncVendor(path)
   io.out(`built ${file}`)
   if (!inline) return
   const copy = join(dirname(path), INLINE_NAME)
-  writeFileSync(copy, buildPage(text, io.cwd, kind, true))
+  writeFileSync(copy, buildPage(text, io.cwd, kind, true, dirname(path)))
   io.out(`built ${relative(io.cwd, copy)}`)
 }
 
@@ -66,7 +68,7 @@ function buildOne(page: { file: string; path: string }, kind: PageKind, inline: 
  * Returns the exit code: 1 when a check finds a problem.
  */
 export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHooks): number {
-  const args = readArgs(argv, ['inline', ...(hooks.booleans ?? [])])
+  const args = readArgs(argv, ['inline', 'run', ...(hooks.booleans ?? [])])
   const [action, ...rest] = args.positionals
   const root = io.cwd
   if (action === 'new') {
@@ -78,8 +80,15 @@ export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHook
   let failed = false
   for (const file of rest) {
     const path = pagePath(root, file)
+    if (action === 'build' && args.flags.run === true && kind === 'prd')
+      runTests(root, dirname(path), prdRunItems(readFileSync(path, 'utf8')), m =>
+        io.err(`warning: ${m}`),
+      )
     if (action === 'build') buildOne({ file, path }, kind, args.flags.inline === true, io)
-    else failed = printCheck(io, file, hooks.check(path, root)) || failed
+    else {
+      const warnings = kind === 'prd' ? prdTestWarnings(readFileSync(path, 'utf8')) : []
+      failed = printCheck(io, file, hooks.check(path, root), warnings) || failed
+    }
   }
   if (action === 'build') updateIndex(root, kind)
   return failed ? 1 : 0

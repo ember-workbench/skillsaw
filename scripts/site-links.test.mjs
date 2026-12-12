@@ -9,9 +9,11 @@ import { fileURLToPath } from 'node:url'
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '../site')
 
-// The page sources in _src/pages have links that are relative to the built page.
+// The page sources in _src/pages have links that are relative to the built page. site/docs/ is
+// the knowledge base bundle of a local preview (pages.yml writes it): the CLI tests check the
+// bundle, and a link to a mock-up has the state of the mock-up in its hash, not an id.
 const pages = readdirSync(site, { recursive: true })
-  .filter(f => f.endsWith('.html') && !f.startsWith('_src/pages'))
+  .filter(f => f.endsWith('.html') && !f.startsWith('_src/pages') && !f.startsWith('docs/'))
   .sort()
 
 // The attributes of real tags. A script that builds markup has `'`, `+` or `$` in the value.

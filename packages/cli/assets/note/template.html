@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Note</div>
+  <h1>{{TITLE}}</h1>
+  <p class="lead">{{One or two sentences: the subject of the note and the main point.}}</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Date</dt><dd data-meta="date"><time>{{DATE}}</time></dd></div>
+    <div><dt>Related</dt><dd data-meta="related">{{RELATED}}</dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>{{The facts, the decisions or the steps that the reader must know. For each other subject, add a section with an id and an h2.}}</p>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>{{DATE}}</td><td>{{OWNER}}</td><td>Made the first draft.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">A person wrote this note. The HTML in this file is the source of truth. After each change, run <code>npx @skillsaw/cli note build</code> and <code>note check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

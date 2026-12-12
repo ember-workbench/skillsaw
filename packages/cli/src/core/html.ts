@@ -192,3 +192,19 @@ export function parse(text: string): Node {
   }
   return root
 }
+
+const CHIP = /(^|\s)(work-id|req-id|future-id|decision-id|pts)(\s|$)/
+
+/**
+ * The title in the h3 of a card: its text with no id chip, no status pill (`[data-status]`) and
+ * no points (`.pts`), with the spaces made one.
+ */
+export function cardTitle(h: Node | undefined): string {
+  const keep = (c: Node | string): string =>
+    typeof c === 'string'
+      ? c
+      : CHIP.test(c.attrs.class ?? '') || 'data-status' in c.attrs
+        ? ' '
+        : c.children.map(keep).join('')
+  return (h?.children.map(keep).join('') ?? '').split(/\s+/).filter(Boolean).join(' ')
+}

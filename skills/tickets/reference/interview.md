@@ -1,6 +1,6 @@
 # Interview: tickets
 
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
+The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
 A set of tickets is a medium task: 4 to 10 questions.
 
 ## Sources to read first
@@ -19,12 +19,13 @@ Ask in this order. The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| In which epic or project do the tickets go? | **The target that you found** (recommended). **A new epic**: you make it with the feature title. **A different epic or project**: the user gives it. | The request or a page gives the target. | The target of each ticket. |
+| In which epic or project do the tickets go? | **The target that you found** (recommended). **A new epic**: you make it with the feature title. **A different epic or project**: the user gives it. | **Required.** | The target of each ticket. |
 | Does this work wait for work in a different epic or project? | **The dependencies that you found** (recommended): name each ticket. **None**. **Other**: the user names them. | You found no ticket outside the target that the work needs, and the user named none. | The relations that cross a target. |
-| Do these tasks land in one ticket or in more? | **Split** (recommended, unless they must land together). **Bundle**: one ticket, and the reason. | `categories.md` gives one answer. Ask one time for each bundle that is possible. | The count of tickets. |
+| Do these tasks land in one ticket or in more? | **Split** (recommended, unless they must land together). **Bundle**: one ticket, and the reason. | **Required.** Ask one time for each bundle that is possible. Removed when no bundle is possible. | The count of tickets. |
 | A decision stops this work. Do we file a decision ticket? | **Yes** (recommended): a decision ticket that blocks the tickets that need it. **The decision is made**: the user gives it. Write it in the tickets. **An ADR exists**: link it. | No question stops the scope or the size of a ticket. | A decision ticket, and its relations. |
 | Which checks show that the flag is ready in production? | **A person says yes** (recommended), with a metric or a time when the change is large. **The checks that the user gives**. | The work has no flag rollout. | The rollout tickets. |
-| Is this path correct? | **Yes, file it** (recommended). **Change it**: the user says what. | Never. Always show the path before you file. | If you file the set. |
+| Is this path correct? | **Yes, file it** (recommended). **Change it**: the user says what. | **Required.** Always show the path before you file. | If you file the set. |
+| Do you approve the titles, sizes and priorities of the set before I file? | **Yes** (recommended): show a table with the title, size and priority of each ticket. **Change**: the user names the ticket and the change. | **Required.** Ask it with the path, before you file. | The title, the size and the priority of each ticket. |
 
 ## Record
 

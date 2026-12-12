@@ -1,6 +1,6 @@
 # Interview: triage
 
-The method is in `skillsaw-interviews.md`. Read the sources first, then ask only the gaps.
+The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
 
 - The run questions come one time, before a new run: 0 to 3 questions.
 - The item questions come for each item: 2 to 5 questions. Do not use the full budget on a
@@ -22,8 +22,8 @@ The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which items must this run review? | **All open projects and epics of the space** (recommended). **One team or project**: the user names it. **Only items with no update for 30 days**. | The user named the scope. | `--scope` of `triage new`, and the items of step 2. |
-| Do you want to continue the open run, or start a new run? | **Continue** (recommended): the run keeps its verdicts. **New run**: the open run stays as it is. | There is no open run. | Which folder the run uses. |
+| Which items must this run review? | **All open projects and epics of the space** (recommended). **One team or project**: the user names it. **Only items with no update for 30 days**. | **Required.** | `--scope` of `triage new`, and the items of step 2. |
+| Do you want to continue the open run, or start a new run? | **Continue** (recommended): the run keeps its verdicts. **New run**: the open run stays as it is. | **Required.** Removed when there is no open run. | Which folder the run uses. |
 | For the PRD verdict, which mode do you want by default? | **Later** (recommended): note it and continue. **Inline**: stop the run and write the one-pager and the PRD. **Ask each time**. | The user said the mode. | The first option of the PRD mode question. |
 
 ## Item questions
@@ -34,7 +34,7 @@ answer. The option that you recommend is first, and it is your proposed verdict.
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
 | Is this work still wanted? | **Yes, now**. **Yes, but not this quarter**: defer. **No**: close as won't do. | A planned page or a recent update shows that it is wanted. | Keep, defer or close. |
-| What verdict do you want for this item? | **Your proposed verdict**, with its reason (recommended). Two other verdicts that the facts permit. | Never. This question is the decision. | The verdict. |
+| What verdict do you want for this item? | **Your proposed verdict**, with its reason (recommended). Two other verdicts that the facts permit. | **Required.** This question is the decision. | The verdict. |
 | Who owns this item? | **The person with the most child tickets or commits** (recommended). **The current owner**. **Nobody yet**: the comment asks for an owner. | The item has an owner who is active. | The owner field, or a line in the comment. |
 | What does "done" mean for this item? | **The outcome that you read from the child tickets** (recommended). **Other**: the user gives it. | The description has a clear goal and a clear end. | The *Done when* part of the interim description. |
 | Which project does this merge into? | **The item with the most overlap** (recommended). **Other**: the user names it. | The verdict is not merge. | `into` of the verdict. |

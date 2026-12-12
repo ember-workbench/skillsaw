@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hold queue</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Feature one-pager</div>
+  <h1>📚 hold queue: reserve a book that is on loan</h1>
+  <p class="lead">A reader can place a hold on a title when all its copies are on loan. When a copy comes back, the next reader in the queue gets a notice and has 5 days to collect the copy. Today a reader must ask at the desk, and staff write a note on the copy.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="approved"><span class="tag">Approved</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">Sam Rivera</dd></div>
+    <div><dt>Date</dt><dd data-meta="date">2026-03-01</dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+    <div><dt>Draft PR</dt><dd data-meta="pr">None</dd></div>
+  </dl>
+</header>
+
+<section id="change">
+  <h2>the overall change + purpose</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Readers can put a hold on a book when every copy is out. When one comes back, the next person in line gets told and has 5 days to pick it up. No more sticky notes on the returns cart.</p></div>
+  <p>Shelfmark is the lending system of a public library with 6 branches. Readers ask for a popular book 40 times each day at the desk, and staff keep the queue as notes on copies. Notes get lost, and a reader does not know the position in the queue.</p>
+  <p>This feature gives each title one queue that the system keeps. Readers place and cancel holds without help. Staff see at check-in which reader gets the copy. Start with the <a href="#examples">UI examples</a>: they come in the order they ship.</p>
+  <div class="grid concepts">
+    <div class="card"><span class="id">1</span><h3>One queue for each title</h3><p>A hold is on the title. Each copy of the title can fill it. The first copy that comes back goes to the queue, at any branch.</p></div>
+    <div class="card"><span class="id">2</span><h3>First in, first served</h3><p>The position comes from the time of the hold. There is no priority, so a reader can always see a true position.</p></div>
+    <div class="card"><span class="id">3</span><h3>A hold shelf with a time limit</h3><p>A ready copy stays on the hold shelf for 5 days. After that, the hold expires and the next reader gets the copy.</p></div>
+    <div class="card"><span class="id">4</span><h3>The check-in screen tells staff</h3><p>Staff do not look for holds. When a returned copy has a queue, check-in names the reader and the shelf.</p></div>
+  </div>
+</section>
+
+<section id="examples">
+  <h2>UI examples, in delivery order</h2>
+  <p>Each page is interactive. The tabs follow the order of the release steps: readers get holds first, then staff get the hold shelf. Under each page, one part shows the models and how the slice works.</p>
+  <div class="tabs" data-group="ui">
+    <button data-tab="place-hold"><span class="id">1</span>Place a hold<span class="pr">Step 2</span></button>
+    <button data-tab="hold-shelf"><span class="id">2</span>The hold shelf<span class="pr">Step 3</span></button>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="place-hold">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The title page for a reader. Place a hold, see the position in the queue, then cancel the hold.</p>
+        <a href="ui/place-hold.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/place-hold.html" title="Place a hold" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 1</span>
+      <h3>A hold is a row in a queue</h3>
+      <p>A <code>Hold</code> joins one reader to one title. A title has no stored queue: the queue is the <code>waiting</code> holds of the title, in the order of <code>created_at</code>.</p>
+      <div class="models">
+        <div class="entity new"><h4>Hold <span class="tag">new</span></h4><ul><li class="new">title_id, reader_id</li><li class="new">pickup_branch_id</li><li class="new">state <small>waiting | ready | collected | expired | cancelled</small></li><li class="new">copy_id <small>set when ready</small></li><li class="new">ready_at, expires_at</li></ul></div>
+        <div class="entity"><h4>Title</h4><ul><li>name, author</li><li class="changed">waiting_holds_count <small>cache</small></li></ul></div>
+        <div class="entity"><h4>Reader</h4><ul><li>name, email</li><li>home_branch_id</li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">Title page</span><div><b>The reader places a hold</b>The button shows only when no copy is available. The dialog asks for the pickup branch, with the home branch as the default.</div></li>
+        <li><span class="where">POST /api/holds</span><div><b>The server checks the hold</b>A reader can have one active hold for each title, and 10 active holds in total. A unique index keeps the first rule.</div></li>
+        <li><span class="where">GET /api/titles/:id</span><div><b>The page shows the position</b>The position is the count of waiting holds of the title that are older, plus one.</div></li>
+        <li><span class="where">DELETE /api/holds/:id</span><div><b>The reader cancels</b>The state becomes <code>cancelled</code>. The row stays, so the reports can count it.</div></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="tab-panel" data-group="ui" data-tab="hold-shelf">
+    <div class="viewer">
+      <div class="viewer-bar">
+        <p class="viewer-say">The desk screen for staff. Check in a returned copy, then mark a hold as collected or let it expire.</p>
+        <a href="ui/hold-shelf.html" target="_blank" rel="noopener">Open full page</a>
+      </div>
+      <iframe src="ui/hold-shelf.html" title="The hold shelf" loading="lazy"></iframe>
+    </div>
+    <div class="hood">
+      <span class="overline">Under the hood of slice 2</span>
+      <h3>Check-in gives the copy to the queue</h3>
+      <p>A copy gets one new state, <code>on_hold_shelf</code>. A copy in that state is not available to other readers.</p>
+      <div class="models">
+        <div class="entity"><h4>Copy</h4><ul><li>title_id, branch_id</li><li class="changed">state <small>adds on_hold_shelf</small></li><li>reserved_note <small>removed in step 4</small></li></ul></div>
+        <div class="entity new"><h4>Hold <span class="tag">new</span></h4><ul><li>state: waiting → ready</li><li>copy_id, ready_at</li><li>expires_at <small>ready_at + 5 days</small></li></ul></div>
+      </div>
+      <ol class="flow">
+        <li><span class="where">Desk · check-in</span><div><b>Staff scan a returned copy</b>The loan closes as it does today.</div></li>
+        <li><span class="where">server/loans/checkin.ts</span><div><b>The server looks for the queue</b>In one transaction, it takes the oldest waiting hold of the title, sets it to <code>ready</code> and sets the copy to <code>on_hold_shelf</code>.</div></li>
+        <li><span class="where">Mail service</span><div><b>The reader gets a notice</b>The email names the title, the pickup branch and the last day.</div></li>
+        <li><span class="where">Desk · hold shelf</span><div><b>Staff lend the copy</b>"Collected" makes a loan to the reader and sets the hold to <code>collected</code>.</div></li>
+        <li><span class="where">Job expire-holds · each hour</span><div><b>An old hold expires</b>After 5 days, the job sets the hold to <code>expired</code> and gives the copy to the next waiting hold, or makes it available.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="codebase">
+  <h2>which parts of the codebase are involved</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Mostly the loans app: a new holds queue next to loans, the return flow that checks the queue, and the notices job. The catalogue page gets a button.</p></div>
+  <p>No draft PR exists. The paths come from the <code>main</code> branch on 2026-03-01.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Area</th><th>Paths</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td>Holds (new)</td><td><code>server/holds/</code></td><td>The <code>Hold</code> model, its rules and the three endpoints.</td></tr>
+      <tr><td>Loans</td><td><code>server/loans/checkin.ts</code>, <code>server/loans/copy.ts</code></td><td>Check-in gives a copy to the queue. A copy gets the state <code>on_hold_shelf</code>.</td></tr>
+      <tr><td>Reader web app</td><td><code>web/src/pages/title/</code>, <code>web/src/pages/account/holds/</code></td><td>The "Place hold" button, and a new "My holds" list.</td></tr>
+      <tr><td>Desk web app</td><td><code>web/src/pages/desk/checkin/</code>, <code>web/src/pages/desk/hold-shelf/</code></td><td>The prompt at check-in, and a new hold shelf page.</td></tr>
+      <tr><td>Jobs and mail</td><td><code>server/jobs/expire-holds.ts</code>, <code>server/mail/templates/hold-ready.html</code></td><td>One new job and one new email template.</td></tr>
+      <tr><td>Database</td><td><code>db/migrations/</code></td><td>Three migrations. See <a href="#migrations">Migrations</a>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="release">
+  <h2>release logistics</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Yes, three steps behind a flag. The queue ships dark first, then staff see it, then readers. We can turn the flag off at any point until notices go out.</p></div>
+  <p>Four steps, one pull request for each. Each step ships alone. The flag <code>hold_queue</code> is off for all branches until step 2.</p>
+  <ol class="steps">
+    <li>
+      <h3>The table and the model</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The <code>holds</code> table, the <code>Hold</code> model and the endpoints, behind <code>hold_queue</code>. No user sees a change.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Revert the deploy and run the down migration. The table is empty, so no data is lost.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Readers place holds</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The "Place hold" button and "My holds". The flag goes on for staff accounts first, then for the Central branch.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Set the flag to off. The button goes away. The holds stay in the table and do nothing.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>The hold shelf and the notices</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">The check-in prompt, the hold shelf page, the <code>expire-holds</code> job and the "Your hold is ready" email. The flag goes on for all branches.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Set the flag to off, then run <code>scripts/release-hold-shelf</code>. The script makes each copy on the hold shelf available. Staff honour the notices that readers already have.</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>Remove the notes on copies</h3>
+      <dl class="parts">
+        <dt>Ships</dt><dd data-part="ships">A migration that drops <code>copies.reserved_note</code>, and the removal of the flag. It ships 4 weeks after step 3.</dd>
+        <dt>Rollback</dt><dd data-part="rollback">Not possible. The export file from before the migration is the only copy of the notes.</dd>
+      </dl>
+    </li>
+  </ol>
+  <div class="callout warn" data-part="no-return"><p><strong>No rollback after:</strong> the migration of step 4 drops <code>copies.reserved_note</code>. Before that migration, each step has a full rollback. Do not start step 4 until all branches use the hold shelf for 4 weeks.</p></div>
+</section>
+
+<section id="interface">
+  <h2>interface components being changed</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>Readers get a new Place hold button where Borrow used to be greyed out. Staff get a holds column on the returns screen, which is the bit that will feel strange.</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Component</th><th>For</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>Title page</td><td>Readers</td><td>Changed: a "Place hold" button when no copy is available, and the position in the queue.</td></tr>
+      <tr><td>My holds</td><td>Readers</td><td>New: the list of active holds, with a cancel button.</td></tr>
+      <tr><td>Check-in screen</td><td>Staff</td><td>Changed: a prompt that names the reader when the title has a queue.</td></tr>
+      <tr><td>Hold shelf page</td><td>Staff</td><td>New: the copies that wait for collection, with the last day of each.</td></tr>
+      <tr><td>"Your hold is ready" email</td><td>Readers</td><td>New.</td></tr>
+      <tr><td><code>POST /api/holds</code>, <code>DELETE /api/holds/:id</code>, <code>GET /api/desk/hold-shelf</code></td><td>The web apps</td><td>New.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="risks">
+  <h2>key risks</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>The worst one is two readers told the same copy is theirs. After that, readers annoyed that the queue is long, and staff skipping the queue at the desk.</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Risk</th><th>Effect</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Two desks check in two copies of one title at the same time.</td><td>Two copies go to one hold, and the next reader waits for nothing.</td><td>Check-in locks the oldest waiting hold in its transaction. A test runs two check-ins in parallel.</td></tr>
+      <tr><td>The flag goes off after readers got a notice.</td><td>A reader comes to collect a copy that is on the open shelf again.</td><td>The rollback of step 3 tells staff to honour the notices. The script prints the list of those readers.</td></tr>
+      <tr><td>The <code>expire-holds</code> job stops.</td><td>Copies stay on the hold shelf and no reader can borrow them.</td><td>The job reports each run. An alarm starts when no run reports for 3 hours.</td></tr>
+      <tr><td>Staff continue to write notes on copies.</td><td>Two queues exist for one title until step 4.</td><td>Step 3 makes the note field read-only and shows a link to the hold shelf.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="migrations">
+  <h2>migrations</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>One new table for holds in the loans app. No data migration, nothing changes in old rows, and the search index does not change.</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Step</th><th>Migration</th><th>Goes back</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Make the <code>holds</code> table, with a unique index on <code>(title_id, reader_id)</code> for active holds.</td><td>Yes. Drop the table.</td></tr>
+      <tr><td>3</td><td>Add <code>on_hold_shelf</code> to the states of a copy.</td><td>Yes, when no copy has that state. <code>scripts/release-hold-shelf</code> makes that true.</td></tr>
+      <tr><td>4</td><td>Drop <code>copies.reserved_note</code>. Export the column to a file first.</td><td>No.</td></tr>
+    </tbody>
+  </table></div>
+  <p>No migration moves the old notes into holds. A note is free text and does not name a reader in a form that the system can read.</p>
+</section>
+
+<section id="infrastructure">
+  <h2>infrastructure changes</h2>
+  <div class="authored" data-author="human" data-ste="off"><p>None really. The notices job already runs every hour; it just has one more kind of notice to send.</p></div>
+  <ul>
+    <li>One new scheduled job, <code>expire-holds</code>, each hour, on the job runner that exists.</li>
+    <li>One new feature flag, <code>hold_queue</code>, by branch. Step 4 removes it.</li>
+    <li>One new alarm for the job. See <a href="#risks">Key risks</a>.</li>
+  </ul>
+  <p>The feature adds no service, no queue and no environment variable. The mail service sends about 60 more emails each day.</p>
+</section>
+
+<section id="interview">
+  <h2>Interview record</h2>
+  <p>The questions and answers that this plan comes from. The source shows if the user gave the answer, the code gave it, or the agent assumed it.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Is a hold on a title or on one copy?</td><td>On a title. Readers do not care which copy they get.</td><td>User</td></tr>
+      <tr><td>Can some readers go before others in the queue?</td><td>No. The order is the time of the hold.</td><td>User</td></tr>
+      <tr><td>How long does a ready copy wait for its reader?</td><td>5 days, then the next reader gets it.</td><td>User</td></tr>
+      <tr><td>Does the feature change an interface?</td><td>Yes: two screens for readers and two for staff. The page has two UI examples.</td><td>User</td></tr>
+      <tr><td>How does the team release a change to one branch at a time?</td><td>With a feature flag by branch. <code>server/flags/</code> has that already.</td><td>Code</td></tr>
+      <tr><td>Where does the system send email?</td><td>Through <code>server/mail/</code>, with one template for each message.</td><td>Code</td></tr>
+      <tr><td>What happens to the notes that staff wrote on copies?</td><td>They stay until step 4, then an export file keeps them.</td><td>User</td></tr>
+      <tr><td>How many active holds can one reader have?</td><td>10. The limit for loans is 10, so the plan uses the same number.</td><td>Assumption</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="changelog">
+  <h2>Changes</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>2026-03-01</td><td>Sam Rivera</td><td>Draft.</td></tr>
+      <tr><td>2026-03-03</td><td>Sam Rivera</td><td>Added step 4 and its point of no rollback. Sent for review.</td></tr>
+      <tr><td>2026-03-05</td><td>Dana Okafor</td><td>Approved. The build can start with step 1.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>feature-one-pager</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli one-pager build</code> and <code>one-pager check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadConfig } from '../core/config'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
-import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, type Fn } from './health'
+import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
+import { importGraph, OWN } from './imports'
 import { parseGraph, type Graph } from './parse'
 import { realRun, type Run } from './run'
 import {
@@ -31,31 +32,66 @@ import {
   whole,
 } from './measure-stats'
 import { couplingOf } from './measure-coupling'
-import { lintLanguage, makeEnv, type Env, type LintState, type Ranges } from './measure-lint'
+import {
+  lintLanguage,
+  makeEnv,
+  toolGroups,
+  type Env,
+  type LintState,
+  type Ranges,
+} from './measure-lint'
 
 type Lizard = ReturnType<typeof lizard>
 type ScoredFns = { fn: Fn; t: Thresholds }[]
 
-/** The dependency graphs of the languages, joined into one graph for each side. */
-function graphs(env: Env, langs: string[], baseDir: string | undefined) {
+/** The graph with each node under `dir`, the folder where the tool ran. */
+const under = (dir: string, deps: Graph['deps']): Graph['deps'] =>
+  Object.fromEntries(
+    Object.entries(deps).map(([id, to]) => [join(dir, id), to.map(d => join(dir, d))]),
+  )
+
+/**
+ * The dependency graphs of the languages, joined into one graph for each side. The tool runs in
+ * each folder that has its own copy of it, for example the folder of an app in the repo.
+ */
+function graphs(env: Env, langs: string[], files: string[], baseDir: string | undefined) {
   const out = {
     head: undefined as Graph | undefined,
     base: undefined as Graph | undefined,
     folders: new Set<string>(),
+    /** The languages whose tool is present. */
+    found: new Set<string>(),
+    /** The languages with a graph of the head. */
+    measured: new Set<string>(),
   }
   for (const lang of langs) {
     const c = env.spec.languages[lang]!.coupling
-    const bin = c && env.tool(c.tool)
-    if (!c || !bin) continue
-    for (const [key, cwd] of [
-      ['head', env.root],
-      ['base', baseDir],
-    ] as const) {
-      const r = cwd && env.run(bin, c.args, { cwd })
-      const graph = r && parseGraph(c.format, r.stdout, cwd)
-      if (!graph) continue
-      out[key] = { byFolder: false, deps: { ...out[key]?.deps, ...graph.deps } }
-      if (graph.byFolder) out.folders.add(lang)
+    if (!c) continue
+    if (c.tool === OWN) {
+      // skillsaw reads the imports of the full project: the importers of a file can be in any folder.
+      out.found.add(lang)
+      out.measured.add(lang)
+      out.head = { byFolder: false, deps: { ...out.head?.deps, ...importGraph(env.root).deps } }
+      if (baseDir)
+        out.base = { byFolder: false, deps: { ...out.base?.deps, ...importGraph(baseDir).deps } }
+      continue
+    }
+    const mine = files.filter(f => languageOf(env.spec, f) === lang)
+    for (const { dir, bin } of toolGroups(env, c.tool, mine)) {
+      if (!bin) continue
+      out.found.add(lang)
+      for (const [key, side] of [
+        ['head', env.root],
+        ['base', baseDir],
+      ] as const) {
+        const cwd = side && join(side, dir)
+        const r = cwd && existsSync(cwd) && env.run(bin, c.args, { cwd })
+        const graph = r && parseGraph(c.format, r.stdout, cwd)
+        if (!graph) continue
+        out[key] = { byFolder: false, deps: { ...out[key]?.deps, ...under(dir, graph.deps) } }
+        if (key === 'head') out.measured.add(lang)
+        if (graph.byFolder) out.folders.add(lang)
+      }
     }
   }
   return out
@@ -77,7 +113,8 @@ interface Body {
   violations: Violation[]
 }
 
-function growthViolations(path: string, fn: Fn, baseFns: Fn[], t: Thresholds): Violation[] {
+function growthViolations(path: string, fn: Fn, baseFns: Fn[], all: Thresholds): Violation[] {
+  const t = limitsOf(fn, all)
   return FN_KEYS.flatMap(key => {
     const was = max(baseFns.filter(b => b.name === fn.name).map(b => b[key]))
     if (fn[key] <= t[key] || fn[key] <= was) return []
@@ -87,6 +124,7 @@ function growthViolations(path: string, fn: Fn, baseFns: Fn[], t: Thresholds): V
         file: path,
         line: fn.line,
         name: fn.name,
+        ...(fn.template ? { template: true as const } : {}),
         measured: `${KEY_LABEL[key]} ${fn[key]} > ${t[key]}`,
         detail: `\`${fn.name}\` has ${KEY_LABEL[key]} ${fn[key]}${was ? `, up from ${was}` : ''}. The limit is ${t[key]}.`,
       },
@@ -145,7 +183,7 @@ function deductionOf(path: string, fn: Fn, t: Thresholds): Measurement['deductio
       line: fn.line,
       id: KEY_ID[worst.key],
       value: worst.value,
-      limit: t[worst.key],
+      limit: limitsOf(fn, t)[worst.key],
       health: Math.round(worst.health),
     },
   ]
@@ -217,10 +255,10 @@ function missLizard(env: Env, langs: string[], bin: string | undefined) {
   for (const l of langs) (bin ? env.unreadable : env.miss)(l, 'lizard', LIZARD_METRICS)
 }
 
-function missCoupling(env: Env, langs: string[]) {
+function missCoupling(env: Env, langs: string[], found: Set<string>) {
   for (const lang of langs) {
     const c = env.spec.languages[lang]!.coupling
-    if (c) (env.tool(c.tool) ? env.unreadable : env.miss)(lang, c.tool, ['CQ-COUP'])
+    if (c) (found.has(lang) ? env.unreadable : env.miss)(lang, c.tool, ['CQ-COUP'])
   }
 }
 
@@ -242,8 +280,12 @@ function measureBody(env: Env, input: Input) {
   const st: LintState = { lint: new Map(), violations: [], ranges }
   for (const lang of langs) lintLanguage(env, lang, files, st)
 
-  const g = graphs(env, langs, baseDir)
-  if (!g.head) missCoupling(env, langs)
+  const g = graphs(env, langs, files, baseDir)
+  missCoupling(
+    env,
+    langs.filter(l => !g.measured.has(l)),
+    g.found,
+  )
   const nodeOf = (f: string) => (g.folders.has(languageOf(env.spec, f)!) ? dirname(f) : f)
   const body: Body = {
     env,

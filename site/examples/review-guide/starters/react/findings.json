@@ -1,0 +1,74 @@
+{
+  "starter": "react",
+  "product": "Shelfmark, an invented library app",
+  "title": "Show the overdue count and return a loan from the list",
+  "summary": "The loan list shows the count of the overdue loans and a legend. Each row gets a note field and a Return control.",
+  "date": "2026-12-10",
+  "reviewer": "A subagent got the prompt of the area review (`skills/polish-once/reference/area-review.md`) with the starter text, the base and the changed files of the area. It got no other text.",
+  "findings": [
+    {
+      "path": "src/components/LoanList.tsx",
+      "line": 17,
+      "section": "Effects",
+      "severity": "Important",
+      "finding": "The effect sets the `overdue` state, but the code can derive that value from the `loans` prop and `today`. The first render shows \"0 overdue\", and a second render corrects it.",
+      "remediation": "Remove the `overdue` state and the effect. Calculate the value in the render: `const overdue = loans.filter(loan => loan.dueOn < today)`."
+    },
+    {
+      "path": "src/hooks/useToday.ts",
+      "line": 9,
+      "section": "Effects",
+      "severity": "Important",
+      "finding": "The effect starts a timer with `setInterval` and returns no cleanup. The timer continues after the component is gone, and it calls `setDate` on an unmounted component. Each mount adds one more timer.",
+      "remediation": "Keep the timer id and return the cleanup: `const id = setInterval(...); return () => clearInterval(id)`."
+    },
+    {
+      "path": "src/components/LoanList.tsx",
+      "line": 31,
+      "section": "Keys",
+      "severity": "Important",
+      "finding": "The key of a loan row is the index `i`. The change replaced `key={loan.id}` with it. The list removes rows (Return), and each row now has an `input` with its own state. When a loan is returned, the note of a row moves to a different loan.",
+      "remediation": "Use `key={loan.id}` again."
+    },
+    {
+      "path": "src/components/LoanList.tsx",
+      "line": 35,
+      "section": "Accessibility",
+      "severity": "Important",
+      "finding": "A `div` has a click handler, with no role and no keyboard handler. A keyboard user or a screen reader user cannot return a loan.",
+      "remediation": "Use `<button type=\"button\" className=\"return\" onClick={() => onReturn(loan.id)}>Return</button>`."
+    },
+    {
+      "path": "src/components/LoanList.tsx",
+      "line": 34,
+      "section": "Accessibility",
+      "severity": "Important",
+      "finding": "The `input` has no label. A placeholder is not a label.",
+      "remediation": "Give the control a label, for example a `<label>` around it or `aria-label=\"Note for the desk\"`, with the title of the loan in it if each row needs a different name."
+    },
+    {
+      "path": "src/components/LoanList.test.tsx",
+      "line": 12,
+      "section": "Tests",
+      "severity": "Important",
+      "finding": "The new Return behaviour has no test. The two tests give `onReturn={() => {}}` and no test activates Return, so no test shows that `onReturn` gets the id of the loan.",
+      "remediation": "Add a test that activates Return of one loan and expects that `onReturn` was called with the id of that loan. Find the control by role, `getByRole(\"button\", { name: \"Return\" })`, after the fix of the `div`."
+    },
+    {
+      "path": "src/hooks/useToday.ts",
+      "line": 6,
+      "section": "Tests",
+      "severity": "Important",
+      "finding": "The new hook has no test of its behaviour. The comment says that the date changes at midnight, and no test uses that. The overdue test uses the hook only with the real clock.",
+      "remediation": "Add a test with fake timers: set the system time before midnight, render, advance the time past midnight, and expect the new date. Also expect that unmount clears the timer."
+    }
+  ],
+  "notFlagged": [
+    {
+      "path": "src/components/LoanList.tsx",
+      "line": 26,
+      "section": "Keys",
+      "text": "The index key on `LEGEND` is on a static list. This is the `Do not flag` item of the section."
+    }
+  ]
+}

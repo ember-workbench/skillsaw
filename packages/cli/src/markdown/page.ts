@@ -55,6 +55,9 @@ function stateText(state: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+/** True when the element or an element in it has a status pill (`[data-status]`). */
+const hasPill = (n: Node): boolean => 'data-status' in n.attrs || n.elements().some(hasPill)
+
 /**
  * What prd.js adds to a PRD when it loads: the facts of each work item and each future item, and
  * the Mermaid gantt of the work items. The HTML is the same as the HTML of prd.js.
@@ -75,7 +78,8 @@ function preparePrd(root: Node): void {
       `<dl class="work-meta"><div><dt>Covers</dt><dd>${idLinks(words(a, 'data-reqs'))}</dd></div>` +
         `<div><dt>Depends on</dt><dd>${idLinks(words(a, 'data-depends')) || 'None'}</dd></div>` +
         `<div><dt>Estimate</dt><dd>${esc(estimateText(a))}</dd></div>` +
-        (a['data-state']
+        // A card with a status pill shows its state there, as in prd.js.
+        (a['data-state'] && !hasPill(el)
           ? `<div><dt>State</dt><dd>${esc(stateText(a['data-state']))}</dd></div>`
           : '') +
         `<div><dt>Team</dt><dd>${esc(a['data-team'] ?? '')}</dd></div>` +
@@ -113,7 +117,7 @@ function preparePrd(root: Node): void {
   }
 }
 
-/** What the script of an index page draws: the count of the records and one row for each. */
+/** What the script of an index page draws: the count of the pages and one row for each. */
 function prepareIndex(root: Node): void {
   const data = root.byId('records')
   const rows = root.byId('rows')
@@ -128,23 +132,26 @@ function prepareIndex(root: Node): void {
   append(
     rows,
     records
-      .map(
-        r =>
-          `<tr><td class="rec"><a href="${t(r.href)}">${t(r.title || r.id)}</a><span class="rid">${t(r.id)}</span></td>` +
-          `<td data-status="${esc(String(r.state ?? '').replace(/[^a-z-]/g, ''))}"><span class="tag">${t(r.status || 'Unknown')}</span></td>` +
-          `<td class="sum"><span class="clamp">${t(r.summary)}</span></td><td class="who">${t(r.author)}</td>` +
-          `<td class="last"><time>${t(r.updated)}</time><span class="clamp">${t(r.change)}</span></td></tr>`,
-      )
+      .map(r => {
+        const meta = [r.author, r.updated, r.change].filter(
+          v => v !== undefined && v !== null && v !== '',
+        )
+        return (
+          `<li class="idx-row"><div class="idx-head"><a href="${t(r.href)}">${t(r.title || r.id)}</a>` +
+          `<span data-status="${esc(String(r.state ?? '').replace(/[^a-z-]/g, ''))}"><span class="tag">${t(r.status || 'Unknown')}</span></span></div>` +
+          (r.summary ? `<p class="idx-sum">${t(r.summary)}</p>` : '') +
+          `<p class="idx-meta">${meta.map(t).join(' · ')}</p></li>`
+        )
+      })
       .join(''),
   )
-  root
-    .byId('count')
-    ?.children.push(`${records.length} ${records.length === 1 ? 'record' : 'records'}`)
+  const n = records.length
+  root.byId('count')?.children.push(`${n} ${n === 1 ? 'page' : 'pages'}`)
   const empty = root.byId('empty')
   if (empty && !records.length) {
     const skill = root.findAll('p', 'foot')[0]?.findAll('code')[0]?.text() ?? ''
     delete empty.attrs.hidden
-    empty.children.push(`No records yet. The ${skill} skill adds a row each time it writes a page.`)
+    empty.children.push(`No pages yet. The ${skill} skill adds a row each time it writes a page.`)
   }
 }
 

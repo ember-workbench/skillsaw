@@ -45,7 +45,8 @@ procedure when the repo has no livery. This skill does it first, and other skill
 ### 2. Interview
 
 Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
-Read first, then ask only the gaps, in rounds. This is a small task: 0 to 5 questions.
+Read first. Ask the required questions, then the gaps, in rounds. The gaps are a small task: 0 to
+5 questions.
 
 When the user asks to change the livery of a repo that has one, sections 6, 7 and 8 say "ask
 nothing". Ignore that skip for the part that the user wants to change: ask its question, with

@@ -517,12 +517,33 @@ describe('skillsaw tree', () => {
     expect((await run(root, 'review', 'build', RV)).code).toBe(0)
     expect(await run(root, 'review', 'check', RV)).toMatchObject({ code: 0 })
     const WT = 'docs/walkthroughs/2026-11-06-hold'
+    // A note with a problem and a warning, so the two outputs have lines to compare.
+    const note = await run(
+      root,
+      'note',
+      'new',
+      'Hold queue notes',
+      '--owner',
+      'Ann',
+      '--related',
+      PRD,
+      '--date',
+      '2026-11-07',
+    )
+    expect(note.code).toBe(0)
+    const NOTE = 'docs/notes/2026-11-07-hold-queue-notes'
+    writeFileSync(
+      join(root, NOTE, 'index.html'),
+      read(root, `${NOTE}/index.html`).replace('{{One or two', 'We utilize {{One or two'),
+    )
+    expect((await run(root, 'note', 'build', NOTE)).code).toBe(0)
     const cases: [string, string][] = [
       ['one-pager', OP],
       ['prd', `${PRD}/index.html`],
       ['adr', `${ADR}/index.html`],
       ['review', RV],
       ['walkthrough', WT],
+      ['note', NOTE],
     ]
     for (const [kind, path] of cases) {
       const file = join(root, path.endsWith('.html') ? path : `${path}/index.html`)

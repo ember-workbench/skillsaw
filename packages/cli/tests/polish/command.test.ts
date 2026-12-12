@@ -377,7 +377,7 @@ describe('polish review: a report in the quality folder (FR-4 of the Kiln links 
   it('links the page in the bundle with the team link, and keeps the table of the findings', async () => {
     const root = reportRepo({
       'docs/tree.json': tree({ tree: { url: BUNDLE, hash: 'x', pages: {} } }),
-      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://joegaudet.com/skillsaw' } },
+      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://ember-workbench.dev/skillsaw' } },
     })
     const body = await planBody(root)
     const team = `${BUNDLE}#quality-2026-12-04-feat-row-pinning`
@@ -392,10 +392,10 @@ describe('polish review: a report in the quality folder (FR-4 of the Kiln links 
 
   it('gives the public link with no bundle link, and the path with neither', async () => {
     const pages = reportRepo({
-      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://joegaudet.com/skillsaw/' } },
+      '.skillsaw/config.json': { tracker: { pagesUrl: 'https://ember-workbench.dev/skillsaw/' } },
     })
     expect(await planBody(pages)).toContain(
-      '[Round 2](https://joegaudet.com/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning)',
+      '[Round 2](https://ember-workbench.dev/skillsaw/docs/index.html#quality-2026-12-04-feat-row-pinning)',
     )
     const neither = await planBody(reportRepo())
     expect(neither).toContain(`| \`${PAGE}\` |`)

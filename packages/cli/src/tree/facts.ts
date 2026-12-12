@@ -45,11 +45,20 @@ function walkthrough(doc: Node): string {
   return join([count(steps.size, 'step'), parts.join(' and ')])
 }
 
+/** A note has no fixed parts: its facts are the count of its sections, with no changelog. */
+function note(doc: Node): string {
+  return count(
+    doc.findAll('section').filter(s => s.attrs.id && s.attrs.id !== 'changelog').length,
+    'section',
+  )
+}
+
 const BY_KIND: Record<string, (doc: Node) => string> = {
   'one-pager': onePager,
   prd,
   adr,
   walkthrough,
+  note,
 }
 
 /** A line such as "12 FRs · 5 NFRs · 1 work item", or '' for a kind or a page with no facts. */

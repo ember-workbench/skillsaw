@@ -133,12 +133,6 @@ describe('parseLint', () => {
 })
 
 describe('parseGraph', () => {
-  it('reads dependency-cruiser JSON: local imports only', () => {
-    expect(parseGraph('depcruise-json', fixture('out/depcruise.json'), '/repo')).toEqual({
-      deps: { 'helper.ts': [], 'sample.ts': ['helper.ts'] },
-      byFolder: false,
-    })
-  })
   it('reads the graph of ruff', () => {
     expect(
       parseGraph('ruff-graph', fixture('out/ruff-graph.json'), '/repo')?.deps['sample.py'],

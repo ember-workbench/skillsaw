@@ -1,6 +1,6 @@
 # The words of each tracker
 
-The skills `ticket`, `tickets`, `adr` and `feature-one-pager` use generic words. This table
+The skills `ticket`, `tickets`, `adr`, `idea` and `one-pager` use generic words. This table
 gives the name of each one in each tracker. `tracker show` gives the tracker of the repo.
 
 | Generic word | Linear | GitHub | Jira |

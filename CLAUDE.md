@@ -22,6 +22,13 @@ Do not edit it.
 `ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. The settings of
 the site footer are in `workbench-footer.json`; `scripts/build-site.mjs` renders the footer.
 
+Before a change to the site, read https://ember-workbench.dev/BRAND.md. It gives the type, the
+code colours, the copy rules and the checks of each Workbench site.
+
+The search in the site header is the Scribe palette. `site/vendor/scribe-palette/` is a copy of
+the bundle; `scripts/scribe-palette/README.md` tells how to update it. Run
+`node scripts/scribe-palette/index.mjs` before a local preview, or the search finds nothing.
+
 ## Gates
 
 Run these in `packages/cli/`. All must pass before work is complete.
@@ -42,6 +49,54 @@ Write the test first, see it fail, then write the code.
 - Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
+- `rules/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
+  (`data-test`, or `test` in `steps.json`), the suggested test, and `build --run`. The code is in
+  `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
+  Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
+  build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- A review guide is one Markdown file for one area of responsibility. It is different from a
+  rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
+  is the one definition of its format, of the severity of its sections, of the nested
+  `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
+  of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
+  `review-guide` page, so run `pnpm site` after a change to it.
+- A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
+  the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
+  `review-guides/` of the plugin: that folder makes a guide active in each repo.
+  `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
+  shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
+  run `pnpm site` after a change to one.
+- A release checklist is one Markdown file for one application:
+  `.skillsaw/release-checklists/<app>.md`. `skills/release-checklist/reference/checklist-format.md`
+  is the one definition of its format and of the result of a check. The CLI does not read it,
+  and the skill never deploys or changes a flag. Feature flags are a step of the Rollout phase
+  of the site with no skill (`MANUAL` in `scripts/site-lifecycle.mjs`), and Measure is a phase
+  on the bench (`{ bench: true }`): it has no skill yet.
+- A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the
+  folder. So the pass of a round record can be `Guide: packages/cli (repo)`.
+- The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in
+  `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
+  (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
+  files.
+- `polish-stack` polishes a stack of pull requests as one change. Its state is the ledger,
+  `.skillsaw/polish/stack-<top>/ledger.json` (`src/polish/ledger.ts`): the stack, the saved
+  heads of each round, the contract map, the messages and the decisions. The agent writes the
+  three lists, and `polish stack check` validates them. `src/polish/wave.ts` has the git work
+  of a round: `save`, `restore`, `status` (with the restack commands and the one push command)
+  and `owner`. `src/polish/summary.ts` writes the stack summary. Its first line is the stack
+  marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
+  never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
+  to it.
+- The stack report of `polish-stack` is one page for the whole stack. `polish stack report`
+  (`src/polish/stack-report-run.ts`) reads the ledger, the round records of each pull request
+  and git. `src/polish/stack-report.ts` gives the text of the tokens of
+  `assets/polish/stack-report.html`, with no I/O. The page uses `report.css` of the quality
+  report and has no script of its own. With no `--out`, the page goes into the quality folder
+  as `<date>-stack-<top>` (`runFolder`), and `report` of the ledger gets its page key. With
+  `--out`, the page is for an artifact, and `--link` writes its link into `report`. The stack
+  summary links it, and the stack marker has `report`. The example page of the site is
+  `site/examples/polish-stack/`: `scripts/site-stack-example.mjs` writes it from an invented
+  ledger, so run that script after a change to the page.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
   each rule and each source page of the site (`site/_src/pages`).
@@ -64,15 +119,16 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   file with the screenshots in it. `index.html` stays the source, `check` does not read the
   copy, and the copy is not for a commit (`.gitignore`).
 - `skillsaw <kind> new …` copies `assets/<kind>/template.html`. `one-pager new` and
-  `walkthrough new` build the page. `prd new` and `adr new` leave the runtime blocks empty, so
-  the first file that the agent edits is small; `build` fills them.
+  `walkthrough new` build the page. `prd new`, `adr new`, `note new` and `qa-steps new` leave the runtime blocks
+  empty, so the first file that the agent edits is small; `build` fills them.
 - `prd build` and `adr build` write the Mermaid asset when it is missing or is of a different
   Mermaid version. `check` fails when it is missing. The index page does not list `_assets`.
 - `skillsaw <kind> build <file>` fills the two runtime blocks, `<!-- skillsaw:style -->` and
   `<!-- skillsaw:script -->`, with the livery, the base assets and the assets of the kind
   (`buildText` in `src/core/runtime.ts`).
 - `skillsaw <kind> check <file>` validates the markup contract of the kind. The check of each kind
-  also runs the prose check (`src/prose/`) on the text of the page or the record. A design
+  also runs the prose check (`src/prose/`) on the text of the page or the record. A person writes
+  a note, so `note check` prints each prose problem as a warning on stderr, and the note passes. A design
   review, a triage run and a quality report check their text fields. `polish review` also refuses
   a round record whose `guides` leaves out a `REVIEW.md` of the diff (`src/polish/guides.ts`). It skips code, quotes, Mermaid, the interview record and `[data-ste="off"]`. Each kind prints
   the same form (`printCheck` in `src/core/check.ts`): `<path>: ok`, or `<path>: N problems`
@@ -132,8 +188,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   hash: it shows the page in a frame and swaps two frames when the next page is ready, so a
   click shows no blank frame. A frame runs the page in embed mode (`?kb=1`): base.js hides its
   top bar and talks to the viewer with `postMessage` (`skillsawKb: 1`). The page sends `ready`,
-  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown` and
-  `said`. Each side checks `e.source`, and the origin when it is not opaque.
+  `nav`, `at`, `open`, `md` and `save`; the viewer sends `theme`, `go`, `share`, `markdown`,
+  `said` and `mode` (`{ attr, v }`: a density, align or width choice of the top bar, also sent
+  to each new frame). Each side checks `e.source`, and the origin when it is not opaque. The
+  skillsaw viewer adds `&onpage=1`, so the page shows "On this page" and the read bar on its
+  right; a host with its own margin sends `?kb=1` alone, and the page has one column. The
+  skillsaw viewer does not use `at` or the sections of `ready`; another host can.
 - `tree publish-record tree` reads the bundle folder and records `published.tree`: the link, the
   digest of each page (`pages`), the asset names, the digest of the root files, the CLI version
   and the mode. `publish tree --json` then marks each changed file and lists `remove`; with no
@@ -154,13 +214,28 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `--accent` and its tints only, so the livery of the host repo themes the page.
 - Folders: `docs/adr/NNNN-slug`, `docs/prd/YYYY-MM-DD-slug`, `docs/one-pagers/YYYY-MM-DD-slug`,
   `docs/walkthroughs/YYYY-MM-DD-slug`, `docs/quality/YYYY-MM-DD-branch-slug`,
-  `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`. `docs show` prints
-  the seven folders and `docs set` writes them into `.skillsaw/config.json`. When `docs/` of the
+  `docs/design-reviews/YYYY-MM-DD-slug`, `docs/triage/YYYY-MM-DD-slug`,
+  `docs/notes/YYYY-MM-DD-slug`, `docs/qa-steps/YYYY-MM-DD-slug`. `docs show` prints the nine folders and `docs set` writes them
+  into `.skillsaw/config.json`. When `docs/` of the
   host repo has a different use, the skills use `skillsaw/<kind>` at the repo root. A kind with
   no key in a `docs` section goes into the common parent folder of the other kinds. It does not go into
   `docs/`; `docs show` tells the source of each folder on stderr.
 - `adr new --prd <dir> --decision DEC-n` also writes the ADR link (`p.adr`) on that decision
   card of the PRD.
+- A note (`src/note/`) is the one kind with no skill: a person writes it, for example in a
+  knowledge base app. `note new <title>` makes the slug from the title. The header has the status
+  (draft, in-review, current or superseded), the owner, `dd[data-meta="date"]` and an optional
+  `dd[data-meta="related"]`: a page link that puts the note under that page in the tree (the rank
+  of a note is the rank of a walkthrough). The body is free: any `section[id]` with an `h2`, in
+  any order, and `#changelog`. `build` keeps `<meta name="note:source">`, the id of the source.
+- A Q/A steps page (`src/qa-steps/`) has the header and the runtime of a note, with
+  `qa-steps.css` and `qa-steps.js`, so `note build` and `qa-steps build` give the same page.
+  The `qa-steps` skill writes it from the one-pager and the PRD. `qa-steps check` validates the
+  sections `#run`, `#results`, `#coverage`, `#interview` (in a closed fold) and `#changelog`,
+  each `article.check` (`QA-n`, Do, Expect, the three result buttons, and `data-ready="no"` with
+  disabled controls for a check that waits), each requirement chip (a requirement id of a PRD
+  page) and the optional `a.loom` link. A Q/A steps page that `note new` made still passes
+  `note check`.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`
@@ -214,7 +289,8 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 - The first line of the review body is the polish marker,
   `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
   of a report in the quality folder. A review app finds the polish rounds of a pull request with
-  it. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+  it. With `reviewer` and `authors` in the round record, the marker also has them
+  (`rules/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
 - With `report=repo` (`polish.report`), a polish round commits its report page into the quality
   folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
   refuses a page key with no report page in its folder. It links the page with the team link of
@@ -268,6 +344,14 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   page outside the repo, with no page key.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
+- lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`
+  counts each template as one function; the limit of its code lines is `tfloc`.
+- A linter or a dependency tool can be in the folder of an app, for example
+  `frontend/node_modules/.bin`. `toolHome` in `src/quality/run.ts` finds the nearest copy at or
+  above each file, and the tool runs in that folder.
+- skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
+  it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
+  with `.gts` and `.gjs` files. The other languages use their dependency tool.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
@@ -284,7 +368,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
 
 - The `design` section of the config gives the design system of the host app: `tokens`,
   `components`, `rules`, `fontsUrl`, `chrome` and `claude`. The mock-ups of
-  `feature-one-pager`, `design-review` and `prd` use it; the livery is only the brand of the
+  `idea`, `one-pager`, `design-review` and `prd` use it; the livery is only the brand of the
   skillsaw pages.
 - `design mockup` writes a screen from the chrome (one `<!-- skillsaw:content -->` slot), with
   the tokens in a `<!-- skillsaw:design -->` block. The agent writes only between the content

@@ -35,6 +35,30 @@
     }
   },
   "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/XepUp9yTbSnaMrewvnvTnE",
+      "hash": "b28b0324786a6580716895b277ad7ddad1e1bcb2a1b839b4db87ec618bcca194",
+      "pages": {
+        "design-review/2026-12-03-polish-review-voice": "84619fe942dcf70c459951a107263b01bd074506d2fbb9156f663aef2079976d",
+        "design-review/index": "9079697ce7687845b9af0c49903e9b2d92c8aff167df5febb014d4336da2ddf6",
+        "one-pager/2026-12-03-artifact-files": "959f9d6ea000f89e76a103d395256fddbcf8e9440c82831162b49e12059e6822",
+        "one-pager/index": "db304e60ef910bbbd166cb658e5b5bea04a3f43135d65f9a5fec5af7b6d9a301",
+        "prd/2026-12-03-artifact-files": "82e01f1c13a2cd7f34b47a228c300a514279f046e0e920864e63bc062115edb8",
+        "prd/2026-12-03-live-story-mockups": "e289236a411823be41e2a72d8e3c9785fd0758af07fe62ed8efb6749c176427b",
+        "prd/2026-12-04-kb-bundle": "e0e54add8725133871130d3b5deb2d594ddddf1cc28d168a08f02b34b1bca030",
+        "prd/2026-12-04-polish-ladder": "a09d07081e77abf866174f8ab925aea2c84f06f30f6eb01c1bdf6e327bde651a",
+        "prd/index": "48419a387c8d2a2319dc8d095022f91da610e394aa83d1ddb79f789eeda4211f",
+        "tree": "4671fe768725c70b5ed386ff24db2ae03ea8710a348b473949360c8d3d340965"
+      },
+      "assets": [
+        "8e11d80b5612.css",
+        "c283cf60b06a-mermaid.LICENSE.txt",
+        "cfd369eb0ad7.js"
+      ],
+      "root": "dd9f07b586f2b6a115acb5fda93422715e1259d31e45d554a401e34cd10737cc",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    },
     "prd/2026-12-04-kiln-links-and-polish": {
       "url": "https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh",
       "hash": "05cc12dc93042a4e6cbef70a3fe9682246d4237131ebf8a100a137997106910a"

@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pr · skillsaw guide</title>
 <meta name="description" content="The pr skill opens a pull request. Then it polishes the pull request. Each polish round makes one commit and one review. In the review, each finding is a comment on its line, with the remediation as a reply. See a real run.">
-<link rel="canonical" href="https://joegaudet.com/skillsaw/guide/pr.html">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/pr.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="pr · skillsaw guide">
 <meta property="og:description" content="The pr skill opens a pull request. Then it polishes the pull request. Each polish round makes one commit and one review. In the review, each finding is a comment on its line, with the remediation as a reply. See a real run.">
-<meta property="og:url" content="https://joegaudet.com/skillsaw/guide/pr.html">
-<meta property="og:image" content="https://joegaudet.com/skillsaw/social-card.png">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/pr.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
@@ -26,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -37,6 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
 <li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -50,10 +54,10 @@
 <li><a href="tree.html">tree</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
-<li><a href="feature-one-pager.html">feature-one-pager</a></li>
-<li><a href="design-review.html">design-review</a></li>
+<li><a href="idea.html">idea</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
 <li><a href="ticket.html">ticket</a></li>
@@ -62,12 +66,20 @@
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html" aria-current="page">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -90,7 +102,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   An agent can open a pull request in one command. The reviewer then gets a large diff with a
   description that lists files. If the agent polished the code first, the reviewer cannot see
@@ -99,7 +111,7 @@
   fixes, and what is not fixed.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when you want to create, open or ship a pull request. Do not use it to review a pull
   request that exists. The skill has no rules for branch names or issue trackers. A team puts
@@ -107,14 +119,14 @@
 </p>
 <ol>
   <li><strong>Read the state.</strong> The branch, the base, the commits and the diff. The agent finds the case: GitHub or not.</li>
-  <li><strong>Interview.</strong> How much polish, the order, the level and the round limit. A value in the config answers its question.</li>
+  <li><strong>Interview.</strong> The agent asks the required questions each time. They are the open pull request, the branch, the base and two titles. Then draft or ready, how much polish, the level, the round limit, the reviews and the order. A value in the config or the size of the diff gives the first option. It does not skip the question.</li>
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
-<h3>With no GitHub</h3>
+<h3 id="with-no-github"><a class="anchor" href="#with-no-github">With no GitHub</a></h3>
 <p>
   If <code>gh</code> is absent, or the remote is not a GitHub host, no pull request opens. The
   skill writes the title and the description to
@@ -123,7 +135,7 @@
   is not GitHub unless you ask.
 </p>
 
-<h2 id="review">The review on GitHub</h2>
+<h2 id="review"><a class="anchor" href="#review">The review on GitHub</a></h2>
 <p>
   Each round posts one review. The heading gives the round and the level. Each finding is a
   comment on its line. The reply gives its state and what changed.
@@ -145,7 +157,7 @@
   round, a page on claude.ai. Each thread stays open, so the reviewer sees each finding and its
   reply with no click.
 </p>
-<h3>Who posts it</h3>
+<h3 id="who-posts-it"><a class="anchor" href="#who-posts-it">Who posts it</a></h3>
 <p>
   A GitHub App, <code>skillsaw-review</code>, posts the review with its own name and a bot
   badge. So the review does not look like you wrote it. You make the app one time:
@@ -160,7 +172,7 @@
   app, the review posts as you, and each comment starts with "🪚 skillsaw review".
 </p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   This run is the case with no GitHub: the remote of the scratch clone was a local bare repo.
   <strong>No pull request opened.</strong> The four answers are from the maintainer.
@@ -293,7 +305,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The agent wrote the pull request text to a file. The agent added the "Polish" part of the text
   after the loop. Each round tab shows the review of that round. The current CLI wrote each
@@ -1048,7 +1060,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> branch <span class="tok-flag">--show-current</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> symbolic-ref <span class="tok-flag">--short</span> refs/remotes/origin/HEAD
@@ -1068,7 +1080,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-loop</span> level=medium rounds=2 base=origin/main comments=yes<span class="c">   # step 6</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # the Polish section, after step 6</span></code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <ul class="learned">
   <li>
     <b>The files are sufficient when there is no GitHub.</b>
@@ -1100,15 +1112,16 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code>.</td><td>Agent: <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code> and <code>polish-stack</code>.</td><td>Agent: <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
 <tr><td><code>pr.base</code></td><td>The default branch of the remote</td><td>The base branch of the pull request and of the polish diff.</td><td>Agent: <code>pr</code>, <code>polish-once</code>, <code>polish-loop</code></td></tr>
 <tr><td><code>pr.draft</code></td><td><code>true</code></td><td><code>true</code>: open the pull request as a draft.</td><td>Agent: <code>pr</code></td></tr>
@@ -1119,7 +1132,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="polish-loop.html" rel="prev"><span>Before</span>polish-loop</a>
+<a class="pager-prev" href="polish-stack.html" rel="prev"><span>Before</span>polish-stack</a>
 <a class="pager-next" href="walkthrough.html" rel="next"><span>Next</span>walkthrough</a>
 </nav>
 </main>
@@ -1127,7 +1140,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
@@ -1137,21 +1150,40 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
 </ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

@@ -232,6 +232,83 @@
     seen.observe(box)
   }
 
+  // The lifecycle map. The ladder shows the skills of one phase and the steps of one skill;
+  // a hover, a focus or a click selects. With no script, the ladder shows all of them.
+  function ladder(box) {
+    box.classList.add('lc-js')
+    function pick(attr, value) {
+      Array.prototype.forEach.call(box.querySelectorAll('[' + attr + ']'), function (el) {
+        var on = el.getAttribute(attr) === value
+        if (el.tagName === 'BUTTON') el.setAttribute('aria-pressed', String(on))
+        else el.hidden = !on
+      })
+    }
+    function phase(id) {
+      pick('data-phase', id)
+      var first = box.querySelector('.lc-skills ol[data-phase="' + id + '"] [data-skill]')
+      if (first) pick('data-skill', first.getAttribute('data-skill'))
+    }
+    Array.prototype.forEach.call(
+      box.querySelectorAll('button[data-phase], button[data-skill]'),
+      function (b) {
+        var go = function () {
+          if (b.getAttribute('aria-pressed') === 'true') return
+          if (b.hasAttribute('data-phase')) phase(b.getAttribute('data-phase'))
+          else pick('data-skill', b.getAttribute('data-skill'))
+        }
+        b.addEventListener('mouseenter', go)
+        b.addEventListener('focus', go)
+        b.addEventListener('click', go)
+      },
+    )
+    var start =
+      box.querySelector('button[data-phase][aria-pressed="true"]') ||
+      box.querySelector('button[data-phase]')
+    phase(start.getAttribute('data-phase'))
+  }
+
+  // The kanban board. A hover, a focus or a click on a card shows its steps in the panel under
+  // the board. With no script, each card opens in place.
+  function kanban(box) {
+    var panel = box.nextElementSibling
+    if (!panel || !panel.classList.contains('lc-panel')) return
+    box.classList.add('lc-js')
+    function show(card) {
+      Array.prototype.forEach.call(box.querySelectorAll('details'), function (c) {
+        c.classList.toggle('lc-on', c === card)
+      })
+      var name = card.querySelector('summary b').textContent
+      var more = card.querySelector('.lc-more')
+      panel.innerHTML = ''
+      var head = document.createElement('header')
+      var h = document.createElement('h3')
+      h.textContent = name
+      var n = document.createElement('span')
+      n.textContent = card.querySelector('.lc-head').textContent
+      head.appendChild(h)
+      head.appendChild(n)
+      // A step with no skill has no guide page, so it has no link.
+      if (more) head.appendChild(more.cloneNode(true))
+      panel.appendChild(head)
+      panel.appendChild(card.querySelector('.lc-steps').cloneNode(true))
+    }
+    Array.prototype.forEach.call(box.querySelectorAll('details'), function (card) {
+      var summary = card.querySelector('summary')
+      card.addEventListener('mouseenter', function () {
+        show(card)
+      })
+      summary.addEventListener('focus', function () {
+        show(card)
+      })
+      summary.addEventListener('click', function (event) {
+        event.preventDefault()
+        show(card)
+        panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      })
+    })
+    show(box.querySelector('details[data-start]') || box.querySelector('details'))
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var each = function (selector, fn) {
       Array.prototype.forEach.call(document.querySelectorAll(selector), fn)
@@ -241,5 +318,7 @@
     each('[data-copy]', copyButton)
     each('[data-livery]', livery)
     each('[data-chat]', chat)
+    each('[data-lifecycle="ladder"]', ladder)
+    each('[data-lifecycle="kanban"]', kanban)
   })
 })()

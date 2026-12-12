@@ -7,7 +7,7 @@
 // each work item, so the story stick of Kiln draws a plan with no server.
 //
 // The file has sorted keys and no time, so a build with no change to a plan page writes nothing.
-import type { Node } from '../core/html'
+import { cardTitle, type Node } from '../core/html'
 import type { Page } from './core'
 
 export const LINKS_FILE = 'links.json'
@@ -159,7 +159,7 @@ export function linksOf(
     }))
     for (const card of doc.findAll('article', 'work')) {
       const id = card.attrs.id ?? ''
-      const heading = flat(card.findAll('h3')[0]?.text() ?? '')
+      const heading = cardTitle(card.findAll('h3')[0])
       const reqs = words(card.attrs['data-reqs'])
       const shared = decisions.filter(d => d.reqs.some(r => reqs.includes(r)))
       const issue = flat(card.attrs['data-issue'] ?? '') || null

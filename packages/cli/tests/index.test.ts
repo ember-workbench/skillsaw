@@ -10,6 +10,7 @@ describe('the library entry', () => {
       ...['measure', 'table', 'writeReport', 'checkReport', 'readFindings', 'hints', 'resolveBase'],
       ...['newWalkthrough', 'buildWalkthrough', 'checkWalkthrough', 'capture', 'loadSteps'],
       ...['loadProfile', 'saveProfile', 'addCellLink', 'linkErrors'],
+      ...['newNote', 'buildNote', 'checkNote', 'checkNoteFile', 'noteSlug'],
     ]
     for (const name of names)
       expect(typeof (lib as Record<string, unknown>)[name], name).toBe('function')

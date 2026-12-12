@@ -69,3 +69,55 @@
   .wt-shot{cursor:auto}
   .wt-result label:not(:has(input:checked)){opacity:.45}
 }
+
+/* ---------- the tour: a tab for each flow, one step at a time ---------- */
+#not-in-video{--tile-emoji:"\270B"}
+.wt-switches{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);margin:var(--space-4) 0 var(--space-2)}
+.wt-switches .tabs{margin:0}
+.wt-audience{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:8px;background:var(--surface-2)}
+.wt-audience>span{padding:0 var(--space-2);font:400 13px/1 var(--font-sans);color:var(--muted)}
+.wt-audience button{font:500 13px/1 var(--font-sans);border:0;background:none;color:var(--text);padding:7px 12px;border-radius:6px;cursor:pointer;transition:background var(--motion)}
+.wt-audience button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-subtle)}
+.wt-audience button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wt-flow-title{display:none}
+.wt-flow-say{margin:var(--space-3) 0;color:var(--muted)}
+.wt-stage{border-radius:10px}
+.wt-stage:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wt-tsteps{list-style:none;margin:0;padding:0}
+.wt-tstep{margin:0 0 var(--space-6)}
+.wt-live .wt-tstep:not(.wt-on){display:none}
+.wt-live .wt-tstep{margin:0;animation:sk-in var(--motion) ease-out}
+.wt-pos{margin:0;font:500 13px/1.4 var(--font-sans)!important;color:var(--muted)}
+.wt-tstep h4.wt-title{margin:2px 0 var(--space-2);font:600 19px/1.35 var(--font-sans);color:var(--ink)}
+.wt-tstep>*{max-width:var(--measure)}
+.wt-tstep>img.shot,.wt-tstep>.wt-missing{display:block;max-width:100%;width:100%;height:auto;margin-top:var(--space-3)}
+.wt-say p{margin:0 0 var(--space-2)}
+.wt-aud{display:none}
+.wt-tour[data-aud="review"] .wt-say[data-aud="users"],.wt-tour[data-aud="users"] .wt-say[data-aud="review"]{display:none}
+.wt-nav{display:flex;justify-content:space-between;gap:var(--space-3);margin-top:var(--space-4)}
+.wt-nav button{font:500 14px/1 var(--font-sans);padding:9px 16px;border-radius:8px;border:1px solid var(--line-strong);background:var(--paper);color:var(--accent-strong);cursor:pointer;transition:background var(--motion)}
+.wt-nav button[data-wt="next"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.wt-nav button:hover:not(:disabled){background:var(--surface-2)}
+.wt-nav button[data-wt="next"]:hover:not(:disabled){background:var(--accent-strong)}
+.wt-nav button:disabled{opacity:.4;cursor:default}
+.wt-nav button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.wt-nav button[data-wt="back"]::before{content:"\2190  "}
+.wt-nav button[data-wt="next"]::after{content:"  \2192"}
+/* The TL;DR: the sentence beside the first screen, as on the one-pager. */
+.tldr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--space-6);align-items:center;max-width:var(--wide)!important;margin:var(--space-6) 0 0}
+.tldr p{font-size:calc(var(--fs) + 3px);line-height:1.5;color:var(--ink);margin:0}
+@media (max-width:760px){.tldr{grid-template-columns:minmax(0,1fr)}}
+.sheet>.callout{max-width:var(--measure);margin-top:calc(var(--space-8)*var(--sp))}
+:root[data-density="compact"] .wt-tstep>img.shot{max-width:min(100%,620px)}
+@media print{
+  .wt-switches,.wt-nav{display:none!important}
+  .wt-tour .tab-panel.wt-flow[hidden]{display:block!important}
+  .wt-flow-title{display:block;margin:10px 0 4px;font-size:14px}
+  .wt-live .wt-tstep{display:block!important;animation:none;margin:0 0 8px;break-inside:avoid}
+  .wt-tstep>img.shot{max-width:55%!important}
+}
+.wt-tstep{scroll-margin-top:96px}
+.wt-flow-say{max-width:var(--measure)}
+@media (max-width:640px){.wt-switches .tabs button{padding-left:8px;padding-right:8px}}
+/* Print: the steps are a list of text. A lazy picture of a hidden step does not load before print. */
+@media print{.wt-tstep>img.shot{display:none!important}.wt-tstep h4.wt-title{font-size:13px;margin:0}.wt-flow-title{font-size:15px!important}}

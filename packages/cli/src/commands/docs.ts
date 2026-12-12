@@ -17,7 +17,7 @@ const USAGE = `skillsaw docs <action>
                              each value comes from: the config, the folder of the other kinds (a
                              kind with no key in a docs section), or the default.
   set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
-      [--triage DIR] [--tree DIR]
+      [--triage DIR] [--note DIR] [--qa-steps DIR] [--tree DIR]
                              Write the folders into .skillsaw/config.json. One flag or more is necessary.
                              --tree is the folder of the knowledge base page and tree.json; it is
                              not a kind. Default: the common parent of the kind folders.

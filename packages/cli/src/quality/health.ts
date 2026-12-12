@@ -10,6 +10,8 @@ export interface Fn {
   cc: number
   param: number
   nest: number
+  /** True for a `<template>` of a `.gts` or `.gjs` file: its code lines have the limit `tfloc`. */
+  template?: true
 }
 
 export type Direction = 'UP' | 'DOWN' | 'SAME' | 'NEW'
@@ -24,11 +26,17 @@ export function score(value: number, limit: number): number {
   return Math.max(0, 50 - (50 * (value - limit)) / limit)
 }
 
+/** The limits of one function. */
+export const limitsOf = (fn: Fn, t: Thresholds): Thresholds =>
+  fn.template ? { ...t, floc: t.tfloc } : t
+
 /** The score of the worst metric of a function, with that metric and its value. */
 export function fnHealth(fn: Fn, t: Thresholds): { health: number; key: FnKey; value: number } {
-  return FN_KEYS.map(key => ({ health: score(fn[key], t[key]), key, value: fn[key] })).reduce(
-    (a, b) => (b.health < a.health ? b : a),
-  )
+  return FN_KEYS.map(key => ({
+    health: score(fn[key], limitsOf(fn, t)[key]),
+    key,
+    value: fn[key],
+  })).reduce((a, b) => (b.health < a.health ? b : a))
 }
 
 const mean = (items: { weight: number; value: number }[]) =>

@@ -12,6 +12,7 @@ description: The walkthrough skill makes a test script for QA and a help guide f
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
   <li><a href="#video">Narrated video</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
@@ -35,7 +36,7 @@ description: The walkthrough skill makes a test script for QA and a help guide f
 </p>
 <ol>
   <li><strong>Read.</strong> The request, the commits of the branch, the capture profile and the PRD. Also the routes and the components of the flows, and the start command of the app.</li>
-  <li><strong>Interview.</strong> Who reads the document, which devices, and the profile questions if the repo has no profile.</li>
+  <li><strong>Interview.</strong> Required each time: the work to show, who reads it, screenshots or video, one file or a folder, and the app address and sign-in. Then the gaps, for example the devices and the profile questions if the repo has no profile.</li>
   <li><strong>Save the profile.</strong> The address of the app, the start command and the sign-in method. The profile has no secret: a password comes from an environment variable.</li>
   <li><strong>Propose the feature script.</strong> The features of the work, each with its steps and the start and end of its flow. In video mode, the script also has the spoken texts. The skill stops until you approve the script. Then each feature gets its own walkthrough.</li>
   <li><strong>Write the steps file.</strong> <code>steps.json</code>: one step for each thing that the reader must see. A step is one screenshot.</li>
@@ -153,6 +154,38 @@ description: The walkthrough skill makes a test script for QA and a help guide f
   makes a real call. Windows has no system voice. The tests of the Linux system voice,
   <code>espeak-ng</code>, use fakes. We checked the video in Google Chrome only. Nobody checked
   it in Safari or Firefox.
+</p>
+
+<h2 id="tests">The tests of the steps</h2>
+<p>
+  A step can name the Gherkin scenario that does the same action and expects the same result. The
+  rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
+  <a href="qa-steps.html#tests">Q/A steps</a> page and the <a href="prd.html#tests">PRD</a> use the
+  same rule. When you want the tests that are not in the repo, the agent does the procedure of
+  <a href="e2e-tests.html"><code>e2e-tests</code></a>.
+</p>
+<div class="install">
+  <pre><code>{ "title": "Open a title that is on loan", "test": "e2e/features/holds.feature#Place a hold on a title" }</code></pre>
+</div>
+<ul>
+  <li><strong><code>"test"</code></strong> is the path of the feature file from the repo root, <code>#</code>, and the name of the scenario. <code>"manual"</code> marks a step that a test cannot do.</li>
+  <li><strong><code>"suggestedTest"</code></strong> holds a scenario that is not in the repo, in Given, When and Then. The page shows it as Suggested, with a dashed border.</li>
+  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page.</li>
+</ul>
+<p>
+  Each step shows a status pill: Not run, Passed, Failed, Planned, Suggested or Manual. A
+  scenario with the tag <code>@planned</code> shows as Planned. The "Show the test" fold has two
+  tabs. Scenario shows the Gherkin, with the Background. Implementation shows the step
+  definitions, with their file and line, and each step that has no definition. The chips name the
+  harnesses that the steps drive.
+</p>
+<div class="shots pair">
+  <figure><img src="../images/walkthrough-tests-light.png" alt="Step 1 of the Shelfmark walkthrough with the status Passed and its open Scenario tab above the screenshot" width="784" height="1182" loading="lazy"><figcaption>A step with its test, light</figcaption></figure>
+  <figure><img src="../images/walkthrough-tests-dark.png" alt="The same step in the dark theme" width="784" height="1182" loading="lazy"><figcaption>A step with its test, dark</figcaption></figure>
+</div>
+<p>
+  <code>build</code> with no <code>--run</code> uses the last <code>run.json</code>. The
+  <a href="qa-steps.html#config">config keys of the tests</a> are on the Q/A steps page.
 </p>
 
 <h2 id="commands">The commands</h2>

@@ -1,0 +1,372 @@
+<!--
+title: polish-stack
+nav: polish-stack
+description: The polish-stack skill polishes a stack of pull requests as one change. Each pull request has a review loop. The loops send findings to the owner of the code, and a ledger keeps the contract map, the messages and the decisions. See a worked example with four pull requests.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>polish-stack</code></h1>
+<p class="lead">Polish a stack of pull requests as one change: one loop for each pull request, and one ledger for all of them.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#wave">The wave</a></li>
+  <li><a href="#example">A worked example</a></li>
+  <li><a href="#review">The reviews and the summary</a></li>
+  <li><a href="#report">The stack report</a></li>
+  <li><a href="#push">The push command</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A stack is a chain of pull requests, each one on the branch of the one below it. A large
+  feature is easier to review as a stack. But a review of one pull request sees only its own
+  diff. A defect can have its cause two pull requests lower. A fix in a lower pull request can
+  break a caller in an upper one.
+</p>
+<p>
+  This skill reviews the pull requests together. Each fix goes in the branch that owns the
+  code. Before a fix changes what a different pull request uses, the agent asks you. The stack
+  never has branches from different rounds, and the skill never pushes.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when the branch or the pull request is a part of a stack. Give one pull request or one
+  branch of the stack, for example <code>/skillsaw:polish-stack pr=23</code>. The skill polishes
+  the full stack, also when that pull request is in the middle.
+  <a href="polish-loop.html"><code>polish-loop</code></a> works on one branch, and tells you to
+  use this skill when it finds a stack. <a href="pr.html"><code>pr</code></a> calls this skill
+  for a stack.
+</p>
+<ol>
+  <li><strong>The stack.</strong> The agent follows the base chain down to the default branch and up to the top. If the stack has a fork, the agent asks you which arm.</li>
+  <li><strong>Interview.</strong> The review level, the round limit, and if you want reviews. Each one is required.</li>
+  <li><strong>The ledger and the contract map.</strong> The agent writes the ledger, <code>.skillsaw/polish/&lt;stack-slug&gt;/ledger.json</code>. It finds each thing that an upper pull request uses from a lower one, shows you the map, and you correct it.</li>
+  <li><strong>Rounds.</strong> Each round is a wave of seven phases. The rounds stop when the stack is stable, or at the round limit.</li>
+  <li><strong>Reports.</strong> After the last round, each pull request gets one quality report and one rung on its ladder. The stack gets one <a href="#report">stack report</a>.</li>
+  <li><strong>Reviews and the push command.</strong> The agent writes one review for each pull request and one stack summary. Then it gives you one push command.</li>
+</ol>
+<p>
+  The agent is the coordinator. One loop runs for each pull request: rounds of
+  <a href="polish-once.html"><code>polish-once</code></a> on the diff of that pull request
+  against the branch below it. No agent keeps the stack in its context. Each loop and each
+  reviewer reads the ledger.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The arguments of polish-stack">
+  <table>
+    <thead><tr><th>Argument</th><th>Values</th><th>Default</th></tr></thead>
+    <tbody>
+      <tr><td><code>pr</code></td><td>A pull request number of the stack</td><td>None</td></tr>
+      <tr><td><code>branch</code></td><td>A branch of the stack</td><td>The current branch</td></tr>
+      <tr><td><code>rounds</code></td><td>A number, 1 or more</td><td><code>polish.rounds</code>, else 5</td></tr>
+      <tr><td><code>comments</code></td><td><code>yes</code>, <code>no</code></td><td><code>polish.comments</code>, else <code>no</code></td></tr>
+      <tr><td><code>level</code>, <code>report</code>, <code>reviewer</code></td><td>As in <code>polish-once</code></td><td>As in <code>polish-once</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="wave">The wave: one round of the stack</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The seven phases of a wave">
+  <table>
+    <thead><tr><th>Phase</th><th>What occurs</th></tr></thead>
+    <tbody>
+      <tr><td>1. Save</td><td><code>polish stack save</code> writes the head of each branch into the ledger.</td></tr>
+      <tr><td>2. Review</td><td>All loops review at one time, against the saved heads. No loop changes a file. Each loop also gets one area review for each <a href="review-guide.html">review guide</a> that matches its changed files.</td></tr>
+      <tr><td>3. Route</td><td>The coordinator sends each finding to the owner of its line. It asks you before each change that has an effect on a different pull request.</td></tr>
+      <tr><td>4. Fix</td><td>The fixes go bottom up, one branch at a time, each with its gates. The test of a fix goes in the owner branch only.</td></tr>
+      <tr><td>5. Restack</td><td>One restack of the upper branches. Then the gates run on the top branch, which has all the code.</td></tr>
+      <tr><td>6. Seam</td><td>One more reviewer, the seam reviewer, reads the two sides of each contract entry together.</td></tr>
+      <tr><td>7. Record</td><td>One round record for each pull request. <code>polish remap</code> moves the lines of the earlier records to the new heads.</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li><strong>The owner of a line</strong> is the pull request whose commit range last changed it. <code>polish stack owner</code> reads <code>git blame</code> and gives the owner.</li>
+  <li><strong>An area</strong> is what a review guide gives. A repo can have many servers and many clients, and the skill has no fixed areas.</li>
+  <li><strong>The stop rule.</strong> The stack is stable when a round changes no branch, and no message or decision is open. A loop with no change in its branch or below it, and with no open message, does not review again.</li>
+  <li><strong>A round that fails.</strong> The agent resolves a simple conflict. On a hard conflict or a failed gate, <code>polish stack restore</code> puts each branch back to its saved head. Then the agent stops and tells you.</li>
+  <li><strong>A different AI lab.</strong> With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, the loop reviews, the area reviews and the seam review run on the CLI of that lab.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The three types of message in the ledger">
+  <table>
+    <thead><tr><th>Message</th><th>When</th><th>Who gets it</th></tr></thead>
+    <tbody>
+      <tr><td>A finding for the owner</td><td>A loop finds a defect whose cause is in code that a different pull request owns. It does not fix it.</td><td>The loop of the owner.</td></tr>
+      <tr><td>A contract change</td><td>A loop changes a contract entry.</td><td>Each pull request that uses the entry. Its loop checks its callers in the next round.</td></tr>
+      <tr><td>A restack notice</td><td>A branch has a new head after the restack.</td><td>Each branch that was rebased.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="example">A worked example</h2>
+<p class="callout">
+  <strong>This is an invented example.</strong> Shelfmark is an invented library app. No run
+  made this text. The commands and the form of each output are those of the current CLI. Each
+  pull request, each finding and each <code>&lt;SHA&gt;</code> is an example.
+</p>
+<p>
+  A member of the library puts a hold on a book. The feature is a stack of four pull requests.
+  The lower two change server code. The third changes server and client code. The top one
+  changes client code only. The user starts the skill on the third one.
+</p>
+<div class="install">
+  <pre><code>/skillsaw:polish-stack pr=23 comments=yes</code></pre>
+</div>
+
+<h3 id="example-stack">1. The detected stack</h3>
+<p>
+  <code>npx @skillsaw/cli polish stack --pr 23</code> goes down to <code>main</code> and up to
+  the top. The stack has no fork, so the agent asks nothing about an arm.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The detected stack of the example">
+  <table>
+    <thead><tr><th>#</th><th>Pull request</th><th>Branch</th><th>Base</th><th>What it changes</th><th>Review guides that match</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>#21</td><td><code>holds-model</code></td><td><code>main</code></td><td>Server: the <code>Hold</code> model and its states.</td><td><code>django</code>, <code>django-migrations</code></td></tr>
+      <tr><td>2</td><td>#22</td><td><code>holds-api</code></td><td><code>holds-model</code></td><td>Server: the routes <code>GET /api/holds</code> and <code>POST /api/holds</code>.</td><td><code>django</code></td></tr>
+      <tr><td>3</td><td>#23</td><td><code>holds-queue</code></td><td><code>holds-api</code></td><td>Server and client: the place in the queue, and the queue page.</td><td><code>django</code>, <code>react</code></td></tr>
+      <tr><td>4</td><td>#24</td><td><code>holds-filter</code></td><td><code>holds-queue</code></td><td>Client: a filter by status on the queue page.</td><td><code>react</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The third pull request gets two area reviews, because its files match two guides. The ledger
+  is <code>.skillsaw/polish/stack-holds-filter/ledger.json</code>.
+</p>
+
+<h3 id="example-contracts">2. The contract map</h3>
+<p>
+  The agent reads the diff of each pull request and finds what the upper ones use from the
+  lower ones. It shows this table and asks: "Is this contract map correct?" The user adds C-4,
+  which the agent did not find.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The contract map of the example">
+  <table>
+    <thead><tr><th>ID</th><th>Kind</th><th>Name</th><th>Owner</th><th>Users</th></tr></thead>
+    <tbody>
+      <tr><td>C-1</td><td>Enum</td><td><code>HoldStatus</code>: <code>waiting</code>, <code>ready</code>, <code>expired</code></td><td>#21</td><td>#22, #24</td></tr>
+      <tr><td>C-2</td><td>Response shape</td><td><code>GET /api/holds</code>: <code>items</code> and <code>next</code></td><td>#22</td><td>#23, #24</td></tr>
+      <tr><td>C-3</td><td>Error code</td><td><code>409 hold_exists</code> of <code>POST /api/holds</code></td><td>#22</td><td>#23</td></tr>
+      <tr><td>C-4</td><td>Query parameter</td><td><code>status</code> of <code>GET /api/holds</code></td><td>#22</td><td>#24</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="example-finding">3. A finding that an upper loop sends to its owner</h3>
+<p>
+  In round 1, the loop of #24 reads the filter. The filter is correct, but the list is wrong
+  on page 2: the route drops the <code>status</code> parameter when it makes the next page.
+  The cause is in <code>server/holds/routes.py</code>, which #24 does not change. So the loop
+  does not fix it. It gives the line to the coordinator, and the coordinator finds the owner:
+</p>
+<div class="install">
+  <pre><code>npx @skillsaw/cli polish stack owner server/holds/routes.py:42 --at holds-filter</code></pre>
+</div>
+<p>
+  The command prints <code>Owner: holds-api (#22), commit &lt;SHA&gt;</code>. The coordinator
+  writes message M-1 in the ledger, from <code>holds-filter</code> to <code>holds-api</code>.
+  It then asks the user, because the fix is a change that a different pull request asked for:
+</p>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file">Decision D-1 · message M-1 · raised in #24 · owner #22</p>
+<div class="thread-msg md">
+<p>The loop of #24 found a defect in code that #22 owns. The route <code>GET /api/holds</code> ignores the <code>status</code> filter when the page is 2 or more.</p>
+<p>Do you approve the fix in #22?</p>
+<ul>
+<li>#22: one line changes in <code>server/holds/routes.py</code>, with a new test in <code>server/holds/tests/test_routes.py</code>.</li>
+<li>#23 and #24: no file changes. The two branches get a restack.</li>
+</ul>
+</div>
+<div class="thread-msg reply md">
+<p>Approve. The ledger records D-1 as <code>approved</code>.</p>
+</div>
+</li>
+</ol>
+
+<h3 id="example-contract">4. A contract change, with the question to the user</h3>
+<p>
+  In the same round, the area review of #22 finds a break of its guide. <code>next</code> of
+  the response is a page number, so a list that changes can show a hold two times. The fix
+  makes <code>next</code> a cursor. That changes contract entry C-2, which #23 and #24 use.
+  The coordinator writes message M-2, a contract change, and asks:
+</p>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file">Decision D-2 · message M-2 · contract entry C-2 · owner #22</p>
+<div class="thread-msg md">
+<p>The fix of #22 changes C-2: <code>next</code> of <code>GET /api/holds</code> changes from a page number to a cursor.</p>
+<p>Do you approve the change?</p>
+<ul>
+<li>#22: the route and its test change.</li>
+<li>#23: <code>loadMore</code> in <code>web/holds/queue.ts</code> sends <code>next</code> as <code>page</code>. One line and one test change, in #23.</li>
+<li>#24: no change. The filter reads only <code>items</code>.</li>
+</ul>
+</div>
+<div class="thread-msg reply md">
+<p>Approve. The ledger records D-2 as <code>approved</code>, and C-2 as changed in round 1.</p>
+</div>
+</li>
+</ol>
+<p>
+  If the user refuses, the message gets the state <code>refused</code>. The finding stays in
+  the record of #22 as "Not fixed", with the reason.
+</p>
+
+<h3 id="example-wave">5. The wave of round 1</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The wave of round 1 of the example">
+  <table>
+    <thead><tr><th>Phase</th><th>In this example</th></tr></thead>
+    <tbody>
+      <tr><td>1. Save</td><td>The ledger gets the head of the four branches. Each loop gets a folder with its branch at that head.</td></tr>
+      <tr><td>2. Review</td><td>Ten read-only reviewers run at one time: four loops, and six area reviews (two for #21, one for #22, two for #23, one for #24).</td></tr>
+      <tr><td>3. Route</td><td>M-1 goes to #22. M-2 goes to #23 and #24. The user approves D-1 and D-2.</td></tr>
+      <tr><td>4. Fix</td><td>#21: no finding, so no commit. #22: the two fixes, each with a test, then its gates, then one commit. #23: the fix of <code>loadMore</code>, its gates, one commit. #24: no commit.</td></tr>
+      <tr><td>5. Restack</td><td><code>polish stack status</code> prints two <code>Restack:</code> commands, for <code>holds-queue</code> and <code>holds-filter</code>. The agent runs them. No conflict. The gates pass on <code>holds-filter</code>.</td></tr>
+      <tr><td>6. Seam</td><td>The seam reviewer reads C-1 to C-4 at the new heads: the route and each caller together. It has no finding.</td></tr>
+      <tr><td>7. Record</td><td>Four round records. The record of #22 has the finding of M-1 on line 42 of its own file.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Round 2 has three loops: #22, #23 and #24. The loop of #21 does not review again, because
+  nothing changed in its branch and it has no message. The loops of #23 and #24 check their
+  callers of C-2 and close M-2. Round 2 changes no file, so the stack is stable.
+</p>
+
+<h2 id="review">The reviews and the stack summary</h2>
+<p>
+  With <code>comments=yes</code>, each pull request gets one review for each round, from
+  <a href="pr.html#review"><code>polish review</code></a>: the findings on its own lines. The
+  finding of M-1 is in the review of #22, where its line is.
+</p>
+<p>
+  The top pull request also gets the stack summary, from <code>polish stack summary</code>. In
+  the example, its Messages table has these rows:
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The Messages table of the stack summary of the example">
+  <table>
+    <thead><tr><th>ID</th><th>Round</th><th>Type</th><th>Raised in</th><th>For</th><th>Message</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>M-1</td><td>1</td><td>Finding</td><td>#24</td><td>#22</td><td><code>server/holds/routes.py:42</code> The route ignores the <code>status</code> filter when the page is 2 or more.</td><td>✅ Fixed in #22</td></tr>
+      <tr><td>M-2</td><td>1</td><td>Contract change</td><td>#22</td><td>#23, #24</td><td>C-2: <code>next</code> changes from a page number to a cursor.</td><td>✅ Closed</td></tr>
+      <tr><td>M-3</td><td>1</td><td>Restack</td><td>#22</td><td>#23, #24</td><td>The files <code>server/holds/routes.py</code> and its test changed below.</td><td>✅ Closed</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The summary also has the stack, the heads that moved in each round, the contract entries
+  that changed (C-2) and the decisions (D-1, D-2). It links the stack report after the stack
+  table. Its first line is the stack marker: an HTML
+  comment that GitHub does not show. A review app, for example Kiln, reads the ledger of the
+  round from it:
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The fields of the stack marker">
+  <table>
+    <thead><tr><th>Field of <code>&lt;!-- skillsaw:polish-stack {…} --&gt;</code></th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td><code>round</code>, <code>rounds</code>, <code>trunk</code></td><td>The round, the round limit and the base of the bottom branch.</td></tr>
+      <tr><td><code>stack</code></td><td>Bottom up: <code>branch</code>, <code>base</code>, <code>pr</code> and <code>head</code> of each pull request.</td></tr>
+      <tr><td><code>contracts</code></td><td>The contract map, with the rounds that changed each entry.</td></tr>
+      <tr><td><code>messages</code></td><td>Each message: its type, <code>from</code>, <code>to</code>, its state and <code>fixedIn</code>.</td></tr>
+      <tr><td><code>decisions</code></td><td>Each question, its effect and its state: <code>pending</code>, <code>approved</code> or <code>refused</code>.</td></tr>
+      <tr><td><code>report</code></td><td>The stack report: its link, or its page key in the quality folder. A review app opens the page with it.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The skill writes each review and the summary to files in <code>.skillsaw/polish/</code>. It
+  posts them only after you push, because GitHub must have the heads that the reviews name.
+  The CLI refuses a post when the pull request does not have the local head.
+</p>
+
+<h2 id="report">The stack report</h2>
+<p>
+  The stack report is one page for the whole stack. Each pull request has its own quality
+  report, and the stack report shows them together. <code>polish stack report</code> writes it
+  from the ledger, the round records of each pull request and git. The agent builds it one
+  time, in the report pass, after the quality reports of the pull requests.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The sections of the stack report">
+  <table>
+    <thead><tr><th>Section</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>End state</td><td>Stable, round limit or stopped, and the push command.</td></tr>
+      <tr><td>The stack</td><td>Each pull request, bottom first, with its number, title, branch and size. It also has its health before and after, its findings fixed and accepted, and the link of its quality report.</td></tr>
+      <tr><td>Contract map</td><td>Each contract entry, with a mark on each entry that changed in the run.</td></tr>
+      <tr><td>Messages</td><td>The type of each message, the pull request that raised it (or the seam reviewer), its owner and its state. The decision of the user is next to it: <code>pending</code>, <code>approved</code> or <code>refused</code>.</td></tr>
+      <tr><td>Rounds</td><td>The loops that reviewed in each round, the heads that moved, the fix commits, and a round that was restored.</td></tr>
+      <tr><td>Reviews</td><td>One row for each round record, with the reviewer lab and the author labs when the record has them.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  A section with no data shows an empty state. For example, a pull request with no quality
+  report shows "None", and a run with no message shows "No loop sent a message."
+</p>
+<p>
+  The <a href="polish-once.html"><code>report</code></a> argument applies to the stack report
+  as it applies to a quality report:
+</p>
+<ul>
+  <li><strong><code>report=repo</code>.</strong> The page goes into the quality folder, as <code>&lt;date&gt;-stack-&lt;top&gt;</code>, in the commit of the top branch. The ledger gets its page key.</li>
+  <li><strong><code>report=artifact</code>.</strong> <code>polish stack report --out &lt;dir&gt;</code> writes the page outside the repo. The agent publishes it as a claude.ai artifact. Then <code>polish stack report --link &lt;url&gt;</code> writes the link into the ledger.</li>
+</ul>
+<p class="callout">
+  <strong>The data of this example page is invented.</strong> The current CLI built the page
+  from an invented ledger of the Shelfmark stack, and from invented round records. The run of
+  this page used <code>report=repo</code>, so each card shows the path of a report page. Those
+  report pages are not on this site. The top pull request has no report, as an example of an
+  empty state.
+</p>
+<figure class="frame">
+  <figcaption><span>The stack report of the example, live</span><span><a href="../examples/polish-stack/stack-report/index.html">Open the full page</a> · <a href="../examples/polish-stack/ledger.json">The ledger</a></span></figcaption>
+  <iframe src="../examples/polish-stack/stack-report/index.html" title="The stack report of the invented Shelfmark stack: four pull requests, stable after round 2" loading="lazy"></iframe>
+</figure>
+
+<h2 id="push">The push command</h2>
+<p>
+  The skill never pushes. Each round makes local commits. At the end,
+  <code>polish stack status</code> prints one command for all the branches, and you run it. In
+  the example, <code>holds-model</code> did not change. <code>holds-api</code> has one new
+  commit. The two upper branches were rebased, so only they get
+  <code>--force-with-lease</code>:
+</p>
+<div class="install">
+  <pre><code>git push --atomic origin holds-api holds-queue holds-filter --force-with-lease=holds-queue --force-with-lease=holds-filter</code></pre>
+</div>
+<ul>
+  <li><code>--atomic</code>: the remote takes all the branches or none. So the remote never has branches from different rounds.</li>
+  <li>A lease refuses the push when the remote branch changed after your last fetch.</li>
+  <li>Shelfmark in this example has no knowledge base, so the report pass made no commit. In a repo with a <a href="tree.html">knowledge base</a>, each branch gets one commit with its ladder rung, and each branch above the bottom is rebased.</li>
+</ul>
+<p>After the push, the agent posts the reviews from the bottom up, then the summary:</p>
+<div class="install">
+  <pre><code>npx @skillsaw/cli polish review --record .skillsaw/polish/holds-api/round-1.record.json --pr 22 --post
+npx @skillsaw/cli polish stack summary --post</code></pre>
+</div>
+
+<h2 id="commands">The commands</h2>
+<p>These are the CLI commands that the skill runs. No command pushes.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The polish stack commands">
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>polish stack [--pr N | --branch NAME] [--top NAME]</code></td><td>Lists the stack, bottom up. <code>--top</code> selects one arm of a fork.</td></tr>
+      <tr><td><code>polish stack init</code></td><td>Writes the ledger of the stack.</td></tr>
+      <tr><td><code>polish stack check</code></td><td>Checks the ledger: the stack, each contract entry, each message and each decision. A closed finding or contract change needs an approved decision.</td></tr>
+      <tr><td><code>polish stack save</code></td><td>Starts a round: saves the head of each branch.</td></tr>
+      <tr><td><code>polish stack restore</code></td><td>Puts each branch back to its saved head.</td></tr>
+      <tr><td><code>polish stack status</code></td><td>Prints which loop reviews again, the restack commands, if the stack is stable, and the push command.</td></tr>
+      <tr><td><code>polish stack owner PATH:LINE</code></td><td>Prints the pull request that owns a line.</td></tr>
+      <tr><td><code>polish stack summary</code></td><td>Writes the stack summary with its marker, and posts it with <code>--post</code>.</td></tr>
+      <tr><td><code>polish stack report [--out DIR | --link URL]</code></td><td>Writes the stack report: one page for the whole stack. With no argument, the page goes into the quality folder.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
+<!--@config polish.-->

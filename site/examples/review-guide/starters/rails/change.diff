@@ -1,0 +1,72 @@
+diff --git a/app/controllers/loans_controller.rb b/app/controllers/loans_controller.rb
+index bba16eb..d329f7c 100644
+--- a/app/controllers/loans_controller.rb
++++ b/app/controllers/loans_controller.rb
+@@ -4,4 +4,19 @@ class LoansController < ApplicationController
+   def show
+     @loan = current_member.loans.find(params[:id])
+   end
++
++  def update
++    @loan = Loan.find(params[:id])
++    if @loan.update(loan_params)
++      redirect_to @loan, notice: "The loan is renewed."
++    else
++      render :show, status: :unprocessable_entity
++    end
++  end
++
++  private
++
++  def loan_params
++    params.require(:loan).permit(:due_on, :note, :member_id)
++  end
+ end
+diff --git a/app/models/loan.rb b/app/models/loan.rb
+index 298b40f..882866c 100644
+--- a/app/models/loan.rb
++++ b/app/models/loan.rb
+@@ -4,5 +4,18 @@ class Loan < ApplicationRecord
+ 
+   validates :due_on, presence: true
+ 
++  before_validation :strip_note
++  after_save :send_renewal_mail, if: :saved_change_to_due_on?
++
+   scope :open, -> { where(returned_on: nil) }
++
++  private
++
++  def strip_note
++    self.note = note.to_s.strip.presence
++  end
++
++  def send_renewal_mail
++    RenewalMailJob.perform_later(self)
++  end
+ end
+diff --git a/config/routes.rb b/config/routes.rb
+index 648d210..387de0d 100644
+--- a/config/routes.rb
++++ b/config/routes.rb
+@@ -1,3 +1,3 @@
+ Rails.application.routes.draw do
+-  resources :loans, only: %i[show]
++  resources :loans, only: %i[show update]
+ end
+diff --git a/test/controllers/loans_controller_test.rb b/test/controllers/loans_controller_test.rb
+index 005bca5..dac15cd 100644
+--- a/test/controllers/loans_controller_test.rb
++++ b/test/controllers/loans_controller_test.rb
+@@ -12,4 +12,11 @@ class LoansControllerTest < ActionDispatch::IntegrationTest
+     get loan_url(loans(:grace_solaris))
+     assert_response :not_found
+   end
++
++  test "a member renews a loan and adds a note" do
++    loan = loans(:ada_dispossessed)
++    patch loan_url(loan), params: { loan: { due_on: "2027-01-03", note: " for the book club " } }
++    assert_redirected_to loan_url(loan)
++    assert_equal "for the book club", loan.reload.note
++  end
+ end

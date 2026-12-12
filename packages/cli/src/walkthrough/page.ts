@@ -22,6 +22,18 @@ import {
   type Target,
 } from './steps'
 import { proseErrors } from '../prose/prose'
+import { parseRef } from '../tests/ref'
+import {
+  renderFold,
+  readRun,
+  renderPill,
+  renderSummary,
+  resolveTest,
+  type TestCache,
+  type TestView,
+} from '../tests/render'
+import { onlyUsage, withoutTests, wrap } from '../tests/markup'
+import type { RunItem } from '../tests/run'
 
 export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
 const BLOCK = /<!-- walkthrough:steps -->[\s\S]*?<!-- \/walkthrough:steps -->/
@@ -104,6 +116,8 @@ export interface RenderOptions {
   inline?: boolean
   /** The base URL of the profile. The test script shows it with the path of each `goto`. */
   baseUrl?: string
+  /** The repo root. The test of each step is read from it. */
+  root?: string
 }
 
 /** What the markup of the steps reads: the steps file, the folder and the screenshot mode. */
@@ -112,6 +126,30 @@ interface StepCtx {
   dir: string
   inline: boolean
   baseUrl: string
+  /** The test of each step that has one, by the step id. */
+  tests: Map<string, TestView>
+}
+
+/** The test of each step that names one. A bad ref is left for `check`. */
+function testViews(file: StepsFile, dir: string, root: string | undefined): Map<string, TestView> {
+  const out = new Map<string, TestView>()
+  if (!root) return out
+  const run = readRun(dir)
+  const cache: TestCache = {}
+  for (const step of file.steps) {
+    if (!step.test) continue
+    try {
+      out.set(step.id, resolveTest(root, step.id, step.test, step.suggestedTest, run, cache))
+    } catch (e) {
+      onlyUsage(e) // `check` reports the bad ref.
+    }
+  }
+  return out
+}
+
+/** The tests that `build --run` runs: each step with a test. */
+export function walkRunItems(file: StepsFile): RunItem[] {
+  return file.steps.filter(s => s.test).map(s => ({ id: s.id, ref: s.test }))
 }
 
 function figure(c: StepCtx, step: Step, i: number): string {
@@ -162,6 +200,11 @@ function testStep(c: StepCtx, step: Step, i: number): string {
     `<h4>You see</h4>`,
     `<div class="wt-expected">${paragraphs(step.expected)}</div>`,
     figure(c, step, i),
+    c.tests.get(step.id)
+      ? wrap(
+          `<p class="wt-test">${renderPill(c.tests.get(step.id)!)}</p>${renderFold(c.tests.get(step.id)!)}`,
+        )
+      : '',
     thenPart(c, step),
     `<div class="wt-result" role="group" aria-label="Result of step ${i + 1}">`,
     radio('pass', 'Pass') + radio('fail', 'Fail') + radio('blocked', 'Blocked'),
@@ -208,12 +251,95 @@ const BAR = [
   `</span></div>`,
 ].join('\n')
 
-/** The block between the step markers: the test script, the help guide, or the two as tabs. */
+/** The source of a screenshot: the file path, or a data URI with `inline`. */
+const shotSrc = (c: StepCtx, path: string) =>
+  c.inline ? `data:image/png;base64,${readFileSync(join(c.dir, path)).toString('base64')}` : path
+
+/** One step of a tour: its place in the flow, the text of each audience, and a large screenshot. */
+function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): string {
+  const id = escapeHtml(step.id)
+  const shot = shotPath(i, step.id)
+  const say = (aud: string, label: string, text: string) =>
+    `<div class="wt-say" data-aud="${aud}">${label ? `<p class="wt-aud">${label}</p>` : ''}${paragraphs(text)}</div>`
+  const both = c.file.audience === 'both'
+  const test = c.tests.get(step.id)
+  return [
+    `<li class="wt-tstep" id="${id}" data-step="${id}">`,
+    `<p class="wt-pos">Step ${n} of ${of}${test ? wrap(` ${renderPill(test)}`) : ''}</p>`,
+    `<h4 class="wt-title">${escapeHtml(step.title)}</h4>`,
+    // STE: the warning comes before the instruction that it applies to.
+    step.warning
+      ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
+      : '',
+    c.file.audience !== 'users' ? say('review', both ? 'Reviewers' : '', step.expected) : '',
+    c.file.audience !== 'qa' ? say('users', both ? 'End users' : '', step.help) : '',
+    step.tip
+      ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
+      : '',
+    test ? wrap(renderFold(test)) : '',
+    existsSync(join(c.dir, shot))
+      ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
+      : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`,
+    `</li>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+const AUDIENCE_SWITCH = [
+  `<div class="wt-audience" role="group" aria-label="Audience"><span>For</span>`,
+  `<button type="button" data-aud="review" aria-pressed="true">Reviewers</button>`,
+  `<button type="button" data-aud="users" aria-pressed="false">End users</button>`,
+  `</div>`,
+].join('')
+
+/** A tour: a tab for each flow, and one step at a time in a flow, with Back and Next. */
+function renderTour(c: StepCtx): string {
+  const { file } = c
+  const index = new Map(file.steps.map((s, i) => [s, i]))
+  const panel = (f: StepsFile['flows'][number]) => {
+    const steps = file.steps.filter(s => s.flow === f.id)
+    return [
+      `<div class="tab-panel wt-flow" data-group="flow" data-tab="${escapeHtml(f.id)}">`,
+      `<h3 class="wt-flow-title">${escapeHtml(f.title)}</h3>`,
+      f.text ? `<p class="wt-flow-say">${escapeHtml(f.text)}</p>` : '',
+      `<div class="wt-stage" tabindex="0" aria-label="${escapeHtml(f.title)}: use the arrow keys to move between the steps">`,
+      `<ol class="wt-tsteps">`,
+      steps.length
+        ? ''
+        : `<li class="wt-missing">No steps. Write the steps of this flow in steps.json, run ${code(`${CLI} capture`)}, then the build.</li>`,
+      ...steps.map((s, n) => tourStep(c, s, index.get(s)!, n + 1, steps.length)),
+      `</ol>`,
+      `<div class="wt-nav" data-md="skip"><button type="button" data-wt="back">Back</button><button type="button" data-wt="next">Next</button></div>`,
+      `</div>`,
+      `</div>`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+  return [
+    `<!-- walkthrough:steps -->`,
+    `<div class="wt wt-tour wide" data-walkthrough="${escapeHtml(basename(c.dir))}" data-aud="${file.audience === 'users' ? 'users' : 'review'}">`,
+    `<div class="wt-switches">`,
+    `<div class="tabs" data-group="flow">${file.flows.map(f => `\n<button data-tab="${escapeHtml(f.id)}" type="button">${escapeHtml(f.title)}</button>`).join('')}\n</div>`,
+    file.audience === 'both' ? AUDIENCE_SWITCH : '',
+    `</div>`,
+    ...file.flows.map(panel),
+    file.video ? `<div class="wt-video">\n<h3>Video</h3>\n${videoPanel(c.dir)}\n</div>` : '',
+    `</div>`,
+    `<!-- /walkthrough:steps -->`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+/** The block between the step markers: a tour, or the test script, the help guide, or the two as tabs. */
 export function renderSteps(
   file: StepsFile,
-  { dir, inline = false, baseUrl = '' }: RenderOptions,
+  { dir, inline = false, baseUrl = '', root }: RenderOptions,
 ): string {
-  const c: StepCtx = { file, dir, inline, baseUrl }
+  const c: StepCtx = { file, dir, inline, baseUrl, tests: testViews(file, dir, root) }
+  if (file.flows.length) return renderTour(c)
   const tabs = [
     file.audience !== 'users' && {
       name: 'test',
@@ -244,6 +370,51 @@ export function renderSteps(
     .join('\n')
 }
 
+const SUMMARY = /<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/
+
+/** The body of the Tests section, or '' when no step has a test. */
+function testSummary(file: StepsFile, dir: string, root: string): string {
+  const views = [...testViews(file, dir, root).values()]
+  if (!views.length) return ''
+  return renderSummary(views, readRun(dir), 'steps', file.steps.length, root)
+}
+
+/** The problems of the tests of the steps: a bad ref, or a test that is not found. */
+function testProblems(file: StepsFile, root: string | undefined): string[] {
+  if (!root) return []
+  const problems: string[] = []
+  const cache: TestCache = {}
+  for (const step of file.steps.filter(s => s.test)) {
+    const at = `step "${step.id}"`
+    try {
+      const v = resolveTest(root, step.id, step.test, step.suggestedTest, undefined, cache)
+      if (v.status !== 'missing') continue
+      const ref = parseRef(step.test) as { path: string; name: string }
+      problems.push(
+        `${at}: ${ref.path} has no test "${ref.name}"; write the test, or put the suggested code in "suggestedTest"`,
+      )
+    } catch (e) {
+      onlyUsage(e)
+      problems.push(`${at}: ${(e as Error).message}`)
+    }
+  }
+  return problems
+}
+
+/** The warnings of the tests: each step with no test, when a step of the walkthrough has one. */
+export function testWarnings(dir: string): string[] {
+  let file: StepsFile
+  try {
+    file = loadSteps(dir)
+  } catch {
+    return []
+  }
+  if (!file.steps.some(s => s.test)) return []
+  return file.steps
+    .filter(s => !s.test)
+    .map(s => `step "${s.id}" has no test: add "test": "<path>#<test name>", or "test": "manual"`)
+}
+
 function readPage(dir: string): string {
   const file = join(dir, 'index.html')
   if (!existsSync(file)) throw new UsageError(`${file} is not there`)
@@ -265,12 +436,21 @@ export function buildPage(root: string, dir: string, inline = false): string {
   const file = loadSteps(dir)
   const css = [readFileSync(assetDir('walkthrough', 'walkthrough.css'), 'utf8')]
   const js = [readFileSync(assetDir('walkthrough', 'walkthrough.js'), 'utf8')]
+  const summary = testSummary(file, dir, root)
+  const page = summary
+    ? text.replace(SUMMARY, () => summary)
+    : text.replace(SUMMARY, '<!-- sk-tests --><!-- /sk-tests -->')
   for (const withShots of inline ? [false, true] : [false]) {
-    const block = renderSteps(file, { dir, inline: withShots, baseUrl: loadProfile(root).baseUrl })
+    const block = renderSteps(file, {
+      dir,
+      inline: withShots,
+      baseUrl: loadProfile(root).baseUrl,
+      root,
+    })
     writeFileSync(
       join(dir, withShots ? INLINE_NAME : 'index.html'),
       buildText(
-        text.replace(BLOCK, () => block),
+        page.replace(BLOCK, () => block),
         { root, css, js },
       ),
     )
@@ -287,7 +467,17 @@ export interface NewOptions {
   audience: Audience
 }
 
-/** Makes `<docs folder>/<date>-<slug>/` with the page and an empty steps file. Returns the folder. */
+/** The flow that `new` writes into `steps.json`. `check` refuses it until the agent writes the real flow. */
+export const TODO_FLOW = {
+  id: 'main',
+  title: 'Write the name of the flow',
+  text: 'Write one or two sentences: what the reader does in this flow, and the result.',
+}
+
+/** The sentence of the tour section about the Reviewers / End users switch, for `--audience both`. */
+const SWITCH = ' The switch shows the text for reviewers or for end users.'
+
+/** Makes `<docs folder>/<date>-<slug>/` with the page and a steps file with one flow. Returns the folder. */
 export function newPage(root: string, o: NewOptions): string {
   if (!SLUG.test(o.slug))
     throw new UsageError(
@@ -304,13 +494,19 @@ export function newPage(root: string, o: NewOptions): string {
     .replaceAll('__TITLE__', () => escapeHtml(o.title))
     .replaceAll('__OWNER__', () => escapeHtml(o.owner))
     .replaceAll('__DATE__', o.date)
-  writeFileSync(join(dir, 'index.html'), text)
+  writeFileSync(
+    join(dir, 'index.html'),
+    text.replace('__SWITCH__', o.audience === 'both' ? SWITCH : ''),
+  )
   if (!existsSync(join(dir, 'steps.json'))) {
-    writeFileSync(
-      join(dir, 'steps.json'),
-      JSON.stringify({ audience: o.audience, phone: false, allowOrigins: [], steps: [] }, null, 2) +
-        '\n',
-    )
+    const steps = {
+      audience: o.audience,
+      phone: false,
+      allowOrigins: [],
+      flows: [TODO_FLOW],
+      steps: [],
+    }
+    writeFileSync(join(dir, 'steps.json'), JSON.stringify(steps, null, 2) + '\n')
   }
   buildPage(root, dir)
   return dir
@@ -372,6 +568,12 @@ function bodyProblems(doc: Node, text: string): string[] {
 function stepProblems(file: StepsFile, dir: string): string[] {
   const problems: string[] = []
   if (!file.steps.length) problems.push('steps.json has no steps')
+  file.flows.forEach((f, i) => {
+    if (f.title === TODO_FLOW.title || f.text === TODO_FLOW.text)
+      problems.push(
+        `steps.json flows[${i}] has the placeholder text of \`new\`: write the real flow`,
+      )
+  })
   for (const [i, step] of file.steps.entries()) {
     const at = `step "${step.id}"`
     if (file.audience !== 'users' && !step.expected.trim())
@@ -403,13 +605,16 @@ function failedShots(file: StepsFile, dir: string): string[] {
 
 /** True when the steps block of the page is the block that the build writes now. */
 function stepsAreFresh(file: StepsFile, dir: string, text: string, baseUrl: string): boolean {
-  // The poster is a local file, as the MP4: a clone with no poster has a fresh page too.
-  const noPoster = (html: string) => html.replace(POSTER_ATTR, '')
+  // The poster is a local file, as the MP4: a clone with no poster has a fresh page too. The
+  // test blocks change only on `build`, as on a PRD and a Q/A steps page.
+  // A test block is on a line of its own: its empty line goes too.
+  const same = (html: string) =>
+    withoutTests(html.replace(POSTER_ATTR, '')).replace(/\n(?:[ \t]*\n)+/g, '\n')
   const block = BLOCK.exec(text)?.[0]
   if (!block) return true
   const fresh = (inline: boolean) => {
     try {
-      return noPoster(renderSteps(file, { dir, inline, baseUrl })) === noPoster(block)
+      return same(renderSteps(file, { dir, inline, baseUrl })) === same(block)
     } catch {
       return false
     }
@@ -435,7 +640,7 @@ export function checkPage(dir: string, root?: string): string[] {
     if (!(e instanceof UsageError)) throw e
     return [...problems, e.message]
   }
-  problems.push(...stepProblems(file, dir))
+  problems.push(...stepProblems(file, dir), ...testProblems(file, root))
   problems.push(...narrationProblems(file, root ? loadVideo(root).cards : true))
   if (!stepsAreFresh(file, dir, text, root ? loadProfile(root).baseUrl : '')) {
     problems.push(

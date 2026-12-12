@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The tag picker on the search results</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+<style>
+/* Put the design tokens of the host repo here, and the styles of this mock-up only. */
+</style>
+</head>
+<body>
+<div class="ui-banner">
+  <strong>Rough mock-up</strong>
+  <p>The tag picker on the search results. Select books, then give them one tag.</p>
+  <span class="ui-states">State:
+    <button class="btn small" data-set="state:ready">Books selected</button>
+    <button class="btn small" data-set="state:empty">No selection</button>
+  </span>
+</div>
+
+<div class="ui-app">
+  <div class="ui-bar">
+    <h1>Search: "river"</h1>
+    <button class="btn primary" data-open="#tag">Tag 3 books</button>
+  </div>
+  <div class="ui-panel">
+    <h2>Results</h2>
+    <div data-when="state:ready">
+      <div class="ui-row"><div><b>The River Road</b><small>Adult fiction · 2 copies</small></div><span class="chip ok">Selected</span></div>
+      <div class="ui-row"><div><b>River of Stars</b><small>Teen · 1 copy</small></div><span class="chip ok">Selected</span></div>
+      <div class="ui-row"><div><b>Rivers of the World</b><small>Non-fiction · 4 copies</small></div><span class="chip ok">Selected</span></div>
+    </div>
+    <div class="ui-empty" data-when="state:empty">Select one book or more to tag them.</div>
+  </div>
+</div>
+
+<dialog id="tag">
+  <h2>Tag 3 books</h2>
+  <label class="field">Tag<input type="text" value="Summer reading"></label>
+  <div class="ui-actions">
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn primary" data-close data-toast="3 books tagged. Undo">Tag</button>
+  </div>
+</dialog>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

@@ -423,8 +423,11 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   })
   put('index.html', externalize(page, 'index.html', join(root, repo.dir)))
   put('tree.json', JSON.stringify(data, null, 2) + '\n')
-  const link = (l: string) =>
-    data.team ? `${data.team}#${l}` : data.public ? `${data.public}#${l}` : `index.html#${l}`
+  // The map links to the place of the bundle (DEC-8): the files bundle is for the public site, where
+  // a reader cannot open the team link, and the CDN bundle is for claude.ai.
+  const [first, second] = mode === 'files' ? [data.public, data.team] : [data.team, data.public]
+  const home = first ?? second
+  const link = (l: string) => (home ? `${home}#${l}` : `index.html#${l}`)
   const map = mapText(data, link)
   put('index.md', map)
   put('llms.txt', map)

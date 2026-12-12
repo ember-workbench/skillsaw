@@ -70,7 +70,7 @@ export async function kbRepo(): Promise<string> {
     ),
   )
 
-  cpSync(join(SKILLS, 'feature-one-pager/reference/example'), join(root, OP), { recursive: true })
+  cpSync(join(SKILLS, 'one-pager/reference/example'), join(root, OP), { recursive: true })
   buildOnePager(root, join(root, OP))
 
   const wt = newPage(root, {

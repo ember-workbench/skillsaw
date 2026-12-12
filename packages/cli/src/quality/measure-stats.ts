@@ -1,3 +1,4 @@
+import { copies, copyExt, templateFns } from './embedded'
 import { type Range } from './git'
 import { type Fn, type FnKey } from './health'
 import { parseLizard, type Graph } from './parse'
@@ -26,6 +27,29 @@ export const whole = (n: number | undefined) => (n === undefined ? null : Math.r
 
 /** Runs lizard on the files, in `cwd`. `undefined` when lizard gives no output. */
 export function lizard(run: Run, bin: string, cwd: string, files: string[]) {
+  const embedded = files.filter(copyExt)
+  const out = lizardRun(run, bin, cwd, embedded.length ? files.filter(f => !copyExt(f)) : files)
+  if (!out || !embedded.length) return out
+  // lizard reads a copy of each file with no template. The templates are counted here.
+  const c = copies(cwd, embedded)
+  const part = lizardRun(
+    run,
+    bin,
+    c.dir,
+    Object.keys(c.sources).map(f => f + copyExt(f)),
+  )
+  c.done()
+  if (!part) return undefined
+  for (const [file, source] of Object.entries(c.sources)) {
+    const copy = file + copyExt(file)
+    const templates = templateFns(source)
+    out.fns[file] = [...(part.fns[copy] ?? []), ...templates]
+    out.loc[file] = (part.loc[copy] ?? 0) + templates.reduce((sum, t) => sum + t.floc, 0)
+  }
+  return out
+}
+
+function lizardRun(run: Run, bin: string, cwd: string, files: string[]) {
   const out = { fns: {} as Record<string, Fn[]>, loc: {} as Record<string, number> }
   for (let i = 0; i < files.length; i += 200) {
     const r = run(bin, ['-ENS', ...files.slice(i, i + 200)], { cwd })

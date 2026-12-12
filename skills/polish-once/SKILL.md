@@ -1,7 +1,7 @@
 ---
 name: polish-once
-description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request, with each finding inline and a reply with its remediation, or write it to a file. Use for one quick pass before or after a pull request; use polish-loop to repeat until the diff is stable.
-argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo]"
+description: Run one polish round on the current diff (simplify, code quality, code review, security review), fix each actionable finding, and optionally post one review on the pull request or write it to a file. Use for one quick pass; use polish-loop to repeat until the diff is stable.
+argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Polish once
@@ -10,17 +10,17 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`, `interview.md` has the questions, `passes.md` the passes, severities
-and levels, `round-comment.md` the record and the review, and `stack-and-verify.md` the verify
-phase, stacks and the review account.
+and levels, `area-review.md` the area review, `round-comment.md` the record and the review, and
+`verify.md` the verify phase and the review account. For a stack of pull requests, use
+`polish-stack`.
 
 ## Safety rules
 
-`polish-loop` and `pr` use these rules too.
+`polish-loop`, `polish-stack` and `pr` use these rules too.
 
 - Do not commit on the default branch. If the current branch is the default branch, stop.
 - Do not use `--no-verify`. Do not use `git add .` or `git add -A`: stage each path by name.
-- Do not force-push, except the rebase of a stack (`stack-and-verify.md`). Do not amend a
-  commit that is on the remote. Do not merge.
+- Do not force-push. Do not amend a commit that is on the remote. Do not merge.
 - Fix the cause of a finding. Do not suppress it (`@ts-ignore`, `# type: ignore`, a lint
   disable comment, a skipped test, a wider type).
 - Change only the files of the diff, unless a fix needs a different file.
@@ -36,9 +36,9 @@ phase, stacks and the review account.
 | `base`     | A git ref               | The pull request base, else `pr.base`, else the default branch |
 | `pr`       | A pull request number   | The pull request of the branch, in case (a)                     |
 | `report`   | `artifact`, `repo`      | `polish.report`, else `artifact`                                |
+| `reviewer` | `self`, `auto`, `<lab>[/<model>]` | `polish.reviewer`, else `self`                  |
 
-The agent reads the keys from `.skillsaw/config.json`; the CLI does not. `polish.rounds` is
-the round limit of `polish-loop`. `polish.gates` is a list of gate commands. `report=repo`
+The agent reads the keys from `.skillsaw/config.json`. `report=repo`
 commits the report page into the quality folder (step 8). With no `tree.json`, use `artifact`
 and say so in `notes`.
 
@@ -59,7 +59,7 @@ Find the case before the interview, and tell the user.
 ### 1. Interview
 
 Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value answers its question. When a caller gives the arguments, ask nothing.
+or a config value gives the first option. When a caller gives the arguments, ask nothing.
 
 ### 2. Check the scope
 
@@ -75,7 +75,7 @@ or a config value answers its question. When a caller gives the arguments, ask n
 ### 3. Simplify pass
 
 Steps 3, 5 and 6 use the built-in command of the agent only when "Built-in commands" in
-`reference/passes.md` permits it. If not, follow the section of the pass there. Here, the
+`reference/passes.md` permits it. If not, follow the section of the pass there. The
 command is `/simplify` (Claude Code). Give each finding a severity, and fix the findings that
 the level includes.
 
@@ -101,17 +101,20 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 
 ### 5. Code-review pass
 
-1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`), and read each guide
-   that it prints: the `REVIEW.md` of the root and of each folder above a changed file.
+1. Run `npx @skillsaw/cli polish guides --base <base>` (or `--pr <n>`). It prints the
+   `REVIEW.md` of the root and of each folder above a changed file. Read the root file.
 2. The command is `/code-review <level>`. Fix each real finding that the level includes.
-3. The command can miss a rule of a guide. Check the diff against each rule of each guide. A
-   break is `Important`, unless the guide gives a different level.
-4. Put their paths in `guides` of the round record: `polish review` refuses a record that
-   leaves one out.
+3. The command can miss a rule of the root file. Check the diff against each rule. A break is
+   `Important`, unless the file gives a different level.
+4. Put each printed path in `guides` of the round record: `polish review` refuses a record
+   that leaves one out.
+5. Do the area review (`reference/area-review.md`), also after a built-in command.
 
 ### 6. Security-review pass
 
 The command is `/security-review`. Fix each actionable finding that the level includes.
+
+With `reviewer` not `self`, do steps 5 and 6 as `cross-lab-review.md` says.
 
 For steps 3 to 6: a fix that changes behaviour gets a test first, and the test must fail
 before the fix. A refactor needs no new test; the current tests must pass.
@@ -127,7 +130,7 @@ counts.
 Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
 review` refuses a record whose text fails `prose check`. Add `passes`
 and the `anchor` of each finding. Put `git rev-parse HEAD` into `head`. Then do the verify
-phase of `reference/stack-and-verify.md`.
+phase of `reference/verify.md`.
 
 If step 4 ran, build the report after the verify phase:
 
@@ -164,8 +167,7 @@ If the round changed files, or with `report=repo`:
 
 Then put `git rev-parse HEAD` into `head`. In a loop, put the stop line of `polish-loop` in
 `stop`. Give the review as "Post it" in `reference/round-comment.md` says, also for a round
-that found nothing. Case (a): `polish review --post`. Case (b): `polish review --out`, then
-`round-<n>.md`; give the user the paths.
+that found nothing.
 
 ### 10. Knowledge base
 

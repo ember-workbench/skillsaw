@@ -158,3 +158,72 @@
   part('tester').value = state.tester;
   show();
 })();
+
+// ---------- the tour ----------
+// One flow for each tab, and one step at a time in a flow. The other steps and the text of the
+// other audience hide with a class, never with `hidden`: the Markdown view and the print keep them.
+// A hash or a `go` to a step id shows that step and its flow. Back, Next and the arrow keys do not
+// change the hash, because in a frame each hash change goes to the viewer.
+(() => {
+  const tour = document.querySelector('.wt-tour');
+  if (!tour) return;
+  tour.classList.add('wt-live');
+  const tabs = [...tour.querySelectorAll('.tabs[data-group="flow"] button[data-tab]')];
+  const panels = [...tour.querySelectorAll('.wt-flow')];
+  const steps = (panel) => [...panel.querySelectorAll('.wt-tstep')];
+
+  const showFlow = (name) => {
+    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+  };
+  const show = (panel, at) => {
+    const list = steps(panel);
+    at = Math.max(0, Math.min(at, list.length - 1));
+    list.forEach((s, i) => s.classList.toggle('wt-on', i === at));
+    panel.querySelector('[data-wt="back"]').disabled = at === 0;
+    panel.querySelector('[data-wt="next"]').disabled = at === list.length - 1;
+  };
+  const current = (panel) => steps(panel).findIndex((s) => s.classList.contains('wt-on'));
+  panels.forEach((p) => show(p, 0));
+
+  tour.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const panel = b.closest('.wt-flow');
+    if (b.dataset.wt === 'back') show(panel, current(panel) - 1);
+    else if (b.dataset.wt === 'next') show(panel, current(panel) + 1);
+    else if (b.dataset.aud) {
+      tour.dataset.aud = b.dataset.aud;
+      tour.querySelectorAll('button[data-aud]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    } else if (b.dataset.tab && tabs.includes(b)) showFlow(b.dataset.tab);
+  });
+  tour.addEventListener('keydown', (e) => {
+    const panel = e.target.closest && e.target.closest('.wt-flow');
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!panel || !d || e.target.matches('input, textarea, select')) return;
+    e.preventDefault();
+    show(panel, current(panel) + d);
+  });
+
+  // The step of the hash: its flow tab, then the step. It is synchronous, so a `go` can scroll to it.
+  const fromHash = () => {
+    let id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) {}
+    const step = id && document.getElementById(id);
+    if (!step || !step.classList.contains('wt-tstep') || !tour.contains(step)) return;
+    const panel = step.closest('.wt-flow');
+    showFlow(panel.dataset.tab);
+    show(panel, steps(panel).indexOf(step));
+  };
+  addEventListener('hashchange', fromHash);
+  showFlow((tabs[0] || {}).dataset ? tabs[0].dataset.tab : '');
+  fromHash();
+  // base.js selects the first tab when the page is ready: after it, show the tab of the hash again.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      fromHash();
+      const step = document.getElementById(decodeURIComponent(location.hash.slice(1) || '-'));
+      if (step && step.classList.contains('wt-tstep')) step.scrollIntoView({ block: 'start' });
+    });
+  }
+})();

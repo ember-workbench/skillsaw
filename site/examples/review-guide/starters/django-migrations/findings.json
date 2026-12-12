@@ -1,0 +1,34 @@
+{
+  "starter": "django-migrations",
+  "product": "Shelfmark, an invented library app",
+  "title": "Give each loan a branch",
+  "summary": "Each loan gets the library branch that lent the book. One migration adds the column, fills it and makes it mandatory.",
+  "date": "2026-12-10",
+  "reviewer": "A subagent got the prompt of the area review (`skills/polish-once/reference/area-review.md`) with the starter text, the base and the changed files of the area. It got no other text.",
+  "findings": [
+    {
+      "path": "loans/migrations/0007_loan_branch.py",
+      "line": 4,
+      "section": "Models in a migration",
+      "severity": "Important",
+      "finding": "The migration imports the app model classes (`from loans.models import Branch, Loan`), and the `RunPython` function `give_each_loan_the_main_branch` uses them at lines 8 and 9. The model class of today does not match the schema at the time of this migration, so the migration can fail when a later release changes `Branch` or `Loan`.",
+      "remediation": "Remove the import. In the function, get the historical models: `Branch = apps.get_model(\"loans\", \"Branch\")` and `Loan = apps.get_model(\"loans\", \"Loan\")`."
+    },
+    {
+      "path": "loans/migrations/0007_loan_branch.py",
+      "line": 24,
+      "section": "Large tables and deployed code",
+      "severity": "Important",
+      "finding": "One migration has a schema change and a data change: `AddField` (line 16), then `RunPython` that fills `branch` on each loan (line 24), then `AlterField` that makes the column not null (line 25).",
+      "remediation": "Split it into three migrations: one that adds the nullable `branch` column, one that has only the `RunPython` data change, and one that has the `AlterField` to not null."
+    }
+  ],
+  "notFlagged": [
+    {
+      "path": "loans/migrations/0007_loan_branch.py",
+      "line": 24,
+      "section": "Reversible",
+      "text": "The reverse is `migrations.RunPython.noop`, and the comment on line 23 gives the reason. This is the `Do not flag` item of the section."
+    }
+  ]
+}

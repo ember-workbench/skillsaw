@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { checkFile, newAdr } from '../../src/adr/adr'
 import { command } from '../../src/commands/adr'
 import { UsageError } from '../../src/core/command'
+import { parse } from '../../src/core/html'
 import { newPrd } from '../../src/prd/new'
 import { fill, has, io, makeRepo } from '../prd/helpers'
 
@@ -105,6 +106,44 @@ describe('adr new', () => {
   it('refuses a bad slug and a bad date', () => {
     expect(() => create('Bad Slug')).toThrow(UsageError)
     expect(() => create('ok', { date: '24/10/2026' })).toThrow(/YYYY-MM-DD/)
+  })
+})
+
+describe('the template', () => {
+  const doc = () => parse(readFileSync(path, 'utf8'))
+  const section = (id: string) => doc().byId(id)!
+
+  it('has the shared top with no picture, and the decision in a callout under the header', () => {
+    const page = doc()
+    const header = page.findAll('header')[0]!
+    expect(header.findAll(undefined, 'tldr')).toEqual([])
+    expect(header.findAll('img')).toEqual([])
+    const main = page.findAll('main')[0]!.elements()
+    const next = main[main.indexOf(header) + 1]!
+    expect(next.attrs.id).toBe('decide')
+    expect([...next.classes()]).toEqual(['callout', 'ok'])
+    expect(next.findAll('p', 'chosen')).toHaveLength(1)
+  })
+
+  it('gives each section an h2 as the first child, then a one-line summary', () => {
+    for (const sec of doc().findAll('section')) {
+      const [h2, summary] = sec.elements()
+      expect(h2!.tag, sec.attrs.id).toBe('h2')
+      expect(summary!.tag, sec.attrs.id).toBe('p')
+    }
+  })
+
+  it('puts the detail in folds, and the interview record and changelog in closed folds', () => {
+    for (const id of ['context', 'confirmation', 'interview', 'changelog']) {
+      const fold = section(id).findAll('details', 'more')[0]
+      expect(fold, id).toBeDefined()
+      expect(fold!.attrs.open, id).toBeUndefined()
+      expect(fold!.findAll('summary')[0]!.text(), id).toMatch(/^Show /)
+      expect(fold!.findAll('div', 'more-body'), id).toHaveLength(1)
+    }
+    const interview = section('interview').findAll('details', 'more')[0]!
+    expect(interview.findAll('table', 'interview')).toHaveLength(1)
+    expect(section('interview').elements()[1]!.text()).toMatch(/questions made this ADR/)
   })
 })
 

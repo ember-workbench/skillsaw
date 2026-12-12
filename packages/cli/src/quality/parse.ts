@@ -215,26 +215,6 @@ export function parseLintConfig(format: string, stdout: string): Set<string> | u
 }
 
 const GRAPH: Record<string, (out: string, root: string) => Graph> = {
-  'depcruise-json': (out, root) => ({
-    byFolder: false,
-    deps: Object.fromEntries(
-      ((JSON.parse(out) as Json).modules as Json[])
-        .filter(m => !m.coreModule && !m.couldNotResolve && rel(root, m.source))
-        .map(m => [
-          rel(root, m.source)!,
-          (m.dependencies as Json[])
-            .filter(
-              d =>
-                !d.coreModule &&
-                !d.couldNotResolve &&
-                (d.dependencyTypes as string[]).some(
-                  t => t === 'local' || t === 'localmodule' || t === 'aliased',
-                ),
-            )
-            .map(d => d.resolved as string),
-        ]),
-    ),
-  }),
   'ruff-graph': out => ({ byFolder: false, deps: JSON.parse(out) as Record<string, string[]> }),
   'go-list': (out, root) => {
     // `go list -json` prints one JSON object after the other, with no separator.

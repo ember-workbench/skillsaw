@@ -29,13 +29,13 @@ description: The design-review skill collects the verdicts and notes of several 
 <h2 id="when">When to use it</h2>
 <p>
   The <a href="prd.html"><code>prd</code></a> skill offers a review when a decision card has two
-  or more real options. The <a href="feature-one-pager.html"><code>feature-one-pager</code></a>
+  or more real options. The <a href="one-pager.html"><code>one-pager</code></a>
   skill offers one when a screen has two or more mock-ups. You can also ask for a design review
   or a design vote. There is no review without a yes from the owner.
 </p>
 <ol>
   <li><strong>Read.</strong> The PRD and the one-pager. A decision card that the owner decided, or that an ADR records, is not an open choice.</li>
-  <li><strong>Interview.</strong> What the review must decide, which choices go in, who reviews, and how the reviewers get the page.</li>
+  <li><strong>Interview.</strong> Required each time: what the review must decide, which choices go in, who reviews, the deadline, and the list of steps. Then the gaps, for example how the reviewers get the page.</li>
   <li><strong>Draft.</strong> <code>review new</code> writes <code>review.json</code> and one step for each choice. It writes an "In review" line on each PRD card and a link on the one-pager.</li>
   <li><strong>Write the steps.</strong> A prompt, a reason and evidence for each step. The reason states the trade-off of each option, never the pick of the PRD. A new mock-up in a step uses the <a href="configure.html#design">design system</a> of your app.</li>
   <li><strong>Build, check and approve.</strong> <code>review check</code> prints each problem. The agent shows the owner the list of steps and stops until the owner approves it.</li>

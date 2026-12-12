@@ -103,6 +103,27 @@ describe('the record of the bundle', () => {
     expect((await run(root, 'tree', 'stale')).out).toBe('none')
   })
 
+  it('links the map of a bundle for the site to the public link, not to the team link', async () => {
+    const root = copy(fixture)
+    const site = 'https://docs.example.com/acme'
+    expect((await run(root, 'tracker', 'set', '--pages-url', site)).code).toBe(0)
+    await publish(root)
+    await run(root, 'tree', 'publish-record', 'tree', '--url', URL)
+    // The bundle on claude.ai (the CDN mode): its map links to the team link.
+    await publish(root)
+    expect(readFileSync(join(root, OUT, 'llms.txt'), 'utf8')).toContain(
+      `${URL}#prd-2026-12-01-example`,
+    )
+    // The bundle of the public site (the files mode): a reader there cannot open the team link.
+    const res = await run(root, 'publish', 'tree', '--assets', 'files', '--out', 'site/docs')
+    expect(res.code, res.err).toBe(0)
+    for (const file of ['index.md', 'llms.txt']) {
+      const map = readFileSync(join(root, 'site/docs', file), 'utf8')
+      expect(map).toContain(`${site}/docs/index.html#prd-2026-12-01-example`)
+      expect(map).not.toContain(URL)
+    }
+  })
+
   it('sends the files of a new ADR, its kind index, the overview and the root files', async () => {
     const root = await published(fixture)
     const made = await run(

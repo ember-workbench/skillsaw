@@ -1,13 +1,18 @@
 name: pages
 
 # Publishes site/ to GitHub Pages: the marketing page, the guide and the example artifacts. It also
-# copies the knowledge base of the repo (docs/) to site/docs/, the URL of tracker.pagesUrl.
+# writes the knowledge base of the repo as one bundle to site/docs/, the URL of tracker.pagesUrl:
+# the viewer, each page at its old address and the Markdown map for agents. The bundle uses the CLI
+# of the commit, so the viewer on the site is the viewer of main.
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
+      - 'scripts/scribe-palette/**'
       - 'docs/**'
+      - '.skillsaw/config.json'
+      - 'packages/cli/assets/tree/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -27,9 +32,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # No `cache: pnpm`: this job deploys, and other jobs can write that store.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @skillsaw/cli build
+      # The search index of the Scribe palette in the site header (scripts/scribe-palette).
+      - run: node scripts/scribe-palette/index.mjs
       - uses: actions/configure-pages@v5
-      - name: Copy the knowledge base into the site
-        run: mkdir -p site/docs && cp -R docs/design-reviews docs/prd docs/one-pagers docs/index.html site/docs/
+      - name: Write the knowledge base into the site as one bundle
+        run: node packages/cli/dist/cli.js publish tree --assets files --out site/docs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

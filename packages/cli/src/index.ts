@@ -28,6 +28,15 @@ export {
   newOnePager,
   newUi,
 } from './one-pager/one-pager'
+export {
+  buildNote,
+  checkNote,
+  checkNoteFile,
+  newNote,
+  noteSlug,
+  type NewNote,
+  type NoteCheck,
+} from './note/note'
 export { buildPage as buildPrd, type PageKind } from './prd/build'
 export { checkFile as checkPrdFile, checkText as checkPrd } from './prd/check'
 export { addCellLink, linkErrors, type LinkEnd } from './prd/links'

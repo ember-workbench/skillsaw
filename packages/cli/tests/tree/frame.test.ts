@@ -22,6 +22,8 @@ interface Page {
   goto(url: string): Promise<unknown>
   click(selector: string): Promise<void>
   evaluate(script: string): Promise<unknown>
+  setViewportSize(size: { width: number; height: number }): Promise<void>
+  close(): Promise<void>
 }
 interface Browser {
   newPage(): Promise<Page>
@@ -88,7 +90,236 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   afterAll(() => browser?.close(), 60_000)
 
   it.skipIf(!found)(
-    'puts the logo, the crumbs and the theme button in one top bar, and the tree with the sections of the page at the side',
+    'gives each status pill of the knowledge base its state, so the pill shows its emoji',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/index.html')).href)
+      const states = (await page.evaluate(
+        `[...document.querySelectorAll('.kb-pane .tag')].map((t) => t.parentElement.dataset.status || '')`,
+      )) as string[]
+      expect(states.length).toBeGreaterThan(1)
+      expect(states.every(s => s.length > 0)).toBe(true)
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows the sections of the page on the right, with one link for each section h2',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      const heads = await page.evaluate(
+        `[...document.querySelectorAll('main.sheet section[id] > h2')].map((h) => '#' + h.parentElement.id)`,
+      )
+      const links = await page.evaluate(
+        `[...document.querySelectorAll('.shell > nav.sk-onpage a')].map((a) => a.getAttribute('href'))`,
+      )
+      expect(links).toEqual(heads)
+      expect(
+        await page.evaluate(`document.querySelector('.shell > nav.sk-onpage').dataset.md`),
+      ).toBe('skip')
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows a kind index in the page frame: the tree, the kind name with its emoji, and one row for each page',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/index.html')).href)
+      expect(
+        await page.evaluate(`document.querySelectorAll('nav.toc .sk-doc').length`),
+      ).toBeGreaterThan(0)
+      expect(
+        await page.evaluate(`document.querySelector('.shell').classList.contains('single')`),
+      ).toBe(false)
+      expect(
+        await page.evaluate(`document.querySelector('main.sheet > header h1').textContent`),
+      ).toBe('📋 Product requirements')
+      expect(
+        await page.evaluate(`document.querySelector('main.sheet > header #count').textContent`),
+      ).toBe('1 page')
+      expect(await page.evaluate(`!!document.querySelector('main.sheet table')`)).toBe(false)
+      const row = (await page.evaluate(`(() => {
+        const li = document.querySelector('#rows > li.idx-row')
+        return [li.querySelector('a').textContent, li.querySelector('[data-status] .tag').textContent,
+          li.querySelector('.idx-meta').textContent]
+      })()`)) as string[]
+      expect(row[0]).toBe('Hold PRD')
+      expect(row[1]).toBe('Draft')
+      expect(row[2]).toContain('Ann')
+      expect(await axeViolations(page)).toEqual([])
+    },
+  )
+
+  it.skipIf(!found)(
+    'gives each fold the same control: Show becomes Hide, one chevron, and a row opens from its title',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      await page.evaluate(`(() => {
+        const s = document.createElement('section')
+        s.id = 'folds'
+        s.innerHTML = '<h2>Folds</h2><p>One line.</p>' +
+          '<details class="more" id="f1"><summary>Show the questions</summary><div class="more-body"><p>Q</p></div></details>' +
+          '<article class="req" id="FR-99"><h3><span class="req-id">FR-99</span>A row</h3>' +
+          '<details class="more"><summary>Show more</summary><div class="more-body"><p>Body</p></div></details></article>' +
+          '<details class="endpoint"><summary><code>GET /x</code></summary><p>E</p></details>'
+        document.querySelector('main.sheet').append(s)
+      })()`)
+      const label = (sel: string) =>
+        page.evaluate(`document.querySelector('${sel} > summary').textContent`)
+      const open = (sel: string) => page.evaluate(`document.querySelector('${sel}').open`)
+      const tick = () => page.evaluate(`new Promise((r) => setTimeout(r, 50))`)
+      await page.click('#f1 > summary')
+      await tick()
+      expect(await label('#f1')).toBe('Hide the questions')
+      await page.click('#f1 > summary')
+      await tick()
+      expect(await label('#f1')).toBe('Show the questions')
+      // A row: the title opens it, and the label says Show less while it is open.
+      await page.click('#FR-99 > h3')
+      await tick()
+      expect(await open('#FR-99 > details')).toBe(true)
+      expect(await label('#FR-99 > details')).toBe('Show less')
+      await page.click('#FR-99 > h3')
+      await tick()
+      expect(await open('#FR-99 > details')).toBe(false)
+      // One chevron for every fold.
+      const chevron = (sel: string) =>
+        page.evaluate(
+          `getComputedStyle(document.querySelector('${sel} > summary'), '::after').maskImage`,
+        )
+      const one = await chevron('#f1')
+      expect(one).toContain('svg')
+      expect(await chevron('#FR-99 > details')).toBe(one)
+      // An endpoint has its change label at the end, so its chevron is at the start.
+      expect(
+        await page.evaluate(
+          `getComputedStyle(document.querySelector('#folds > details.endpoint > summary'), '::before').maskImage`,
+        ),
+      ).toBe(one)
+      await page.evaluate(`document.getElementById('folds').remove()`)
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows how much of the page the reader read, and marks the sections above the one in view as read',
+    { timeout: 60_000 },
+    async () => {
+      await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
+      const nav = `document.querySelector('.shell > nav.sk-onpage')`
+      const pct = `${nav}.querySelector('.sk-read').textContent`
+      expect(await page.evaluate(pct)).toBe('0% read')
+      expect(await page.evaluate(`${nav}.querySelector('.sk-left').textContent`)).toMatch(
+        /^about \d+ min left$/,
+      )
+      expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-readbar')`)).toBe(true)
+      await page.evaluate(`window.scrollTo(0, document.documentElement.scrollHeight)`)
+      await page.evaluate(`new Promise((done) => setTimeout(done, 300))`)
+      expect(await page.evaluate(pct)).toBe('100% read')
+      expect(
+        await page.evaluate(
+          `getComputedStyle(document.querySelector('.sk-readbar')).getPropertyValue('--read').trim()`,
+        ),
+      ).toBe('1')
+      const done = (await page.evaluate(
+        `[...${nav}.querySelectorAll('a')].map((a) => a.classList.contains('done'))`,
+      )) as boolean[]
+      expect(done.filter(Boolean).length).toBeGreaterThan(0)
+      expect(done[done.length - 1]).toBe(false)
+    },
+  )
+
+  it.skipIf(!found)(
+    'aligns the page left, center or right between the tree and On this page, and Full bleed fills the middle column',
+    { timeout: 60_000 },
+    async () => {
+      const prd = pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href
+      const page2 = await browser!.newPage()
+      // A wide screen leaves room on each side of the page.
+      await page2.setViewportSize({ width: 1800, height: 900 })
+      await page2.goto(prd)
+      const gaps = async () =>
+        (await page2.evaluate(`(() => {
+          const s = document.querySelector('main.sheet').getBoundingClientRect()
+          const l = document.querySelector('nav.toc').getBoundingClientRect()
+          const r = document.querySelector('nav.sk-onpage').getBoundingClientRect()
+          return [Math.round(s.left - l.right), Math.round(r.left - s.right)]
+        })()`)) as number[]
+      // The switches are one group of icon buttons in the top bar, not in the header.
+      expect(
+        await page2.evaluate(`!!document.querySelector('main.sheet > header .sk-modes')`),
+      ).toBe(false)
+      expect(
+        await page2.evaluate(
+          `[...document.querySelectorAll('body > .sk-top .sk-modes button')].map((b) => b.dataset.v + ':' + !!b.querySelector('svg') + ':' + !!b.getAttribute('aria-label'))`,
+        ),
+      ).toEqual([
+        'airy:true:true',
+        'compact:true:true',
+        'left:true:true',
+        'center:true:true',
+        'right:true:true',
+        'fixed:true:true',
+        'full:true:true',
+      ])
+      const click = (cls: string, v: string) =>
+        page2.evaluate(
+          `document.querySelector('.sk-top .sk-modes [data-attr="${cls.replace('sk-', '')}"] button[data-v="${v}"]').click()`,
+        )
+      // Center is the default.
+      const [left, right] = await gaps()
+      expect(left).toBeGreaterThan(40)
+      expect(Math.abs(left! - right!)).toBeLessThanOrEqual(2)
+      await click('sk-align', 'left')
+      expect((await gaps())[0]).toBe(0)
+      await click('sk-align', 'right')
+      expect((await gaps())[1]).toBe(0)
+      await page2.goto(prd)
+      expect(await page2.evaluate(`document.documentElement.dataset.align`)).toBe('right')
+      const width = `document.querySelector('main.sheet').getBoundingClientRect().width`
+      const before = (await page2.evaluate(width)) as number
+      await click('sk-width', 'full')
+      expect(await page2.evaluate(`document.documentElement.dataset.width`)).toBe('full')
+      expect((await page2.evaluate(width)) as number).toBeGreaterThan(before + 80)
+      expect(await gaps()).toEqual([0, 0])
+      await click('sk-width', 'fixed')
+      await click('sk-align', 'center')
+      await page2.close()
+    },
+  )
+
+  it.skipIf(!found)(
+    'shows a toolbar with each document of the feature and its status, and it stays collapsed',
+    { timeout: 60_000 },
+    async () => {
+      const prd = pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href
+      await page.goto(prd)
+      const bar = `document.querySelector('main.sheet > header .sk-feature')`
+      expect(
+        await page.evaluate(
+          `[...${bar}.querySelectorAll('a')].map((a) => [a.querySelector('.sk-feature-kind').textContent, a.title])`,
+        ),
+      ).toEqual([
+        ['One-pager', 'Hold'],
+        ['PRD', 'Hold PRD'],
+      ])
+      expect(
+        await page.evaluate(
+          `${bar}.querySelector('[aria-current="page"] .sk-feature-kind').textContent`,
+        ),
+      ).toBe('PRD')
+      expect(await page.evaluate(`!!${bar}.querySelector('a .tag')`)).toBe(true)
+      await page.evaluate(`${bar}.querySelector('button.sk-feature-toggle').click()`)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('true')
+      await page.goto(prd)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('true')
+      await page.evaluate(`${bar}.querySelector('button.sk-feature-toggle').click()`)
+      expect(await page.evaluate(`${bar}.dataset.collapsed`)).toBe('false')
+    },
+  )
+
+  it.skipIf(!found)(
+    'puts the logo, the crumbs and the theme button in one top bar, and the tree with the Plans subhead and no section outline at the side',
     { timeout: 60_000 },
     async () => {
       await page.goto(pathToFileURL(join(root, 'docs/prd/2026-11-03-hold/index.html')).href)
@@ -111,7 +342,12 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       expect(await page.evaluate(`${current}.textContent`)).toContain('Hold PRD')
       expect(
         await page.evaluate(`document.querySelectorAll('nav.toc .sk-sections a').length`),
-      ).toBeGreaterThan(3)
+      ).toBe(0)
+      expect(
+        await page.evaluate(
+          `[...document.querySelectorAll('nav.toc .sk-subhead')].map((s) => s.textContent)`,
+        ),
+      ).toContain('Plans')
       // The search keeps the match and hides the other pages.
       await page.evaluate(
         `(() => { const q = ${top}.querySelector('input'); q.value = 'prd'; q.dispatchEvent(new Event('input')) })()`,
@@ -125,13 +361,16 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
-    'shows one pane of the knowledge base, and the tree links its projects',
+    'shows each pane of the knowledge base with no hash, one pane for a hash, and the tree links its projects',
     { timeout: 60_000 },
     async () => {
       await page.goto(pathToFileURL(join(root, 'docs/index.html')).href)
+      // The overview shows each group and plan, not only the first one.
       expect(
-        await page.evaluate(`document.querySelectorAll('.kb-pane:not([hidden])').length`),
-      ).toBe(1)
+        await page.evaluate(
+          `document.querySelectorAll('.kb-pane').length > 1 && document.querySelectorAll('.kb-pane[hidden]').length === 0`,
+        ),
+      ).toBe(true)
       // No crumbs on the knowledge base: the wordmark stands alone.
       expect(await page.evaluate(`!!document.querySelector('.sk-top .sk-crumbs')`)).toBe(false)
       expect(
@@ -143,7 +382,7 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
         await page.evaluate(`new Promise(done => {
           const t0 = Date.now()
           const look = () =>
-            !document.querySelector('#whats-new').hidden || Date.now() - t0 > 5000
+            document.querySelectorAll('.kb-pane:not([hidden])').length === 1 || Date.now() - t0 > 5000
               ? done(document.querySelector('#whats-new').hidden)
               : setTimeout(look, 20)
           look()
@@ -196,6 +435,9 @@ describe(`the page frame of the base runtime in a browser${reason}`, () => {
       expect(
         await page.evaluate(`document.querySelector('nav.q-ladder [aria-current] span').title`),
       ).toBe('Round 2: health 74, up')
+      expect(await axeViolations(page)).toEqual([])
+      // A narrow screen makes the tables scroll: a keyboard must reach each one.
+      await page.setViewportSize({ width: 375, height: 800 })
       expect(await axeViolations(page)).toEqual([])
     },
   )

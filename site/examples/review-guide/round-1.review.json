@@ -1,0 +1,59 @@
+{
+  "review": {
+    "commit_id": "ce791daab63d30c70a7bd80d231a8a2c9f056f0c",
+    "event": "COMMENT",
+    "body": "<!-- skillsaw:polish {\"round\":1} -->\n\n### 🪚 Polish round 1 · level medium\n\n| Status | Health | Commit | Base | Date | Report |\n|--------|--------|--------|------|------|--------|\n| ▲ UP · 83 | 78 → 83 | [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da) | `origin/main` at `f0b41444f` | 2026-12-10 | None |\n\n#### Health\n\n**78 → 83** (▲ UP, +5).\n\n#### Passes\n\n| Pass | Result | Checked |\n|------|--------|---------|\n| 🧹 Simplify | No finding | The pass type of the round record, the Passes table of the review and the two new directives of the site script. No code is there two times. |\n| 📏 Code quality | 1 finding: 1 ✅ | The Review role of `code-quality`, with `quality measure`. One function broke a limit. |\n| 🔍 Code review | 2 findings: 2 ✅ | Each changed file in full. The repo has no `REVIEW.md`. The check also read the commands that the new skill text gives. |\n| 🛡️ Security review | No finding | The site script reads two new paths. The names come from the page sources of the repo, and no input of a user gets there. |\n| 📘 Guide: skill-text (repo) | 1 finding: 1 ✅ | The 10 changed skill files, against each section and each Must line of the guide. No Must line is broken. |\n\n#### Findings of the round\n\n| # | Severity | Pass | Location | Finding | State |\n|---|----------|------|----------|---------|-------|\n| 1 | 🟠 Important | 📏 Code quality | [`scripts/build-site.mjs:636`](https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/scripts/build-site.mjs#L636) 💬 | `CQ-FLOC` `build` breaks CQ-FLOC (95 code lines, up from 93). The two new directives made a long function longer. | ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da) |\n| 2 | 🟠 Important | 🔍 Code review | [`skills/polish-once/reference/area-review.md:39`](https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/polish-once/reference/area-review.md#L39) 💬 | The prompt of the area review showed the reviewer only the committed change of a file. A round with `comments=no` leaves its fixes in the working tree, so the reviewer did not see them. | ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da) |\n| 3 | 🟡 Nit | 🔍 Code review | [`skills/review-guide/reference/guide-format.md:74`](https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/review-guide/reference/guide-format.md#L74) 💬 | The command that matches a guide against the changed files also listed a deleted file. A reviewer cannot read a deleted file. | ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da) |\n| 4 | 🟡 Nit | 📘 Guide: skill-text (repo) | [`skills/review-guide/SKILL.md:4`](https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/review-guide/SKILL.md#L4) 💬 | The new skill has an `argument-hint` and no table of its arguments. The section \"The frontmatter and the first lines\" of the guide asks for a table with the default of each argument. | ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da) |\n\n💬 4 findings are inline comments on their lines. The reply to each one has the remediation and the reason.\n\n<details><summary>Notes (4) · Gates (5) · Verify: confirmed</summary>\n\n#### Notes\n\n- The round ran with `comments=no`. The owner of the task made the commit of the fixes.\n- The round fixed two Nit findings, which is more than level medium includes. The task said to fix each finding.\n- The repo has no ESLint config, so CQ-BRANCH and CQ-SIMP are not measured.\n- The round made no quality report page and no rung on the ladder: the change must have only the files of the feature.\n\n#### Gates\n\n| Command | Result |\n|---------|--------|\n| `pnpm format:check` | passed |\n| `pnpm build` | passed |\n| `pnpm typecheck` | passed |\n| `pnpm test (packages/cli)` | 1400 passed, 0 failed, 2 skipped |\n| `node --test scripts/*.test.mjs` | 156 passed, 0 failed |\n\n#### Verify\n\nThe same agent, in a second read of the fix commit confirmed each fix, reason and remediation.\n\n</details>\n\n---\n\n<sub>An AI agent wrote this review with the skillsaw `polish-once` skill.</sub>",
+    "comments": [
+      {
+        "path": "scripts/build-site.mjs",
+        "line": 636,
+        "side": "RIGHT",
+        "body": "🟠 **Important** · `CQ-FLOC` · 📏 Code quality · finding 1 of 4 · round 1 · level medium\n\n`build` breaks CQ-FLOC (95 code lines, up from 93). The two new directives made a long function longer."
+      },
+      {
+        "path": "skills/polish-once/reference/area-review.md",
+        "line": 39,
+        "side": "RIGHT",
+        "body": "🟠 **Important** · 🔍 Code review · finding 2 of 4 · round 1 · level medium\n\nThe prompt of the area review showed the reviewer only the committed change of a file. A round with `comments=no` leaves its fixes in the working tree, so the reviewer did not see them."
+      },
+      {
+        "path": "skills/review-guide/reference/guide-format.md",
+        "line": 74,
+        "side": "RIGHT",
+        "body": "🟡 **Nit** · 🔍 Code review · finding 3 of 4 · round 1 · level medium\n\nThe command that matches a guide against the changed files also listed a deleted file. A reviewer cannot read a deleted file."
+      },
+      {
+        "path": "skills/review-guide/SKILL.md",
+        "line": 4,
+        "side": "RIGHT",
+        "body": "🟡 **Nit** · 📘 Guide: skill-text (repo) · finding 4 of 4 · round 1 · level medium\n\nThe new skill has an `argument-hint` and no table of its arguments. The section \"The frontmatter and the first lines\" of the guide asks for a table with the default of each argument."
+      }
+    ]
+  },
+  "replies": [
+    {
+      "comment": 0,
+      "path": "scripts/build-site.mjs",
+      "line": 636,
+      "body": "**State** ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da)\n\n**Remediation** The directives are now in `directivesOf`, and the sitemap and `llms.txt` are in `siteMaps`. The built site has the same bytes."
+    },
+    {
+      "comment": 1,
+      "path": "skills/polish-once/reference/area-review.md",
+      "line": 39,
+      "body": "**State** ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da)\n\n**Remediation** The prompt now compares each file with the merge base, which includes the changes that are not committed."
+    },
+    {
+      "comment": 2,
+      "path": "skills/review-guide/reference/guide-format.md",
+      "line": 74,
+      "body": "**State** ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da)\n\n**Remediation** The command now has `--diff-filter=d`, and one sentence says what each command gives."
+    },
+    {
+      "comment": 3,
+      "path": "skills/review-guide/SKILL.md",
+      "line": 4,
+      "body": "**State** ✅ Fixed in [`ce791da`](https://github.com/joegaudet/skillsaw/commit/ce791da)\n\n**Remediation** The skill now has a table of `name`, `level` and `paths`, each with its values and its default."
+    }
+  ]
+}

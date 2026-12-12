@@ -1,5 +1,5 @@
 import { type Node } from '../core/html'
-import { ADR_HREF, DECISION_KINDS, unknownReqErrors } from './check-base'
+import { ADR_HREF, DECISION_KINDS, sectionOf, unknownReqErrors } from './check-base'
 
 export function chosenLinkErrors(
   did: string,
@@ -86,7 +86,7 @@ export function decisionErrors(
 export function checkDecisions(doc: Node, reqIds: string[]): string[] {
   const errors: string[] = []
   const cards = doc.findAll('article', 'decision')
-  if (!cards.length)
+  if (!cards.length && sectionOf(doc, 'alternatives'))
     errors.push('#alternatives needs at least one article.decision (a question with its options)')
   const ids = new Set(
     doc

@@ -1,4 +1,4 @@
-import { type Node } from '../core/html'
+import { cardTitle, type Node } from '../core/html'
 import { regimeKey, REQ_ID, unknownReqErrors, words } from './check-base'
 
 /** The errors of the requirement links of a compliance row. A regime that applies needs one. */
@@ -80,7 +80,7 @@ export function futureItemErrors(w: Node, ctx: FutureCtx): string[] {
   const fid = w.attrs.id ?? ''
   if (!/^FW-\d+$/.test(fid)) errors.push(`future work id "${fid}" must look like FW-1`)
   if (ctx.ids.filter(x => x === fid).length > 1) errors.push(`duplicate future work id ${fid}`)
-  if (!w.findAll('h3').some(h => h.text().replace(fid, '').trim()))
+  if (!cardTitle(w.findAll('h3')[0]).replace(fid, '').trim())
     errors.push(`${fid} has no title (h3)`)
   const kind = w.attrs['data-kind'] ?? ''
   if (!['spike', 'stretch'].includes(kind)) {

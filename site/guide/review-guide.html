@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>review-guide · skillsaw guide</title>
+<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="review-guide · skillsaw guide">
+<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html" aria-current="page">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Review</p>
+<h1><code>review-guide</code></h1>
+<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#format">The format</a></li>
+  <li><a href="#sections">The sections</a></li>
+  <li><a href="#chain">The chain</a></li>
+  <li><a href="#nested">A nested REVIEW.md</a></li>
+  <li><a href="#starters">The starters</a></li>
+  <li><a href="#area-review">The area review</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  The agent reads each <a href="rules.html">rule</a> for each task, so a rule must be short. The
+  people who review one part of the code know much more than a short rule can hold. They know
+  the conventions of that part, the traps, and the reasons. That knowledge is long, and it needs
+  judgment. If you put it in the rules, each task pays for it, also a task that never touches
+  that part.
+</p>
+<p>
+  A review guide keeps that knowledge in one file for one area of responsibility. The agent
+  reads only its first lines to see which files it is for. The full text goes only to the
+  reviewer of that area, and only when a change touches the area.
+</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<p>
+  Use it when a part of the code has its own reviewers, and their comments repeat. Run
+  <code>/skillsaw:review-guide</code>. The skill also changes a guide and switches one off.
+</p>
+<ol>
+  <li><strong>Read.</strong> The guides that exist, the agent instructions, each <code>REVIEW.md</code>, <code>CODEOWNERS</code> and the code of the area.</li>
+  <li><strong>Interview.</strong> Four required questions: the name of the area, the globs of its files, the level, and the sections with their severity. When a <a href="#starters">starter</a> matches the framework of the repo, the agent first asks if you want to start from it. The agent proposes each answer from the code.</li>
+  <li><strong>Write.</strong> One file, with one section for each risk. A finding cites the section.</li>
+  <li><strong>Check.</strong> Each glob matches one file or more. No other guide of that level has the same name. The agent tells you which guide of a lower level the new guide replaces.</li>
+</ol>
+<p>The skill has no CLI command and no config key. A guide is a file that you read, change and commit.</p>
+
+<h2 id="format"><a class="anchor" href="#format">The format</a></h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
+      <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
+      <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>. Git reads the globs, so write one glob for each file type: a brace list matches nothing.</td></tr>
+      <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
+      <tr><td>The text</td><td>One <a href="#sections">section</a> for each risk or topic.</td></tr>
+      <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. A break of it is Important.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The <a href="#artifact">guide of this repo</a> shows each part.</p>
+
+<h2 id="sections"><a class="anchor" href="#sections">The sections and their severity</a></h2>
+<p>
+  A good guide has one section for each risk: a class of incident, such as "one user reads the
+  data of a different user". A section for each layer of the code tells the reviewer where to
+  look, but it does not tell the reviewer what goes wrong. Each section has the same form.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a section">
+  <table>
+    <thead><tr><th>Part</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>The heading</td><td>The name of the risk. It can end with a severity: <code>(Important)</code> or <code>(Nit)</code>. Each finding of the section has that severity.</td></tr>
+      <tr><td>The reason</td><td>One or two sentences: what goes wrong.</td></tr>
+      <tr><td>What to look for</td><td>The code that shows the problem. This part is optional.</td></tr>
+      <tr><td><code>Flag:</code></td><td>A list. Each line is one thing that a reviewer can check in the change. Where possible, a line asks for a proof, such as a test. A line can end with its own <code>(Important)</code> or <code>(Nit)</code>.</td></tr>
+      <tr><td><code>Do not flag:</code></td><td>A list of the cases that look the same and are correct. This part is optional. The reviewer records nothing for a line of this list.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The severity of a finding is the first of these that the guide gives:</p>
+<ol>
+  <li>The <code>(Important)</code> or <code>(Nit)</code> at the end of its <code>Flag:</code> line.</li>
+  <li>Important, for a break of a <code>**Must:**</code> line.</li>
+  <li>The <code>(Important)</code> or <code>(Nit)</code> at the end of the heading of its section.</li>
+  <li>Nit.</li>
+</ol>
+<p>
+  A polish round at the level <code>medium</code> fixes the Important findings. Only a round at
+  <code>high</code> fixes a Nit. This example is one section of the <code>django</code>
+  <a href="#starters">starter</a>.
+</p>
+<div class="review">
+<div class="review-body md">
+<h5>Object access by id (Important)</h5>
+<p>An id from the user is not permission. A lookup by id with no filter for the user gives one user the data of a different user.</p>
+<p>Look for <code>get_object_or_404(Model, pk=...)</code> and <code>Model.objects.get(id=...)</code> on an id from the URL, the body or a task argument.</p>
+<p>Flag:</p>
+<ul>
+<li>An endpoint, a task or a serializer field that accepts an id from the user, with no test that a user with no access is refused.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A view that uses a base queryset that is filtered for the user, when the base has that test.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="chain"><a class="anchor" href="#chain">The chain</a></h2>
+<p>The agent looks for guides in four folders, in this order. The first folder is the nearest.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The four folders of the chain">
+  <table>
+    <thead><tr><th>Order</th><th>Folder</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>.claude/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>2</td><td><code>.agents/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>3</td><td><code>~/.claude/review-guides/</code> in your home folder</td><td><code>user</code></td></tr>
+      <tr><td>4</td><td><code>review-guides/</code> of the plugin</td><td><code>plugin</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The agent collects the guides of all four folders by name.</li>
+  <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
+  <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
+  <li>skillsaw ships no active guide. The folder of the plugin is empty, and a <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>A rule of the repo wins over a guide.</li>
+</ul>
+
+<h2 id="nested"><a class="anchor" href="#nested">A nested <code>REVIEW.md</code></a></h2>
+<p>
+  A <code>REVIEW.md</code> in a folder below the repo root is a review guide for that folder.
+  It needs no frontmatter. The area review reads it when a changed file is below its folder.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="A nested REVIEW.md as a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>The name</td><td>The path of its folder, for example <code>packages/cli</code>. The review shows the pass as <code>Guide: packages/cli (repo)</code>.</td></tr>
+      <tr><td>The files</td><td><code>&lt;folder&gt;/**</code></td></tr>
+      <tr><td>The level</td><td><code>repo</code></td></tr>
+      <tr><td>The text</td><td>The full file. Its sections and their severity are as in each other guide.</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The <code>REVIEW.md</code> of the repo root is not a review guide. The general code review reads it, for each change.</li>
+  <li><code>polish guides</code> prints each <code>REVIEW.md</code> of a diff, and the round record lists all of them.</li>
+  <li>To switch one off, write a guide in <code>.claude/review-guides/</code> with the folder path as its <code>name</code> and with <code>paths: []</code>. The file name has <code>-</code> for each <code>/</code>: <code>packages-cli.md</code>.</li>
+</ul>
+<h3 id="nested-example"><a class="anchor" href="#nested-example">An example</a></h3>
+<p>
+  This is an invented example. Shelfmark, a library app, has the code of its late fees in
+  <code>services/billing/</code>. The team of that folder keeps what its reviewers know in one
+  file there.
+</p>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>services/billing/REVIEW.md</code></p>
+<div class="thread-msg md">
+<h4>Review: billing</h4>
+<h5>Money (Important)</h5>
+<p>An amount is an integer count of cents. A float loses a cent in a sum.</p>
+<p>Flag:</p>
+<ul>
+<li>An amount in a float.</li>
+<li>A division of an amount with no rule for the remainder.</li>
+<li>A new amount field with no currency (Nit).</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A float in a report that shows only a percentage.</li>
+</ul>
+<h5>Names</h5>
+<ul>
+<li>The name of a job starts with <code>Billing</code>.</li>
+</ul>
+</div>
+</li>
+</ol>
+<ul>
+  <li>A change to <code>services/billing/fees.py</code> gets an area review against this file. A change to <code>services/loans/</code> does not.</li>
+  <li>The review shows the pass as <code>Guide: services/billing (repo)</code>.</li>
+  <li>An amount in a float is an Important finding, from the heading. An amount field with no currency is a Nit, from its line. A job with a different name is a Nit, because the Names section gives no severity.</li>
+</ul>
+
+<h2 id="starters"><a class="anchor" href="#starters">The starters</a></h2>
+<p>
+  A starter is a review guide for one framework. It ships with the skill, in
+  <code>skills/review-guide/starters/</code>, but it is not active. It becomes a guide only
+  when you tell the skill to copy it into your repo. There are three reasons:
+</p>
+<ul>
+  <li>A team owns its guide. A guide is the knowledge of the team, and the starter is only the first version.</li>
+  <li>An active guide of the plugin gives findings that no person asked for.</li>
+  <li>The versions of a framework are different. A line that is correct for one version is wrong for a different one.</li>
+</ul>
+<p>
+  The sections of a starter are risks. Each main starter ends with a short Ethos section for
+  the philosophy of the framework. The Tests section has no severity on its heading: each of
+  its lines has its own.
+</p>
+<p>
+  Each starter has one tab below: what it covers, the globs of its files, its sections with
+  their severity, an example, and its full text. The build of this page reads the globs, the
+  sections and the text from the starter file.
+</p>
+<p>
+  Each example is a real run. The change is small and is for Shelfmark, an invented library
+  app. It breaks some sections of the starter, and it has one case of a
+  <code>Do not flag:</code> list. A subagent got the prompt of the
+  <a href="#area-review">area review</a> with the starter text and the change. The page shows
+  the findings that it gave. In the change, a yellow mark shows the line of a finding, and a
+  green mark shows the line that the reviewer did not flag.
+</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The starters">
+<button type="button" role="tab" id="starters-tab-0" aria-controls="starters-panel-0" aria-selected="true">django</button>
+<button type="button" role="tab" id="starters-tab-1" aria-controls="starters-panel-1" aria-selected="false">django-migrations</button>
+<button type="button" role="tab" id="starters-tab-2" aria-controls="starters-panel-2" aria-selected="false">rails</button>
+<button type="button" role="tab" id="starters-tab-3" aria-controls="starters-panel-3" aria-selected="false">rails-migrations</button>
+<button type="button" role="tab" id="starters-tab-4" aria-controls="starters-panel-4" aria-selected="false">ember</button>
+<button type="button" role="tab" id="starters-tab-5" aria-controls="starters-panel-5" aria-selected="false">react</button>
+</div>
+<div role="tabpanel" id="starters-panel-0" aria-labelledby="starters-tab-0" tabindex="0">
+<p class="starter-covers">The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.</p>
+<p class="starter-files"><strong>Files.</strong> <code>**/models.py</code> <code>**/models/**/*.py</code> <code>**/views.py</code> <code>**/views/**/*.py</code> <code>**/viewsets.py</code> <code>**/serializers.py</code> <code>**/forms.py</code> <code>**/signals.py</code> <code>**/tasks.py</code> <code>**/admin.py</code> <code>**/urls.py</code></p>
+<ul class="starter-sections">
+<li>N+1 queries <span class="sev important">Important</span></li>
+<li>Object access by id <span class="sev important">Important</span></li>
+<li>Serializer and form fields <span class="sev important">Important</span></li>
+<li>Model changes <span class="sev important">Important</span></li>
+<li>Signals <span class="sev important">Important</span></li>
+<li>Tasks and queues <span class="sev important">Important</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>Add the overdue list and the renewal of a loan.</strong> A member sees the overdue loans of that member in a list, and renews a loan for 14 days. The product is Shelfmark, an invented library app.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+<figure class="diff">
+<figcaption><code>loans/serializers.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/serializers.py"><span class="dl hunk">@@ -8,3 +8,14 @@ class LoanSerializer(serializers.ModelSerializer):</span><span class="dl ctx"><span class="dn">8</span><span class="dm"> </span>        model = Loan</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>        fields = [&quot;id&quot;, &quot;book&quot;, &quot;due_on&quot;, &quot;returned_on&quot;]</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span>        read_only_fields = [&quot;id&quot;, &quot;returned_on&quot;]</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span></span><span class="dl add"><span class="dn">12</span><span class="dm">+</span></span><span class="dl add"><span class="dn">13</span><span class="dm">+</span>class OverdueLoanSerializer(serializers.ModelSerializer):</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>    title = serializers.SerializerMethodField()</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>    class Meta:</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>        model = Loan</span><span class="dl add is-hit"><span class="dn">18</span><span class="sr-only">Finding. </span><span class="dm">+</span>        fields = &quot;__all__&quot;</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span></span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>    def get_title(self, loan):</span><span class="dl add is-hit"><span class="dn">21</span><span class="sr-only">Finding. </span><span class="dm">+</span>        return loan.book.title</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>loans/tests/test_views.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/tests/test_views.py"><span class="dl hunk">@@ -22,3 +22,15 @@ def test_a_member_reads_the_loan_of_that_member(client, member, loan):</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span>def test_a_different_member_gets_404(client, other_member, loan):</span><span class="dl ctx"><span class="dn">23</span><span class="dm"> </span>    client.force_login(other_member)</span><span class="dl ctx"><span class="dn">24</span><span class="dm"> </span>    assert client.get(reverse(&quot;loan-detail&quot;, args=[loan.pk])).status_code == 404</span><span class="dl add"><span class="dn">25</span><span class="dm">+</span></span><span class="dl add"><span class="dn">26</span><span class="dm">+</span></span><span class="dl add"><span class="dn">27</span><span class="dm">+</span>def test_a_member_renews_a_loan_for_14_days(client, member, loan):</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>    client.force_login(member)</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span>    response = client.post(reverse(&quot;loan-renew&quot;, args=[loan.pk]))</span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>    assert response.json()[&quot;due_on&quot;] == &quot;2027-01-03&quot;</span><span class="dl add"><span class="dn">31</span><span class="dm">+</span></span><span class="dl add"><span class="dn">32</span><span class="dm">+</span></span><span class="dl add"><span class="dn">33</span><span class="dm">+</span>def test_the_overdue_list_has_the_title_of_the_book(client, member, loan):</span><span class="dl add"><span class="dn">34</span><span class="dm">+</span>    Loan.objects.filter(pk=loan.pk).update(due_on=datetime.date(2026, 1, 5))</span><span class="dl add"><span class="dn">35</span><span class="dm">+</span>    client.force_login(member)</span><span class="dl add"><span class="dn">36</span><span class="dm">+</span>    assert client.get(reverse(&quot;loan-overdue&quot;)).json()[0][&quot;title&quot;] == &quot;The Dispossessed&quot;</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>loans/urls.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/urls.py"><span class="dl hunk">@@ -4,4 +4,6 @@ from . import views</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span>urlpatterns = [</span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>    path(&quot;loans/&lt;int:pk&gt;/&quot;, views.LoanDetail.as_view(), name=&quot;loan-detail&quot;),</span><span class="dl add"><span class="dn">7</span><span class="dm">+</span>    path(&quot;loans/overdue/&quot;, views.OverdueLoans.as_view(), name=&quot;loan-overdue&quot;),</span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>    path(&quot;loans/&lt;int:pk&gt;/renew/&quot;, views.renew, name=&quot;loan-renew&quot;),</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>]</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>loans/views.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/views.py"><span class="dl hunk">@@ -1,8 +1,14 @@</span><span class="dl add"><span class="dn">1</span><span class="dm">+</span>import datetime</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span></span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>from django.shortcuts import get_object_or_404</span><span class="dl add"><span class="dn">4</span><span class="dm">+</span>from django.utils import timezone</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span>from rest_framework import generics</span><span class="dl add"><span class="dn">6</span><span class="dm">+</span>from rest_framework.decorators import api_view, permission_classes</span><span class="dl ctx"><span class="dn">7</span><span class="dm"> </span>from rest_framework.permissions import IsAuthenticated</span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>from rest_framework.response import Response</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span>from .models import Loan</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>from .serializers import LoanSerializer</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>from .serializers import LoanSerializer, OverdueLoanSerializer</span><span class="dl ctx"><span class="dn">12</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">14</span><span class="dm"> </span>class MemberLoans:</span><span class="dl hunk">@@ -16,3 +22,21 @@ class MemberLoans:</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">23</span><span class="dm"> </span>class LoanDetail(MemberLoans, generics.RetrieveAPIView):</span><span class="dl ctx"><span class="dn">24</span><span class="dm"> </span>    serializer_class = LoanSerializer</span><span class="dl add"><span class="dn">25</span><span class="dm">+</span></span><span class="dl add"><span class="dn">26</span><span class="dm">+</span></span><span class="dl add is-clear"><span class="dn">27</span><span class="sr-only">Not flagged. </span><span class="dm">+</span>class OverdueLoans(MemberLoans, generics.ListAPIView):</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>    serializer_class = OverdueLoanSerializer</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span></span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>    def get_queryset(self):</span><span class="dl add"><span class="dn">31</span><span class="dm">+</span>        today = timezone.localdate()</span><span class="dl add"><span class="dn">32</span><span class="dm">+</span>        return super().get_queryset().filter(due_on__lt=today, returned_on=None)</span><span class="dl add"><span class="dn">33</span><span class="dm">+</span></span><span class="dl add"><span class="dn">34</span><span class="dm">+</span></span><span class="dl add"><span class="dn">35</span><span class="dm">+</span>@api_view([&quot;POST&quot;])</span><span class="dl add"><span class="dn">36</span><span class="dm">+</span>@permission_classes([IsAuthenticated])</span><span class="dl add"><span class="dn">37</span><span class="dm">+</span>def renew(request, pk):</span><span class="dl add is-hit"><span class="dn">38</span><span class="sr-only">Finding. </span><span class="dm">+</span>    loan = get_object_or_404(Loan, pk=pk)</span><span class="dl add is-hit"><span class="dn">39</span><span class="sr-only">Finding. </span><span class="dm">+</span>    loan.due_on += datetime.timedelta(days=14)</span><span class="dl add"><span class="dn">40</span><span class="dm">+</span>    loan.renewals += 1</span><span class="dl add"><span class="dn">41</span><span class="dm">+</span>    loan.save(update_fields=[&quot;due_on&quot;, &quot;renewals&quot;])</span><span class="dl add"><span class="dn">42</span><span class="dm">+</span>    return Response(LoanSerializer(loan).data)</span></div>
+</figure>
+</div>
+<div class="xr-found">
+<h4>The area review: 4 findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Object access by id</span> <code>loans/views.py:38</code></p>
+<p><code>renew</code> reads the loan with <code>get_object_or_404(Loan, pk=pk)</code> on the id from the URL, with no filter for the member. Each member who is signed in can renew the loan of a different member. No test shows that a member with no access is refused: the only renew test uses the owner.</p>
+<p class="finding-do"><strong>What to do.</strong> Read the loan through the member queryset: <code>get_object_or_404(Loan.objects.filter(member=request.user), pk=pk)</code>, or make the renewal a view on the <code>MemberLoans</code> base. Add a test that a different member gets 404 from <code>loan-renew</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Serializer and form fields</span> <code>loans/serializers.py:18</code></p>
+<p><code>OverdueLoanSerializer</code> has <code>fields = &quot;__all__&quot;</code>. It shows each field of <code>Loan</code> (<code>member</code>, <code>renewals</code>) and each field that a later change adds to the model. It also makes <code>member</code>, the owner, a writable field of the serializer.</p>
+<p class="finding-do"><strong>What to do.</strong> Give an explicit list, for example <code>fields = [&quot;id&quot;, &quot;book&quot;, &quot;title&quot;, &quot;due_on&quot;]</code>, with the fields read-only.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">N+1 queries</span> <code>loans/serializers.py:21</code></p>
+<p><code>get_title</code> reads <code>loan.book.title</code> for each row, and the queryset of the new list endpoint <code>OverdueLoans</code> has no <code>select_related(&quot;book&quot;)</code>: one query for each overdue loan. No test shows that the query count is the same for few rows and for many rows. The only list test has one loan.</p>
+<p class="finding-do"><strong>What to do.</strong> Add <code>.select_related(&quot;book&quot;)</code> to the queryset of <code>OverdueLoans.get_queryset</code>. Add a test that compares the query count of the list with 1 loan and with many loans, for example with <code>django_assert_num_queries</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev nit">Nit</span> <span class="finding-sec">Ethos</span> <code>loans/views.py:39</code></p>
+<p>The renewal logic (14 more days, the count of renewals, the save) is in the view.</p>
+<p class="finding-do"><strong>What to do.</strong> Put it on the model, for example <code>Loan.renew()</code>. The view only calls it.</p>
+</li>
+<li class="finding is-clear">
+<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Object access by id</span> <code>loans/views.py:27</code></p>
+<p><code>OverdueLoans</code> accepts no id and uses the <code>MemberLoans</code> base queryset. The base is filtered for the member, and it has the refusal test <code>test_a_different_member_gets_404</code>. This is the <code>Do not flag</code> item of the section.</p>
+</li>
+</ol>
+<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>
+<details class="starter-text">
+<summary>The full text of <code>django.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> django
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/models.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/models/**/*.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/views.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/views/**/*.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/viewsets.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/serializers.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/forms.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/signals.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/tasks.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/admin.py'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/urls.py'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Django</h4>
+<h5>N+1 queries (Important)</h5>
+<p>A query for each row is slow with real data. A test with one row does not show it.</p>
+<p>Look for a loop over a queryset, or a serializer field, that reads a related object with no <code>select_related</code> or <code>prefetch_related</code>.</p>
+<p>Flag:</p>
+<ul>
+<li>A list endpoint, service or task that the change adds or edits, with no test that its query count is the same for few rows and for many rows.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A path only because it has no exact query count.</li>
+</ul>
+<h5>Object access by id (Important)</h5>
+<p>An id from the user is not permission. A lookup by id with no filter for the user gives one user the data of a different user.</p>
+<p>Look for <code>get_object_or_404(Model, pk=...)</code> and <code>Model.objects.get(id=...)</code> on an id from the URL, the body or a task argument.</p>
+<p>Flag:</p>
+<ul>
+<li>An endpoint, a task or a serializer field that accepts an id from the user, with no test that a user with no access is refused.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A view that uses a base queryset that is filtered for the user, when the base has that test.</li>
+</ul>
+<h5>Serializer and form fields (Important)</h5>
+<p>A field that is writable by accident lets the user set a value that the server must own.</p>
+<p>Flag:</p>
+<ul>
+<li>In a serializer or a form: <code>fields = '__all__'</code>, or <code>exclude</code> in place of an explicit list.</li>
+<li>A new writable field that the user must not control: an owner, a tenant, a role, a price, a status.</li>
+</ul>
+<h5>Model changes (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A change to a model field with no migration in the same change.</li>
+<li>A new <code>ForeignKey</code> where <code>on_delete</code> deletes data that must stay.</li>
+</ul>
+<h5>Signals (Important)</h5>
+<p>A signal handler runs where the reader of the code does not see it. A handler on <code>post_save</code> runs for each save of the model in the system. The save of this change is only one of them.</p>
+<p>Flag:</p>
+<ul>
+<li>A new handler, unless the change says why a direct call does not work.</li>
+<li>A change to a handler, with no check of the other code that saves the same model.</li>
+</ul>
+<h5>Tasks and queues (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A task that is enqueued in a loop over rows.</li>
+<li>A task that is enqueued in a transaction and not in <code>transaction.on_commit</code>.</li>
+<li>A task that gives a wrong result when it runs two times.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour that no test uses (Important).</li>
+<li>Behaviour that is tested only through mocks (Important).</li>
+<li>Test style (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Use the ORM, the auth, the forms and the admin of Django before custom code.</li>
+<li>Put the logic on the model, the manager or the queryset. The view only calls it.</li>
+<li>Prefer explicit code. A reader must find the behaviour from the call.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-1" aria-labelledby="starters-tab-1" tabindex="0">
+<p class="starter-covers">The migration files of a Django app. A migration has its own risks, so it has its own guide and its own reviewer.</p>
+<p class="starter-files"><strong>Files.</strong> <code>**/migrations/*.py</code></p>
+<ul class="starter-sections">
+<li>Reversible <span class="sev important">Important</span></li>
+<li>Models in a migration <span class="sev important">Important</span></li>
+<li>Large tables and deployed code <span class="sev important">Important</span></li>
+<li>Names <span class="sev nit">Nit</span></li>
+</ul>
+<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>Give each loan a branch.</strong> Each loan gets the library branch that lent the book. One migration adds the column, fills it and makes it mandatory. The product is Shelfmark, an invented library app.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+<figure class="diff">
+<figcaption><code>loans/migrations/0007_loan_branch.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/migrations/0007_loan_branch.py"><span class="dl hunk">@@ -0,0 +1,32 @@</span><span class="dl add"><span class="dn">1</span><span class="dm">+</span>import django.db.models.deletion</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span>from django.db import migrations, models</span><span class="dl add"><span class="dn">3</span><span class="dm">+</span></span><span class="dl add is-hit"><span class="dn">4</span><span class="sr-only">Finding. </span><span class="dm">+</span>from loans.models import Branch, Loan</span><span class="dl add"><span class="dn">5</span><span class="dm">+</span></span><span class="dl add"><span class="dn">6</span><span class="dm">+</span></span><span class="dl add"><span class="dn">7</span><span class="dm">+</span>def give_each_loan_the_main_branch(apps, schema_editor):</span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>    main, _ = Branch.objects.get_or_create(name=&quot;Main&quot;)</span><span class="dl add"><span class="dn">9</span><span class="dm">+</span>    Loan.objects.filter(branch=None).update(branch=main)</span><span class="dl add"><span class="dn">10</span><span class="dm">+</span></span><span class="dl add"><span class="dn">11</span><span class="dm">+</span></span><span class="dl add"><span class="dn">12</span><span class="dm">+</span>class Migration(migrations.Migration):</span><span class="dl add"><span class="dn">13</span><span class="dm">+</span>    dependencies = [(&quot;loans&quot;, &quot;0006_branch&quot;)]</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span></span><span class="dl add"><span class="dn">15</span><span class="dm">+</span>    operations = [</span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>        migrations.AddField(</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>            model_name=&quot;loan&quot;,</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>            name=&quot;branch&quot;,</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>            field=models.ForeignKey(</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>                null=True, on_delete=django.db.models.deletion.PROTECT, to=&quot;loans.branch&quot;</span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>            ),</span><span class="dl add"><span class="dn">22</span><span class="dm">+</span>        ),</span><span class="dl add"><span class="dn">23</span><span class="dm">+</span>        # The reverse is a no-op: the reverse of AddField drops the column and its values.</span><span class="dl add is-hit is-clear"><span class="dn">24</span><span class="sr-only">Finding. </span><span class="sr-only">Not flagged. </span><span class="dm">+</span>        migrations.RunPython(give_each_loan_the_main_branch, migrations.RunPython.noop),</span><span class="dl add"><span class="dn">25</span><span class="dm">+</span>        migrations.AlterField(</span><span class="dl add"><span class="dn">26</span><span class="dm">+</span>            model_name=&quot;loan&quot;,</span><span class="dl add"><span class="dn">27</span><span class="dm">+</span>            name=&quot;branch&quot;,</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>            field=models.ForeignKey(</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span>                on_delete=django.db.models.deletion.PROTECT, to=&quot;loans.branch&quot;</span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>            ),</span><span class="dl add"><span class="dn">31</span><span class="dm">+</span>        ),</span><span class="dl add"><span class="dn">32</span><span class="dm">+</span>    ]</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>loans/models.py</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to loans/models.py"><span class="dl hunk">@@ -8,5 +8,6 @@ class Branch(models.Model):</span><span class="dl ctx"><span class="dn">8</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>class Loan(models.Model):</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span>    member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>    branch = models.ForeignKey(Branch, on_delete=models.PROTECT)</span><span class="dl ctx"><span class="dn">12</span><span class="dm"> </span>    due_on = models.DateField()</span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>    returned_on = models.DateField(null=True, blank=True)</span></div>
+</figure>
+</div>
+<div class="xr-found">
+<h4>The area review: 2 findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Models in a migration</span> <code>loans/migrations/0007_loan_branch.py:4</code></p>
+<p>The migration imports the app model classes (<code>from loans.models import Branch, Loan</code>), and the <code>RunPython</code> function <code>give_each_loan_the_main_branch</code> uses them at lines 8 and 9. The model class of today does not match the schema at the time of this migration, so the migration can fail when a later release changes <code>Branch</code> or <code>Loan</code>.</p>
+<p class="finding-do"><strong>What to do.</strong> Remove the import. In the function, get the historical models: <code>Branch = apps.get_model(&quot;loans&quot;, &quot;Branch&quot;)</code> and <code>Loan = apps.get_model(&quot;loans&quot;, &quot;Loan&quot;)</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Large tables and deployed code</span> <code>loans/migrations/0007_loan_branch.py:24</code></p>
+<p>One migration has a schema change and a data change: <code>AddField</code> (line 16), then <code>RunPython</code> that fills <code>branch</code> on each loan (line 24), then <code>AlterField</code> that makes the column not null (line 25).</p>
+<p class="finding-do"><strong>What to do.</strong> Split it into three migrations: one that adds the nullable <code>branch</code> column, one that has only the <code>RunPython</code> data change, and one that has the <code>AlterField</code> to not null.</p>
+</li>
+<li class="finding is-clear">
+<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Reversible</span> <code>loans/migrations/0007_loan_branch.py:24</code></p>
+<p>The reverse is <code>migrations.RunPython.noop</code>, and the comment on line 23 gives the reason. This is the <code>Do not flag</code> item of the section.</p>
+</li>
+</ol>
+<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>
+<details class="starter-text">
+<summary>The full text of <code>django-migrations.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> django-migrations
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/migrations/*.py'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Django migrations</h4>
+<h5>Reversible (Important)</h5>
+<p>A migration that cannot go back makes a bad release permanent.</p>
+<p>Flag:</p>
+<ul>
+<li><code>RunPython</code> with no reverse function, or <code>RunSQL</code> with no <code>reverse_sql</code>.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li><code>RunPython.noop</code> as the reverse, with a comment that gives the reason.</li>
+</ul>
+<h5>Models in a migration (Important)</h5>
+<p>The model class of today does not match the schema at the time of an old migration.</p>
+<p>Flag:</p>
+<ul>
+<li>The use of an app model class from an import in the code of <code>RunPython</code>. Use <code>apps.get_model</code>.</li>
+</ul>
+<h5>Large tables and deployed code (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A schema change and a data change in one migration.</li>
+<li>A new column that is not null and has no default, on a table that has rows.</li>
+<li>The removal or the rename of a column in the same release as the code that stops its use.</li>
+<li>On PostgreSQL, an index on a large table that is not concurrent (<code>AddIndexConcurrently</code>).</li>
+</ul>
+<h5>Names (Nit)</h5>
+<ul>
+<li>A migration name says what the migration does.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-2" aria-labelledby="starters-tab-2" tabindex="0">
+<p class="starter-covers">The Ruby code and the views of a Rails app: models, controllers, jobs, mailers, helpers, the routes and <code>lib/</code>.</p>
+<p class="starter-files"><strong>Files.</strong> <code>app/models/**/*.rb</code> <code>app/controllers/**/*.rb</code> <code>app/jobs/**/*.rb</code> <code>app/mailers/**/*.rb</code> <code>app/helpers/**/*.rb</code> <code>app/views/**</code> <code>config/routes.rb</code> <code>lib/**/*.rb</code></p>
+<ul class="starter-sections">
+<li>N+1 queries <span class="sev important">Important</span></li>
+<li>Object access by id <span class="sev important">Important</span></li>
+<li>Strong parameters <span class="sev important">Important</span></li>
+<li>Callbacks <span class="sev important">Important</span></li>
+<li>Data integrity <span class="sev important">Important</span></li>
+<li>Jobs <span class="sev important">Important</span></li>
+<li>Output of user data <span class="sev important">Important</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>Let a member renew a loan and add a note.</strong> A member changes the due date of a loan and adds a note. A mail tells the member about the renewal. The product is Shelfmark, an invented library app.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+<figure class="diff">
+<figcaption><code>app/controllers/loans_controller.rb</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to app/controllers/loans_controller.rb"><span class="dl hunk">@@ -4,4 +4,19 @@ class LoansController &lt; ApplicationController</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>  def show</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span>    @loan = current_member.loans.find(params[:id])</span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>  end</span><span class="dl add"><span class="dn">7</span><span class="dm">+</span></span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>  def update</span><span class="dl add is-hit"><span class="dn">9</span><span class="sr-only">Finding. </span><span class="dm">+</span>    @loan = Loan.find(params[:id])</span><span class="dl add"><span class="dn">10</span><span class="dm">+</span>    if @loan.update(loan_params)</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>      redirect_to @loan, notice: &quot;The loan is renewed.&quot;</span><span class="dl add"><span class="dn">12</span><span class="dm">+</span>    else</span><span class="dl add"><span class="dn">13</span><span class="dm">+</span>      render :show, status: :unprocessable_entity</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>    end</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span>  end</span><span class="dl add"><span class="dn">16</span><span class="dm">+</span></span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>  private</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span></span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>  def loan_params</span><span class="dl add is-hit"><span class="dn">20</span><span class="sr-only">Finding. </span><span class="dm">+</span>    params.require(:loan).permit(:due_on, :note, :member_id)</span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  end</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span>end</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>app/models/loan.rb</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to app/models/loan.rb"><span class="dl hunk">@@ -4,5 +4,18 @@ class Loan &lt; ApplicationRecord</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span>  validates :due_on, presence: true</span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span></span><span class="dl add is-clear"><span class="dn">7</span><span class="sr-only">Not flagged. </span><span class="dm">+</span>  before_validation :strip_note</span><span class="dl add is-hit"><span class="dn">8</span><span class="sr-only">Finding. </span><span class="dm">+</span>  after_save :send_renewal_mail, if: :saved_change_to_due_on?</span><span class="dl add"><span class="dn">9</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span>  scope :open, -&gt; { where(returned_on: nil) }</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span></span><span class="dl add"><span class="dn">12</span><span class="dm">+</span>  private</span><span class="dl add"><span class="dn">13</span><span class="dm">+</span></span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>  def strip_note</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span>    self.note = note.to_s.strip.presence</span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  end</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span></span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>  def send_renewal_mail</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>    RenewalMailJob.perform_later(self)</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>  end</span><span class="dl ctx"><span class="dn">21</span><span class="dm"> </span>end</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>config/routes.rb</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to config/routes.rb"><span class="dl hunk">@@ -1,3 +1,3 @@</span><span class="dl ctx"><span class="dn">1</span><span class="dm"> </span>Rails.application.routes.draw do</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>  resources :loans, only: %i[show]</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span>  resources :loans, only: %i[show update]</span><span class="dl ctx"><span class="dn">3</span><span class="dm"> </span>end</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>test/controllers/loans_controller_test.rb</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to test/controllers/loans_controller_test.rb"><span class="dl hunk">@@ -12,4 +12,11 @@ class LoansControllerTest &lt; ActionDispatch::IntegrationTest</span><span class="dl ctx"><span class="dn">12</span><span class="dm"> </span>    get loan_url(loans(:grace_solaris))</span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>    assert_response :not_found</span><span class="dl ctx"><span class="dn">14</span><span class="dm"> </span>  end</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  test &quot;a member renews a loan and adds a note&quot; do</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>    loan = loans(:ada_dispossessed)</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>    patch loan_url(loan), params: { loan: { due_on: &quot;2027-01-03&quot;, note: &quot; for the book club &quot; } }</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>    assert_redirected_to loan_url(loan)</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>    assert_equal &quot;for the book club&quot;, loan.reload.note</span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  end</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span>end</span></div>
+</figure>
+</div>
+<div class="xr-found">
+<h4>The area review: 3 findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Object access by id</span> <code>app/controllers/loans_controller.rb:9</code></p>
+<p><code>update</code> finds the loan with <code>Loan.find(params[:id])</code>. The lookup has no scope for the member, so a member can renew or edit the loan of a different member. The new test covers only the own loan of the member. No test shows that a member with no access is refused on <code>update</code>.</p>
+<p class="finding-do"><strong>What to do.</strong> Use <code>current_member.loans.find(params[:id])</code>, as <code>show</code> does. Add a test that a <code>patch</code> to the loan of a different member gets 404.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Strong parameters</span> <code>app/controllers/loans_controller.rb:20</code></p>
+<p><code>loan_params</code> permits <code>:member_id</code>. That is the owner of the loan, which the server must own. A member can move a loan to a different member.</p>
+<p class="finding-do"><strong>What to do.</strong> Remove <code>:member_id</code> from <code>permit</code>. Keep <code>:due_on</code> and <code>:note</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Callbacks</span> <code>app/models/loan.rb:8</code></p>
+<p>The new callback <code>after_save :send_renewal_mail</code> enqueues <code>RenewalMailJob</code> (line 19). It runs on each save that changes <code>due_on</code>, and the renewal of this change is only one of them. It enqueues in <code>after_save</code>, before the commit, so the job can run before the row is committed, or for a save that rolls back.</p>
+<p class="finding-do"><strong>What to do.</strong> At minimum, use <code>after_commit</code>, for example <code>after_update_commit</code>. Better: enqueue the job in the renewal path of the controller after a successful update, so that other saves of <code>due_on</code> send no mail.</p>
+</li>
+<li class="finding is-clear">
+<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Callbacks</span> <code>app/models/loan.rb:7</code></p>
+<p><code>before_validation :strip_note</code> only normalizes an attribute of its own record. This is the <code>Do not flag</code> item of the section.</p>
+</li>
+</ol>
+<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>
+<details class="starter-text">
+<summary>The full text of <code>rails.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> rails
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/models/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/controllers/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/jobs/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/mailers/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/helpers/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/views/**'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'config/routes.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'lib/**/*.rb'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Rails</h4>
+<h5>N+1 queries (Important)</h5>
+<p>A query for each row is slow with real data. A test with one row does not show it.</p>
+<p>Look for a loop over a relation, or a partial for each row, that reads an association with no <code>includes</code> or <code>preload</code>.</p>
+<p>Flag:</p>
+<ul>
+<li>A list action or a job that the change adds or edits, with no test that its query count does not grow with the number of rows.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A path only because it has no exact query count.</li>
+</ul>
+<h5>Object access by id (Important)</h5>
+<p>An id from the user is not permission. A lookup by id with no scope for the user gives one user the data of a different user.</p>
+<p>Look for <code>Model.find(params[:id])</code> that does not go through a scoped association or a policy.</p>
+<p>Flag:</p>
+<ul>
+<li>An action or a job that accepts an id from the user, with no test that a user with no access is refused.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A lookup through an association of the current user, such as <code>current_user.projects.find</code>.</li>
+</ul>
+<h5>Strong parameters (Important)</h5>
+<p>An attribute that is permitted by accident lets the user set a value that the server must own.</p>
+<p>Flag:</p>
+<ul>
+<li><code>permit!</code>.</li>
+<li>A new permitted attribute that the user must not control: an owner, a tenant, a role, a price, a status.</li>
+</ul>
+<h5>Callbacks (Important)</h5>
+<p>A callback runs where the reader of the code does not see it. It runs for each save of the model. The save of this change is only one of them.</p>
+<p>Flag:</p>
+<ul>
+<li>A new callback that changes other records, sends mail, enqueues a job or calls an external service.</li>
+<li>An enqueue in <code>after_save</code> where <code>after_commit</code> is correct.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A callback that only normalizes attributes of its own record.</li>
+</ul>
+<h5>Data integrity (Important)</h5>
+<p>Two requests at the same time go past a validation. Only the database stops the second one.</p>
+<p>Flag:</p>
+<ul>
+<li>A uniqueness validation with no unique index.</li>
+<li>A new <code>has_many</code> with no <code>through</code>, no <code>dependent</code> option and no rule for the delete in the database.</li>
+</ul>
+<h5>Jobs (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A job that is enqueued in a loop over rows.</li>
+<li>A job that gives a wrong result when it runs two times.</li>
+<li>A job that is enqueued in a transaction before the commit.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An enqueue in a transaction, when Active Job holds the enqueue until the commit (<code>enqueue_after_transaction_commit</code>).</li>
+</ul>
+<h5>Output of user data (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li><code>raw</code>, <code>html_safe</code> or <code>&lt;%==</code> on user data.</li>
+<li>String interpolation in a SQL fragment.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour that no test uses (Important).</li>
+<li>Behaviour that is tested only through mocks (Important).</li>
+<li>Test style (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Use convention before configuration.</li>
+<li>Use a REST resource before a custom action.</li>
+<li>Use a feature of Rails before a gem or a new pattern.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-3" aria-labelledby="starters-tab-3" tabindex="0">
+<p class="starter-covers">The migration files of a Rails app, in <code>db/migrate/</code>. The lines about locks are for PostgreSQL.</p>
+<p class="starter-files"><strong>Files.</strong> <code>db/migrate/**/*.rb</code></p>
+<ul class="starter-sections">
+<li>Reversible <span class="sev important">Important</span></li>
+<li>Deployed code <span class="sev important">Important</span></li>
+<li>Large tables <span class="sev important">Important</span></li>
+<li>Models in a migration <span class="sev important">Important</span></li>
+</ul>
+<p class="small">This starter has no example run on this page.</p>
+<details class="starter-text">
+<summary>The full text of <code>rails-migrations.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> rails-migrations
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'db/migrate/**/*.rb'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Rails migrations</h4>
+<h5>Reversible (Important)</h5>
+<p>A migration that cannot go back makes a bad release permanent.</p>
+<p>Flag:</p>
+<ul>
+<li>A <code>change</code> method with an operation that Rails cannot reverse, and no <code>up</code> and <code>down</code>.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A migration that raises <code>ActiveRecord::IrreversibleMigration</code> in <code>down</code>, with a comment that gives the reason.</li>
+<li>A <code>reversible</code> block in <code>change</code>.</li>
+</ul>
+<h5>Deployed code (Important)</h5>
+<p>The old code continues to run during a deploy. It reads each column that it knows.</p>
+<p>Flag:</p>
+<ul>
+<li>The removal or the rename of a column or a table that deployed code reads. The safe order is to stop the use first, for example with <code>ignored_columns</code>, and to remove it in a later release.</li>
+</ul>
+<h5>Large tables (Important)</h5>
+<p>A lock on a large table stops each request that uses the table.</p>
+<p>Flag:</p>
+<ul>
+<li>On PostgreSQL, an index that does not have <code>algorithm: :concurrently</code> with <code>disable_ddl_transaction!</code>. <code>add_reference</code> adds an index too.</li>
+<li>A NOT NULL constraint or a foreign key that the migration adds and validates in one step.</li>
+<li>A change of column type that rewrites the table.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A new table, or a table that the change shows to be small.</li>
+<li>A new column with <code>null: false</code> and a constant default.</li>
+</ul>
+<h5>Models in a migration (Important)</h5>
+<p>The model class of today does not match the schema at the time of an old migration.</p>
+<p>Flag:</p>
+<ul>
+<li>The use of an app model class.</li>
+<li>A data backfill in a schema migration.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-4" aria-labelledby="starters-tab-4" tabindex="0">
+<p class="starter-covers">The components, routes, services and templates of an Ember app, in <code>.gts</code>, <code>.gjs</code>, TypeScript, JavaScript and <code>.hbs</code> files.</p>
+<p class="starter-files"><strong>Files.</strong> <code>app/**/*.gts</code> <code>app/**/*.gjs</code> <code>app/**/*.ts</code> <code>app/**/*.js</code> <code>app/**/*.hbs</code></p>
+<ul class="starter-sections">
+<li>Args and copied state <span class="sev important">Important</span></li>
+<li>Cleanup <span class="sev important">Important</span></li>
+<li>Data loading <span class="sev important">Important</span></li>
+<li>Accessibility <span class="sev important">Important</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>Show the days that are left, and renew a loan from its row.</strong> The row of a loan shows the days that are left and gets a Renew control. The product is Shelfmark, an invented library app.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+<figure class="diff">
+<figcaption><code>app/components/loan-row.gts</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to app/components/loan-row.gts"><span class="dl hunk">@@ -1,4 +1,6 @@</span><span class="dl ctx"><span class="dn">1</span><span class="dm"> </span>import Component from '@glimmer/component';</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span>import { tracked } from '@glimmer/tracking';</span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>import { on } from '@ember/modifier';</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>import type Loan from 'shelfmark/models/loan';</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>interface Signature {</span><span class="dl hunk">@@ -6,11 +8,34 @@ interface Signature {</span><span class="dl ctx"><span class="dn">8</span><span class="dm"> </span>  Element: HTMLLIElement;</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>}</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span></span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>const DAY = 24 * 60 * 60 * 1000;</span><span class="dl add"><span class="dn">12</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>export default class LoanRow extends Component&lt;Signature&gt; {</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>  @tracked now = Date.now();</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  constructor(owner: unknown, args: Signature['Args']) {</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>    super(owner, args);</span><span class="dl add is-hit"><span class="dn">18</span><span class="sr-only">Finding. </span><span class="dm">+</span>    setInterval(() =&gt; (this.now = Date.now()), 60_000);</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>  }</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span></span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  get daysLeft() {</span><span class="dl add"><span class="dn">22</span><span class="dm">+</span>    return Math.ceil((Date.parse(this.args.loan.dueOn) - this.now) / DAY);</span><span class="dl add"><span class="dn">23</span><span class="dm">+</span>  }</span><span class="dl add"><span class="dn">24</span><span class="dm">+</span></span><span class="dl add"><span class="dn">25</span><span class="dm">+</span>  renew = () =&gt; {</span><span class="dl add is-hit"><span class="dn">26</span><span class="sr-only">Finding. </span><span class="dm">+</span>    this.args.loan.dueOn = new Date(Date.parse(this.args.loan.dueOn) + 14 * DAY)</span><span class="dl add"><span class="dn">27</span><span class="dm">+</span>      .toISOString()</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>      .slice(0, 10);</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span>    this.args.loan.renewals += 1;</span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>  };</span><span class="dl add"><span class="dn">31</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">32</span><span class="dm"> </span>  &lt;template&gt;</span><span class="dl ctx"><span class="dn">33</span><span class="dm"> </span>    &lt;li class=&quot;loan-row&quot; ...attributes&gt;</span><span class="dl add is-clear"><span class="dn">34</span><span class="sr-only">Not flagged. </span><span class="dm">+</span>      &lt;img src=&quot;/assets/spine.svg&quot; alt=&quot;&quot; /&gt;</span><span class="dl ctx"><span class="dn">35</span><span class="dm"> </span>      &lt;span data-test-title&gt;{{@loan.title}}&lt;/span&gt;</span><span class="dl ctx"><span class="dn">36</span><span class="dm"> </span>      &lt;time data-test-due datetime={{@loan.dueOn}}&gt;{{@loan.dueOn}}&lt;/time&gt;</span><span class="dl add is-hit"><span class="dn">37</span><span class="sr-only">Finding. </span><span class="dm">+</span>      &lt;span data-test-days-left&gt;{{this.daysLeft}} days&lt;/span&gt;</span><span class="dl add is-hit"><span class="dn">38</span><span class="sr-only">Finding. </span><span class="dm">+</span>      &lt;div class=&quot;loan-row__renew&quot; data-test-renew {{on &quot;click&quot; this.renew}}&gt;Renew&lt;/div&gt;</span><span class="dl ctx"><span class="dn">39</span><span class="dm"> </span>    &lt;/li&gt;</span><span class="dl ctx"><span class="dn">40</span><span class="dm"> </span>  &lt;/template&gt;</span><span class="dl ctx"><span class="dn">41</span><span class="dm"> </span>}</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>tests/integration/components/loan-row-test.gts</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to tests/integration/components/loan-row-test.gts"><span class="dl hunk">@@ -1,6 +1,6 @@</span><span class="dl ctx"><span class="dn">1</span><span class="dm"> </span>import { module, test } from 'qunit';</span><span class="dl ctx"><span class="dn">2</span><span class="dm"> </span>import { setupRenderingTest } from 'shelfmark/tests/helpers';</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>import { render } from '@ember/test-helpers';</span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>import { click, render } from '@ember/test-helpers';</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>import LoanRow from 'shelfmark/components/loan-row';</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>module('Integration | Component | loan-row', function (hooks) {</span><span class="dl hunk">@@ -12,4 +12,11 @@ module('Integration | Component | loan-row', function (hooks) {</span><span class="dl ctx"><span class="dn">12</span><span class="dm"> </span>    assert.dom('[data-test-title]').hasText('The Dispossessed');</span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>    assert.dom('[data-test-due]').hasText('2026-12-20');</span><span class="dl ctx"><span class="dn">14</span><span class="dm"> </span>  });</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  test('a click on Renew moves the due date by 14 days', async function (assert) {</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>    const loan = { title: 'The Dispossessed', dueOn: '2026-12-20', renewals: 0 };</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>    await render(&lt;template&gt;&lt;LoanRow @loan={{loan}} /&gt;&lt;/template&gt;);</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>    await click('[data-test-renew]');</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>    assert.strictEqual(loan.dueOn, '2027-01-03');</span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  });</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span>});</span></div>
+</figure>
+</div>
+<div class="xr-found">
+<h4>The area review: 4 findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Args and copied state</span> <code>app/components/loan-row.gts:26</code></p>
+<p><code>renew</code> mutates the object that came in as the arg <code>@loan</code>: it assigns <code>this.args.loan.dueOn</code> and increments <code>this.args.loan.renewals</code> (line 29). The parent owns the loan, and the component must call an action.</p>
+<p class="finding-do"><strong>What to do.</strong> Add an arg such as <code>@onRenew</code> to the signature and call it with the loan from <code>renew</code>. Let the parent (the route or the model) change <code>dueOn</code> and <code>renewals</code> and save.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Cleanup</span> <code>app/components/loan-row.gts:18</code></p>
+<p>The constructor starts <code>setInterval</code> and nothing removes it. Each row leaves one timer that runs after the component is destroyed, and the timer sets <code>this.now</code> on a destroyed owner.</p>
+<p class="finding-do"><strong>What to do.</strong> Keep the id of the timer and clear it on destroy: <code>registerDestructor(this, () =&gt; clearInterval(id))</code> from <code>@ember/destroyable</code>, or <code>willDestroy</code>. A better structure is one clock for the list (a service or a parent) that gives <code>now</code> to each row.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Accessibility</span> <code>app/components/loan-row.gts:38</code></p>
+<p>A click handler is on a <code>div</code>, which is not interactive. It has no role and no keyboard handler, so a keyboard user cannot renew a loan.</p>
+<p class="finding-do"><strong>What to do.</strong> Use <code>&lt;button type=&quot;button&quot; data-test-renew {{on &quot;click&quot; this.renew}}&gt;Renew&lt;/button&gt;</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Tests</span> <code>app/components/loan-row.gts:37</code></p>
+<p>The days-left text (<code>daysLeft</code>, <code>[data-test-days-left]</code>) is new behaviour of the component, and no rendering test checks it. The changed test file checks only the Renew click.</p>
+<p class="finding-do"><strong>What to do.</strong> Add a rendering test that renders a loan with a known <code>dueOn</code> and a fixed time, and asserts the text of <code>[data-test-days-left]</code>.</p>
+</li>
+<li class="finding is-clear">
+<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Accessibility</span> <code>app/components/loan-row.gts:34</code></p>
+<p><code>&lt;img src=&quot;/assets/spine.svg&quot; alt=&quot;&quot; /&gt;</code> is an image with <code>alt=&quot;&quot;</code> that is only decoration. This is the <code>Do not flag</code> item of the section.</p>
+</li>
+</ol>
+<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>
+<details class="starter-text">
+<summary>The full text of <code>ember.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> ember
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.gts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.gjs'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.ts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.js'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.hbs'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Ember</h4>
+<h5>Args and copied state (Important)</h5>
+<p>The parent owns an arg. A copy of state is correct only until its source changes.</p>
+<p>Flag:</p>
+<ul>
+<li>An assignment to an arg, or a mutation of an object or an array that came in as an arg, where the component must call an action.</li>
+<li>A tracked property that copies an arg or other tracked state, and that a modifier or other code keeps in sync, where a getter is correct.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A local copy that is the draft of a form, when the component sends it up with an action.</li>
+</ul>
+<h5>Cleanup (Important)</h5>
+<p>Work that continues after its owner is destroyed is a memory leak, and it gives errors in later tests.</p>
+<p>Flag:</p>
+<ul>
+<li>A listener, a timer, an observer or a subscription that a modifier, a service or a component adds and does not remove.</li>
+<li>Async work that sets state after the owner is destroyed.</li>
+</ul>
+<h5>Data loading (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A request in a component that renders for each row of a list.</li>
+<li>Page data that a component loads, where the model hook of the route is correct.</li>
+<li>A new route that loads data, with no loading state or no error state in the route or in a parent route.</li>
+</ul>
+<h5>Accessibility (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A click handler on an HTML element that is not interactive, such as a <code>div</code>, with no role and no keyboard handler.</li>
+<li>A form control with no label.</li>
+<li>An image with no alt text.</li>
+<li>A dialog that does not manage focus.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An image with <code>alt=&quot;&quot;</code> that is only decoration.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour of a component or a route, with no rendering test or application test that checks that behaviour (Important).</li>
+<li>A selector on a CSS class (Nit).</li>
+<li>A wait on a timer (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Data down, actions up.</li>
+<li>State that a user expects after a reload or in a shared link is in the URL.</li>
+<li>New code has no classic syntax: classic classes, mixins, observers, computed properties.</li>
+<li>Use a framework primitive before a library.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-5" aria-labelledby="starters-tab-5" tabindex="0">
+<p class="starter-covers">The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.</p>
+<p class="starter-files"><strong>Files.</strong> <code>**/*.tsx</code> <code>**/*.jsx</code> <code>**/hooks/**/*.ts</code> <code>**/hooks/**/*.js</code> <code>**/route.ts</code> <code>**/route.js</code> <code>**/actions.ts</code> <code>**/actions.js</code></p>
+<ul class="starter-sections">
+<li>Render purity <span class="sev important">Important</span></li>
+<li>Effects <span class="sev important">Important</span></li>
+<li>Keys <span class="sev important">Important</span></li>
+<li>Server and client boundary <span class="sev important">Important</span></li>
+<li>Accessibility <span class="sev important">Important</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>Show the overdue count and return a loan from the list.</strong> The loan list shows the count of the overdue loans and a legend. Each row gets a note field and a Return control. The product is Shelfmark, an invented library app.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+<figure class="diff">
+<figcaption><code>src/components/LoanList.test.tsx</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to src/components/LoanList.test.tsx"><span class="dl hunk">@@ -9,6 +9,11 @@ const loans = [</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>]</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">11</span><span class="dm"> </span>test('shows the title of each loan', () =&gt; {</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>  render(&lt;LoanList loans={loans} /&gt;)</span><span class="dl add is-hit"><span class="dn">12</span><span class="sr-only">Finding. </span><span class="dm">+</span>  render(&lt;LoanList loans={loans} onReturn={() =&gt; {}} /&gt;)</span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>  expect(screen.getByText('Solaris')).toBeDefined()</span><span class="dl ctx"><span class="dn">14</span><span class="dm"> </span>})</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>test('shows the count of the overdue loans', () =&gt; {</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>  render(&lt;LoanList loans={loans} onReturn={() =&gt; {}} /&gt;)</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>  expect(screen.getByRole('status').textContent).toBe('1 overdue')</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>})</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>src/components/LoanList.tsx</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to src/components/LoanList.tsx"><span class="dl hunk">@@ -1,18 +1,43 @@</span><span class="dl add"><span class="dn">1</span><span class="dm">+</span>import { useEffect, useState } from 'react'</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span></span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>import { useToday } from '../hooks/useToday'</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>import type { Loan } from '../types'</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>interface Props {</span><span class="dl ctx"><span class="dn">7</span><span class="dm"> </span>  loans: Loan[]</span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>  onReturn: (id: string) =&gt; void</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>}</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span></span><span class="dl del"><span class="dn"></span><span class="dm">-</span>export function LoanList({ loans }: Props) {</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>const LEGEND = ['Due later', 'Due this week', 'Overdue']</span><span class="dl add"><span class="dn">12</span><span class="dm">+</span></span><span class="dl add"><span class="dn">13</span><span class="dm">+</span>export function LoanList({ loans, onReturn }: Props) {</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>  const today = useToday()</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span>  const [overdue, setOverdue] = useState&lt;Loan[]&gt;([])</span><span class="dl add"><span class="dn">16</span><span class="dm">+</span></span><span class="dl add is-hit"><span class="dn">17</span><span class="sr-only">Finding. </span><span class="dm">+</span>  useEffect(() =&gt; {</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>    setOverdue(loans.filter(loan =&gt; loan.dueOn &lt; today))</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>  }, [loans, today])</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">21</span><span class="dm"> </span>  return (</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>    &lt;ul className=&quot;loans&quot;&gt;</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>      {loans.map(loan =&gt; (</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>        &lt;li key={loan.id}&gt;</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>          &lt;span&gt;{loan.title}&lt;/span&gt;</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>          &lt;time dateTime={loan.dueOn}&gt;{loan.dueOn}&lt;/time&gt;</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>        &lt;/li&gt;</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>      ))}</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>    &lt;/ul&gt;</span><span class="dl add"><span class="dn">22</span><span class="dm">+</span>    &lt;section&gt;</span><span class="dl add"><span class="dn">23</span><span class="dm">+</span>      &lt;p role=&quot;status&quot;&gt;{overdue.length} overdue&lt;/p&gt;</span><span class="dl add"><span class="dn">24</span><span class="dm">+</span>      &lt;ol className=&quot;legend&quot;&gt;</span><span class="dl add"><span class="dn">25</span><span class="dm">+</span>        {LEGEND.map((label, i) =&gt; (</span><span class="dl add is-clear"><span class="dn">26</span><span class="sr-only">Not flagged. </span><span class="dm">+</span>          &lt;li key={i}&gt;{label}&lt;/li&gt;</span><span class="dl add"><span class="dn">27</span><span class="dm">+</span>        ))}</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>      &lt;/ol&gt;</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span>      &lt;ul className=&quot;loans&quot;&gt;</span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>        {loans.map((loan, i) =&gt; (</span><span class="dl add is-hit"><span class="dn">31</span><span class="sr-only">Finding. </span><span class="dm">+</span>          &lt;li key={i}&gt;</span><span class="dl add"><span class="dn">32</span><span class="dm">+</span>            &lt;span&gt;{loan.title}&lt;/span&gt;</span><span class="dl add"><span class="dn">33</span><span class="dm">+</span>            &lt;time dateTime={loan.dueOn}&gt;{loan.dueOn}&lt;/time&gt;</span><span class="dl add is-hit"><span class="dn">34</span><span class="sr-only">Finding. </span><span class="dm">+</span>            &lt;input placeholder=&quot;Note for the desk&quot; /&gt;</span><span class="dl add is-hit"><span class="dn">35</span><span class="sr-only">Finding. </span><span class="dm">+</span>            &lt;div className=&quot;return&quot; onClick={() =&gt; onReturn(loan.id)}&gt;</span><span class="dl add"><span class="dn">36</span><span class="dm">+</span>              Return</span><span class="dl add"><span class="dn">37</span><span class="dm">+</span>            &lt;/div&gt;</span><span class="dl add"><span class="dn">38</span><span class="dm">+</span>          &lt;/li&gt;</span><span class="dl add"><span class="dn">39</span><span class="dm">+</span>        ))}</span><span class="dl add"><span class="dn">40</span><span class="dm">+</span>      &lt;/ul&gt;</span><span class="dl add"><span class="dn">41</span><span class="dm">+</span>    &lt;/section&gt;</span><span class="dl ctx"><span class="dn">42</span><span class="dm"> </span>  )</span><span class="dl ctx"><span class="dn">43</span><span class="dm"> </span>}</span></div>
+</figure>
+<figure class="diff">
+<figcaption><code>src/hooks/useToday.ts</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to src/hooks/useToday.ts"><span class="dl hunk">@@ -0,0 +1,12 @@</span><span class="dl add"><span class="dn">1</span><span class="dm">+</span>import { useEffect, useState } from 'react'</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span></span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>const today = () =&gt; new Date().toISOString().slice(0, 10)</span><span class="dl add"><span class="dn">4</span><span class="dm">+</span></span><span class="dl add"><span class="dn">5</span><span class="dm">+</span>/** The date of today. It changes at midnight, so an open page stays correct. */</span><span class="dl add is-hit"><span class="dn">6</span><span class="sr-only">Finding. </span><span class="dm">+</span>export function useToday() {</span><span class="dl add"><span class="dn">7</span><span class="dm">+</span>  const [date, setDate] = useState(today)</span><span class="dl add"><span class="dn">8</span><span class="dm">+</span>  useEffect(() =&gt; {</span><span class="dl add is-hit"><span class="dn">9</span><span class="sr-only">Finding. </span><span class="dm">+</span>    setInterval(() =&gt; setDate(today()), 60_000)</span><span class="dl add"><span class="dn">10</span><span class="dm">+</span>  }, [])</span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>  return date</span><span class="dl add"><span class="dn">12</span><span class="dm">+</span>}</span></div>
+</figure>
+</div>
+<div class="xr-found">
+<h4>The area review: 7 findings, and 1 item that it did not flag</h4>
+<ol class="findings">
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Effects</span> <code>src/components/LoanList.tsx:17</code></p>
+<p>The effect sets the <code>overdue</code> state, but the code can derive that value from the <code>loans</code> prop and <code>today</code>. The first render shows &quot;0 overdue&quot;, and a second render corrects it.</p>
+<p class="finding-do"><strong>What to do.</strong> Remove the <code>overdue</code> state and the effect. Calculate the value in the render: <code>const overdue = loans.filter(loan =&gt; loan.dueOn &lt; today)</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Effects</span> <code>src/hooks/useToday.ts:9</code></p>
+<p>The effect starts a timer with <code>setInterval</code> and returns no cleanup. The timer continues after the component is gone, and it calls <code>setDate</code> on an unmounted component. Each mount adds one more timer.</p>
+<p class="finding-do"><strong>What to do.</strong> Keep the timer id and return the cleanup: <code>const id = setInterval(...); return () =&gt; clearInterval(id)</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Keys</span> <code>src/components/LoanList.tsx:31</code></p>
+<p>The key of a loan row is the index <code>i</code>. The change replaced <code>key={loan.id}</code> with it. The list removes rows (Return), and each row now has an <code>input</code> with its own state. When a loan is returned, the note of a row moves to a different loan.</p>
+<p class="finding-do"><strong>What to do.</strong> Use <code>key={loan.id}</code> again.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Accessibility</span> <code>src/components/LoanList.tsx:35</code></p>
+<p>A <code>div</code> has a click handler, with no role and no keyboard handler. A keyboard user or a screen reader user cannot return a loan.</p>
+<p class="finding-do"><strong>What to do.</strong> Use <code>&lt;button type=&quot;button&quot; className=&quot;return&quot; onClick={() =&gt; onReturn(loan.id)}&gt;Return&lt;/button&gt;</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Accessibility</span> <code>src/components/LoanList.tsx:34</code></p>
+<p>The <code>input</code> has no label. A placeholder is not a label.</p>
+<p class="finding-do"><strong>What to do.</strong> Give the control a label, for example a <code>&lt;label&gt;</code> around it or <code>aria-label=&quot;Note for the desk&quot;</code>, with the title of the loan in it if each row needs a different name.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Tests</span> <code>src/components/LoanList.test.tsx:12</code></p>
+<p>The new Return behaviour has no test. The two tests give <code>onReturn={() =&gt; {}}</code> and no test activates Return, so no test shows that <code>onReturn</code> gets the id of the loan.</p>
+<p class="finding-do"><strong>What to do.</strong> Add a test that activates Return of one loan and expects that <code>onReturn</code> was called with the id of that loan. Find the control by role, <code>getByRole(&quot;button&quot;, { name: &quot;Return&quot; })</code>, after the fix of the <code>div</code>.</p>
+</li>
+<li class="finding">
+<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Tests</span> <code>src/hooks/useToday.ts:6</code></p>
+<p>The new hook has no test of its behaviour. The comment says that the date changes at midnight, and no test uses that. The overdue test uses the hook only with the real clock.</p>
+<p class="finding-do"><strong>What to do.</strong> Add a test with fake timers: set the system time before midnight, render, advance the time past midnight, and expect the new date. Also expect that unmount clears the timer.</p>
+</li>
+<li class="finding is-clear">
+<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Keys</span> <code>src/components/LoanList.tsx:26</code></p>
+<p>The index key on <code>LEGEND</code> is on a static list. This is the <code>Do not flag</code> item of the section.</p>
+</li>
+</ol>
+<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>
+<details class="starter-text">
+<summary>The full text of <code>react.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> react
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/*.tsx'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/*.jsx'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/hooks/**/*.ts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/hooks/**/*.js'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/route.ts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/route.js'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/actions.ts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'**/actions.js'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: React</h4>
+<h5>Render purity (Important)</h5>
+<p>React can render a component more than one time, and in a different order. A render that changes something gives a result that is different each time.</p>
+<p>Flag:</p>
+<ul>
+<li>A side effect in the render body.</li>
+<li>A mutation of props or state in place.</li>
+<li>A component that is defined in the body of a component. Its state resets on each render.</li>
+</ul>
+<h5>Effects (Important)</h5>
+<p>An effect is for an external system. An effect with no cleanup continues after the component is gone.</p>
+<p>Flag:</p>
+<ul>
+<li>An effect that sets state that the code can derive from props or state.</li>
+<li>An effect with a subscription, a timer, a listener or a request, and no cleanup or abort.</li>
+<li>An incomplete dependency list, or a disabled lint rule of the hooks.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An effect that syncs with an external system and cleans up.</li>
+</ul>
+<h5>Keys (Important)</h5>
+<p>React uses the key to keep the state of a row. With a wrong key, a row gets the state of a different row.</p>
+<p>Flag:</p>
+<ul>
+<li>A random value as a key.</li>
+<li>An index as the key of a list that reorders, inserts or removes.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An index key on a static list.</li>
+</ul>
+<h5>Server and client boundary (Important)</h5>
+<p>This section applies only when the framework has server components, server actions or route handlers. A server action is a public endpoint: each client can call it with each input.</p>
+<p>Flag:</p>
+<ul>
+<li>A server action or a route handler with no input validation or no access check.</li>
+<li>A secret or a server-only module that a client component imports.</li>
+<li><code>'use client'</code> higher in the tree than necessary (Nit).</li>
+</ul>
+<h5>Accessibility (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A click handler on an HTML element that is not interactive, such as a <code>div</code>, with no role and no keyboard handler.</li>
+<li>A form control with no label.</li>
+<li>An image with no alt text.</li>
+<li>A dialog that does not manage focus.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An image with <code>alt=&quot;&quot;</code> that is only decoration.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour that no test uses (Important).</li>
+<li>A query by class or by implementation detail (Nit).</li>
+<li>A large snapshot (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>The UI is a function of state.</li>
+<li>Derive a value. Do not copy it into state.</li>
+<li>Keep state as low in the tree as possible.</li>
+<li>Do not copy server data into a global store.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+</div>
+<h3 id="copy"><a class="anchor" href="#copy">How to copy a starter</a></h3>
+<p>To copy a starter, give its name. To see the list in the agent, give <code>list</code>.</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">/skillsaw:review-guide</span> starter=django
+<span class="tok-cmd">/skillsaw:review-guide</span> starter=list</code></pre>
+</div>
+<ol>
+  <li><strong>Offer.</strong> With no argument, the skill reads the manifests of the repo: <code>Gemfile</code>, <code>pyproject.toml</code> or <code>requirements*.txt</code>, and <code>package.json</code>. Its interview offers each starter that matches.</li>
+  <li><strong>Copy.</strong> The skill copies the file to <code>.claude/review-guides/</code> of the repo, and to <code>.agents/review-guides/</code> when the repo has an <code>.agents/</code> folder.</li>
+  <li><strong>Check.</strong> It runs <code>git ls-files</code> for each glob. It tells you each glob that matches nothing, then removes it.</li>
+  <li><strong>Edit.</strong> It tells you to edit the text: remove a section that does not apply, and add the traps of your repo.</li>
+</ol>
+<p>
+  This is the interview of a real run of <code>starter=django</code>, in the repo of the
+  <code>django</code> example. The starter gave the name, the globs and the sections. The run
+  had no person at the console, so the Asked tab is empty. The Assumptions tab shows the
+  option that the agent used for each question, and the other options.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>/skillsaw:review-guide starter=django</p></div>
+<p class="iv-note"><strong>Case.</strong> Shelfmark, an invented library app in Django, with one app folder, <code>loans/</code>. It is the repo of the <code>django</code> example above.</p>
+<p class="iv-note"><strong>Note.</strong> A subagent did this run on 2026-12-10, with no person at the console. So it asked nothing. It used its recommended option for each required question and recorded each one as an assumption. A run with a person asks the five required questions, with these options.</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-review-guide-starter-tab-0" aria-controls="iv-review-guide-starter-panel-0" aria-selected="true">Found <span class="count">5</span></button>
+<button type="button" role="tab" id="iv-review-guide-starter-tab-1" aria-controls="iv-review-guide-starter-panel-1" aria-selected="false">Skipped <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-review-guide-starter-tab-2" aria-controls="iv-review-guide-starter-panel-2" aria-selected="false">Asked <span class="count">0</span></button>
+<button type="button" role="tab" id="iv-review-guide-starter-tab-3" aria-controls="iv-review-guide-starter-panel-3" aria-selected="false">Assumptions <span class="count">5</span></button>
+</div>
+<div role="tabpanel" id="iv-review-guide-starter-panel-0" aria-labelledby="iv-review-guide-starter-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">A starter matches the framework of this repo. Do you want to start from it?</p><p class="f-a"><code>django</code>. The starters <code>django</code> and <code>django-migrations</code> match the repo.</p><p class="f-src"><span>Source</span> The request: the argument <code>starter=django</code>. <code>pyproject.toml</code> names <code>django&gt;=5.1</code>.</p></li>
+<li><p class="f-q">What is the name of the area?</p><p class="f-a"><code>django</code>. No guide of the chain has this name, so the guide replaces nothing.</p><p class="f-src"><span>Source</span> The starter: <code>name: django</code>. The repo has no <code>CODEOWNERS</code>.</p></li>
+<li><p class="f-q">Which files are in the area?</p><p class="f-a">Four globs of the starter match one file each: <code>**/models.py</code>, <code>**/views.py</code>, <code>**/serializers.py</code> and <code>**/urls.py</code>. The other seven globs match nothing.</p><p class="f-src"><span>Source</span> Code: <code>git ls-files -- ':(glob)&lt;glob&gt;'</code> for each of the 11 globs of the starter.</p></li>
+<li><p class="f-q">Who gets this guide: each person who works in the repo, or only you?</p><p class="f-a"><code>repo</code>. The file is <code>.claude/review-guides/django.md</code>. The repo has no <code>.agents/</code> folder, so there is no second copy.</p><p class="f-src"><span>Source</span> The default of the skill. The request gave no <code>level</code>.</p></li>
+<li><p class="f-q">Which sections does the guide have, and what is the severity of each one?</p><p class="f-a">The eight sections of the starter. Six are Important, Ethos is a Nit, and each line of Tests has its own severity.</p><p class="f-src"><span>Source</span> The starter: the headings of <code>starters/django.md</code>.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-starter-panel-1" aria-labelledby="iv-review-guide-starter-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">A rule or a <code>REVIEW.md</code> of the repo has this topic. Where do you want it?</p><p class="f-why">The repo has no rule and no <code>REVIEW.md</code>, so no topic of the guide is in one.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-starter-panel-2" aria-labelledby="iv-review-guide-starter-tab-2" tabindex="0">
+<p class="iv-lead">The agent asked no question.</p>
+
+</div>
+<div role="tabpanel" id="iv-review-guide-starter-panel-3" aria-labelledby="iv-review-guide-starter-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>The guide starts from <code>django</code>. The other options were <code>django-migrations</code>, and <code>Write the guide from the code</code>.</li>
+<li>The name of the area is <code>django</code>, from the starter. The other options were <code>loans</code>, from the one app folder, and <code>loans-api</code>, from its views and serializers.</li>
+<li>The guide keeps the four globs that match. The skill removed the seven globs that match nothing: <code>**/models/**/*.py</code>, <code>**/views/**/*.py</code>, <code>**/viewsets.py</code>, <code>**/forms.py</code>, <code>**/signals.py</code>, <code>**/tasks.py</code> and <code>**/admin.py</code>. The other options were a smaller set, <code>loans/**/*.py</code>, and a larger set, <code>**/*.py</code>, which also has the tests.</li>
+<li>The level is <code>repo</code>. The other option was <code>user</code>: the file is in the home folder, and no other person sees it.</li>
+<li>The guide keeps the eight sections of the starter with no change. One option was the starter with no Signals section and no Tasks and queues section: the repo has no <code>signals.py</code> and no <code>tasks.py</code> now, and the skill removed their globs. A new <code>signals.py</code> gets no review from this guide until a person adds its glob again.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>The commands of that run:</p>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># 1. read</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> .claude/review-guides .agents/review-guides ~/.claude/review-guides<span class="c">   # no such folder: the chain has no guide</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> CLAUDE.md AGENTS.md REVIEW.md CODEOWNERS .agents<span class="c">   # none exists</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)**/pyproject.toml'</span> <span class="tok-str">':(glob)**/requirements*.txt'</span> <span class="tok-str">':(glob)**/Gemfile'</span> <span class="tok-str">':(glob)**/package.json'</span><span class="c">   # pyproject.toml, at the repo root</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">grep</span> <span class="tok-flag">-in</span> django pyproject.toml<span class="c">   # line 3: the starters django and django-migrations match</span>
+<span class="c"># 2. interview: no person at the console, so each required question is an assumption</span>
+<span class="c"># 3. copy</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)**/models.py'</span><span class="c">   # 1 file. The same command for each of the 11 globs: 4 match, 7 match nothing</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">mkdir</span> <span class="tok-flag">-p</span> .claude/review-guides
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">cp</span> <span class="tok-ph">&lt;skill&gt;</span>/starters/django.md .claude/review-guides/django.md
+<span class="c">(remove the 7 globs that match nothing from `paths`)</span>
+<span class="c"># 4. check</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)**/views.py'</span><span class="c">   # 1 file. The same for the 4 globs that stay</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> prose check .claude/review-guides/django.md<span class="c">   # ok</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # ?? .claude/</span></code></pre>
+
+<h2 id="area-review"><a class="anchor" href="#area-review">The area review</a></h2>
+<p>
+  <a href="polish-once.html"><code>polish-once</code></a> uses the guides. Its code-review pass
+  first does the general review of all the changed files, which finds defects. Then it matches
+  the globs of each guide against the changed files. Each guide that matches gets one area
+  review.
+</p>
+<ul>
+  <li>The area reviewer gets only its guide, the changed files of its area and the base. It is a prompt of the skill, so each agent can use it.</li>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot follows the same prompt, one guide at a time.</li>
+  <li>The reviewer records a finding only when the change breaks the guide, and it cites the section. It does not look for general defects, and it changes no file.</li>
+  <li>The <a href="#sections">severity</a> of a finding comes from its <code>Flag:</code> line, else from the heading of its section. A break of a <code>**Must:**</code> line is Important. With no severity, a guide finding is a Nit.</li>
+  <li>The reviewer records nothing for a line of a <code>Do not flag:</code> list.</li>
+  <li>A <a href="#nested">nested <code>REVIEW.md</code></a> gets an area review too.</li>
+  <li>In a stack of pull requests, <a href="polish-stack.html"><code>polish-stack</code></a> does the area review for each pull request: one reviewer for each guide that matches its changed files.</li>
+  <li>The <a href="polish-once.html#reviewer"><code>reviewer</code></a> argument applies. With <code>/skillsaw:polish-loop reviewer=auto</code>, the CLI of a different AI lab does each area review, and the agent makes sure that each finding is real. If that CLI is missing or fails, the agent does the area review.</li>
+  <li>The round record names the pass of the finding as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>, for example <code>Guide: components (user)</code>. So a reader sees when a guide from outside the repo gave a finding.</li>
+  <li>With no guide that matches, the round does nothing more, and its result says so in one line.</li>
+</ul>
+<p>
+  The review below is from the polish round of the change that added this skill. The round ran
+  with <code>comments=no</code>, so it posted no review: <code>polish review --out</code> wrote
+  the same text to a file. The Passes table has one row for the guide of this repo, and finding
+  4 is from that guide.
+</p>
+<div class="review">
+<div class="review-body md">
+<h4>🪚 Polish round 1 · level medium</h4>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Status</th><th>Health</th><th>Commit</th><th>Base</th><th>Date</th><th>Report</th></tr></thead>
+<tbody>
+<tr><td>▲ UP · 83</td><td>78 → 83</td><td><a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></td><td><code>origin/main</code> at <code>f0b41444f</code></td><td>2026-12-10</td><td>None</td></tr>
+</tbody>
+</table></div>
+<h4>Health</h4>
+<p><strong>78 → 83</strong> (▲ UP, +5).</p>
+<h4>Passes</h4>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Pass</th><th>Result</th><th>Checked</th></tr></thead>
+<tbody>
+<tr><td>🧹 Simplify</td><td>No finding</td><td>The pass type of the round record, the Passes table of the review and the two new directives of the site script. No code is there two times.</td></tr>
+<tr><td>📏 Code quality</td><td>1 finding: 1 ✅</td><td>The Review role of <code>code-quality</code>, with <code>quality measure</code>. One function broke a limit.</td></tr>
+<tr><td>🔍 Code review</td><td>2 findings: 2 ✅</td><td>Each changed file in full. The repo has no <code>REVIEW.md</code>. The check also read the commands that the new skill text gives.</td></tr>
+<tr><td>🛡️ Security review</td><td>No finding</td><td>The site script reads two new paths. The names come from the page sources of the repo, and no input of a user gets there.</td></tr>
+<tr><td>📘 Guide: skill-text (repo)</td><td>1 finding: 1 ✅</td><td>The 10 changed skill files, against each section and each Must line of the guide. No Must line is broken.</td></tr>
+</tbody>
+</table></div>
+<h4>Findings of the round</h4>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>#</th><th>Severity</th><th>Pass</th><th>Location</th><th>Finding</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>🟠 Important</td><td>📏 Code quality</td><td><a href="https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/scripts/build-site.mjs#L636"><code>scripts/build-site.mjs:636</code></a> 💬</td><td><code>CQ-FLOC</code> <code>build</code> breaks CQ-FLOC (95 code lines, up from 93). The two new directives made a long function longer.</td><td>✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></td></tr>
+<tr><td>2</td><td>🟠 Important</td><td>🔍 Code review</td><td><a href="https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/polish-once/reference/area-review.md#L39"><code>skills/polish-once/reference/area-review.md:39</code></a> 💬</td><td>The prompt of the area review showed the reviewer only the committed change of a file. A round with <code>comments=no</code> leaves its fixes in the working tree, so the reviewer did not see them.</td><td>✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></td></tr>
+<tr><td>3</td><td>🟡 Nit</td><td>🔍 Code review</td><td><a href="https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/review-guide/reference/guide-format.md#L74"><code>skills/review-guide/reference/guide-format.md:74</code></a> 💬</td><td>The command that matches a guide against the changed files also listed a deleted file. A reviewer cannot read a deleted file.</td><td>✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></td></tr>
+<tr><td>4</td><td>🟡 Nit</td><td>📘 Guide: skill-text (repo)</td><td><a href="https://github.com/joegaudet/skillsaw/blob/ce791daab63d30c70a7bd80d231a8a2c9f056f0c/skills/review-guide/SKILL.md#L4"><code>skills/review-guide/SKILL.md:4</code></a> 💬</td><td>The new skill has an <code>argument-hint</code> and no table of its arguments. The section &quot;The frontmatter and the first lines&quot; of the guide asks for a table with the default of each argument.</td><td>✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></td></tr>
+</tbody>
+</table></div>
+<p>💬 4 findings are inline comments on their lines. The reply to each one has the remediation and the reason.</p>
+<details><summary>Notes (4) · Gates (5) · Verify: confirmed</summary>
+<h4>Notes</h4>
+<ul>
+<li>The round ran with <code>comments=no</code>. The owner of the task made the commit of the fixes.</li>
+<li>The round fixed two Nit findings, which is more than level medium includes. The task said to fix each finding.</li>
+<li>The repo has no ESLint config, so CQ-BRANCH and CQ-SIMP are not measured.</li>
+<li>The round made no quality report page and no rung on the ladder: the change must have only the files of the feature.</li>
+</ul>
+<h4>Gates</h4>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code>pnpm format:check</code></td><td>passed</td></tr>
+<tr><td><code>pnpm build</code></td><td>passed</td></tr>
+<tr><td><code>pnpm typecheck</code></td><td>passed</td></tr>
+<tr><td><code>pnpm test (packages/cli)</code></td><td>1400 passed, 0 failed, 2 skipped</td></tr>
+<tr><td><code>node --test scripts/*.test.mjs</code></td><td>156 passed, 0 failed</td></tr>
+</tbody>
+</table></div>
+<h4>Verify</h4>
+<p>The same agent, in a second read of the fix commit confirmed each fix, reason and remediation.</p>
+</details>
+<hr>
+<p><sub>An AI agent wrote this review with the skillsaw <code>polish-once</code> skill.</sub></p>
+</div>
+<h4>The inline comments (4), each with its reply</h4>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>scripts/build-site.mjs</code> line 636</p>
+<div class="thread-msg md">
+<p>🟠 <strong>Important</strong> · <code>CQ-FLOC</code> · 📏 Code quality · finding 1 of 4 · round 1 · level medium</p>
+<p><code>build</code> breaks CQ-FLOC (95 code lines, up from 93). The two new directives made a long function longer.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>State</strong> ✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></p>
+<p><strong>Remediation</strong> The directives are now in <code>directivesOf</code>, and the sitemap and <code>llms.txt</code> are in <code>siteMaps</code>. The built site has the same bytes.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>skills/polish-once/reference/area-review.md</code> line 39</p>
+<div class="thread-msg md">
+<p>🟠 <strong>Important</strong> · 🔍 Code review · finding 2 of 4 · round 1 · level medium</p>
+<p>The prompt of the area review showed the reviewer only the committed change of a file. A round with <code>comments=no</code> leaves its fixes in the working tree, so the reviewer did not see them.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>State</strong> ✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></p>
+<p><strong>Remediation</strong> The prompt now compares each file with the merge base, which includes the changes that are not committed.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>skills/review-guide/reference/guide-format.md</code> line 74</p>
+<div class="thread-msg md">
+<p>🟡 <strong>Nit</strong> · 🔍 Code review · finding 3 of 4 · round 1 · level medium</p>
+<p>The command that matches a guide against the changed files also listed a deleted file. A reviewer cannot read a deleted file.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>State</strong> ✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></p>
+<p><strong>Remediation</strong> The command now has <code>--diff-filter=d</code>, and one sentence says what each command gives.</p>
+</div>
+</li>
+<li class="thread">
+<p class="thread-file"><code>skills/review-guide/SKILL.md</code> line 4</p>
+<div class="thread-msg md">
+<p>🟡 <strong>Nit</strong> · 📘 Guide: skill-text (repo) · finding 4 of 4 · round 1 · level medium</p>
+<p>The new skill has an <code>argument-hint</code> and no table of its arguments. The section &quot;The frontmatter and the first lines&quot; of the guide asks for a table with the default of each argument.</p>
+</div>
+<div class="thread-msg reply md">
+<p><strong>State</strong> ✅ Fixed in <a href="https://github.com/joegaudet/skillsaw/commit/ce791da"><code>ce791da</code></a></p>
+<p><strong>Remediation</strong> The skill now has a table of <code>name</code>, <code>level</code> and <code>paths</code>, each with its values and its default.</p>
+</div>
+</li>
+</ol>
+</div>
+
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
+<p>
+  This is the run that wrote the guide of this repo. It was a scheduled run with no person at
+  the console, so the Asked tab is empty and each answer is an assumption. The run was before
+  the sections had a severity, so it has a question about the Must lines.
+</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Write one review guide for this repo itself, for the skill text: the SKILL.md and interview conventions of CLAUDE.md. Commit it in .claude/review-guides/. Work with no check-ins.</p></div>
+<p class="iv-note"><strong>Note.</strong> This run was a scheduled task, with no person at the console. So the agent asked nothing. It used its recommended option for each required question and recorded each one as an assumption. A run with a person asks the four required questions.</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-review-guide-tab-0" aria-controls="iv-review-guide-panel-0" aria-selected="false">Found <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-1" aria-controls="iv-review-guide-panel-1" aria-selected="false">Skipped <span class="count">1</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-2" aria-controls="iv-review-guide-panel-2" aria-selected="false">Asked <span class="count">0</span></button>
+<button type="button" role="tab" id="iv-review-guide-tab-3" aria-controls="iv-review-guide-panel-3" aria-selected="true">Assumptions <span class="count">5</span></button>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-0" aria-labelledby="iv-review-guide-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Who gets this guide: each person who works in the repo, or only you?</p><p class="f-a"><code>repo</code>. The file is <code>.claude/review-guides/skill-text.md</code>. The repo has no <code>.agents/</code> folder, so there is no second copy.</p><p class="f-src"><span>Source</span> The request: &quot;Commit it in .claude/review-guides/&quot;.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-1" aria-labelledby="iv-review-guide-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">A rule or a <code>REVIEW.md</code> of the repo has this topic. Where do you want it?</p><p class="f-why">The repo has no <code>REVIEW.md</code> and no <code>.claude/rules/</code> folder. <code>CLAUDE.md</code> has the rules of the repo, and the first lines of the guide name it.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-2" aria-labelledby="iv-review-guide-tab-2" tabindex="0">
+<p class="iv-lead">The agent asked no question.</p>
+
+</div>
+<div role="tabpanel" id="iv-review-guide-panel-3" aria-labelledby="iv-review-guide-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>The name of the area is <code>skill-text</code>. The request names the area as the SKILL.md and interview conventions. The chain found no guide at any level, so the guide replaces nothing.</li>
+<li>The globs are <code>skills/*/SKILL.md</code> (20 files) and <code>skills/*/reference/*.md</code> (42 files). The request gave <code>skills/**/*.md</code> as an example. That glob also matches <code>skills/README.md</code>, which is a list for people.</li>
+<li>The globs also match the Switchyard copies, because a glob cannot leave a folder out. The guide tells the reviewer not to review their text, and has one Must line that stops a change by hand.</li>
+<li>The guide has four Must lines, each one from <code>CLAUDE.md</code>: no change by hand to the Switchyard copies, a second path for a tool of one agent, the CLI as <code>npx @skillsaw/cli &lt;command&gt;</code>, and one question bank table in each skill. A fifth Must line keeps private names out of the examples.</li>
+<li>The guide does not review the prose or the word budget: <code>tests/prose/repo.test.ts</code> and <code>scripts/skill-budget.test.mjs</code> check them.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
+<p>
+  The artifact is the file <code>.claude/review-guides/skill-text.md</code> of the skillsaw
+  repo. It is for the reviewer of the skill text. The frontmatter is first, then the text as a
+  reader sees it.
+</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> skill-text
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'skills/*/SKILL.md'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'skills/*/reference/*.md'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Skill text</h4>
+<p>This guide is for the reviewer of the skill text: each <code>SKILL.md</code> and each reference file. <code>CLAUDE.md</code> has the rules of the repo. This guide adds what a reviewer of a skill knows. A section with <code>(Important)</code> on its heading gives Important findings. A break of a <code>**Must:**</code> line is Important too. Each other finding is a Nit.</p>
+<p>The tests already check two things, so do not review them here:</p>
+<ul>
+<li>The prose: <code>tests/prose/repo.test.ts</code> runs the prose check on each skill.</li>
+<li>The word budget: <code>scripts/skill-budget.test.mjs</code>.</li>
+</ul>
+<h5>The Switchyard copies (Important)</h5>
+<p><code>skills/switchyard/</code> and <code>skills/switchyard-design/</code> are copies from a different repo. <code>scripts/sync-switchyard.mjs</code> writes them, and <code>scripts/switchyard.lock.json</code> locks them. An edit by hand breaks the lock, and the next sync removes it.</p>
+<p>Flag:</p>
+<ul>
+<li>A change to a file of <code>skills/switchyard/</code> or <code>skills/switchyard-design/</code> with no change to <code>scripts/switchyard.lock.json</code>.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>The text of the copies against the other sections of this guide.</li>
+</ul>
+<h5>All agents</h5>
+<p>A skill works in each agent that reads <code>SKILL.md</code>. An agent with fewer tools must get the same result, with more steps.</p>
+<p><strong>Must:</strong> A step that names a tool of one agent says &quot;if the agent has it&quot;, and gives a second path with no tool.</p>
+<p><strong>Must:</strong> A skill calls the CLI as <code>npx @skillsaw/cli &lt;command&gt;</code>.</p>
+<ul>
+<li>A step that starts a subagent also says what an agent with no subagents does. See &quot;Verify&quot; in <code>skills/polish-once/reference/verify.md</code>.</li>
+<li>A skill does not need a file of <code>agents/</code> or of <code>hooks/</code>. They are optional.</li>
+<li>A built-in command (<code>/simplify</code>, <code>/code-review</code>) is only a short path. The skill has the full method. See &quot;Built-in commands&quot; in <code>skills/polish-once/reference/passes.md</code>.</li>
+</ul>
+<h5>The frontmatter and the first lines</h5>
+<ul>
+<li><code>name</code> is the folder name.</li>
+<li><code>description</code> says what the skill does, then when to use it (&quot;Use when …&quot;). An agent selects a skill from this text only, so it names the words that a user says.</li>
+<li>A skill with arguments has an <code>argument-hint</code>, and a table of each argument with its default.</li>
+<li>The line &quot;<strong>Language and rules.</strong>&quot; comes before the first procedure. Copy it from a skill that has it.</li>
+</ul>
+<h5>The interview</h5>
+<p><code>rules/skillsaw-interviews.md</code> gives the method. A skill does not repeat it.</p>
+<p><strong>Must:</strong> Each skill has <code>reference/interview.md</code> with one question bank: a table with the columns Question, Options, Skip when, Changes.</p>
+<ul>
+<li>A required question has &quot;<strong>Required.</strong>&quot; first in its Skip when cell. If a fact can remove it, the cell says &quot;Removed when …&quot;.</li>
+<li>The Options cell puts the recommended option first, and gives the reason for each option. An option that comes from the repo says what the agent reads to find it.</li>
+<li>The Changes cell names the thing that the answer changes: an argument, a file or a step. A question that changes nothing is not in the bank.</li>
+<li>A skill that makes a page records the interview in <code>section#interview</code>. A skill with no page says so under &quot;Record&quot;, and gives the answers in its result.</li>
+<li>When a skill calls a different skill, the outer skill asks the required questions of the two. The inner skill says &quot;When a caller gives the arguments, ask nothing.&quot;</li>
+</ul>
+<h5>One fact, one place</h5>
+<p>The budget test counts the words. It does not see a fact that two files have.</p>
+<ul>
+<li>Each fact is in one file. A second file points to the first, with the path <code>&lt;skill&gt;/reference/&lt;file&gt;.md</code> and the section name in quotes.</li>
+<li>A reference file that other skills use says so in its first lines. See <code>skills/review-guide/reference/guide-format.md</code>.</li>
+<li>When a change adds text to a skill near its budget, the change removes a copy of a fact. It does not remove a step, a safety rule or an example that the agent copies.</li>
+<li>A table is for options, fields and conditions. A procedure is a numbered list with one action in each item.</li>
+</ul>
+<h5>Commands and config keys</h5>
+<ul>
+<li>Each command in a skill exists in <code>packages/cli/src/commands/</code>, with the flags that the skill gives.</li>
+<li><code>skills/README.md</code> has each config key that a skill reads. Its last column says &quot;Agent&quot; for a key that the CLI does not read.</li>
+<li>A skill writes to the repo only what its Result section names.</li>
+</ul>
+<h5>Examples</h5>
+<p><strong>Must:</strong> An example names an invented product or an open-source repo. It has no name and no content of a private company.</p>
+<ul>
+<li>An example has real values: a path, a SHA, a count. It does not have placeholder text that an agent can copy into a result.</li>
+</ul>
+<h5>A new skill (Important)</h5>
+<p>A person finds a skill from the lists and the site. A skill that is in no list is not found. A new skill is also in each place of the list below.</p>
+<p>Flag:</p>
+<ul>
+<li>A change that adds a skill and leaves out one of these places.</li>
+</ul>
+<p>The places:</p>
+<ul>
+<li><code>skills/README.md</code>: one row in the Skills table.</li>
+<li><code>README.md</code>: one row in the skill table.</li>
+<li><code>scripts/build-site.mjs</code>: the <code>GUIDE</code> list, and the page list of <code>scripts/build-site.test.mjs</code>.</li>
+<li><code>site/_src/pages/guide/&lt;name&gt;.html</code>, and the built <code>site/</code> files.</li>
+<li><code>site/_src/pages/guide/index.html</code> and <code>site/_src/pages/index.html</code>: the row or the card of its group.</li>
+<li>One changeset for <code>@skillsaw/cli</code>: the package ships the skills.</li>
+</ul>
+</div>
+</div>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
+<p>The skill uses git and the prose check. It has no command of its own.</p>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># 1. read</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> .claude/review-guides .agents ~/.claude/review-guides<span class="c">   # no such folder: the chain has no guide</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files <span class="tok-op">|</span> <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-str">'REVIEW.md\|CODEOWNERS\|AGENTS.md\|CONTRIBUTING'</span><span class="c">   # nothing: CLAUDE.md has the rules</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/**/*.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 60, with skills/README.md</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> skills/*/reference<span class="c">   # each skill has interview.md</span>
+<span class="c"># 2. interview: no person at the console, so each required question is an assumption</span>
+<span class="c"># 3. write</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .claude/review-guides/skill-text.md
+<span class="c"># 4. check</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/*/SKILL.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 20, with the new skill</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files -- <span class="tok-str">':(glob)skills/*/reference/*.md'</span> <span class="tok-op">|</span> <span class="tok-cmd">wc</span> <span class="tok-flag">-l</span><span class="c">   # 42</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> prettier <span class="tok-flag">--check</span> .claude/review-guides/skill-text.md<span class="c">   # the format check of the repo passes</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> prose check .claude/review-guides/skill-text.md<span class="c">   # ok</span></code></pre>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="code-quality.html" rel="prev"><span>Before</span>code-quality</a>
+<a class="pager-next" href="polish-once.html" rel="next"><span>Next</span>polish-once</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>

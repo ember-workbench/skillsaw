@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>__TITLE__</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+  <header>
+    <div class="overline">Polish stack report</div>
+    <h1>__TITLE__</h1>
+    <p class="lead">__LEAD__</p>
+    <dl class="meta">
+      <div><dt>Status</dt><dd data-meta="status" data-status="__STATE__"><span class="tag">__STATUS__</span></dd></div>
+      <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
+      <div><dt>Top branch</dt><dd data-meta="branch"><code>__TOP__</code></dd></div>
+      <div><dt>Base</dt><dd data-meta="base"><code>__TRUNK__</code></dd></div>
+      <div><dt>Round</dt><dd data-meta="round">__ROUND__</dd></div>
+      <div><dt>Date</dt><dd data-meta="date">__DATE__</dd></div>
+    </dl>
+  </header>
+
+  <section id="end">
+    <h2>End state</h2>
+    __END__
+  </section>
+
+  <section id="stack">
+    <h2>The stack</h2>
+    <p>The bottom pull request is first. Each pull request is on the branch of the one before it. The findings are those of all the rounds.</p>
+    __STACK__
+  </section>
+
+  <section id="contracts">
+    <h2>Contract map</h2>
+    <p>A contract entry is one thing that an upper pull request uses from a lower one.</p>
+    __CONTRACTS__
+  </section>
+
+  <section id="messages">
+    <h2>Messages</h2>
+    <p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>
+    __MESSAGES__
+  </section>
+
+  <section id="rounds">
+    <h2>Rounds</h2>
+    <p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p>
+    __ROUNDS__
+  </section>
+
+  <section id="reviews">
+    <h2>Reviews</h2>
+    <p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>
+    __REVIEWS__
+  </section>
+
+  <section id="changelog">
+    <h2>Changelog</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+      <tbody>
+__CHANGELOG__
+      </tbody>
+    </table></div>
+  </section>
+
+  <p class="foot">Made by <code>skillsaw polish stack report</code>, from the ledger of the stack and the round records of each pull request.</p>
+</main>
+</div>
+
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</html>

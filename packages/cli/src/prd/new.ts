@@ -11,6 +11,7 @@ import { buildPage } from './build'
 import { prdConfig, regimeKey } from './check'
 import { inside } from './diagrams'
 import { backLink } from './links'
+import { buildIdeaText } from '../idea/idea'
 
 export interface NewPage {
   slug: string
@@ -75,7 +76,7 @@ const REGIME_ROW = (name: string) =>
  */
 export function newPrd(
   root: string,
-  opts: NewPage & { greenfield?: boolean; onePager?: string },
+  opts: NewPage & { greenfield?: boolean; onePager?: string; idea?: string },
 ): string {
   checkNames(opts)
   const path = join(
@@ -90,6 +91,8 @@ export function newPrd(
     assetDir('prd', opts.greenfield ? 'template-greenfield.html' : 'template.html'),
     'utf8',
   )
+  const onePagerLink = opts.onePager && pageLink(root, opts.onePager, path, 'one-pager')
+  const ideaLink = opts.idea && pageLink(root, opts.idea, path, 'idea')
   const text = (
     regimes.length
       ? template
@@ -99,8 +102,12 @@ export function newPrd(
     .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
     .replaceAll('{{DATE}}', opts.date)
     .replace('{{REGIMES}}', () => regimes.map(REGIME_ROW).join('\n'))
-    .replace('{{ONE_PAGER}}', () =>
-      opts.onePager ? pageLink(root, opts.onePager, path, 'one-pager') : 'None',
+    .replace('{{ONE_PAGER}}', () => onePagerLink || 'None')
+    .replace('{{IDEA}}', () => ideaLink || 'None')
+    .replace('{{ONE_PAGER_CHIP}}', () =>
+      onePagerLink
+        ? ' ' + onePagerLink.replace('<a ', '<a class="chip" ').replace('">', '">One-pager: ')
+        : '',
     )
   buildPage(text, root) // before mkdir: an error leaves no folder that stops a second try
   const linkBack = opts.onePager
@@ -112,10 +119,20 @@ export function newPrd(
         build: page => buildPageText(page, root),
       })
     : undefined
+  const ideaBack = opts.idea
+    ? backLink(root, {
+        dir: opts.idea,
+        cell: 'prd',
+        to: path,
+        label: opts.title,
+        build: page => buildIdeaText(page, root),
+      })
+    : undefined
   mkdirSync(dirname(path), { recursive: true })
   // The runtime blocks stay empty, so the first file that the author reads is small. `build` fills them.
   writeFileSync(path, text)
   linkBack?.()
+  ideaBack?.()
   updateIndex(root, 'prd')
   return path
 }

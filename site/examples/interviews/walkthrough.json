@@ -115,7 +115,7 @@
     "Profile: the port 4327 is fixed with `--strictPort`. The default port 5173 of Vite can be in use, and the base URL must be the same each time.",
     "Viewport, scale and locale: the defaults (1280x800, scale 2, en-US). The user did not ask for other values.",
     "The build of the two design pages (`design build`) is a precondition that a person runs one time. It is not a part of the start command, because the start command has no shell and cannot join commands.",
-    "Address for end users in 'Before you start': https://joegaudet.com/switchyard/guide/, from the comment in docs-app/vite.config.mjs and README.md. The capture ran on the local dev server only."
+    "Address for end users in 'Before you start': https://ember-workbench.dev/switchyard/guide/, from the comment in docs-app/vite.config.mjs and README.md. The capture ran on the local dev server only."
   ],
   "note": "`skillsaw` in the commands is `node ~/dev/skillsaw/packages/cli/dist/cli.js`, run from the root of the clone. The question about folders (skillsaw-interviews.md section 7) applied but the maintainer was not asked, so it is in `assumptions`, not in `asked`.",
   "commands": [

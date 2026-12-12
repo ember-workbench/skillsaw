@@ -1,0 +1,220 @@
+{
+  "audience": "both",
+  "phone": false,
+  "allowOrigins": [],
+  "flows": [
+    {
+      "id": "hold",
+      "title": "Place a hold",
+      "text": "Reserve a title that is on loan. You open the title page, place a hold, see your position, and cancel the hold."
+    },
+    {
+      "id": "checkin",
+      "title": "Check in",
+      "text": "Give a returned copy to the queue. Staff scan the copy, the panel names the reader, and staff send the notice."
+    },
+    {
+      "id": "expiry",
+      "title": "Expiry",
+      "text": "See what happens when a reader does not collect a copy in 5 days. The hold expires, and staff put the copy back on the open shelf."
+    }
+  ],
+  "steps": [
+    {
+      "id": "title-page",
+      "title": "Open a title that is on loan",
+      "actions": [
+        {
+          "click": {
+            "role": "link",
+            "name": "The Salt Road"
+          }
+        }
+      ],
+      "expected": "The title page shows \"All copies on loan\" and \"2 readers wait.\" The \"Place hold\" button shows only in this case (FR-1, FR-3).",
+      "help": "Search for a title and open it. If all copies are on loan, the page shows \"Place hold\".",
+      "flow": "hold"
+    },
+    {
+      "id": "open-dialog",
+      "title": "Open the hold dialog",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Place hold"
+          }
+        }
+      ],
+      "expected": "The dialog says how many readers are before you. The home branch, Central, is the default pickup branch (FR-5).",
+      "help": "Select \"Place hold\". The dialog asks where you collect the book.",
+      "flow": "hold"
+    },
+    {
+      "id": "pick-branch",
+      "title": "Pick the pickup branch",
+      "actions": [
+        {
+          "select": {
+            "label": "Pickup branch"
+          },
+          "value": "Harbour"
+        }
+      ],
+      "expected": "The reader picks Harbour. A copy that returns at another branch goes to Harbour with the transit slip of today.",
+      "help": "Select the branch where you want to collect the book.",
+      "flow": "hold"
+    },
+    {
+      "id": "hold-placed",
+      "title": "See your position in the queue",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Place hold"
+          }
+        }
+      ],
+      "expected": "The page says \"You are number 3 in the queue.\" My holds lists the hold as Waiting (FR-4, FR-7). A screen reader reads the same message (NFR-1).",
+      "help": "Select \"Place hold\" in the dialog. The page shows your number in the queue.",
+      "tip": "My holds shows all your holds. You can have 10 active holds.",
+      "flow": "hold"
+    },
+    {
+      "id": "cancel-hold",
+      "title": "Cancel the hold",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Cancel hold"
+          }
+        }
+      ],
+      "expected": "\"Cancel hold\" sets the hold to cancelled. Each later reader moves up by one (FR-6). The sample data is as it was at the start.",
+      "help": "Select \"Cancel hold\" if you do not want the book now.",
+      "flow": "hold"
+    },
+    {
+      "id": "hold-shelf",
+      "title": "Open the hold shelf",
+      "actions": [
+        {
+          "click": {
+            "role": "link",
+            "name": "Hold shelf"
+          }
+        }
+      ],
+      "expected": "The hold shelf of Central lists the ready copies, with the last day of each (FR-12). Each row shows initials and 4 card digits only.",
+      "help": "Sign in at the desk and open Hold shelf.",
+      "flow": "checkin"
+    },
+    {
+      "id": "check-in",
+      "title": "Check in a returned copy",
+      "actions": [
+        {
+          "fill": {
+            "label": "Barcode"
+          },
+          "value": "C-00417"
+        },
+        {
+          "click": {
+            "role": "button",
+            "name": "Check in"
+          }
+        }
+      ],
+      "expected": "Copy C-00417 of \"The Salt Road\" has a queue. The panel says \"Put this copy on the hold shelf.\" and names A. Benally, number 1 of 3 (FR-9, FR-10).",
+      "help": "Scan the copy and select \"Check in\". If a reader waits, the panel names the reader.",
+      "flow": "checkin"
+    },
+    {
+      "id": "why-reader",
+      "title": "See why the system picked this reader",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Why this reader?"
+          }
+        }
+      ],
+      "expected": "\"Why this reader?\" shows the date of the oldest waiting hold. The order is the time of the hold, with no priority.",
+      "help": "Select \"Why this reader?\" if a reader asks about the queue.",
+      "flow": "checkin"
+    },
+    {
+      "id": "send-notice",
+      "title": "Send the notice",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Done, send the notice"
+          }
+        }
+      ],
+      "expected": "\"Done, send the notice\" sends the \"Your hold is ready\" email after the commit (FR-11). The copy shows on the hold shelf until 19 March.",
+      "help": "Put the copy on the hold shelf, then select \"Done, send the notice\".",
+      "flow": "checkin"
+    },
+    {
+      "id": "collected",
+      "title": "Lend the copy to the reader",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Collected"
+          }
+        }
+      ],
+      "expected": "\"Collected\" makes a loan to the reader and sets the hold to collected (FR-13). The desk refuses the copy for any other card.",
+      "help": "When the reader comes, select \"Collected\". The system makes the loan.",
+      "flow": "checkin"
+    },
+    {
+      "id": "ready-hold",
+      "title": "A ready copy waits on the hold shelf",
+      "actions": [
+        {
+          "click": {
+            "role": "link",
+            "name": "Hold shelf"
+          }
+        }
+      ],
+      "expected": "\"Night Tides\" waits for J. Lindqvist until 10 March. The copy is on_hold_shelf, so no other reader can borrow it.",
+      "help": "The hold shelf shows the last day of each copy.",
+      "flow": "expiry"
+    },
+    {
+      "id": "hold-expired",
+      "title": "The hold expires after 5 days",
+      "actions": [],
+      "expected": "The expire-holds job sets the hold to expired (FR-14). No other reader waits, so the row says \"Expired. No other reader waits.\" (FR-15).",
+      "help": "An expired copy shows \"Expired\". If another reader waits, that reader gets the copy and a notice.",
+      "warning": "The job runs each hour. A hold can stay on the shelf for up to one hour after its last day.",
+      "flow": "expiry"
+    },
+    {
+      "id": "put-back",
+      "title": "Put the copy back on the open shelf",
+      "actions": [
+        {
+          "click": {
+            "role": "button",
+            "name": "Put back on the shelf"
+          }
+        }
+      ],
+      "expected": "\"Put back on the shelf\" makes the copy available again. Other readers can borrow it now (FR-17).",
+      "help": "Put the copy on the open shelf, then select \"Put back on the shelf\".",
+      "flow": "expiry"
+    }
+  ]
+}

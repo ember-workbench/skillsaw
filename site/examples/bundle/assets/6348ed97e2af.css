@@ -1,0 +1,47 @@
+/* Knowledge base styles. `skillsaw tree build` inlines this file after base.css. The frame (top
+   bar and tree) comes from base.css. Colour comes from --accent and its tints only. */
+.kb-pane{min-width:0}
+.kb-pane+.kb-pane{margin-top:var(--space-10)}
+.js-kb .kb-pane+.kb-pane{margin-top:0}
+.kb-path{font-size:13px;color:var(--muted);margin:0}
+.kb-pane h2{margin:var(--space-1) 0 var(--space-2)}
+.kb-tags{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:0 0 var(--space-4);font-size:13px;color:var(--muted)}
+.kb-tags a{color:var(--accent)}
+.kb-note,.kb-lead{color:var(--muted);font-size:14px}
+.kb-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:var(--space-4);padding:var(--space-3) 0;border-top:1px solid var(--line)}
+@media (max-width:520px){.kb-row{grid-template-columns:minmax(0,1fr);gap:var(--space-1)}}
+.kb-row>h3{margin:0;font-size:14px}
+.kb-row ul{list-style:none;margin:0;padding:0}
+.kb-row li+li{margin-top:var(--space-2)}
+.kb-row li a{font-weight:600;color:var(--ink);text-decoration:none}
+.kb-row li a:hover{color:var(--accent-strong);text-decoration:underline}
+.kb-row li p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.kb-none{color:var(--muted);font-size:14px}
+.kb-row li[data-old]{opacity:.6}
+.kb-pane[hidden]{display:none}
+/* In the viewer (embed mode) the overview shows each pane, one after the other: the viewer has the tree. */
+[data-sk-embed] .kb-pane[hidden]{display:block}
+[data-sk-embed] .kb-pane+.kb-pane{margin-top:var(--space-12);padding-top:var(--space-8);border-top:1px solid var(--line)}
+/* The Polish row: the ladders of the polish rounds, one block for each work item or page. */
+.kb-ladders>.kb-none{margin:var(--space-2) 0 0}
+.kb-wi+.kb-wi{margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px dashed var(--line)}
+.kb-wi-h{margin:0 0 var(--space-1);font-size:13px;color:var(--muted)}
+.kb-row .kb-wi-h a{font-weight:700;color:var(--accent-strong);margin-right:4px}
+.kb-roll{font-weight:600;color:var(--accent-ink)}
+.kb-row li p.kb-roll-line{color:var(--accent-ink);font-weight:600}
+.kb-row .kb-rungs{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:6px 0 0;padding:0}
+.kb-row .kb-rungs li{display:flex;align-items:center;margin:0}
+.kb-row .kb-rungs li+li{margin-top:0}
+.kb-row .kb-rungs li+li::before{content:"";width:14px;border-top:2px solid var(--line-strong)}
+.kb-row .kb-rungs a{font-weight:500;font-size:12px;line-height:1.6;padding:0 9px;border:1px solid var(--line-strong);border-radius:var(--radius-pill);color:var(--text);background:var(--surface);font-variant-numeric:tabular-nums}
+.kb-row .kb-rungs a b{font-weight:700}
+.kb-row .kb-rungs a:hover{border-color:var(--accent);text-decoration:none}
+.kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+
+/* 2026-12: each kind row of a pane starts with the emoji of its kind, as in the tree */
+.kb-row>h3::before{margin-right:6px}
+.kb-row[data-kind="one-pager"]>h3::before{content:"\1F4C4"}.kb-row[data-kind="prd"]>h3::before{content:"\1F4CB"}
+.kb-row[data-kind="adr"]>h3::before{content:"\2696\FE0F"}.kb-row[data-kind="walkthrough"]>h3::before{content:"\1F3AC"}
+.kb-row[data-kind="qa-steps"]>h3::before{content:"\2705"}.kb-row[data-kind="note"]>h3::before{content:"\1F5D2\FE0F"}
+.kb-row[data-kind="design-review"]>h3::before{content:"\1F5F3\FE0F"}.kb-row[data-kind="quality"]>h3::before{content:"\1F9EA"}
+.kb-row[data-kind="triage"]>h3::before{content:"\1F9F9"}

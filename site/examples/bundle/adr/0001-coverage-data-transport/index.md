@@ -113,45 +113,45 @@ The agent found the four drivers in the code and in the PRD. The maintainer said
 
 The test code calls `writeCoverage(cov)` after the tests. In Node the call writes the files. In a browser page it gives the JSON to the reporter side of the runner.
 
-- \+ One method for Node runners and browser runners
-- \+ A runner with no adapter works with a `send` function
-- \+ No code in core: the call uses the coverage object that the test has
-- \+ Each process writes its own files, so workers do not share a file
+- One method for Node runners and browser runners
+- A runner with no adapter works with a `send` function
+- No code in core: the call uses the coverage object that the test has
+- Each process writes its own files, so workers do not share a file
 
-- − One new line in each test file that makes a coverage object
-- − A test file with no call gives no data, and no warning
-- − Each browser runner needs a receiver on its Node side; testem is the first
+- One new line in each test file that makes a coverage object
+- A test file with no call gives no data, and no warning
+- Each browser runner needs a receiver on its Node side; testem is the first
 
 ### OPT-2 A Vitest setup file and reporter
 
 A setup file of `@switchyard-ts/test` tracks each machine that a test makes. A Vitest reporter gets the data of each worker and writes one merged file.
 
-- \+ No change to a test file: one line in the Vitest config
-- \+ The reporter merges the workers in one process
+- No change to a test file: one line in the Vitest config
+- The reporter merges the workers in one process
 
-- − Vitest only: QUnit in a browser gets nothing
-- − Core needs a new process-wide hook that sees each new machine
-- − The reporter depends on the reporter API of one Vitest major version (the repo uses `^5.0.4`)
-- − The run tracks each machine, also the machines that a test uses only as a helper
+- Vitest only: QUnit in a browser gets nothing
+- Core needs a new process-wide hook that sees each new machine
+- The reporter depends on the reporter API of one Vitest major version (the repo uses `^5.0.4`)
+- The run tracks each machine, also the machines that a test uses only as a helper
 
 ### OPT-3 The CLI runs the test command
 
 `switchyard coverage -- pnpm test` sets an environment variable. Each test process tracks its machines and writes a file when it stops. The CLI then merges and prints.
 
-- \+ One command for the tests and the report
-- \+ No reporter for a Node runner
-- \+ Each process writes its own file
+- One command for the tests and the report
+- No reporter for a Node runner
+- Each process writes its own file
 
-- − A browser page gets no environment variable and has no event for the stop of the process
-- − Automatic tracking needs the same new hook in core as OPT-2
-- − A run in watch mode does not stop, so it writes no file
+- A browser page gets no environment variable and has no event for the stop of the process
+- Automatic tracking needs the same new hook in core as OPT-2
+- A run in watch mode does not stop, so it writes no file
 
 | Driver | OPT-1 Explicit call | OPT-2 Vitest reporter | OPT-3 CLI runs tests |
 | --- | --- | --- | --- |
-| D-1 each runner | \+ 3 of 3 cases | − 1 of 3: Vitest only | − 1 of 3: Node runners only |
-| D-2 no test change | − 1 line in each test file | \+ 0 lines; 1 config line | \+ 0 lines; a new command line |
-| D-3 no core code | \+ 0 lines | − A new hook | − The same new hook |
-| D-4 parallel workers | \+ A file for each process; union | \+ The reporter merges | \+ A file for each process; union |
+| D-1 each runner | 3 of 3 cases | 1 of 3: Vitest only | 1 of 3: Node runners only |
+| D-2 no test change | 1 line in each test file | 0 lines; 1 config line | 0 lines; a new command line |
+| D-3 no core code | 0 lines | A new hook | The same new hook |
+| D-4 parallel workers | A file for each process; union | The reporter merges | A file for each process; union |
 
 ## Decision
 
@@ -161,15 +161,15 @@ The maintainer chose this option in the interview. The status stays Proposed unt
 
 ## Consequences
 
-- \+ One method works for Vitest, for QUnit in a browser and for a runner with no adapter. The report file is the only contract between the test run and the CLI.
-- \+ `@switchyard-ts/core` does not change. The new code is in `@switchyard-ts/test` and `@switchyard-ts/cli`.
-- \+ Parallel workers need no lock: each process writes its own files, and the CLI makes the union.
-- − Each test file that makes a coverage object needs the call. A file with no call gives no data, and the report does not show that a machine is absent. The last line of the report gives the count of machines, and the guide shows the call.
-- − Each browser runner needs a receiver on its Node side. The first release has a receiver for testem only. Other browser runners use the `send` option.
-- − `writeCoverage` is public API after its release. Its removal needs a major version of `@switchyard-ts/test`.
-- · The way back is to add, not to remove. A setup file with automatic tracking (OPT-2) can write the same report files later, as the PRD says in FW-3.
-- · The team looks at this decision again at the first GitHub issue that asks for coverage from a runner that the explicit call does not support.
-- · `SWITCHYARD_PLAN.md` holds the design decisions of the repo. The pull request of the command adds one line there that names this ADR.
+- One method works for Vitest, for QUnit in a browser and for a runner with no adapter. The report file is the only contract between the test run and the CLI.
+- `@switchyard-ts/core` does not change. The new code is in `@switchyard-ts/test` and `@switchyard-ts/cli`.
+- Parallel workers need no lock: each process writes its own files, and the CLI makes the union.
+- Each test file that makes a coverage object needs the call. A file with no call gives no data, and the report does not show that a machine is absent. The last line of the report gives the count of machines, and the guide shows the call.
+- Each browser runner needs a receiver on its Node side. The first release has a receiver for testem only. Other browser runners use the `send` option.
+- `writeCoverage` is public API after its release. Its removal needs a major version of `@switchyard-ts/test`.
+- The way back is to add, not to remove. A setup file with automatic tracking (OPT-2) can write the same report files later, as the PRD says in FW-3.
+- The team looks at this decision again at the first GitHub issue that asks for coverage from a runner that the explicit call does not support.
+- `SWITCHYARD_PLAN.md` holds the design decisions of the repo. The pull request of the command adds one line there that names this ADR.
 
 ## Confirmation
 

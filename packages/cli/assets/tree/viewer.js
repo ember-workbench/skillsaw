@@ -96,18 +96,83 @@
   const crumbs = document.querySelector('.sk-crumbs ol')
   const h1 = document.querySelector('.kbv-h1')
   const mdBtn = document.querySelector('.kbv-md')
-  const themeBtn = document.querySelector('.theme-toggle:not(.kbv-pages)')
+  const themeBtn = document.querySelector('.theme-toggle')
   const pagesBtn = document.querySelector('.kbv-pages')
+  const drawerBtn = document.querySelector('.kbv-drawer')
 
   // ---------- the tree ----------
   const nav = document.querySelector('.kbv-tree')
   const list = nav.querySelector('.sk-tree')
   const links = new Map() // key -> <a>
   const folds = []
-  const link = (page, cls, label) => {
+  // What the reader closed: the tree, a group or a plan. It stays in this browser for this
+  // knowledge base, and the viewer works when it cannot read localStorage.
+  const STORE = 'skillsaw-kb:' + location.pathname
+  let shut = {}
+  try {
+    shut = JSON.parse(localStorage.getItem(STORE) || '{}')
+  } catch (e) {}
+  const keep = () => {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(shut))
+    } catch (e) {}
+  }
+  // A button that shows and hides a list. A fold with an id remembers that the reader closed it.
+  function fold(btn, ul, id) {
+    btn.type = 'button'
+    const set = open => {
+      ul.hidden = !open
+      btn.setAttribute('aria-expanded', String(open))
+    }
+    set(!(id && shut[id]))
+    btn.addEventListener('click', () => {
+      const open = ul.hidden
+      set(open)
+      if (id) {
+        if (open) delete shut[id]
+        else shut[id] = 1
+        keep()
+      }
+    })
+    folds.push({ btn, ul })
+  }
+  // The line icon of each kind: the path of a 24 x 24 outline, drawn with the text colour.
+  const DOC = 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6'
+  const KIND_ICON = {
+    idea: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 3z',
+    'one-pager': DOC,
+    prd: 'M9 3h6v3H9z M9 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-3 M9 12h6 M9 16h6',
+    adr: 'M12 4v16 M8 20h8 M5 8h14 M5 8l-3 6a3 3 0 0 0 6 0z M19 8l-3 6a3 3 0 0 0 6 0z',
+    walkthrough: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8.5v7l6-3.5z',
+    'qa-steps': 'M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17 M11 6h9 M11 12h9 M11 18h9',
+    note: 'M5 4h14v11l-5 5H5z M14 20v-5h5',
+    'design-review': 'M4 11h16v9H4z M8 11V4h8v7 M10 7.5l1.5 1.5L14 6',
+    quality: 'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7 15h10',
+    triage: 'M4 5h16l-6 7v6l-4 2v-8z',
+    branch:
+      'M6 3a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M6 17a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M18 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M6 7v10 M18 9c0 4-6 4-12 8',
+  }
+  // The icon of a kind, with the name of the kind for a screen reader.
+  function kindIcon(kind, name) {
+    const span = make('span', 'sk-kind')
+    span.setAttribute('role', 'img')
+    span.setAttribute('aria-label', name)
+    const NS = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(NS, 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('aria-hidden', 'true')
+    const path = document.createElementNS(NS, 'path')
+    path.setAttribute('d', KIND_ICON[kind] || DOC)
+    svg.append(path)
+    span.append(svg)
+    return span
+  }
+  const link = (page, cls) => {
     const a = make('a', cls)
     a.href = hashOf(page, '') || '#'
-    if (label) a.append(make('b', '', label))
+    if (page.kind) {
+      a.append(kindIcon(page.kind, page.label || page.kind))
+    }
     a.append(document.createTextNode(page.title))
     links.set(page.key, a)
     return a
@@ -124,7 +189,7 @@
         a.rel = 'noopener'
       }
       a.title = 'The quality report of the last polish round (' + pr.state + ')'
-      a.append(make('b', '', 'PR'), document.createTextNode(pr.title))
+      a.append(kindIcon('branch', 'Pull request'), document.createTextNode(pr.title))
       li.append(a)
       return li
     })
@@ -137,9 +202,107 @@
       .filter(d => d.project === p)
       .map(d => {
         const di = make('li', 'sk-doc')
-        di.append(link(d, '', d.label))
+        di.append(link(d, ''))
         return di
       })
+  // The sections of a plan, in order: the idea, the decisions, the build (each branch with the
+  // records of its polish rounds), the release one-pager, the walkthroughs. A section with no name
+  // shows its rows with no head. A kind in no section goes into Other, last.
+  const SECTIONS = [
+    ['idea', '', ['idea']],
+    ['decide', 'Decisions', ['prd', 'adr', 'design-review', 'note']],
+    ['build', 'Build', ['quality']],
+    ['release', '', ['one-pager']],
+    ['walk', 'Walkthroughs', ['walkthrough', 'qa-steps']],
+    ['other', 'Other', null],
+  ]
+  const known = SECTIONS.flatMap(s => s[2] || [])
+  // A closed fold of pages: a kind with many pages, or the superseded pages of a section.
+  function shutFold(cls, text, count, items) {
+    const li = make('li', cls)
+    const btn = make('button')
+    btn.append(document.createTextNode(text), make('span', '', String(count)))
+    const ul = make('ul')
+    ul.append(...items)
+    // It starts closed each time: it holds many pages, or old ones.
+    fold(btn, ul)
+    ul.hidden = true
+    btn.setAttribute('aria-expanded', 'false')
+    li.append(btn, ul)
+    return li
+  }
+  const docRow = d => {
+    const di = make('li', 'sk-doc')
+    const a = link(d, '')
+    // The project row already has the title of its idea, so the idea row says only "Idea".
+    if (d.kind === 'idea' && d.first) {
+      a.lastChild.textContent = d.label || 'Idea'
+      a.title = d.title
+    }
+    di.append(a)
+    return di
+  }
+  // The build: each branch, with the records of its rounds under it, then the records of no branch.
+  function buildRows(prs, of) {
+    const rows = []
+    const used = new Set()
+    for (const li of prItems(prs)) {
+      const pr = prs[rows.length]
+      const records = of.filter(d => (pr.reports || []).includes(d.key))
+      records.forEach(d => used.add(d.key))
+      if (records.length) {
+        const ul = make('ul')
+        ul.append(...records.map(docRow))
+        li.append(ul)
+      }
+      rows.push(li)
+    }
+    return rows.concat(of.filter(d => !used.has(d.key)).map(docRow))
+  }
+  // The pages keep the order of the tree, so a page comes right after its parent page.
+  function sections(rest, prs) {
+    const out = []
+    for (const [id, name, kinds] of SECTIONS) {
+      const of = rest.filter(d => (kinds ? kinds.includes(d.kind) : !known.includes(d.kind)))
+      const branches = id === 'build' ? prs || [] : []
+      if (!of.length && !branches.length) continue
+      const sec = make('li', 'kbv-sec')
+      sec.dataset.sec = id
+      const ul = make('ul')
+      const now = of.filter(d => d.status !== 'Superseded')
+      const old = of.filter(d => d.status === 'Superseded')
+      if (id === 'build') ul.append(...buildRows(branches, now))
+      else {
+        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
+        const count = {}
+        for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
+        const byKind = {}
+        // A page under another page of the section (an ADR of a PRD) gets an indent for each level.
+        const top = Math.min(...now.map(d => d.depth || 0))
+        for (const d of now) {
+          const di = docRow(d)
+          if ((d.depth || 0) > top) di.style.setProperty('--kbv-depth', String(d.depth - top))
+          if (count[d.kind] <= 4) ul.append(di)
+          else if (byKind[d.kind]) byKind[d.kind].append(di)
+          else {
+            const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
+            byKind[d.kind] = li.querySelector('ul')
+            ul.append(li)
+          }
+        }
+      }
+      if (old.length)
+        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, old.map(docRow)))
+      if (name) {
+        const head = make('p', 'kbv-sec-head')
+        head.append(make('span', 'kbv-sec-name', name))
+        sec.append(head)
+      }
+      sec.append(ul)
+      out.push(sec)
+    }
+    return out
+  }
   function drawTree() {
     const fixed = make('li', 'sk-group')
     const top = make('ul', 'kbv-fixed')
@@ -155,53 +318,34 @@
     for (const g of data.groups) {
       if (!g.projects.length || g === mGroup) continue
       const gi = make('li', 'sk-group')
-      gi.append(make('div', 'sk-group-title', g.title || 'Not placed'))
+      const title = make('button', 'sk-group-title', g.title || 'Not placed')
+      gi.append(title)
       const projects = make('ul')
       for (const p of g.projects) {
         const first = docs.find(d => d.key === p.docs[0].key)
         const pi = make('li', 'sk-project')
-        pi.append(link(first, 'sk-project-link'))
+        // The project row opens the pane of the plan; each page of the plan is a row under it.
+        const head = make('a', 'sk-project-link', p.title || first.title)
+        head.href = '#' + p.pane
+        pi.append(head)
         const under = make('ul')
-        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
-        const rest = docs.filter(d => d.project === p && !d.first)
-        const count = {}
-        for (const d of rest) count[d.label] = (count[d.label] || 0) + 1
-        const byKind = {}
-        for (const d of rest) {
-          const di = make('li', 'sk-doc')
-          di.append(link(d, '', d.label))
-          if (count[d.label] <= 4) {
-            under.append(di)
-            continue
-          }
-          if (!byKind[d.label]) {
-            const fold = make('li', 'kbv-kind')
-            const btn = make('button')
-            btn.type = 'button'
-            btn.setAttribute('aria-expanded', 'false')
-            btn.append(
-              document.createTextNode(d.label + 's'),
-              make('span', '', String(count[d.label])),
-            )
-            const ul = make('ul')
-            ul.hidden = true
-            btn.addEventListener('click', () => {
-              const open = ul.hidden
-              ul.hidden = !open
-              btn.setAttribute('aria-expanded', String(open))
-            })
-            fold.append(btn, ul)
-            under.append(fold)
-            byKind[d.label] = { btn, ul }
-            folds.push(byKind[d.label])
-          }
-          byKind[d.label].ul.append(di)
+        under.append(
+          ...sections(
+            docs.filter(d => d.project === p),
+            p.prs,
+          ),
+        )
+        if (under.children.length) {
+          const twist = make('button', 'kbv-twist')
+          twist.setAttribute('aria-label', 'Pages of ' + first.title)
+          pi.prepend(twist)
+          pi.append(under)
+          fold(twist, under, 'p:' + p.docs[0].key)
         }
-        under.append(...prItems(p.prs))
-        if (under.children.length) pi.append(under)
         projects.append(pi)
       }
       gi.append(projects)
+      fold(title, projects, 'g:' + (g.id || g.title))
       list.append(gi)
     }
     // The pull requests with no plan: the Maintenance group, with its pane of the overview. Each
@@ -219,9 +363,7 @@
           ...prItems([pr]),
           ...reports.filter(p => p.ladder === pr.key).flatMap(docItems),
         )
-      under.append(
-        ...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems),
-      )
+      under.append(...reports.filter(p => !m.prs.some(pr => pr.key === p.ladder)).flatMap(docItems))
       pi.append(a, under)
       const projects = make('ul')
       projects.append(pi)
@@ -242,29 +384,15 @@
     }
   }
 
-  // The tree marks the page and lists its sections. The row of the page stays where it was on the
-  // screen, so the tree does not jump when the sections of the last page close above it.
-  function highlight(page, sections) {
+  // The tree marks the page; the page lists its own sections on its right. The row of the page
+  // stays where it was on the screen, so the tree does not jump.
+  function highlight(page) {
     const a = links.get(page.key)
     const seen = a && a.offsetParent ? a.getBoundingClientRect().top : null
     for (const [, x] of links)
       x === a ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')
-    if (sections) {
-      for (const old of nav.querySelectorAll('.sk-sections')) old.remove()
-      if (a && sections.length && !page.overview) {
-        const box = make('div', 'sk-sections kbv-sections')
-        for (const s of sections) {
-          const sa = make('a', '', s.text)
-          sa.href = hashOf(page, s.id)
-          sa.dataset.section = s.id
-          box.append(sa)
-        }
-        a.after(box)
-      }
-    }
     if (!a) return
-    const fold = folds.find(f => f.ul.contains(a))
-    if (fold && fold.ul.hidden) fold.btn.click()
+    for (const f of folds) if (f.ul.hidden && f.ul.contains(a)) f.btn.click()
     if (seen !== null) nav.scrollTop += a.getBoundingClientRect().top - seen
     const box = nav.getBoundingClientRect()
     const at = a.getBoundingClientRect()
@@ -332,6 +460,11 @@
         f.contentWindow.postMessage(Object.assign({ skillsawKb: 1 }, msg), target)
     } catch (e) {}
   }
+  // base.js puts the layout switches in the top bar of the viewer; the page in the frame applies them.
+  document.addEventListener('skillsaw:mode', e => {
+    tell(current, { mode: e.detail })
+    tell(pending, { mode: e.detail })
+  })
   const theme = () =>
     root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : ''
 
@@ -358,7 +491,10 @@
     f.setAttribute('allow', 'clipboard-write')
     const t = theme()
     f.src =
-      page.path + '?kb=1' + (t ? '&theme=' + t : '') + (part ? '#' + encodeURIComponent(part) : '')
+      page.path +
+      '?kb=1&onpage=1' +
+      (t ? '&theme=' + t : '') +
+      (part ? '#' + encodeURIComponent(part) : '')
     stage.append(f)
     pending = f
     pendingPage = page
@@ -384,14 +520,14 @@
     current = f
     pending = null
     shownPage = pendingPage
-    highlight(
-      shownPage,
-      ready && Array.isArray(ready.sections) ? ready.sections : shownPage.sections || [],
-    )
+    highlight(shownPage)
     crumb(shownPage)
     mdBtn.setAttribute('aria-expanded', 'false')
     const share = shareOf(shownPage)
     tell(current, { share })
+    // The layout of the viewer goes to each new page, also when the page cannot read localStorage.
+    for (const attr of ['density', 'align', 'width'])
+      if (root.dataset[attr]) tell(current, { mode: { attr, v: root.dataset[attr] } })
     if (window.SkillsawShare) window.SkillsawShare.render(share)
   }
 
@@ -418,9 +554,6 @@
         return
       }
       location.hash = next
-    } else if (d.type === 'at' && typeof d.id === 'string') {
-      for (const a of nav.querySelectorAll('.kbv-sections a'))
-        a.classList.toggle('on', a.dataset.section === d.id)
     } else if (d.type === 'md') {
       mdBtn.setAttribute('aria-expanded', String(d.open === true))
     } else if (d.type === 'open' && typeof d.href === 'string' && /^https?:\/\//.test(d.href)) {
@@ -493,15 +626,42 @@
   function close(focus) {
     if (!nav.classList.contains('open')) return
     nav.classList.remove('open')
-    pagesBtn.setAttribute('aria-expanded', 'false')
-    if (focus) pagesBtn.focus()
+    sidebar()
+    if (focus) drawerBtn.focus()
   }
-  pagesBtn.addEventListener('click', () => {
+  const narrow = matchMedia('(max-width:760px)')
+  // The name and the state of the button follow the tree that the reader sees.
+  // The button in the tree hides the tree on a wide screen and closes the drawer on a narrow one.
+  // The button in the top bar opens the drawer on a narrow screen.
+  function sidebar() {
+    const drawer = nav.classList.contains('open')
+    const open = narrow.matches ? drawer : !shut.tree
+    document.body.classList.toggle('kbv-nopages', !!shut.tree)
+    for (const [btn, on] of [
+      [pagesBtn, open],
+      [drawerBtn, drawer],
+    ]) {
+      btn.setAttribute('aria-expanded', String(on))
+      const name = on ? 'Hide the pages' : 'Show the pages'
+      btn.setAttribute('aria-label', name)
+      btn.title = name
+    }
+  }
+  narrow.addEventListener('change', sidebar)
+  drawerBtn.addEventListener('click', () => {
     const open = !nav.classList.contains('open')
     nav.classList.toggle('open', open)
-    pagesBtn.setAttribute('aria-expanded', String(open))
     if (open) setTimeout(() => search.focus(), 0)
+    sidebar()
   })
+  pagesBtn.addEventListener('click', () => {
+    if (narrow.matches) return close(true)
+    if (shut.tree) delete shut.tree
+    else shut.tree = 1
+    keep()
+    sidebar()
+  })
+  sidebar()
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && nav.classList.contains('open')) close(true)
   })

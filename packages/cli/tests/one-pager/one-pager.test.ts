@@ -4,11 +4,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { parse } from '../../src/core/html'
 import { checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
 
 const EXAMPLE = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../../../skills/feature-one-pager/reference/example',
+  '../../../../skills/one-pager/reference/example',
 )
 const example = readFileSync(join(EXAMPLE, 'index.html'), 'utf8')
 
@@ -92,6 +93,114 @@ describe('one-pager new', () => {
   })
 })
 
+describe('the template', () => {
+  const page = async () => {
+    const r = await run(NEW)
+    return {
+      html: readFileSync(join(r.cwd, PAGE), 'utf8'),
+      doc: parse(readFileSync(join(r.cwd, PAGE), 'utf8')),
+    }
+  }
+
+  it('has the TL;DR: one sentence beside one picture', async () => {
+    const { doc } = await page()
+    const tldr = doc.findAll('header')[0]!.findAll('div', 'tldr')[0]!
+    expect(tldr.elements().map(e => e.tag)).toEqual(['p', 'img'])
+    expect(tldr.findAll('p', 'lead')).toHaveLength(1)
+    expect(tldr.findAll('img', 'shot')).toHaveLength(1)
+  })
+
+  it('gives each section an h2 as the first child, the words of the user, then a one-line summary', async () => {
+    const { doc } = await page()
+    const written = [
+      'change',
+      'codebase',
+      'release',
+      'interface',
+      'risks',
+      'migrations',
+      'infrastructure',
+    ]
+    for (const sec of doc.findAll('section')) {
+      const [h2, ...rest] = sec.elements()
+      expect(h2!.tag, sec.attrs.id).toBe('h2')
+      const human = written.includes(sec.attrs.id ?? '')
+      if (human) {
+        expect(rest[0]!.attrs.class, sec.attrs.id).toBe('authored todo')
+        expect(rest[0]!.attrs['data-author'], sec.attrs.id).toBe('human')
+      }
+      expect(rest[human ? 1 : 0]!.tag, sec.attrs.id).toBe('p')
+    }
+  })
+
+  it('uses the headings of the release template, in Title Case', async () => {
+    const { doc } = await page()
+    expect(
+      doc
+        .findAll('h2')
+        .map(h => h.text())
+        .slice(0, 8),
+    ).toEqual([
+      'The Overall Change + Purpose',
+      'How It Works',
+      'Which Parts of the Codebase Are Involved',
+      'Release Logistics',
+      'Interface Components Being Changed',
+      'Key Risks',
+      'Migrations',
+      'Infrastructure Changes',
+    ])
+  })
+
+  it('teaches the stacked slices of How it works, with the link to the mock-up', async () => {
+    const { html, doc } = await page()
+    const slices = doc.byId('examples')!.findAll('article', 'slice')
+    expect(slices.length).toBeGreaterThanOrEqual(1)
+    for (const slice of slices) {
+      expect(slice.attrs['data-slice']).toMatch(/^[a-z0-9-]+$/)
+      expect(slice.findAll(undefined, 'viewer-say')).toHaveLength(1)
+      expect(slice.findAll('img', 'shot').length + slice.findAll('iframe').length).toBeGreaterThan(
+        0,
+      )
+    }
+    // The link is in a comment until `one-pager ui` makes the file: a link to no file fails the check.
+    expect(html).toMatch(
+      /<!-- After `one-pager ui`, add the links: <p class="slice-links"><a href="ui\/slice-one\.html">/,
+    )
+  })
+
+  it('shows the release as a stepper with a state on each step', async () => {
+    const { doc } = await page()
+    const release = doc.byId('release')!
+    const steps = release.findAll('ol', 'stepper')[0]!.elements()
+    expect(steps.length).toBeGreaterThanOrEqual(2)
+    for (const li of steps) {
+      expect(['shipped', 'building', 'planned']).toContain(li.attrs['data-state'])
+      expect(li.findAll('div', 'node')[0]!.findAll('span', 'dot')).toHaveLength(1)
+      expect(li.findAll('dl', 'parts')).toHaveLength(1)
+    }
+    expect(release.findAll('div', 'step-detail')).toHaveLength(1)
+  })
+
+  it('puts the detail in folds: scope, the other risks and the interview record', async () => {
+    const { doc } = await page()
+    for (const id of ['change', 'risks', 'interview']) {
+      const fold = doc.byId(id)!.findAll('details', 'more')[0]
+      expect(fold, id).toBeDefined()
+      expect(fold!.attrs.open, id).toBeUndefined()
+      expect(fold!.findAll('summary')[0]!.text(), id).toMatch(/^Show /)
+    }
+    expect(
+      doc.byId('interview')!.findAll('details', 'more')[0]!.findAll('table', 'interview'),
+    ).toHaveLength(1)
+  })
+
+  it('has no open decision: those go to the PRD and the ADRs', async () => {
+    const { html } = await page()
+    expect(html.slice(html.indexOf('<main'), html.indexOf('</main>'))).not.toMatch(/decision/i)
+  })
+})
+
 describe('one-pager ui', () => {
   it('writes a built mock-up page with a banner next to the one-pager', async () => {
     const r = await run(NEW)
@@ -153,6 +262,67 @@ describe('the example', () => {
   })
 })
 
+describe('the free text of a one-pager', () => {
+  it('warns over 500 words of free text, and does not fail the check', async () => {
+    const { cwd, dir } = exampleRepo()
+    const file = join(dir, 'index.html')
+    const plain = await run(['check', 'docs/one-pagers/2026-03-01-hold-queue'], cwd)
+    expect(plain.err.join('\n')).not.toContain('warning')
+    const words = Array.from({ length: 520 }, () => 'word').join(' ')
+    writeFileSync(
+      file,
+      readFileSync(file, 'utf8').replace(
+        '<section id="change">\n  <h2>',
+        `<section id="change">\n  <div class="authored" data-author="human" data-ste="off"><p>${words}</p></div>\n  <h2>`,
+      ),
+    )
+    const r = await run(['check', 'docs/one-pagers/2026-03-01-hold-queue'], cwd)
+    expect(r.err.join('\n')).toMatch(
+      /warning: .*the free text has 7\d\d words; keep it at 500 words or fewer/,
+    )
+  })
+
+  it('refuses an empty free-text block or one with no author', () => {
+    const empty = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"></div>',
+    )
+    expect(checkOnePager(empty).some(e => e.includes('section#risks') && e.includes('empty'))).toBe(
+      true,
+    )
+    const noAuthor = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored"><p>x</p></div>',
+    )
+    expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
+  })
+
+  it('refuses an image in the free text with no alt text', () => {
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    expect(checkOnePager(page).some(e => e.includes('section#risks') && e.includes('alt'))).toBe(
+      true,
+    )
+  })
+
+  it('refuses an image in the free text whose file is missing', () => {
+    const { dir } = exampleRepo()
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png" alt="The old screen"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    const missing = (errors: string[]) =>
+      errors.some(e => e.includes('images/risks-1.png') && e.includes('missing'))
+    expect(missing(checkOnePager(page, dir))).toBe(true)
+    mkdirSync(join(dir, 'images'))
+    writeFileSync(join(dir, 'images/risks-1.png'), 'png')
+    expect(missing(checkOnePager(page, dir))).toBe(false)
+    expect(checkOnePager(page, dir).some(e => e.includes('section#risks'))).toBe(false)
+  })
+})
+
 describe('checkOnePager', () => {
   const problems = (text: string) => checkOnePager(text, EXAMPLE).join('\n')
   /** The example with no UI examples section. */
@@ -197,6 +367,26 @@ describe('checkOnePager', () => {
       '$1<p>This feature has no migration.</p>$2',
     )
     expect(checkOnePager(none, EXAMPLE)).toEqual([])
+  })
+
+  it('accepts slices with a screen picture and a link to the mock-up in place of tabs', () => {
+    const slices = example.replace(
+      /<section id="examples">[\s\S]*?<\/section>\n/,
+      `<section id="examples"><h2>Screens and how it works</h2>
+<article class="slice" data-slice="place-hold"><p class="viewer-say">The title page.</p>
+<img class="shot" src="screens/place-hold.png" alt="The title page"><a href="ui/place-hold.html">Open the mock-up</a></article>
+</section>\n`,
+    )
+    expect(checkOnePager(slices, EXAMPLE)).toEqual([])
+    expect(
+      problems(
+        slices.replace('<img class="shot" src="screens/place-hold.png" alt="The title page">', ''),
+      ),
+    ).toMatch(/"place-hold" has no iframe and no img.shot/)
+    expect(problems(slices.replace('<p class="viewer-say">The title page.</p>', ''))).toMatch(
+      /"place-hold" has no .viewer-say/,
+    )
+    expect(problems(slices.replace('ui/place-hold.html', 'ui/gone.html'))).toMatch(/ui\/gone.html/)
   })
 
   it('accepts no UI examples only when the interface section says that no interface changes', () => {

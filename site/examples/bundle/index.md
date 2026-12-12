@@ -16,7 +16,7 @@
 ## Branch feat/design-skill
 
 - Code quality: feat/design-skill (no Markdown: a browser draws its text): Quality report · UP · 64 · changed 2026-12-02 · index.html#quality-2026-12-02-feat-design-skill
-  - Pull request feat: design a machine as one interactive page: open · last polish report https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html
+  - Pull request feat: design a machine as one interactive page: open · last polish report https://ember-workbench.dev/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html
 - Code quality: feat/design-skill (no Markdown: a browser draws its text): Quality report · UP · 69 · changed 2026-12-02 · index.html#quality-2026-12-02-feat-design-skill-02
 - Code quality: feat/design-skill (no Markdown: a browser draws its text): Quality report · UP · 74 · changed 2026-12-02 · index.html#quality-2026-12-02-feat-design-skill-03
 
@@ -24,7 +24,7 @@
 
 - [Architecture decision records](adr/index.md): index.html#adr
 - [Product requirements](prd/index.md): index.html#prd
-- [Feature one-pagers](one-pagers/index.md): index.html#one-pager
+- [Release one-pagers](one-pagers/index.md): index.html#one-pager
 - [Walkthroughs](walkthroughs/index.md): index.html#walkthrough
 - [Code quality reports](quality/index.md): index.html#quality
 - [Design reviews](design-reviews/index.md): index.html#design-review

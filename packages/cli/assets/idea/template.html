@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<header>
+  <div class="overline">Idea one-pager</div>
+  <h1>__TITLE__</h1>
+  <p class="lead todo">The idea in one sentence, in the words of the user. It shows in the index.</p>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="draft"><span class="tag">Draft</span></dd></div>
+    <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
+    <div><dt>Updated</dt><dd data-meta="date">__DATE__</dd></div>
+    <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+  </dl>
+</header>
+
+<!-- Each div.authored holds the words of the user from the interview, after the user accepts
+     the polish. data-author="agent" marks a section that the user asked the agent to write.
+     A fact that the agent added goes in <span class="added" data-source="Code: path">…</span>. -->
+<section id="idea">
+  <h2>The Idea</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What is the idea, in the words of the user?</p></div>
+</section>
+
+<section id="problem">
+  <h2>Who Has the Problem</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Who has the problem, and how do they work around it today?</p></div>
+</section>
+
+<section id="blast-radius">
+  <h2>Blast Radius</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>Who and what does it touch: users, firms or tenants, data, other teams?</p></div>
+</section>
+
+<section id="worst-case">
+  <h2>Worst Case</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What is the worst thing that can happen if we get it wrong?</p></div>
+</section>
+
+<section id="success">
+  <h2>How We Know It Worked</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>A number, a ticket that stops, or a quote from a user.</p></div>
+</section>
+
+<section id="scope">
+  <h2>Not Part of This Idea</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>The things that people will ask for next.</p></div>
+</section>
+
+<!-- One article.mockup for each screen that the user described. Make each rough mock-up with
+     `npx @skillsaw/cli idea ui <dir> <name> --title …`. With no screen, delete the articles and
+     put data-ui="none" on the section. -->
+<section id="mockups">
+  <h2>Rough Mock-ups</h2>
+  <p class="todo">One sentence: the count of screens that the user described.</p>
+  <article class="mockup todo" data-mockup="screen-one"><div class="viewer"><div class="viewer-bar"><p class="viewer-say">What the screen shows, from the description of the user.</p><a href="ui/screen-one.html">Open the rough mock-up</a></div><iframe src="ui/screen-one.html" title="Rough mock-up: screen one" loading="lazy"></iframe></div></article>
+</section>
+
+<section id="open-questions">
+  <h2>Open Questions</h2>
+  <div class="authored todo" data-author="human" data-ste="off"><p>What do we not know yet? The PRD answers each question, or makes it an ADR.</p></div>
+</section>
+
+<section id="interview">
+  <h2>Interview Record</h2>
+  <p class="todo">N questions made this idea.</p>
+  <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
+    <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr class="todo"><td>The question.</td><td>The answer.</td><td>User</td></tr>
+    </tbody>
+  </table></div></div></details>
+</section>
+
+<section id="changelog">
+  <h2>Changes</h2>
+  <p>Draft on __DATE__.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>__DATE__</td><td>__OWNER__</td><td>Draft.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The <code>idea</code> skill of skillsaw writes this page. After each edit, run <code>npx @skillsaw/cli idea build</code> and <code>idea check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>

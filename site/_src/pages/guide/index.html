@@ -29,7 +29,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
 </div>
 <p>
   The plugin gives the skills, the optional subagents and the structure hints hook. A skill is
-  then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:feature-one-pager</code>.
+  then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:idea</code>.
   After the install, run <code>/skillsaw:configure</code> one time.
 </p>
 <h3>Any agent, with npm</h3>
@@ -62,8 +62,8 @@ npx @skillsaw/cli local</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the local plugin commands">Copy</button>
 </div>
 <p>
-  <code>--scope local</code> turns the plugin on for you, in this repo only. <code>local</code>
-  hides the files that the skills write: the config, the pages and the logo.
+  <code>--scope local</code> turns the plugin on for you, in this repo only. The <code>local</code>
+  command hides the files that the skills write: the config, the pages and the logo.
 </p>
 <h3>With npm, for any agent</h3>
 <div class="install" data-copy-block>
@@ -80,15 +80,15 @@ npx @skillsaw/cli local</code></pre>
   Then do the <a href="configure.html"><code>configure</code></a> skill as usual: the livery, the
   folders and the tracker. Each <code>docs set</code> and <code>livery set</code> keeps the hidden
   list current. So a new docs folder or a new logo stays hidden too.
-  <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
+  The command <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
 </p>
 
 <h2 id="first">The first run</h2>
 <ol>
   <li>Open your agent in a repo.</li>
-  <li>Ask for a plan: "Plan the export feature", or use <code>/skillsaw:feature-one-pager</code>.</li>
+  <li>Write down an idea: use <code>/skillsaw:idea</code>, and answer each question in your own words.</li>
   <li>Read the answers that the agent found in the repo. Correct an answer that is wrong.</li>
-  <li>Answer the questions. You can select an option or write your own answer.</li>
+  <li>Read your words (A) and the polish (B) of each section, side by side. In one form, choose Accept, Edit or Keep my text.</li>
   <li>Open the page that the agent made. Ask for changes, or approve it.</li>
 </ol>
 <p class="callout">
@@ -126,7 +126,8 @@ npx @skillsaw/cli local</code></pre>
 <ol>
   <li><strong>Read first.</strong> The agent reads the request, the code, the linked documents and the config.</li>
   <li><strong>Tell.</strong> For each answer that it found, it tells you the answer in one line. You can correct it.</li>
-  <li><strong>Ask only the gaps.</strong> It asks in rounds, with 2 to 4 options. The recommended option is first, and each option has its reason.</li>
+  <li><strong>Confirm the required questions.</strong> Each skill has questions that it asks each time, for example the branch, the title and the round limit of <code>pr</code>. The best guess is the first option, with its source. You can always answer in your own words.</li>
+  <li><strong>Ask the gaps.</strong> It asks the other questions only when the repo does not answer them, in rounds, with 2 to 4 options. The recommended option is first, and each option has its reason.</li>
   <li><strong>Adapt.</strong> If you answer in your own words, the agent uses the answer as given. It then changes the later questions.</li>
   <li><strong>Record.</strong> The page has an interview record: each question, its answer and its source (User, Code, a document, or Assumption).</li>
 </ol>
@@ -141,9 +142,12 @@ npx @skillsaw/cli local</code></pre>
   </table>
 </div>
 <p>
-  If you say "no questions", the agent asks nothing. It uses the recommended option for each
-  gap and lists those assumptions in the result. An agent with a question tool uses it. An
-  agent with no question tool writes numbered questions with lettered options.
+  If you say "no questions", the agent asks only the required questions. It uses the
+  recommended option for each gap and lists those assumptions in the result. The budget counts
+  only the gaps. When one skill calls another (<code>pr</code> calls <code>polish-loop</code>),
+  the first skill asks the required questions of both. The interview always occurs, in the
+  console: the agent asks with its question tool and waits for each answer. Only an agent with no
+  question tool writes numbered questions with lettered options, then stops and waits.
 </p>
 
 <h2 id="pages">Where the pages go</h2>
@@ -174,7 +178,7 @@ npx @skillsaw/cli local</code></pre>
 <p>
   The Markdown button opens the text of the page as Markdown, with Copy and Download. Give this
   text to an LLM: it has the text, the tables and the source of each diagram, with no styles.
-  <code>skillsaw markdown &lt;page&gt;</code> prints the same text with no browser.
+  The command <code>skillsaw markdown &lt;page&gt;</code> prints the same text with no browser.
   <code>--item WI-n</code> gives the context of one work item of a PRD.
 </p>
 
@@ -183,22 +187,31 @@ npx @skillsaw/cli local</code></pre>
   <table>
     <thead><tr><th>Phase</th><th>Skill</th><th>Result</th></tr></thead>
     <tbody>
-      <tr><td>Plan</td><td><a href="feature-one-pager.html"><code>feature-one-pager</code></a></td><td>The high-level plan, with mock-ups, release steps and rollback. You approve it.</td></tr>
-      <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
-      <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the approved one-pager.</td></tr>
+      <tr><td>Plan</td><td><a href="idea.html"><code>idea</code></a></td><td>The idea, in your words, with the blast radius and rough mock-ups. It comes first.</td></tr>
+      <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the accepted idea.</td></tr>
       <tr><td>Plan</td><td><a href="adr.html"><code>adr</code></a></td><td>One architecture decision. It can link one decision card of the PRD.</td></tr>
+      <tr><td>Plan</td><td><a href="design-review.html"><code>design-review</code></a></td><td>The verdicts and notes of the team on the options of a plan. The owner decides each split.</td></tr>
       <tr><td>Track</td><td><a href="ticket.html"><code>ticket</code></a>, <a href="tickets.html"><code>tickets</code></a></td><td>One ticket, or a set of tickets from a work item or a PRD, in one epic or project. The result has the dependency path and links back to the pages.</td></tr>
       <tr><td>Build</td><td><a href="rules.html">The rules</a>, <a href="code-quality.html#hints"><code>hints</code></a></td><td>Rules for state machines, enums and text. Hints after each edit.</td></tr>
       <tr><td>Review</td><td><a href="code-quality.html"><code>code-quality</code></a></td><td>A quality report of the change.</td></tr>
+      <tr><td>Review</td><td><a href="review-guide.html"><code>review-guide</code></a></td><td>What the reviewers of one area know, in one file. Each polish round reviews a change of that area against it.</td></tr>
       <tr><td>Review</td><td><a href="polish-once.html"><code>polish-once</code></a>, <a href="polish-loop.html"><code>polish-loop</code></a></td><td>Review passes that fix their findings, one time or until the diff is stable.</td></tr>
+      <tr><td>Review</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td><td>A stack of pull requests, polished as one change. Each fix goes in the branch that owns the code.</td></tr>
       <tr><td>Review</td><td><a href="pr.html"><code>pr</code></a></td><td>The pull request, and one inline review for each polish round.</td></tr>
       <tr><td>Prove</td><td><a href="walkthrough.html"><code>walkthrough</code></a></td><td>A test script and a help guide, from real screenshots.</td></tr>
+      <tr><td>Prove</td><td><a href="qa-steps.html"><code>qa-steps</code></a></td><td>The checks of a feature for a tester, from the PRD, with the automated test of each check and the result of its last run.</td></tr>
+      <tr><td>Prove</td><td><a href="e2e-tests.html"><code>e2e-tests</code></a></td><td>A Gherkin scenario for each criterion of the PRD, with step definitions that drive harnesses. The PRD, the Q/A steps and the walkthrough show each test and its result.</td></tr>
+      <tr><td>Rollout</td><td><a href="one-pager.html"><code>one-pager</code></a></td><td>The release plan, in your words, from a finished PRD: release steps, rollback, risks and migrations.</td></tr>
+      <tr><td>Rollout</td><td><a href="release-checklist.html"><code>release-checklist</code></a></td><td>The release checklist of each application, in one file for each. A check of each release against it, with a proof for each item and a verdict.</td></tr>
+      <tr><td>Rollout</td><td>Feature flags, with no skill</td><td>The team turns on the flag for each group of users, in its own flag tool. The one-pager names the flag, and the release checklist makes sure that it is off before the release.</td></tr>
+      <tr><td>Measure</td><td>On the bench</td><td>The skills of this phase are in work. They will compare the result of a release with the success measure of the idea.</td></tr>
     </tbody>
   </table>
 </div>
 <p>The CLI writes the links between the pages, in the two directions:</p>
 <ul>
-  <li><code>prd new --one-pager &lt;dir&gt;</code> links the PRD and the one-pager.</li>
+  <li><code>prd new --idea &lt;dir&gt;</code> links the PRD and the idea.</li>
+  <li><code>one-pager new --prd &lt;dir&gt;</code> links the release one-pager and the PRD. It refuses a PRD that is not approved, or that has a proposed ADR.</li>
   <li><code>adr new --prd &lt;dir&gt;</code> links the ADR and the PRD. With <code>--decision DEC-n</code>, it also writes the link on that decision card.</li>
   <li><code>review new --from-prd &lt;dir&gt; --decisions DEC-n</code> writes "In review" on each decision card. <code>--from-one-pager &lt;dir&gt;</code> links the review in the header of the one-pager. The PRD stays a Draft until the owner applies the results of the review.</li>
   <li>An ADR cites a closed review in its Related cell. The agent writes this link by hand.</li>
@@ -208,7 +221,7 @@ npx @skillsaw/cli local</code></pre>
 <h2 id="examples">The examples in this guide are real</h2>
 <p>
   Each skill page shows one real run. On 2026-12-02, an agent followed each skill on a clone of
-  the open-source library <a href="https://joegaudet.com/switchyard/">switchyard</a>. The
+  the open-source library <a href="https://ember-workbench.dev/switchyard/">switchyard</a>. The
   maintainer, Joe Gaudet, answered the interview questions through the question UI.
 </p>
 <ul>

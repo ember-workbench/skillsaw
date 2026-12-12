@@ -32,7 +32,7 @@ Do the writes in the order of the table. After each write, add one entry to the 
 | `split` | 1. Create one item for each part, with an interim description. 2. Move each child ticket into its part. 3. A comment with links to the parts. 4. The status *Canceled*, or keep the item as the first part. | `create` (one for each part), `move`, `comment`, `status` |
 | `defer` | 1. A comment with the reason and the date. 2. The status *Paused* or *Backlog*, and the target date when there is one. | `comment`, `status` |
 | `prd`, mode `later` | 1. A comment with the open questions. 2. The label `needs-prd`. | `comment`, `label` |
-| `prd`, mode `inline` | 1. The skills `feature-one-pager` and `prd` (`SKILL.md`). 2. A comment with the link of the page (`tracker url`). | `comment` |
+| `prd`, mode `inline` | 1. The skills `idea` and `prd` (`SKILL.md`). 2. A comment with the link of the page (`tracker url`). | `comment` |
 | `describe` | 1. The new description. 2. A comment that says that the description changed, and why. | `description`, `comment` |
 | `keep` | 1. A comment that the item was reviewed, with the date. | `comment` |
 

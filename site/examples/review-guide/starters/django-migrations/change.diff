@@ -1,0 +1,49 @@
+diff --git a/loans/migrations/0007_loan_branch.py b/loans/migrations/0007_loan_branch.py
+new file mode 100644
+index 0000000..cf290e4
+--- /dev/null
++++ b/loans/migrations/0007_loan_branch.py
+@@ -0,0 +1,32 @@
++import django.db.models.deletion
++from django.db import migrations, models
++
++from loans.models import Branch, Loan
++
++
++def give_each_loan_the_main_branch(apps, schema_editor):
++    main, _ = Branch.objects.get_or_create(name="Main")
++    Loan.objects.filter(branch=None).update(branch=main)
++
++
++class Migration(migrations.Migration):
++    dependencies = [("loans", "0006_branch")]
++
++    operations = [
++        migrations.AddField(
++            model_name="loan",
++            name="branch",
++            field=models.ForeignKey(
++                null=True, on_delete=django.db.models.deletion.PROTECT, to="loans.branch"
++            ),
++        ),
++        # The reverse is a no-op: the reverse of AddField drops the column and its values.
++        migrations.RunPython(give_each_loan_the_main_branch, migrations.RunPython.noop),
++        migrations.AlterField(
++            model_name="loan",
++            name="branch",
++            field=models.ForeignKey(
++                on_delete=django.db.models.deletion.PROTECT, to="loans.branch"
++            ),
++        ),
++    ]
+diff --git a/loans/models.py b/loans/models.py
+index 71c3245..f724cd8 100644
+--- a/loans/models.py
++++ b/loans/models.py
+@@ -8,5 +8,6 @@ class Branch(models.Model):
+ 
+ class Loan(models.Model):
+     member = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
++    branch = models.ForeignKey(Branch, on_delete=models.PROTECT)
+     due_on = models.DateField()
+     returned_on = models.DateField(null=True, blank=True)

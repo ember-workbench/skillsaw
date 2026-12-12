@@ -93,7 +93,7 @@ function plan(root: string) {
       .replace(
         '</section>\n\n<section id="future-work">',
         `  <article class="work" id="WI-3" data-depends="WI-2 WI-1" data-reqs="NFR-2" data-estimate="2" data-estimate-min="1" data-estimate-max="5" data-state="started" data-team="web" data-issue="https://acme.atlassian.net/browse/SHOP-7">
-    <h3><span class="work-id">WI-3</span>Jira item</h3>
+    <h3><span class="work-id">WI-3</span>Jira item<span data-status="building"><span class="tag">In progress</span></span><span class="pts">2 points</span></h3>
     <p>Scope.</p>
   </article>
   <article class="work" id="WI-4" data-depends="" data-reqs="" data-estimate="1" data-team="web" data-issue="https://linear.app/workbench/issue/LAT-42">

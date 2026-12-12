@@ -185,16 +185,20 @@ export const MAINTENANCE = {
 
 /** The rank of each kind. A parent always has a lower rank than its child, except a manual parent. */
 export const RANK: Record<string, number> = {
+  idea: 0,
   'one-pager': 0,
   prd: 1,
   'design-review': 2,
   adr: 2,
   walkthrough: 3,
+  'qa-steps': 3,
   quality: 3,
   triage: 3,
+  note: 3,
 }
 
 const NOUNS: Record<string, [string, string]> = {
+  idea: ['idea', 'ideas'],
   'one-pager': ['one-pager', 'one-pagers'],
   prd: ['PRD', 'PRDs'],
   'design-review': ['design review', 'design reviews'],
@@ -202,6 +206,8 @@ const NOUNS: Record<string, [string, string]> = {
   walkthrough: ['walkthrough', 'walkthroughs'],
   quality: ['quality report', 'quality reports'],
   triage: ['triage run', 'triage runs'],
+  note: ['note', 'notes'],
+  'qa-steps': ['Q/A steps page', 'Q/A steps pages'],
 }
 
 /** The statuses of a page that another page replaced or that the team does not use. */

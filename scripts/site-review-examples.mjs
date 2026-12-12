@@ -39,7 +39,7 @@ const STE = [
 
 // The quality report of each round, published with the site.
 const REPORT = n =>
-  `https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-0${n + 1}/index.html`
+  `https://ember-workbench.dev/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-0${n + 1}/index.html`
 
 const cells = row =>
   row
@@ -157,7 +157,7 @@ function addRoundSection(r, recordPath, repo, base) {
     throw new Error(`quality report, round ${r.round}:\n${run.stdout}${run.stderr}`)
   const section = ROUND.exec(readFileSync(join(out, 'index.html'), 'utf8'))
   if (!section) throw new Error(`quality report, round ${r.round}: the page has no round section`)
-  const page = join(root, 'site', r.report.slice('https://joegaudet.com/skillsaw/'.length))
+  const page = join(root, 'site', r.report.slice('https://ember-workbench.dev/skillsaw/'.length))
   const html = readFileSync(page, 'utf8').replace(ROUND, '')
   const trend = html.indexOf('<section id="trend">')
   if (trend < 0) throw new Error(`${page}: no history section`)

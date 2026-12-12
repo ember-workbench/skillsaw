@@ -1,3 +1,4 @@
+import { applyPrdTests } from './tests'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -121,7 +122,10 @@ export function buildPage(
   root: string,
   kind: PageKind = 'prd',
   inline = false,
+  dir?: string,
 ): string {
+  // The tests of the criteria read run.json beside the page, so they need its folder.
+  if (dir && kind === 'prd') text = applyPrdTests(text, root, dir)
   const css = [readFileSync(assetDir('prd', 'prd.css'), 'utf8')]
   if (kind === 'adr') css.push(readFileSync(assetDir('adr', 'adr.css'), 'utf8'))
   return buildText(text, {

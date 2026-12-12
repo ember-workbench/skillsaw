@@ -229,7 +229,7 @@
       }
     });
     fig.append(svg, el('figcaption', { text: runs.length === 1 ? 'One run. The trend starts with the next run of this report.' : 'Each point is one run, in the order of the commits. The label is the commit and its date. The colour of a point is its change from the point before it: green is up, red is down, yellow is no change. Hold the pointer on a point for its numbers.' }));
-    fig.append(el('div', { class: 'table-wrap' }, el('table', {},
+    fig.append(el('div', { class: 'table-wrap', tabindex: '0' }, el('table', {},
       el('thead', {}, el('tr', {}, ...['Commit', 'Commit date', 'Report built', 'Health', 'From the base', 'Important', 'Nit'].map((t) => el('th', { text: t })))),
       el('tbody', {}, ...runs.slice(-10).reverse().map((r) => el('tr', {},
         el('td', {}, el('code', { text: sha(r) })), el('td', { text: commitWhen(r) }), el('td', {}, r.id ? el('a', { href: `../${r.id}/index.html`, text: when(r) }) : when(r)), el('td', { class: 'num', text: String(r.score) }),

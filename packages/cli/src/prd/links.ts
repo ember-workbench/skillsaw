@@ -175,3 +175,7 @@ export function linkErrors(
 /** The two ends of the link between a PRD and its feature one-pager. */
 export const PRD_END: LinkEnd = { kind: 'prd', cell: 'one-pager', name: 'PRD' }
 export const ONE_PAGER_END: LinkEnd = { kind: 'one-pager', cell: 'prd', name: 'one-pager' }
+
+/** The two ends of the link between an idea and each PRD that starts from it. */
+export const IDEA_END: LinkEnd = { kind: 'idea', cell: 'prd', name: 'idea' }
+export const PRD_IDEA_END: LinkEnd = { kind: 'prd', cell: 'idea', name: 'PRD' }

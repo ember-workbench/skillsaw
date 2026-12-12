@@ -1,14 +1,14 @@
 # The passes
 
 Each pass reads the current diff: `git diff <base>...HEAD` and the changes that are not
-committed. Each pass has a method in this file. The method is a full replacement for a
-built-in command of the agent.
+committed. Each pass has a method in this file: a full replacement for a built-in
+command of the agent.
 
 | Pass | Built-in command, if the agent has it | Method |
 |------|----------------------------------------|--------|
 | Simplify | Claude Code: `/simplify` | "Simplify" below |
 | Code quality | None: always the Review role of the skillsaw `code-quality` skill | `npx @skillsaw/cli quality measure --json` before the fixes, and one `quality report --findings <file>` after the gates |
-| Code review | Claude Code: `/code-review <level>` | "Code review" below |
+| Code review | Claude Code: `/code-review <level>` | "Code review" below. Then the area review (`area-review.md`). |
 | Security review | Claude Code: `/security-review` | "Security review" below |
 
 For another agent, use its command for the same work, if it has one.
@@ -18,8 +18,7 @@ For another agent, use its command for the same work, if it has one.
 Use a built-in command only when it runs in the current context, as it is. Each of these
 conditions is necessary:
 
-- The command does not start other agents. A command that starts review agents on the full
-  diff has a cost that this skill does not show, and a subagent must not always start agents.
+- The command does not start other agents: their cost does not show in the round.
 - The command does not ask the user a question. A round that a caller started has no user.
 - You are the main agent of the session.
 - The command keeps the review level of the round: it does not fix more than the level
@@ -77,7 +76,7 @@ not change its level.
 This pass does not look for defects. It makes the changed code smaller and clearer, with the
 same behaviour.
 
-The review level applies to this pass as to the other passes. Give each finding a severity:
+Give each finding a severity:
 
 | Simplify finding | Severity |
 |------------------|----------|
@@ -87,11 +86,8 @@ The review level applies to this pass as to the other passes. Give each finding 
 
 A simplify finding is not Critical: a defect belongs to the code-review pass.
 
-| Level | What the simplify pass fixes |
-|-------|------------------------------|
-| `low` | Nothing. Record the Important findings as "Not fixed: below the level". |
-| `medium` | The Important findings. Record each Nit, to a limit of 10, as "Not fixed: below the level". |
-| `high` | The Important and the Nit findings. |
+So `low` fixes nothing, `medium` fixes the Important findings and `high` fixes all. At
+`medium`, record 10 Nits or fewer as "Not fixed: below the level".
 
 1. Reuse: for each new function, search the repo for code that does the same work. Use it.
 2. Remove: code that nothing calls, an option that has one value, a wrapper that adds nothing,
@@ -106,7 +102,7 @@ A simplify finding is not Critical: a defect belongs to the code-review pass.
 ## Code review
 
 1. Read the rules that apply: the agent instructions of the repo (`CLAUDE.md`, `AGENTS.md`),
-   each review guide that `polish guides` prints (`SKILL.md`, step 5), and the skillsaw rules
+   the root `REVIEW.md` (`SKILL.md`, step 5), and the skillsaw rules
    (`state-machines.md`, `enum-comparisons.md`). `SKILL.md` says where the rules are.
 2. For each changed function, check:
    - Correctness: empty input, a null value, the first and the last item, an error from a

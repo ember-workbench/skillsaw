@@ -81,6 +81,15 @@ function finish(cwd: string) {
       '<tr><td>Who reads it?</td><td>QA and users</td><td>Interview</td></tr>',
     )
     .replace(/<ul data-todo>[\s\S]*?<\/ul>/, '<ul><li>An account with the role Member.</li></ul>')
+    .replace(
+      /<p data-todo><strong>Before you start:<\/strong>[^<]*/,
+      '<p><strong>Before you start:</strong> Use the test app.',
+    )
+    .replace(
+      /<p data-todo>Write one sentence with the number[^<]*/,
+      '<p>1 question made this walkthrough.',
+    )
+    .replace(/<summary data-todo>[^<]*/, '<summary>Show the 1 question')
   expect(text).not.toContain('data-todo')
   writeFileSync(join(cwd, DIR, 'index.html'), text)
 }
@@ -239,6 +248,51 @@ describe('walkthrough build', () => {
     // The page has the address of the profile, so a new address makes the page old.
     await run(cwd, 'profile', 'set', '--base-url', 'http://localhost:9999')
     expect((await run(cwd, 'check', DIR)).out).toMatch(/run `skillsaw walkthrough build/)
+  })
+
+  it('writes a tour with a tab for each flow and one step at a time', async () => {
+    const tour = {
+      ...STEPS,
+      flows: [
+        { id: 'enter', title: 'Sign in', text: 'Open the app and sign in.' },
+        { id: 'look', title: 'Home' },
+      ],
+      steps: [
+        { ...STEPS.steps[0], flow: 'enter' },
+        { ...STEPS.steps[1], id: 'menu', title: 'Open the menu', flow: 'enter' },
+        { ...STEPS.steps[1], flow: 'look' },
+      ],
+    }
+    const cwd = await repo(tour, ['01-open.png', '02-menu.png', '03-home.png'])
+    finish(cwd)
+    expect((await run(cwd, 'build', DIR)).code).toBe(0)
+    const html = page(cwd)
+    const block = /<!-- walkthrough:steps -->[\s\S]*<!-- \/walkthrough:steps -->/.exec(html)![0]
+    expect(block).toMatch(
+      /<div class="tabs" data-group="flow">\s*<button data-tab="enter" type="button">Sign in<\/button>\s*<button data-tab="look" type="button">Home<\/button>/,
+    )
+    expect(block).toContain('<div class="tab-panel wt-flow" data-group="flow" data-tab="enter">')
+    expect(block).toContain('Open the app and sign in.')
+    // The reviewers text is `expected`, the end users text is `help`: the switch picks one.
+    expect(block).toContain('data-aud="review"')
+    expect(block).toMatch(/<button[^>]*data-aud="users"[^>]*>End users<\/button>/)
+    expect(block).toContain('The form has the email address.')
+    expect(block).toContain('Then select Sign in.')
+    // Each step has the id of the step, a picture that opens the showcase, and its place in the flow.
+    expect(block).toMatch(/<li class="wt-tstep" id="open" data-step="open"/)
+    expect(block).toMatch(/<img class="shot" src="shots\/02-menu\.png"/)
+    expect(block).toContain('src="shots/03-home.png"')
+    expect(block).toContain('Step 1 of 2')
+    expect(block).toContain('Step 2 of 2')
+    expect(block).toContain('Step 1 of 1')
+    expect(block).toMatch(/data-wt="back"[^>]*>Back</)
+    expect(block).toMatch(/data-wt="next"[^>]*>Next</)
+    // The other steps hide with a class, so the Markdown and the print keep them.
+    expect(block).not.toMatch(/\shidden[\s>=]/)
+    expect(block).not.toContain('wt-test')
+    expect((await run(cwd, 'check', DIR)).out).toBe(`${DIR}: ok`)
+    await run(cwd, 'build', DIR)
+    expect(page(cwd)).toBe(html)
   })
 
   it('shows one document with no tabs for one audience', async () => {

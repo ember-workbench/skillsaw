@@ -6,7 +6,7 @@
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
   },
-  "cli": "0.5.0",
+  "cli": "0.19.0",
   "mode": "files",
   "overview": "overview.html",
   "groups": [
@@ -356,7 +356,7 @@
               "key": "polish/feat-design-skill",
               "title": "feat: design a machine as one interactive page",
               "state": "open",
-              "href": "https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html"
+              "href": "https://ember-workbench.dev/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html"
             }
           ]
         },
@@ -497,7 +497,7 @@
     {
       "key": "one-pager/index",
       "kind": "one-pager",
-      "title": "Feature one-pagers",
+      "title": "Release one-pagers",
       "path": "one-pagers/index.html",
       "md": "one-pagers/index.md",
       "link": "one-pager"

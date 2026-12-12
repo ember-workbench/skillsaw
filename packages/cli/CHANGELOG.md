@@ -1,5 +1,216 @@
 # @skillsaw/cli
 
+## 0.19.0
+
+### Minor Changes
+
+- 25eff43: A review can now come from a different AI lab. `polish-once`, `polish-loop`, `pr` and the `quality-reviewer` agent take `reviewer=self|auto|<lab>[/<model>]` (config `polish.reviewer`). The new rule `cross-lab-review.md` gives the read-only CLI of each lab: `claude`, `codex`, `gemini`, and `opencode` for each other lab. The round record has the optional fields `reviewer` and `authors`, and `polish review` writes them into the polish marker, so a review app can show who wrote the code and who reviewed it. The area review of the review guides obeys `reviewer` too: with `reviewer` not `self`, the CLI of the reviewer lab does the review of each matched guide, and the agent then makes sure that each finding is real. If the CLI is missing or fails, the agent does the area review and writes the reason in the round notes.
+- bd6e20b: The new skill `polish-stack` polishes a stack of pull requests as one change. One loop of `polish-once` rounds runs for each pull request, and all loops review at one time against one snapshot. A ledger in `.skillsaw/polish/stack-<top>/ledger.json` has the stack, the contract map, the messages between the loops and the decisions of the user. A fix goes in the branch that owns the code. The agent asks the user before a change that has an effect on a different pull request. A seam reviewer reads the two sides of each contract entry together. The skill never pushes: it gives one push command for the stack. `polish stack` now takes `--pr`, `--branch`, `--top` and `--json`, and has the actions `init`, `check`, `save`, `restore`, `status`, `owner` and `summary`. The stack summary starts with the marker `<!-- skillsaw:polish-stack {…} -->`, so a review app can read the ledger of the round. `polish stack report` writes the stack report: one page for the whole stack. The page has the stack bottom first, the contract map, the messages with the decisions of the user and the rounds. It also has the reviews, the end state and the push command. With no `--out`, the page goes into the quality folder and the ledger gets its page key (`report=repo`). With `--out`, the page is for a claude.ai artifact, and `--link` writes its link into the ledger. The stack summary links the stack report, and its marker has `report`. `polish stack restore` now marks the round as restored in the ledger, and `polish stack init` keeps the title of each pull request. `polish-loop` now works on one branch and tells the user to use `polish-stack` for a stack, and `pr` calls `polish-stack` for a stack. The file `polish-once/reference/stack-and-verify.md` is now `verify.md`.
+
+## 0.18.0
+
+### Minor Changes
+
+- 74ec015: Starter review guides, and two changes to the format of a review guide.
+
+  The `review-guide` skill ships six starters in `skills/review-guide/starters/`: `django`, `django-migrations`, `rails`, `rails-migrations`, `ember` and `react`. A starter is not active. The skill copies one into the repo with `starter=<name>` (`starter=list` prints them), and its interview offers each starter that matches the manifests of the repo. It removes each glob that matches no file, and tells the user to edit the text.
+
+  A section heading of a guide can end with `(Important)` or `(Nit)`: each finding of the section has that severity. A line of a `Flag:` list can end with its own severity. The area reviewer records nothing for a line of a `Do not flag:` list. A `**Must:**` line stays Important, and a section with no severity gives a Nit.
+
+  A `REVIEW.md` in a folder below the repo root is a review guide for that folder: the area review of `polish-once` reads it, and the general code review reads only the root `REVIEW.md`. Its name is the path of its folder, so a round record accepts a pass such as `Guide: packages/cli (repo)`. A guide in `.claude/review-guides/` with that name and `paths: []` switches it off.
+
+- e11eb12: Review guides. The new `review-guide` skill writes one Markdown file with the review knowledge of one area of responsibility: its `name`, the `paths` globs of its files, and its `**Must:**` lines. An agent finds the guides in `.claude/review-guides/` and `.agents/review-guides/` of the repo, in `~/.claude/review-guides/` of the user, and in `review-guides/` of the plugin. The nearest guide of a name wins, and `paths: []` switches a guide off.
+
+  The code-review pass of `polish-once` now ends with an area review. Each guide that matches the changed files gets one review, with only that guide and those files. A guide finding is a Nit, and a break of a Must line is Important. `polish review` and the quality report accept the pass `Guide: <name> (<level>)` in a round record, and show one row for each guide in the Passes table. `polish-loop` uses, after round 1, only the guides that match the files that the round before changed.
+
+## 0.17.0
+
+### Minor Changes
+
+- f0b4144: skillsaw measures the coupling (CQ-COUP) of TypeScript and JavaScript itself, so dependency-cruiser is not necessary. It reads the imports of each source file, with the `paths` aliases of the nearest `tsconfig.json`, and with `.gts` and `.gjs` files.
+
+## 0.16.1
+
+### Patch Changes
+
+- a770b56: The quality report and the structure hints use the linter and the dependency tool of the folder of an app (for example `frontend/node_modules`), and run them in that folder. Before, they looked only at the repo root, so a repo with its app in a subfolder got "the output of eslint was not readable". A repo with two languages also reports a coupling tool that is absent for one of them.
+
+## 0.16.0
+
+### Minor Changes
+
+- a1d9453: The quality report and the structure hints measure `.gts` and `.gjs` files. lizard measures the script, and each `<template>` is one function with its branches, its nested blocks and its code lines. A template has its own limit for code lines, `tfloc` (default 150), and its own fix text.
+
+## 0.15.1
+
+### Patch Changes
+
+- 5deef9e: In the knowledge base sidebar, the line icon of each index row and pull request row is on the same line as its text.
+
+## 0.15.0
+
+### Minor Changes
+
+- 025ec19: The knowledge base sidebar shows each stage of a project in its own card, in line with the title of the project. Each page has the line icon of its kind in place of an emoji, and a pull request has the icon of a branch. The idea row says only "Idea", and the open page has a soft background in place of a left bar.
+
+## 0.14.0
+
+### Minor Changes
+
+- 33f4b62: The `prd` skill now asks a choice interview (`skillsaw-interviews.md`, section 12), as the `idea`
+  skill does. The idea already has the words of the user, so the PRD asks no free-text question.
+  Round 1 asks the source and the owner. Round 2 asks what must be true, what it must never do, the
+  scope and the users, with options from the idea and the code. Round 3 asks one follow-up for each
+  open question of the idea: an answer now, an ADR, or an open question.
+
+## 0.13.0
+
+### Minor Changes
+
+- be533a2: The knowledge base sidebar shows each project in a fixed order: the idea, Decisions (each PRD with its ADRs under it), Build (each branch with its records under it), the release one-pager, and Walkthroughs. The project row now opens the pane of the project.
+
+### Patch Changes
+
+- be533a2: The knowledge base sidebar indents a page under its parent page in the same section, for example an ADR under its PRD.
+
+## 0.12.0
+
+### Minor Changes
+
+- 6c390fe: The `idea` skill now asks a choice interview (`skillsaw-interviews.md`, section 12). You give the
+  idea in your own words one time, after the command or as the first question. Then the agent asks
+  rounds of real choices with its question tool. Each choice gets a follow-up, and the agent reads
+  the code between the rounds, so the options are the real models, jobs and screens. There are no
+  placeholder options such as "Ask me later". A new question goes into the question bank of the
+  skill before the agent asks it. The bank also asks how people solve the problem now.
+
+  The section headings of the idea, one-pager and PRD templates are now in Title Case, for example
+  "Who Has the Problem" and "Data Model and API Changes". A test checks each template and example.
+
+  Each interview now ends with "Is there anything else to add?": the choice interview of the
+  `idea` skill, and the free-text interview of the `prd` and `one-pager` skills.
+
+  The polish of the idea, PRD and one-pager uses one form, "Polish details", when the agent has a
+  form tool. Each section has A, B and the added facts, then **Accept**, **Edit** and **Keep my
+  text**. The form ends with "Anything else to add?".
+
+  The idea page shows each rough mock-up on the page, in an iframe viewer with a link to the full
+  page. `idea check` fails for a mock-up that is only a link.
+
+## 0.11.1
+
+### Patch Changes
+
+- ec3cf74: The free-text interview of the idea, PRD and one-pager now says how to ask each question in the
+  question tool. The answer goes in the free-text field of the tool. The two options are
+  **Does not apply** and **Ask me later**, and neither one is an answer. If a call comes back with
+  no answer, the agent asks again with the tool. It does not move the interview into a chat
+  message.
+
+## 0.11.0
+
+### Minor Changes
+
+- aa1467b: The interview of each skill always occurs, and it is always interactive. The agent asks each
+  question with its question tool in the console (`AskUserQuestion` in Claude Code), and loads the
+  tool first when it is deferred. It does not print the questions as text and continue, and it
+  does not use a form widget for the free-text interview. Only an agent with no question tool
+  writes the questions in one message, then stops and waits.
+
+  The polish of the idea, PRD and one-pager shows each section by number and name, with A (your
+  words) and B (the polish) side by side and the added facts above the choice. The choices are
+  **Accept B**, **Edit** and **Keep A**. An answer can be an image: the page shows it in a
+  `figure` with alt text, and `check` fails for an image with no alt text or no file.
+
+## 0.10.0
+
+### Minor Changes
+
+- de3c88e: Each skill now has required interview questions that it asks each time. Config values,
+  arguments and "no questions" do not skip them: they only choose the recommended option. The
+  best guess is first, with its source, and the user can always write an answer.
+
+  - `pr` confirms the open pull request, the branch, the base, two titles, draft or ready, the
+    polish, the level, the round limit, the reviews and the order. Step 3 is never skipped.
+  - `polish-loop`, `polish-once` and `pr` guess the review level and the round limit from the
+    size of the diff (`skillsaw-interviews.md`, section 2).
+  - When a skill calls another, the first skill asks the required questions of both.
+  - `e2e-tests` asks for the requirements and their feature files in one question.
+  - `ticket` and `tickets` ask you to approve the titles, sizes and priorities before they file.
+
+## 0.9.0
+
+### Minor Changes
+
+- e3be9c0: A feature now has three kinds of planning page, in this order: the idea one-pager, one PRD or
+  more with their ADRs, then the release one-pager.
+
+  - `idea new`, `ui`, `build` and `check` make the idea one-pager in `docs/ideas/`. Each section
+    has a free-text block with the words of the user (`div.authored`, `data-author="human"`).
+  - `prd new --idea <dir>` links the PRD and the idea in the two directions.
+  - `one-pager new --prd <dir>` refuses a PRD that is not approved, or that has a proposed ADR,
+    and links the two pages.
+  - The one-pager template uses the headings of the release template, with a free-text block in
+    each section. `one-pager check` gives a warning over 500 words of free text.
+  - The `feature-one-pager` skill is now the `one-pager` skill. The `idea` skill is new.
+
+## 0.8.0
+
+### Minor Changes
+
+- 390542b: The tree of the knowledge base viewer now has the look of the "On this page" column:
+
+  - Each page has the emoji of its kind. The current page has the accent bar.
+  - The pages of a plan are in sections: Planning & decisions, then Walkthroughs.
+  - Superseded pages go in a closed fold at the end of their section.
+  - The sidebar button is next to the search. It hides the tree, and a narrow rail keeps the
+    button. On a narrow screen, a button in the top bar opens the tree as a drawer.
+  - A group title and a plan fold, and only a plan has a chevron. The viewer keeps the folds and
+    the hidden tree in the browser. A page in a closed fold opens the fold.
+  - The overview shows each group and plan when the link names no pane.
+
+## 0.7.0
+
+### Minor Changes
+
+- 0d1243f: A new house style for all pages, with levels of detail. Each page has the same top: the kind, the title, a TL;DR sentence and the status, the owner and the date. A picture goes beside the TL;DR where one fits. Each section has an emoji tile, a one-line summary and a fold with the detail. Each fold has the same control, and a row opens from its title. A feature toolbar links the documents of the feature with their status. "On this page" on the right shows the sections, the sections that the reader read and the read progress. The top bar has one group of layout switches: density, align (left, center, right) and width (fixed, full bleed).
+
+  The one-pager is the hub and the living summary of the feature, with slices, a release stepper and no open decision. Seven PRD sections are now optional. The ADR shows its decision under the header. A walkthrough has a tab for each flow and a tour of one step at a time. The new `qa-steps` kind (`skillsaw qa-steps new|build|check`) and skill make the Q/A steps of a feature, with an optional Loom video.
+
+  Each kind index uses the page frame, with one row for each page. The knowledge base viewer shows "On this page" in its frames (`&onpage=1`), lists only pages in its tree, and keeps one Share button.
+
+  Tests on the page. A PRD criterion, a Q/A check or a walkthrough step names the test that proves it (`data-test`, or `test` in `steps.json`), usually a Gherkin scenario in a `.feature` file. The page shows a status pill and a fold with two tabs: the scenario (Given, When, Then) and its implementation (the step definitions), with the harnesses that the steps drive. A Tests section shows the summary, the harnesses and, in a PRD, the coverage of each requirement. `build --run` runs the `tests` command of the config, reads a Playwright JSON or JUnit report, writes `run.json`, and cuts a GIF of each Q/A check from its Playwright video. A test that is not in the repo shows as a suggested test, and a scenario with `@planned` shows as Planned. `check` gives an error for a test that is not found and a warning for an item with no test.
+
+  The new `e2e-tests` skill writes the end-to-end tests of a feature from the PRD criteria: feature files grouped by area, step definitions that drive Harnessed harnesses with `should` matchers, and a harness for each component that has none. The new rule `skillsaw-tests` gives the procedure that the `qa-steps` and `walkthrough` skills also follow.
+
+- 2e0046f: `links.json` is now version 2, for the story stick of Kiln. Each work item also has `min`, `median`, `max`, `team` and `state`. A work item card can have `data-estimate-min` and `data-estimate-max`: the 10th and the 90th percentile of its difficulty, in points, with `data-estimate` as the median. It can also have `data-state`, one of `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` and `canceled`. `prd check` refuses a range that is out of order, a range with one end only, and an unknown state. The facts of a work item card show the range and the state.
+
+### Patch Changes
+
+- 7b140d8: The homepage and the docs links are now on https://ember-workbench.dev/.
+
+## 0.6.0
+
+### Minor Changes
+
+- 801f2f5: Add the option `report=repo` (config `polish.report`) to `polish-once` and `polish-loop`. With it, a round commits its quality report page into the quality folder of the branch. The round record keeps its page key, such as `quality/2026-12-04-feat-row-pinning`. The default stays `report=artifact`, the claude.ai artifact of the polish ladder. `quality report` now prints the page key of a report in the quality folder as its last line. `polish review` refuses a page key whose folder has no report page. It links the page in the bundle of the knowledge base, else under `tracker.pagesUrl`, else gives its path. The review body gives that link in a line after the header table, for example `The quality report: https://claude.ai/artifact/abc#quality-2026-12-04-feat-row-pinning`. A published claude.ai report gets the same line, with its URL. The Report cell keeps its link.
+
+  `polish ladder add` also accepts a page key in `report`, and refuses one whose folder has no report page. So a round with `report=repo` adds a rung to the ladder of its branch too. It finds the parent as for a published report: `--parent`, the pull request body, the ticket, else the Maintenance group. The rung links the report page in the knowledge base, the bundle and the strip of rounds of a later report.
+
+  `tree build` places the report page of each rung under the page of the parent of its ladder, for example the PRD of the work item. A manual parent in `place` wins. The report pages of a ladder with no parent go in the Maintenance group. The knowledge base, the bundle viewer and the map show each one next to its ladder, and `tree check --strict` does not report them.
+
+  The review body of `polish review` now starts with the polish marker, an HTML comment that GitHub does not show: `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`. A review app finds each polish round of a pull request with it. `report` is in the marker only for a page key. Each `<` and `>` of the JSON is an escape, so the comment cannot close early.
+
+  The side tree of each page leaves out the quality reports, except the own entry of a report. Only the knowledge base lists them. So a round changes the report folder, the quality index, the knowledge base page, the quality history and `tree.json`, and no other page.
+
+- 801f2f5: `tree build` also writes `links.json` next to `tree.json`. It maps each issue to its work items, and gives each work item with its title, issue URL, requirements, decisions, ADRs and dependencies. It also gives the title, the kind and the repo path of each PRD, ADR and one-pager. A review app or an agent reads the plan of an issue from this one file. The issue ID is the `ABC-123` part of a Linear or Jira URL, or `owner/name#123` for GitHub. The keys are sorted and the file has no time, so the build writes it only when the plan changes. `tracker set --issue-url URL` writes `tracker.issueUrl`, the URL of an issue with `{id}` in it, and `links.json` copies it.
+
+- 59190f2: Add the `note` kind: a page that a person writes by hand, for example in a knowledge base app. `skillsaw note new <title>` makes `docs/notes/<date>-<slug>/index.html`, with the slug from the title (`--owner`, default the user name of git; `--date`; `--related <page>`; `--slug`). `note build` fills the runtime blocks and writes the note index. `note check` checks the header: the status (draft, in-review, current or superseded), the owner, the date and an optional Related link to a page of the repo. It also checks the summary, the sections (each with an id and an h2, in any order), the changelog, the runtime and the placeholders. A sentence that is not ASD-STE100 gets a warning, and the note passes. The knowledge base puts a note under the page that its Related cell links, or in its group. The bundle, the kind index, the share links and the Markdown view have notes too. `docs set --note DIR` sets the folder, and `<meta name="note:source">` keeps the id of the source of a note.
+
+### Patch Changes
+
+- 18aafa3: The map of a bundle for the public site (`publish tree --assets files`) links each page to the public viewer under `tracker.pagesUrl`, and not to the claude.ai link. A reader of the site cannot open the claude.ai link. The map of the claude.ai bundle keeps the claude.ai link.
+
 ## 0.5.0
 
 ### Minor Changes

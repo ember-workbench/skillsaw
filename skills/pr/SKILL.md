@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
-argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no]"
+argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Pull request
@@ -32,6 +32,7 @@ The safety rules of `polish-once` apply, with these changes:
 | `rounds`   | A number, 1 or more          | `polish.rounds`, else 5             |
 | `base`     | A git ref                    | `pr.base`, else the default branch  |
 | `draft`    | `yes`, `no`                  | `pr.draft`, else `yes`              |
+| `reviewer` | `self`, `auto`, `<lab>[/<model>]` | As in `polish-once`        |
 
 A team puts its rules under `pr` in `.skillsaw/config.json`. This skill has no rules for
 branch names, issue trackers or media. The `polish` keys are in `polish-once`.
@@ -78,14 +79,13 @@ If the base is the commit of `HEAD`, or the diff is empty, find a different base
 ### 2. Interview
 
 Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value answers its question.
+or a config value gives the first option.
 
 ### 3. Confirm
 
 Tell the user, with real values: the case, the branch, the base, the count of commits, the
-title, draft or ready, the polish, the order, and the files of step 4.1. In case (b), say that
-no pull request opens, and give the file path. Wait for the answer. Skip this step only if the
-user said "no questions" or gave `title`.
+title, draft or ready, the polish, the level, the round limit, the order, and the files of step 4.1. In case (b), say that
+no pull request opens, and give the file path. Wait for the answer. Do not skip this step.
 
 ### 4. Commit and push the work
 
@@ -116,15 +116,17 @@ The polish skills ask no questions when this skill calls them.
 | `polish` | `order=pr-first`                                                   | `order=polish-first`                                            |
 | -------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `none`   | Do nothing.                                                        | Do nothing.                                                     |
-| `once`   | Run `polish-once` with `level`, `base` and `comments`.             | Run `polish-once` with `level`, `base` and `comments=no`.       |
-| `loop`   | Run `polish-loop` with `level`, `rounds`, `base` and `comments`.   | Run `polish-loop` with `level`, `rounds`, `base` and `comments=no`. |
+| `once`   | Run `polish-once` with `level`, `reviewer`, `base` and `comments`.             | Run `polish-once` with `level`, `reviewer`, `base` and `comments=no`.       |
+| `loop`   | Run `polish-loop` with `level`, `reviewer`, `rounds`, `base` and `comments`.   | Run `polish-loop` with `level`, `reviewer`, `rounds`, `base` and `comments=no`. |
 
 - `pr-first` with `comments=yes`: each round makes one commit, pushes it and posts or writes
   one review (`polish-once/reference/round-comment.md`).
 - `pr-first` with `comments=no`: the changes stay in the working tree. Ask the user before you
   commit and push them.
-- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): polish each
-  one from the bottom up, as `polish-once/reference/stack-and-verify.md` says.
+- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): run
+  `polish-stack` with `branch`, `level`, `reviewer`, `rounds` and `comments`, in place of
+  `polish-once` and `polish-loop`. With `polish=once`, give `rounds=1`. It does not push:
+  give the user its push command.
 - `polish-first` with `comments=yes`: after step 5, post one review for each round record.
   First set its `commit` to the SHA of step 4 and its `head` to the pull request head. In
   case (b), write each review to its `round-<n>.json` and `round-<n>.md`. Only the report page of the last round shows the committed code.

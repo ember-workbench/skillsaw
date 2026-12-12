@@ -1,0 +1,93 @@
+<!--
+title: one-pager
+nav: one-pager
+description: The one-pager skill writes the release one-pager of a feature from its finished PRD, in your own words. A free-text interview asks one question for each section of the release template.
+-->
+<p class="eyebrow">Rollout</p>
+<h1><code>one-pager</code></h1>
+<p class="lead">The release plan of one feature, in your words, with the facts that the agent found.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#questions">The questions</a></li>
+  <li><a href="#interview">An earlier run</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A release plan that an agent writes sounds like an agent. The team stops to read it. This
+  skill asks you to write each section in a few sentences of your own. The agent then proposes
+  a polish. It keeps your words and adds only facts that it can show: a path, a migration or an
+  ADR. Each fact has its source. You accept the polish, edit it, or keep your
+  text.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it last, after the <a href="prd.html"><code>prd</code></a> is approved and each of its
+  <a href="adr.html">ADRs</a> is accepted or rejected. The order is
+  <a href="idea.html"><code>idea</code></a>, then one PRD or more with their ADRs, then this
+  page. Run <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>. After the approval, the
+  <a href="release-checklist.html"><code>release-checklist</code></a> skill checks each
+  application before each release.
+</p>
+<ol>
+  <li><strong>Find the finished PRD.</strong> <code>one-pager new --prd</code> refuses a PRD that is not approved, or that has a proposed ADR.</li>
+  <li><strong>Interview.</strong> One free-text question for each section. Each answer is necessary: if a section does not apply, you write "none" and the reason. Then three required choice questions, with the best guess first: the tracker target, the slices, and the flag and who gets it first.</li>
+  <li><strong>Polish.</strong> For each section, the agent shows the section name and the facts that it added. Above the choice, it shows your words (A) and its polish (B) side by side. You choose Accept, Edit or Keep my text, in one form. An answer can also be an image.</li>
+  <li><strong>Make the page.</strong> The title is in lower case with one emoji. The free text stays at 500 words or fewer: <code>check</code> gives a warning over that.</li>
+  <li><strong>Add the release detail.</strong> The release steps with a rollback for each, and clickable mock-ups of each slice that a user can see.</li>
+  <li><strong>Build, check and review.</strong> The agent sets the status In review and stops. It sets Approved only with your words.</li>
+</ol>
+
+<h2 id="questions">The questions</h2>
+<p>The interview asks one question for each section of the release template, in this order. A team can change the words in <code>onePager.questions</code>.</p>
+<ol>
+  <li>The title, in lower case, with one emoji.</li>
+  <li>The overall change and its purpose, in 1 to 3 sentences.</li>
+  <li>Which parts of the codebase are involved, by app or package.</li>
+  <li>Release logistics: does it have to release in stages?</li>
+  <li>Interface components that change: what will feel unfamiliar to longtime users, and what is totally new?</li>
+  <li>Key risks, from security risks to angry users.</li>
+  <li>Migrations: which apps, data migrations, other schema changes, and an impact on search indices.</li>
+  <li>Infrastructure changes: does that change go first, and can it ship apart?</li>
+</ol>
+
+<h2 id="interview">An earlier run</h2>
+<p>
+  This run came before the idea page and the free-text interview: the one-pager came first, and
+  the agent asked choice questions.
+  The request was one line. The agent found 9 answers in the plan files and the code of
+  switchyard. Question 2 has a free-text answer: the maintainer did not select an option.
+</p>
+<!--@chat feature-one-pager-->
+<p class="iv-after">The full record of the same interview, by part:</p>
+<!--@interview feature-one-pager 2-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  This is the page that the agent made. The tabs in "UI examples" have four mock-ups that you
+  can click. The coverage page has two variants for the <a href="design-review.html">design review</a>.
+  The header links the review. The status is In review: nobody approved the plan. The run came
+  before the mock-ups used the design system of the app, so these mock-ups have their own styles.
+</p>
+<figure class="frame">
+  <figcaption><span>The one-pager, live</span><span><a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">Open the full page</a> · <a href="../examples/skillsaw/one-pagers/index.html">The index of the one-pagers</a></span></figcaption>
+  <iframe src="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html" title="The one-pager of the switchyard coverage command" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/one-pager-light.png" alt="The one-pager in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/one-pager-dark.png" alt="The one-pager in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/one-pager-phone.png" alt="The one-pager on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<p>The mock-ups are pages too: <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/write-report.html">the test run writes the report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html">the text report</a> and <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">the coverage page</a>. The coverage page also has <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html">its variant B, with the missing parts first</a>.</p>
+
+<h2 id="commands">The commands</h2>
+<p>The agent ran these commands. It ran <code>build</code> and <code>check</code> again after each change of the page.</p>
+<!--@commands feature-one-pager-->
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
+<!--@config docs.one-pager-->

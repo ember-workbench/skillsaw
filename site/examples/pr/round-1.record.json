@@ -30,7 +30,7 @@
       "result": "101 passed, 0 failed"
     }
   ],
-  "report": "https://joegaudet.com/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html",
+  "report": "https://ember-workbench.dev/skillsaw/examples/skillsaw/quality/2026-12-02-feat-design-skill-02/index.html",
   "notes": [
     "The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them."
   ],

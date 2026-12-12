@@ -24,14 +24,14 @@ The recommended option is first.
 
 | Question | Options | Skip when | Changes |
 | --- | --- | --- | --- |
-| Which work do the walkthroughs show? | The current branch, from the default branch; the newest PRD or one-pager; work that the user names | The request names it | The features of the feature script |
-| Who reads it? | QA and end users (one capture gives the two); QA only; end users only | The request says "test script", "QA", "help", "guide" or "users" | `audience`: `both`, `qa`, `users` |
+| Which work do the walkthroughs show? | The current branch, from the default branch; the newest PRD or one-pager; work that the user names | **Required.** | The features of the feature script |
+| Who reads it? | Reviewers and end users, with the switch (one capture gives the two texts); reviewers only; end users only | **Required.** | `audience`: `both`, `qa`, `users` |
 | Which role or account does the reader use? | The role with the fewest permissions that can do the flow; an administrator; one that the user names | The app has one role, or the PRD names it | Sign-in steps, **Before you start**, the profile |
 | Which data must be there before the first step? | The seed data of the repo; data that the steps make; data made by hand | No data, or the end-to-end tests show it | `seed`, **Before you start**, the first steps |
 | Desktop only, or phone width too? | Desktop only; desktop and phone | No phone layout, or the request names the devices | `phone` |
-| Which paths does the test script cover? | The main path only; also the error paths of the acceptance criteria | End users only, or no PRD and no one-pager (main path, Assumption) | The steps and `expected` |
+| Which flows does the tour show? | The main flow of each user task; also the flows of the error states that a user meets | The feature script names them, or no PRD and no one-pager (main flow, Assumption) | `flows`, the steps and `expected` |
 | Which words do the users use in this flow? | The labels of the UI; the words of the PRD; words that the user gives | QA only, or no PRD and no one-pager (UI labels, Assumption) | `help` and the step titles |
-| One file to send, or a folder to commit? | A folder in the repo; one file with the screenshots in it | The user did not speak of mail, chat or a ticket | `build --inline` |
+| One file to send, or a folder to commit? | A folder in the repo; one file with the screenshots in it | **Required.** | `build --inline` |
 
 ### The video
 
@@ -39,8 +39,8 @@ The first question sets the mode. Ask the other video questions only in video mo
 
 | Question | Options | Skip when | Changes |
 | --- | --- | --- | --- |
-| Do you want screenshots only, or also a narrated video of each feature? | Screenshots only (recommended for QA only); screenshots and a voiced video of each feature (recommended for end users) | The request says "video" or "no video" | The mode, the feature script, `video` in each `steps.json` |
-| Who watches the video? | The readers of the help guide; new users of the app; a team that reviews the feature | The readers are end users only | The words and the `detail` |
+| Do you want screenshots only, or also a narrated video of each feature? | Screenshots only (recommended for QA only); screenshots and a voiced video of each feature (recommended for end users) | **Required.** | The mode, the feature script, `video` in each `steps.json` |
+| Who watches the video? | The end users of the tour; new users of the app; a team that reviews the feature | The readers are end users only | The words and the `detail` |
 | How much does the voice say at each step? | `standard`: the action and the result; `brief`: the action only; `detailed`: also the reason, tips and warnings | The user named a length or a level | `video.detail`, each `narration` |
 | In which language does the voice speak? | The UI language (name it); a different language | The UI has one language and the profile locale agrees | `video.language`, the sample voices |
 | Which speech engine makes the voice? | Piper (local, no account); the system voice; OpenAI or ElevenLabs, only when its key is in the environment (name the key) | `doctor` shows one local engine and no cloud key, or the profile has `walkthrough.video.engine` | `voice set --engine`. Ask before `voice install` (about 60 MB). |
@@ -58,8 +58,8 @@ Ask these only when the repo has no profile. Save the answers with `profile set`
 | Question | Options | Skip when | Changes |
 | --- | --- | --- | --- |
 | Which command starts the app? | The dev script of the repo (name it); a different command; the user starts the app | The repo has one clear start script | `--start-command`, `capture --start`. No shell (SKILL.md, section 2). |
-| What is the address of the app? | The address that the dev script prints (name it); a staging address; a different address | The config or the README gives it | `--base-url` |
-| How does the capture sign in? | Through the form, with the password in an environment variable; a storage state file (for SSO or 2FA); no sign-in | The flow needs no account | `--sign-in`, `--storage-state`, the first steps |
+| What is the address of the app? | The address that the dev script prints (name it); a staging address; a different address | **Required.** | `--base-url` |
+| How does the capture sign in? | Through the form, with the password in an environment variable; a storage state file (for SSO or 2FA); no sign-in | **Required.** Removed when the flow needs no account. | `--sign-in`, `--storage-state`, the first steps |
 | Which environment variables hold the name and the password of the test account? | `WALKTHROUGH_USER` and `WALKTHROUGH_PASSWORD`; the variables of the end-to-end tests; names that the user gives | Sign-in is `none` or `storage-state` | The `env` names. Do not ask for the values. |
 | How does the seed data get into the app? | The seed command of the repo (name it); it is there; the steps make it | The flow needs no data | `--seed` |
 | Which viewport and language? | 1280×800 at scale 2 in `en-US`; a different size or locale | The user did not ask | `--viewport`, `--scale`, `--locale` |

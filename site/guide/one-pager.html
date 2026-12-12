@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>one-pager · skillsaw guide</title>
+<meta name="description" content="The one-pager skill writes the release one-pager of a feature from its finished PRD, in your own words. A free-text interview asks one question for each section of the release template.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/one-pager.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="one-pager · skillsaw guide">
+<meta property="og:description" content="The one-pager skill writes the release one-pager of a feature from its finished PRD, in your own words. A free-text interview asks one question for each section of the release template.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/one-pager.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html" aria-current="page">one-pager</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Rollout</p>
+<h1><code>one-pager</code></h1>
+<p class="lead">The release plan of one feature, in your words, with the facts that the agent found.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#questions">The questions</a></li>
+  <li><a href="#interview">An earlier run</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  A release plan that an agent writes sounds like an agent. The team stops to read it. This
+  skill asks you to write each section in a few sentences of your own. The agent then proposes
+  a polish. It keeps your words and adds only facts that it can show: a path, a migration or an
+  ADR. Each fact has its source. You accept the polish, edit it, or keep your
+  text.
+</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<p>
+  Use it last, after the <a href="prd.html"><code>prd</code></a> is approved and each of its
+  <a href="adr.html">ADRs</a> is accepted or rejected. The order is
+  <a href="idea.html"><code>idea</code></a>, then one PRD or more with their ADRs, then this
+  page. Run <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>. After the approval, the
+  <a href="release-checklist.html"><code>release-checklist</code></a> skill checks each
+  application before each release.
+</p>
+<ol>
+  <li><strong>Find the finished PRD.</strong> <code>one-pager new --prd</code> refuses a PRD that is not approved, or that has a proposed ADR.</li>
+  <li><strong>Interview.</strong> One free-text question for each section. Each answer is necessary: if a section does not apply, you write "none" and the reason. Then three required choice questions, with the best guess first: the tracker target, the slices, and the flag and who gets it first.</li>
+  <li><strong>Polish.</strong> For each section, the agent shows the section name and the facts that it added. Above the choice, it shows your words (A) and its polish (B) side by side. You choose Accept, Edit or Keep my text, in one form. An answer can also be an image.</li>
+  <li><strong>Make the page.</strong> The title is in lower case with one emoji. The free text stays at 500 words or fewer: <code>check</code> gives a warning over that.</li>
+  <li><strong>Add the release detail.</strong> The release steps with a rollback for each, and clickable mock-ups of each slice that a user can see.</li>
+  <li><strong>Build, check and review.</strong> The agent sets the status In review and stops. It sets Approved only with your words.</li>
+</ol>
+
+<h2 id="questions"><a class="anchor" href="#questions">The questions</a></h2>
+<p>The interview asks one question for each section of the release template, in this order. A team can change the words in <code>onePager.questions</code>.</p>
+<ol>
+  <li>The title, in lower case, with one emoji.</li>
+  <li>The overall change and its purpose, in 1 to 3 sentences.</li>
+  <li>Which parts of the codebase are involved, by app or package.</li>
+  <li>Release logistics: does it have to release in stages?</li>
+  <li>Interface components that change: what will feel unfamiliar to longtime users, and what is totally new?</li>
+  <li>Key risks, from security risks to angry users.</li>
+  <li>Migrations: which apps, data migrations, other schema changes, and an impact on search indices.</li>
+  <li>Infrastructure changes: does that change go first, and can it ship apart?</li>
+</ol>
+
+<h2 id="interview"><a class="anchor" href="#interview">An earlier run</a></h2>
+<p>
+  This run came before the idea page and the free-text interview: the one-pager came first, and
+  the agent asked choice questions.
+  The request was one line. The agent found 9 answers in the plan files and the code of
+  switchyard. Question 2 has a free-text answer: the maintainer did not select an option.
+</p>
+<figure class="chat" data-chat aria-label="The interview of a real run of feature-one-pager, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:feature-one-pager · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Plan the <code>switchyard coverage</code> feature</p></li>
+<li class="msg agent"><p>I read the repo first. I found 9 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>What is the result for the user, in one sentence?</b> After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</li>
+<li><b>Who uses the feature?</b> Developers who test Switchyard machines with <code>@switchyard-ts/test</code>. One group.</li>
+<li><b>Does the feature change stored data or the schema?</b> No. The library has no database. The feature adds one new file format.</li>
+</ul>
+<p class="chat-more">and 6 more</p></li>
+<li class="msg agent"><p>A skip rule removed 7 questions. For example: <b>Does the feature change something that a user sees or calls?</b> Asked in a specific form: the &quot;Surface&quot; question.</p></li>
+<li class="msg agent ask"><p class="chip">Surface</p><p>The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Text and a page</b> <small>Recommended</small><span>The command prints the counts in the terminal and writes one HTML page that shows the chart with the reached and not-reached parts marked; the one-pager then has UI mock-ups.</span></li>
+<li class="chat-opt"><b>Terminal text only</b><span>The command prints the same lines as <code>coverage().report()</code>; the one-pager then has no UI examples.</span></li>
+<li class="chat-opt"><b>A design page tab</b><span>The page of <code>switchyard design build</code> gets a Coverage tab; this reuses that page but applies only to machines that have a design folder.</span></li>
+</ol></li>
+<li class="msg user"><p>Text and a page</p></li>
+<li class="msg agent ask"><p class="chip">Not in scope</p><p>What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec"><b>Browser runs and a gate</b> <small>Recommended</small><span>QUnit runs in a browser (test-app) and a minimum coverage that fails CI are out; the first release reads Vitest runs and only reports.</span></li>
+<li class="chat-opt"><b>Browser runs only</b><span>QUnit runs in a browser are out, but a <code>--min</code> option that fails the command below a limit is in scope.</span></li>
+<li class="chat-opt"><b>Nothing is out</b><span>Browser runs and the <code>--min</code> gate are in scope; this makes the feature large and adds a browser-to-disk path.</span></li>
+</ol></li>
+<li class="msg user is-typed"><p>Should support all test runners</p></li>
+<li class="msg agent note"><p><strong>This answer changed the later questions.</strong> No runner is out of scope: QUnit in a browser is in scope with Vitest. The later ADR questions changed: 'Works in each runner' became the recommended top driver and 'Explicit write call' the recommended decision.</p></li>
+<li class="msg agent ask"><p class="chip">Slices</p><p>In how many slices does the <code>switchyard coverage</code> feature of switchyard ship?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>One for each part</b> <small>Recommended</small><span>Slice 1: the test run writes the report file. Slice 2: the command prints the text report. Slice 3: the coverage page, if you chose it. Each slice can ship alone.</span></li>
+<li class="chat-opt"><b>One slice</b><span>All parts ship in one release of <code>@switchyard-ts/test</code> and <code>@switchyard-ts/cli</code>; it is one large pull request.</span></li>
+<li class="chat-opt"><b>Let the agent propose</b><span>The agent reads the code again after your other answers and proposes the slices in the review of the one-pager.</span></li>
+</ol></li>
+<li class="msg user"><p>One for each part</p></li>
+<li class="msg agent ask"><p class="chip">UI detail</p><p>How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Clickable main flow</b> <small>Recommended</small><span>One path: select a machine, see the chart, click a transition that no test took and read its line; this is sufficient to approve the plan.</span></li>
+<li class="chat-opt"><b>Main flow and edge states</b><span>Also the states 'no report file found', 'the report is older than the machine' and 'all reached'; this costs more but shows the error cases.</span></li>
+<li class="chat-opt"><b>Static layout only</b><span>One picture of the page with no controls; it is the fastest, but nobody can try the flow.</span></li>
+</ol></li>
+<li class="msg user"><p>Clickable main flow</p></li>
+<li class="msg agent ask"><p class="chip">Top risk</p><p>Which risk of the <code>switchyard coverage</code> feature in switchyard gives you the most concern?</p>
+<ol class="chat-opts">
+<li class="chat-opt" data-chosen><b>Parallel test workers</b><span>Vitest runs the packages as projects in many workers, so two processes can write report data for the same machine class and the merge can lose data.</span></li>
+<li class="chat-opt"><b>A report that is stale</b><span>A report from an older version of a machine has transitions that the class does not have now, and the command then shows wrong counts.</span></li>
+<li class="chat-opt"><b>Legacy decorator machines</b><span>A machine of an Ember app needs <code>--legacy</code> to load in the CLI, so the command can fail on the apps that most need it.</span></li>
+<li class="chat-opt"><b>The format is public</b><span>After the first release, other tools can read the report file, and each later change of its shape is a breaking change.</span></li>
+</ol></li>
+<li class="msg user"><p>Parallel test workers</p></li>
+<li class="msg agent ask"><p class="chip">Accent</p><p>The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</p>
+<ol class="chat-opts">
+<li class="chat-opt is-rec" data-chosen><b>Indigo #4f46e5</b> <small>Recommended</small><span>It is <code>--brand-indigo</code>, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.</span></li>
+<li class="chat-opt"><b>Amber #f59e0b</b><span>It is <code>--brand-amber</code>, the second brand colour of the site; it gives less contrast for links and tags.</span></li>
+<li class="chat-opt"><b>Slate #475569</b><span>It is the default of skillsaw; the pages then do not look like Switchyard.</span></li>
+</ol></li>
+<li class="msg user"><p>Indigo #4f46e5</p></li>
+<li class="msg agent"><p>I recorded 6 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Plan the <code>switchyard coverage</code> feature</p></div>
+
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-feature-one-pager-tab-0" aria-controls="iv-feature-one-pager-panel-0" aria-selected="false">Found <span class="count">9</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-1" aria-controls="iv-feature-one-pager-panel-1" aria-selected="false">Skipped <span class="count">7</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-2" aria-controls="iv-feature-one-pager-panel-2" aria-selected="true">Asked <span class="count">6</span></button>
+<button type="button" role="tab" id="iv-feature-one-pager-tab-3" aria-controls="iv-feature-one-pager-panel-3" aria-selected="false">Assumptions <span class="count">6</span></button>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-0" aria-labelledby="iv-feature-one-pager-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">What is the result for the user, in one sentence?</p><p class="f-a">After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</p><p class="f-src"><span>Source</span> SWITCHYARD_PLAN.md:116, SWITCHYARD_PLAN.md:242-243, PHASES.md:150</p></li>
+<li><p class="f-q">Who uses the feature?</p><p class="f-a">Developers who test Switchyard machines with <code>@switchyard-ts/test</code>. One group.</p><p class="f-src"><span>Source</span> README.md:37</p></li>
+<li><p class="f-q">Does the feature change stored data or the schema?</p><p class="f-a">No. The library has no database. The feature adds one new file format.</p><p class="f-src"><span>Source</span> packages/test/src/index.ts, packages/cli/src/index.ts</p></li>
+<li><p class="f-q">Does the feature need new infrastructure?</p><p class="f-a">No. The command is a part of <code>@switchyard-ts/cli</code>, and CI runs the same gate.</p><p class="f-src"><span>Source</span> packages/cli/package.json, .github/workflows/ci.yml, CONTRIBUTING.md:6-18</p></li>
+<li><p class="f-q">Who approves the one-pager?</p><p class="f-a">Joe Gaudet, the only author in the git history.</p><p class="f-src"><span>Source</span> git log, git config user.name</p></li>
+<li><p class="f-q">Livery: which name do the pages get? (<code>livery show</code> had exit code 1)</p><p class="f-a">Switchyard.</p><p class="f-src"><span>Source</span> README.md:1, docs/site/index.html:6 (the two say &quot;switchyard&quot; in lower case; the maintainer saw &quot;Switchyard&quot; in the accent question and did not change it)</p></li>
+<li><p class="f-q">Livery: which logo do the pages get?</p><p class="f-a">docs/logo.svg</p><p class="f-src"><span>Source</span> README.md:3 shows the same file</p></li>
+<li><p class="f-q">Folders: does <code>docs/</code> have a different use?</p><p class="f-a">Yes. <code>docs/site</code> is the published site and <code>docs/api</code> is generated. The folder question applies.</p><p class="f-src"><span>Source</span> .github/workflows/pages.yml:68-69, .gitignore</p></li>
+<li><p class="f-q">Does the repo have a format check that can change the pages?</p><p class="f-a">Yes, Prettier (<code>pnpm format:check</code>). The agent added the line <code>skillsaw/</code> to <code>.prettierignore</code>.</p><p class="f-src"><span>Source</span> package.json scripts</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-1" aria-labelledby="iv-feature-one-pager-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Does the feature change something that a user sees or calls?</p><p class="f-why">Asked in a specific form: the &quot;Surface&quot; question.</p></li>
+<li><p class="f-q">Which screen is most important to see first?</p><p class="f-why">Skip when the feature has one screen, or no UI: the coverage page is the one screen.</p></li>
+<li><p class="f-q">Is there a feature flag?</p><p class="f-why">Skip when the repo has no flag system: switchyard is a library with no flag code.</p></li>
+<li><p class="f-q">Who gets the feature first?</p><p class="f-why">Skip when there is no flag.</p></li>
+<li><p class="f-q">Is there a step that cannot go back?</p><p class="f-why">Skip when no migration removes or changes data and no message goes out to users.</p></li>
+<li><p class="f-q">Who approves the one-pager?</p><p class="f-why">Skip when the user is the only owner.</p></li>
+<li><p class="f-q">Is there a date or an event that the release must meet?</p><p class="f-why">Not asked in the read-first phase. The plan files give no dates. The bank has no skip rule for this case, so the page records &quot;No&quot; as an assumption.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-2" aria-labelledby="iv-feature-one-pager-tab-2" tabindex="0">
+<p class="iv-lead">The maintainer saw these questions. The first option is the recommended one.</p>
+<article class="q">
+<p class="q-head"><span class="chip">Surface</span> <span class="q-n">Question 1 of 6</span></p>
+<p class="q-text">The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Text and a page</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>The command prints the counts in the terminal and writes one HTML page that shows the chart with the reached and not-reached parts marked; the one-pager then has UI mock-ups.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Terminal text only</strong></p><p>The command prints the same lines as <code>coverage().report()</code>; the one-pager then has no UI examples.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>A design page tab</strong></p><p>The page of <code>switchyard design build</code> gets a Coverage tab; this reuses that page but applies only to machines that have a design folder.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Not in scope</span> <span class="q-n">Question 2 of 6</span></p>
+<p class="q-text">What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</p>
+<ul class="opts">
+<li class="opt is-rec"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Browser runs and a gate</strong> <span class="badge rec">Recommended</span></p><p>QUnit runs in a browser (test-app) and a minimum coverage that fails CI are out; the first release reads Vitest runs and only reports.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Browser runs only</strong></p><p>QUnit runs in a browser are out, but a <code>--min</code> option that fails the command below a limit is in scope.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Nothing is out</strong></p><p>Browser runs and the <code>--min</code> gate are in scope; this makes the feature large and adds a browser-to-disk path.</p></div></li>
+<li class="opt other is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Other</strong> <span class="badge chosen">Chosen</span></p><p class="typed">Should support all test runners</p><p>The maintainer typed this answer. It is not one of the options.</p></div></li>
+</ul>
+<p class="effect"><strong>How this answer changed later questions.</strong> No runner is out of scope: QUnit in a browser is in scope with Vitest. The later ADR questions changed: 'Works in each runner' became the recommended top driver and 'Explicit write call' the recommended decision.</p>
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Slices</span> <span class="q-n">Question 3 of 6</span></p>
+<p class="q-text">In how many slices does the <code>switchyard coverage</code> feature of switchyard ship?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>One for each part</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>Slice 1: the test run writes the report file. Slice 2: the command prints the text report. Slice 3: the coverage page, if you chose it. Each slice can ship alone.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>One slice</strong></p><p>All parts ship in one release of <code>@switchyard-ts/test</code> and <code>@switchyard-ts/cli</code>; it is one large pull request.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Let the agent propose</strong></p><p>The agent reads the code again after your other answers and proposes the slices in the review of the one-pager.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">UI detail</span> <span class="q-n">Question 4 of 6</span></p>
+<p class="q-text">How detailed must the UI mock-ups of the switchyard coverage page be in the one-pager?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Clickable main flow</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>One path: select a machine, see the chart, click a transition that no test took and read its line; this is sufficient to approve the plan.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Main flow and edge states</strong></p><p>Also the states 'no report file found', 'the report is older than the machine' and 'all reached'; this costs more but shows the error cases.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Static layout only</strong></p><p>One picture of the page with no controls; it is the fastest, but nobody can try the flow.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Top risk</span> <span class="q-n">Question 5 of 6</span></p>
+<p class="q-text">Which risk of the <code>switchyard coverage</code> feature in switchyard gives you the most concern?</p>
+<ul class="opts">
+<li class="opt is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Parallel test workers</strong> <span class="badge chosen">Chosen</span></p><p>Vitest runs the packages as projects in many workers, so two processes can write report data for the same machine class and the merge can lose data.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>A report that is stale</strong></p><p>A report from an older version of a machine has transitions that the class does not have now, and the command then shows wrong counts.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Legacy decorator machines</strong></p><p>A machine of an Ember app needs <code>--legacy</code> to load in the CLI, so the command can fail on the apps that most need it.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>The format is public</strong></p><p>After the first release, other tools can read the report file, and each later change of its shape is a breaking change.</p></div></li>
+</ul>
+
+</article>
+<article class="q">
+<p class="q-head"><span class="chip">Accent</span> <span class="q-n">Question 6 of 6</span></p>
+<p class="q-text">The switchyard repo has no skillsaw livery. Which accent colour do you want for the skillsaw pages of switchyard (project name: Switchyard)?</p>
+<ul class="opts">
+<li class="opt is-rec is-chosen"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Indigo #4f46e5</strong> <span class="badge rec">Recommended</span> <span class="badge chosen">Chosen</span></p><p>It is <code>--brand-indigo</code>, the primary colour of the Switchyard site (docs/site/site.css:5), so the pages agree with the site.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Amber #f59e0b</strong></p><p>It is <code>--brand-amber</code>, the second brand colour of the site; it gives less contrast for links and tags.</p></div></li>
+<li class="opt"><span class="radio" aria-hidden="true"></span><div><p class="opt-name"><strong>Slate #475569</strong></p><p>It is the default of skillsaw; the pages then do not look like Switchyard.</p></div></li>
+</ul>
+
+</article>
+</div>
+<div role="tabpanel" id="iv-feature-one-pager-panel-3" aria-labelledby="iv-feature-one-pager-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>A minimum coverage that fails CI (<code>--min</code>) is not in scope. The scope answer named the runners only, and nobody asked for a gate.</li>
+<li>The hand-off of browser runs is its own release step (step 2 of 4). The maintainer chose &quot;One for each part&quot; when the options named three parts; the scope answer added browser runs.</li>
+<li>The release has no date. The plan files give none.</li>
+<li>Folders: <code>skillsaw/one-pagers</code>, <code>skillsaw/prd</code>, <code>skillsaw/adr</code>, and <code>skillsaw/&lt;kind&gt;</code> for the other page types (the default when <code>docs/</code> has a different use). Nobody asked the maintainer.</li>
+<li>The name <code>writeCoverage</code> and the shape of a report file in the mock-ups are proposals. The PRD gives the contract.</li>
+<li>The status is In review. The maintainer did not see the page, so the agent did not set Approved.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
+<p>
+  This is the page that the agent made. The tabs in "UI examples" have four mock-ups that you
+  can click. The coverage page has two variants for the <a href="design-review.html">design review</a>.
+  The header links the review. The status is In review: nobody approved the plan. The run came
+  before the mock-ups used the design system of the app, so these mock-ups have their own styles.
+</p>
+<figure class="frame">
+  <figcaption><span>The one-pager, live</span><span><a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">Open the full page</a> · <a href="../examples/skillsaw/one-pagers/index.html">The index of the one-pagers</a></span></figcaption>
+  <iframe src="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html" title="The one-pager of the switchyard coverage command" loading="lazy"></iframe>
+</figure>
+<div class="shots">
+  <figure><img src="../images/one-pager-light.png" alt="The one-pager in the light theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
+  <figure><img src="../images/one-pager-dark.png" alt="The one-pager in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
+  <figure><img src="../images/one-pager-phone.png" alt="The one-pager on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
+</div>
+<p>The mock-ups are pages too: <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/write-report.html">the test run writes the report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html">the text report</a> and <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">the coverage page</a>. The coverage page also has <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html">its variant B, with the missing parts first</a>.</p>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
+<p>The agent ran these commands. It ran <code>build</code> and <code>check</code> again after each change of the page.</p>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli livery show
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli docs show
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli livery set <span class="tok-flag">--name</span> Switchyard <span class="tok-flag">--accent</span> <span class="tok-str">'#4f46e5'</span> <span class="tok-flag">--logo</span> docs/logo.svg
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli livery show
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli docs set <span class="tok-flag">--adr</span> skillsaw/adr <span class="tok-flag">--prd</span> skillsaw/prd <span class="tok-flag">--one-pager</span> skillsaw/one-pagers <span class="tok-flag">--walkthrough</span> skillsaw/walkthroughs <span class="tok-flag">--quality</span> skillsaw/quality
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager new coverage-command <span class="tok-flag">--title</span> <span class="tok-str">"switchyard coverage: see what the tests did not reach"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Joe Gaudet"</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command write-report <span class="tok-flag">--title</span> <span class="tok-str">"A test run writes the coverage report files"</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command text-report <span class="tok-flag">--title</span> <span class="tok-str">"switchyard coverage prints the text report"</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager ui skillsaw/one-pagers/2026-12-02-coverage-command coverage-page <span class="tok-flag">--title</span> <span class="tok-str">"The coverage page of one machine"</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command</code></pre>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>docs.one-pager</code></td><td><code>docs/one-pagers</code></td><td>The folder of the release one-pagers.</td><td>CLI</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="e2e-tests.html" rel="prev"><span>Before</span>e2e-tests</a>
+<a class="pager-next" href="release-checklist.html" rel="next"><span>Next</span>release-checklist</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>

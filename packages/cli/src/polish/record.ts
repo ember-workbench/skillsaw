@@ -10,6 +10,28 @@ export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
 export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
 export const LEVELS = ['low', 'medium', 'high'] as const
+/** The levels of the chain of a review guide (`review-guide/reference/guide-format.md`). */
+export const GUIDE_LEVELS = ['repo', 'user', 'plugin'] as const
+
+/**
+ * The pass of an area review: the name of the review guide, and the level that gave it. The name
+ * of a nested `REVIEW.md` is the path of its folder.
+ */
+export type GuidePass = `Guide: ${string} (${(typeof GUIDE_LEVELS)[number]})`
+/** One of the four passes, or the pass of one review guide. */
+export type Pass = (typeof PASSES)[number] | GuidePass
+
+// The name of a guide file is in kebab-case. The name of a nested `REVIEW.md` is the path of its
+// folder, so a name can have `/`, capital letters, `.` and `_`. A `.` or `..` part is no folder.
+const GUIDE_PART = String.raw`(?!\.{1,2}[/ ])[\w.-]+`
+const GUIDE_PASS = new RegExp(
+  `^Guide: ${GUIDE_PART}(?:/${GUIDE_PART})* \\((?:${GUIDE_LEVELS.join('|')})\\)$`,
+)
+const PASS_NAMES = `${PASSES.join(', ')}, or "Guide: <name> (${GUIDE_LEVELS.join('|')})"`
+
+export const isGuidePass = (v: unknown): v is GuidePass => text(v) && GUIDE_PASS.test(v)
+const isPass = (v: unknown): v is Pass =>
+  PASSES.includes(v as (typeof PASSES)[number]) || isGuidePass(v)
 
 /** Where a finding is in the code, so that `polish remap` finds its line at a new head. */
 export interface Anchor {
@@ -29,12 +51,12 @@ export interface Verify {
 
 /** What one pass checked: necessary for a pass with no finding. */
 export interface PassCheck {
-  pass: (typeof PASSES)[number]
+  pass: Pass
   checked: string
 }
 
 export interface RoundFinding {
-  pass: (typeof PASSES)[number]
+  pass: Pass
   severity: (typeof SEVERITIES)[number]
   /** A metric ID, for example `CQ-CC`. */
   id?: string
@@ -70,6 +92,10 @@ export interface RoundRecord {
   /** The review guides (`REVIEW.md`) that the code review read: paths in the repo. */
   guides?: string[]
   verify?: Verify
+  /** The lab of the code review and the security review, `<lab>` or `<lab>/<model>`, when it is not the agent of the round. */
+  reviewer?: string
+  /** The labs that wrote the code (`rules/cross-lab-review.md`). */
+  authors?: string[]
   findings: RoundFinding[]
 }
 
@@ -82,6 +108,13 @@ const count = (v: unknown, min: number) => !(Number.isInteger(v) && (v as number
 const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 const lines = (v: unknown) => v === undefined || (Array.isArray(v) && v.every(text))
 const inRepo = (v: unknown) => text(v) && !isAbsolute(v) && !normalize(v).startsWith('..')
+
+const LAB = /^[a-z0-9][a-z0-9-]*$/
+const goodReviewer = (v: unknown) => {
+  if (!text(v)) return false
+  const [lab, ...model] = v.split('/')
+  return LAB.test(lab!) && model.every(m => /^\S+$/.test(m))
+}
 
 const goodAnchor = (a: unknown) =>
   isObject(a) &&
@@ -96,8 +129,7 @@ const goodVerify = (v: unknown) =>
   lines(v.notes)
 
 const goodPasses = (p: unknown) =>
-  Array.isArray(p) &&
-  p.every(c => isObject(c) && PASSES.includes(c.pass as PassCheck['pass']) && text(c.checked))
+  Array.isArray(p) && p.every(c => isObject(c) && isPass(c.pass) && text(c.checked))
 
 const RECORD_CHECKS: Check[] = [
   [r => count(r.round, 1), '"round" must be a number, 1 or more'],
@@ -118,7 +150,17 @@ const RECORD_CHECKS: Check[] = [
   ],
   [
     r => r.passes !== undefined && !goodPasses(r.passes),
-    `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASSES.join(', ')}, "checked" a text`,
+    `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASS_NAMES}, "checked" a text`,
+  ],
+  [
+    r => r.reviewer !== undefined && !goodReviewer(r.reviewer),
+    '"reviewer" must be <lab> or <lab>/<model>, for example openai/gpt-5.5',
+  ],
+  [
+    r =>
+      r.authors !== undefined &&
+      !(Array.isArray(r.authors) && r.authors.every(a => typeof a === 'string' && LAB.test(a))),
+    '"authors" must be a list of labs, for example ["anthropic"]',
   ],
   [
     r => r.verify !== undefined && !goodVerify(r.verify),
@@ -127,7 +169,7 @@ const RECORD_CHECKS: Check[] = [
 ]
 
 const FINDING_CHECKS: Check[] = [
-  [f => oneOf(PASSES)(f.pass), `"pass" must be one of ${PASSES.join(', ')}`],
+  [f => !isPass(f.pass), `"pass" must be one of ${PASS_NAMES}`],
   [f => oneOf(SEVERITIES)(f.severity), `"severity" must be one of ${SEVERITIES.join(', ')}`],
   [f => oneOf(STATES)(f.state), `"state" must be one of ${STATES.join(', ')}`],
   [f => !inRepo(f.file), '"file" must be a path inside the repo'],
@@ -206,6 +248,8 @@ export function readRecord(path: string): RoundRecord {
       ? {}
       : { guides: (raw.guides as string[]).map(g => posix.normalize(g)) }),
     ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
+    ...(raw.reviewer === undefined ? {} : { reviewer: raw.reviewer as string }),
+    ...(raw.authors === undefined ? {} : { authors: raw.authors as string[] }),
     findings,
   }
 }

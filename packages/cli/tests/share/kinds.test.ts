@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { resolvePlaywright } from '../../src/walkthrough/playwright'
 import { launch, pageTypes } from './helpers'
 
-// The Share button on each of the nine page types: the seven kinds, a kind index and the
+// The Share button on each of the ten page types: the eight kinds, a kind index and the
 // knowledge base. Each one gets an axe audit of the share controls, with the panel open.
 const found = resolvePlaywright(process.cwd())
 const reason = found ? '' : ' (SKIPPED: cannot resolve `playwright`)'
@@ -44,7 +44,7 @@ describe(`the Share button of each page type${reason}`, () => {
     'puts one Share button on each page type, and the share controls pass an axe audit',
     { timeout: 180_000 },
     async () => {
-      expect(Object.keys(pages)).toHaveLength(9)
+      expect(Object.keys(pages)).toHaveLength(10)
       for (const [name, [file, where]] of Object.entries(pages)) {
         const page = await browser!.newPage({ viewport: { width: 1280, height: 900 } })
         await page.goto(pathToFileURL(file).href)

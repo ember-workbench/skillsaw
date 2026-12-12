@@ -35,7 +35,7 @@ describe('skillsaw markdown', () => {
       pageMarkdown(readFileSync(join(root, FOLDER, 'index.html'), 'utf8')).trimEnd(),
     )
     // CSS: the state of a section, the chosen option, the kind of a decision, a badge with a margin.
-    expect(r.out).toContain('## [As-is] Current state')
+    expect(r.out).toContain('## [As-is] Current State')
     expect(r.out).toMatch(/\| A job on the existing queue \[Chosen\] \|/)
     expect(r.out).toContain('[technical]')
     expect(r.out).toContain('### FR-1 An export runs as a job')
@@ -84,17 +84,17 @@ describe('skillsaw markdown', () => {
       'writes the progress after each 10 pages',
       // The diagram of the job states explains Rendering and Ready with FR-2.
       '**Diagram: States of an export job**',
-      '## User interface and prior art',
+      '## User Interface and Prior Art',
       '## Requirements\n\n### FR-2 The member sees the progress and gets the file',
       // The endpoints of WI-2, which the dialog calls, and the endpoint that they replace.
       '**POST `/api/notebooks/{id}/exports/` Start an export job [Added]**',
       '**GET `/api/exports/{id}/` Read the state of a job [Added]**',
       '**GET `/api/notebooks/{id}/export/` Render in the request [Removed]**',
       'returns 410',
-      '## Rollout and migration',
+      '## Rollout and Migration',
       '### DEC-1 How does the member get the file?',
       '## Risks',
-      '## Open questions',
+      '## Open Questions',
       '## Not in this text',
     ].map(at)
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -104,7 +104,7 @@ describe('skillsaw markdown', () => {
     )
     expect(tail).toContain('- **Items:** WI-1, WI-4, WI-5, FW-1, FW-2')
     expect(tail).toMatch(
-      /- \*\*Sections:\*\* Problem and context; Goals and non-goals; .*Changelog/,
+      /- \*\*Sections:\*\* Problem and Context; Goals and Non-goals; .*Changelog/,
     )
     expect(tail).toContain('- **Decisions:** DEC-2 Where does the render run?')
     expect(tail.trimEnd().endsWith(`The full PRD: \`skillsaw markdown ${FOLDER}\`.`)).toBe(true)

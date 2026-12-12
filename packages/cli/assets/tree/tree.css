@@ -37,3 +37,11 @@
 .kb-row .kb-rungs a b{font-weight:700}
 .kb-row .kb-rungs a:hover{border-color:var(--accent);text-decoration:none}
 .kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+
+/* 2026-12: each kind row of a pane starts with the emoji of its kind, as in the tree */
+.kb-row>h3::before{margin-right:6px}
+.kb-row[data-kind="one-pager"]>h3::before{content:"\1F4C4"}.kb-row[data-kind="prd"]>h3::before{content:"\1F4CB"}
+.kb-row[data-kind="adr"]>h3::before{content:"\2696\FE0F"}.kb-row[data-kind="walkthrough"]>h3::before{content:"\1F3AC"}
+.kb-row[data-kind="qa-steps"]>h3::before{content:"\2705"}.kb-row[data-kind="note"]>h3::before{content:"\1F5D2\FE0F"}
+.kb-row[data-kind="design-review"]>h3::before{content:"\1F5F3\FE0F"}.kb-row[data-kind="quality"]>h3::before{content:"\1F9EA"}
+.kb-row[data-kind="triage"]>h3::before{content:"\1F9F9"}

@@ -20,6 +20,8 @@
   const embed = query.get('kb') === '1' && window.parent !== window;
   if (embed) {
     root.setAttribute('data-sk-embed', '');
+    // The skillsaw viewer asks for On this page; a host with its own comment margin does not.
+    if (query.get('onpage') === '1') root.setAttribute('data-sk-onpage', '');
     setTheme(query.get('theme'));
   } else {
     try { const t = localStorage.getItem(KEY); if (t === 'light' || t === 'dark') root.dataset.theme = t; } catch (e) {}
@@ -93,7 +95,9 @@
     const before = pre ? '' : pseudoText(el, '::before');
     const after = pre ? '' : pseudoText(el, '::after');
     if (before) node.children.push({ tag: '#before', attrs: {}, children: [before] });
-    for (const c of el.childNodes) {
+    // A fold reads "Hide …" while it is open (folds()); the text keeps its closed label.
+    if (el.tagName === 'SUMMARY' && el.dataset.closed) node.children.push(el.dataset.closed);
+    else for (const c of el.childNodes) {
       if (c.nodeType === 3) node.children.push(c.data);
       else if (c.nodeType === 1) node.children.push(mdTree(c, pre));
     }
@@ -287,10 +291,240 @@
     pairs.forEach((p) => io.observe(p.h.parentElement));
   }
 
+
+  const KIND_EMOJI = { 'One-pager': '\u{1F4C4}', PRD: '\u{1F4CB}', ADR: '⚖️', Walkthrough: '\u{1F3AC}',
+    'Q/A steps': '✅', Note: '\u{1F5D2}️', 'Design review': '\u{1F5F3}️', 'Quality report': '\u{1F9EA}', Triage: '\u{1F9F9}' };
+
+  // "On this page": the sections of the page in a column on the right, with the section in view marked.
+  function onPage() {
+    const shell = document.querySelector('.shell');
+    const pairs = sectionLinks();
+    if (!shell || pairs.length < 3) return;
+    const nav = make('nav', 'sk-onpage');
+    nav.setAttribute('aria-label', 'On this page');
+    nav.dataset.md = 'skip';
+    nav.append(make('p', 'sk-onpage-title', 'On this page'));
+    const read = make('p', 'sk-progress');
+    const pct = make('span', 'sk-read');
+    const left = make('span', 'sk-left');
+    const meter = make('span', 'sk-meter');
+    read.append(pct, meter, left);
+    nav.append(read);
+    for (const { a, h } of pairs) {
+      const tile = getComputedStyle(h, '::before').content;
+      const emoji = tile && tile !== 'none' && tile !== 'normal' ? tile.replace(/^"|"$/g, '') : '';
+      if (emoji) a.prepend(make('span', 'sk-onpage-emoji', emoji));
+      nav.append(a);
+    }
+    const back = make('button', 'sk-onpage-top', '↑ Back to top');
+    back.type = 'button';
+    back.addEventListener('click', () => scrollTo({ top: 0 }));
+    nav.append(back);
+    shell.append(nav);
+    railSpy(pairs);
+    readProgress(pairs, { pct, left, meter });
+  }
+
+  // How much of the page the reader read: a bar under the top bar, the percent and the minutes left.
+  // A closed fold has no innerText, so its words count only when the reader opens it.
+  function readProgress(pairs, el) {
+    const bar = make('span', 'sk-readbar');
+    bar.setAttribute('aria-hidden', 'true');
+    (embed ? document.body : document.querySelector('.sk-top'))?.append(bar);
+    const sheet = document.querySelector('main.sheet');
+    let words = 0;
+    const count = () => { words = (sheet.innerText.match(/\S+/g) || []).length; };
+    const draw = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const f = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 1;
+      const p = Math.round(f * 100);
+      for (const x of [bar, el.meter]) x.style.setProperty('--read', String(Math.round(f * 1000) / 1000));
+      el.pct.textContent = p + '% read';
+      const min = Math.ceil((words * (1 - f)) / 230);
+      el.left.textContent = p === 100 ? 'all read' : 'about ' + Math.max(1, min) + ' min left';
+      const top = innerHeight * 0.1;
+      pairs.forEach((q) => q.a.classList.toggle('done', q.h.parentElement.getBoundingClientRect().bottom < top));
+    };
+    let queued = false;
+    const later = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('resize', later);
+    sheet.addEventListener('toggle', () => { count(); later(); }, true);
+    count();
+    draw();
+  }
+
+  // The documents of the feature of this page, as a row of chips that a reader can collapse.
+  function featureBar() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top || !navData || !navData.groups) return;
+    let project = null;
+    for (const g of navData.groups)
+      for (const p of g.projects) if (p.docs.some((d) => d.key === navData.here)) project = p;
+    if (!project || project.docs.length < 2) return;
+    const key = 'skillsaw-feature-bar';
+    const bar = make('nav', 'sk-feature');
+    bar.setAttribute('aria-label', 'The documents of this feature');
+    bar.dataset.md = 'skip';
+    const list = make('div', 'sk-feature-list');
+    list.id = 'sk-feature-list';
+    for (const d of project.docs) {
+      const a = make('a');
+      a.href = d.href;
+      const kind = make('span', 'sk-kind', KIND_EMOJI[d.label] || '\u{1F4C4}');
+      kind.setAttribute('role', 'img');
+      kind.setAttribute('aria-label', d.label);
+      // The chip names the kind; the title of the document is its tooltip.
+      a.title = d.title;
+      a.append(kind, make('span', 'sk-feature-kind', d.label));
+      if (d.status) {
+        const s = make('span');
+        s.dataset.status = d.state || '';
+        s.append(make('span', 'tag', d.status));
+        a.append(s);
+      }
+      if (d.key === navData.here) a.setAttribute('aria-current', 'page');
+      list.append(a);
+    }
+    const toggle = make('button', 'sk-feature-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', list.id);
+    const set = (collapsed, save) => {
+      bar.dataset.collapsed = String(collapsed);
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+      toggle.textContent = collapsed ? '\u{1F4DA} ' + project.docs.length + ' documents' : 'Hide';
+      if (save) try { localStorage.setItem(key, collapsed ? '1' : '0'); } catch { /* no storage */ }
+    };
+    toggle.addEventListener('click', () => set(bar.dataset.collapsed !== 'true', true));
+    bar.append(list, toggle);
+    top.append(bar);
+    let collapsed = false;
+    try { collapsed = localStorage.getItem(key) === '1'; } catch { /* open */ }
+    set(collapsed, false);
+  }
+
+  // Airy (default) or Compact. Compact opens the folds; back to Airy closes only the folds that it opened.
+  // Each fold has one control. "Show …" reads "Hide …" while the fold is open ("Show more" reads
+  // "Show less"), and a row (an article with an h3 and a fold) also opens from its title. The
+  // listeners are on the document, so a fold that a kind script adds later works the same way.
+  function folds() {
+    const label = (d) => {
+      const s = d.querySelector(':scope > summary');
+      if (!s || s.children.length) return;
+      if (!s.dataset.closed) s.dataset.closed = s.textContent;
+      const shut = s.dataset.closed;
+      s.textContent = !d.open ? shut : shut === 'Show more' ? 'Show less' : shut.replace(/^Show\b/, 'Hide');
+    };
+    document.addEventListener('toggle', (e) => {
+      if (e.target.matches && e.target.matches('main.sheet details.more')) label(e.target);
+    }, true);
+    document.addEventListener('click', (e) => {
+      const h = e.target.closest && e.target.closest('main.sheet article > h3');
+      if (!h || e.target.closest('a, button, summary')) return;
+      const d = h.parentElement.querySelector(':scope > h3 + details.more');
+      if (d) d.open = !d.open;
+    });
+    for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
+  // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
+  // root and in localStorage, so the next page (and each frame of the viewer) opens the same way.
+  const svg = (d) => '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const MODES = [
+    { attr: 'density', key: 'skillsaw-density', label: 'Density', opts: [
+      ['airy', 'Airy', svg('<path d="M3 3.5h10M3 8h10M3 12.5h10"/>')],
+      ['compact', 'Compact', svg('<path d="M3 3h10M3 6.3h10M3 9.7h10M3 13h10"/>')]] },
+    { attr: 'align', key: 'skillsaw-align', label: 'Align', def: 'center', opts: [
+      ['left', 'Align left', svg('<path d="M2 3h12M2 6.5h7M2 10h12M2 13.5h7"/>')],
+      ['center', 'Align center', svg('<path d="M2 3h12M4.5 6.5h7M2 10h12M4.5 13.5h7"/>')],
+      ['right', 'Align right', svg('<path d="M2 3h12M7 6.5h7M2 10h12M7 13.5h7"/>')]] },
+    { attr: 'width', key: 'skillsaw-width', label: 'Width', opts: [
+      ['fixed', 'Fixed width', svg('<rect x="4" y="2.5" width="8" height="11" rx="1"/><path d="M1.5 2v12M14.5 2v12"/>')],
+      ['full', 'Full bleed', svg('<path d="M1.5 2v12M14.5 2v12M4 8h8M6 5.8 3.8 8 6 10.2M10 5.8 12.2 8 10 10.2"/>')]] },
+  ];
+  const modeOf = (attr) => MODES.find((m) => m.attr === attr);
+  const storedMode = (m) => {
+    try { const v = localStorage.getItem(m.key); if (m.opts.some((o) => o[0] === v)) return v; } catch { /* the default */ }
+    return m.def || m.opts[0][0];
+  };
+  function applyMode(attr, v) {
+    const m = modeOf(attr);
+    if (!m || !m.opts.some((o) => o[0] === v)) return;
+    root.dataset[attr] = v;
+    for (const b of document.querySelectorAll('.sk-modes [data-attr="' + attr + '"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+    if (attr === 'density') {
+      for (const f of document.querySelectorAll('main.sheet details.more')) {
+        if (v === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
+        if (v === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
+      }
+    }
+  }
+  function modes() {
+    for (const m of MODES) applyMode(m.attr, storedMode(m));
+    const tools = !embed && document.querySelector('body > .sk-top .sk-tools');
+    if (!tools) return;
+    const group = make('div', 'sk-modes');
+    group.setAttribute('role', 'toolbar');
+    group.setAttribute('aria-label', 'Page layout');
+    for (const m of MODES) {
+      const seg = make('div', 'sk-mode');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', m.label);
+      seg.dataset.attr = m.attr;
+      for (const [v, label, icon] of m.opts) {
+        const b = make('button');
+        b.type = 'button';
+        b.dataset.v = v;
+        b.title = label;
+        b.setAttribute('aria-label', label);
+        b.innerHTML = icon;
+        b.addEventListener('click', () => {
+          applyMode(m.attr, v);
+          try { localStorage.setItem(m.key, v); } catch { /* a viewer with no storage */ }
+          // The viewer of the knowledge base passes the choice to the page in its frame.
+          document.dispatchEvent(new CustomEvent('skillsaw:mode', { detail: { attr: m.attr, v } }));
+        });
+        seg.append(b);
+      }
+      group.append(seg);
+    }
+    tools.prepend(group);
+    for (const m of MODES) applyMode(m.attr, root.dataset[m.attr]);
+  }
+
+  // A screen picture (img.shot) opens large in a dialog. Escape closes it; the focus goes back.
+  function showcase() {
+    const shots = document.querySelectorAll('main.sheet img.shot');
+    if (!shots.length || typeof HTMLDialogElement === 'undefined') return;
+    const dlg = make('dialog', 'sk-showcase');
+    dlg.dataset.md = 'skip';
+    const big = make('img');
+    const say = make('p');
+    const close = make('button', '', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.append(close, big, say);
+    document.body.append(dlg);
+    let from = null;
+    dlg.addEventListener('close', () => from && from.focus());
+    for (const img of shots) {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', 'Open the picture large: ' + (img.alt || ''));
+      const open = () => { from = img; big.src = img.currentSrc || img.src; big.alt = img.alt; say.textContent = img.alt; dlg.showModal(); close.focus(); };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    }
+  }
+
   function tree(nav, search) {
     const onKb = navData.here === 'tree';
     const pairs = onKb ? [] : sectionLinks();
     const list = make('ul', 'sk-tree');
+    // Each plan folds. Only the plan of the page is open, so the page is near the top of a long
+    // tree. A search shows the matches of a closed plan; an empty search closes the plan again.
+    const folds = [];
     for (const g of navData.groups) {
       const gi = make('li', 'sk-group');
       const head = make('div', 'sk-group-title', g.title);
@@ -301,24 +535,42 @@
         pa.href = p.href;
         pi.dataset.text = p.title.toLowerCase();
         const docs = make('ul');
-        for (const d of p.docs) {
-          const di = make('li', 'sk-doc');
-          di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
-          const da = make('a');
-          da.href = d.href;
-          da.append(make('b', '', d.label), document.createTextNode(d.title));
-          di.append(da);
-          if (d.key === navData.here) {
-            da.setAttribute('aria-current', 'page');
-            if (pairs.length) {
-              const secs = make('div', 'sk-sections');
-              pairs.forEach((x) => secs.append(x.a));
-              di.append(secs);
-            }
+        // Two subheads: the plans, then the walkthroughs and the Q/A steps. No section outline.
+        const WALK = ['Walkthrough', 'Q/A steps'];
+        for (const [name, of] of [
+          ['Plans', p.docs.filter((d) => !WALK.includes(d.label))],
+          ['Walkthroughs', p.docs.filter((d) => WALK.includes(d.label))],
+        ]) {
+          if (!of.length) continue;
+          docs.append(make('li', 'sk-subhead', name));
+          for (const d of of) {
+            const di = make('li', 'sk-doc');
+            di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
+            const da = make('a');
+            da.href = d.href;
+            // The kind is an emoji before the title; its name stays for a screen reader.
+            const kind = make('span', 'sk-kind', KIND_EMOJI[d.label] || '\u{1F4C4}');
+            kind.setAttribute('aria-label', d.label);
+            kind.setAttribute('role', 'img');
+            da.append(kind, document.createTextNode(d.title));
+            di.append(da);
+            if (d.key === navData.here) da.setAttribute('aria-current', 'page');
+            docs.append(di);
           }
-          docs.append(di);
         }
-        pi.append(pa, docs);
+        const twist = make('button', 'sk-twist');
+        twist.type = 'button';
+        docs.id = 'sk-plan-' + (folds.length + 1);
+        twist.setAttribute('aria-controls', docs.id);
+        twist.setAttribute('aria-label', 'Pages of ' + p.title);
+        const set = (open) => {
+          docs.hidden = !open;
+          twist.setAttribute('aria-expanded', String(open));
+        };
+        set(p.docs.some((d) => d.key === navData.here));
+        twist.addEventListener('click', () => set(twist.getAttribute('aria-expanded') !== 'true'));
+        folds.push({ twist, docs });
+        pi.append(twist, pa, docs);
         projects.append(pi);
       }
       gi.append(head, projects);
@@ -331,9 +583,16 @@
     list.append(more);
     nav.append(list);
     railSpy(pairs);
+    // The rail scrolls, not the page: show the page when its row is under the fold of the rail.
+    const here = nav.querySelector('a[aria-current="page"]');
+    if (here) {
+      const below = here.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom;
+      if (below > 0) nav.scrollTop += below + nav.clientHeight / 3;
+    }
     if (!search) return;
     search.addEventListener('input', () => {
       const t = search.value.trim().toLowerCase();
+      for (const f of folds) f.docs.hidden = !t && f.twist.getAttribute('aria-expanded') !== 'true';
       for (const p of nav.querySelectorAll('li.sk-project')) {
         let any = false;
         for (const d of p.querySelectorAll('li.sk-doc')) {
@@ -402,6 +661,25 @@
     list.forEach((s) => io.observe(s));
   }
 
+  // Shows the part `go` (an element id, or '' for the top) that the viewer asks for.
+  function goTo(go) {
+    // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
+    // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
+    if (decode(location.hash.slice(1)) !== go) {
+      history.replaceState(history.state, '', go ? '#' + encodeURIComponent(go) : location.pathname + location.search);
+      quiet = true;
+      dispatchEvent(new HashChangeEvent('hashchange'));
+      quiet = false;
+    }
+    const el = go && document.getElementById(go);
+    // Open each fold around the part. For a section, also open the first fold after its h2.
+    for (let f = el && el.closest('details'); f; f = f.parentElement.closest('details')) f.open = true;
+    const first = el && el.matches('section') && el.querySelector(':scope > h2 ~ details');
+    if (first) first.open = true;
+    if (el) el.scrollIntoView({ block: 'start' });
+    else if (!go) scrollTo(0, 0);
+  }
+
   function onMessage(e) {
     if (e.source !== parent || (!opaque && e.origin !== location.origin)) return;
     const d = e.data;
@@ -410,21 +688,8 @@
       setTheme(d.theme);
       document.dispatchEvent(new CustomEvent('skillsaw:theme', { detail: isDark() ? 'dark' : 'light' }));
     }
-    if (typeof d.go === 'string') {
-      // The hash of the page follows the viewer, so a script that reads the hash (the panes of the
-      // knowledge base page) shows the part. The viewer knows of the change: no nav goes back.
-      if (decode(location.hash.slice(1)) !== d.go) {
-        history.replaceState(history.state, '', d.go ? '#' + encodeURIComponent(d.go) : location.pathname + location.search);
-        quiet = true;
-        dispatchEvent(new HashChangeEvent('hashchange'));
-        quiet = false;
-      }
-      const el = d.go && document.getElementById(d.go);
-      const fold = el && el.closest('details');
-      if (fold) fold.open = true;
-      if (el) el.scrollIntoView({ block: 'start' });
-      else if (!d.go) scrollTo(0, 0);
-    }
+    if (d.mode && typeof d.mode === 'object' && typeof d.mode.attr === 'string') applyMode(d.mode.attr, d.mode.v);
+    if (typeof d.go === 'string') goTo(d.go);
     if (d.share && typeof d.share === 'object' && window.SkillsawShare) window.SkillsawShare.render(d.share);
     if (d.markdown === true && mdView) {
       mdView.btn.click();
@@ -472,12 +737,23 @@
     Promise.race([fonts || Promise.resolve(), new Promise((r) => setTimeout(r, 800))]).then(() => setTimeout(send, 0));
   }
 
+  // A table can scroll on a narrow screen, so a keyboard must reach its wrap (WCAG 2.1.1).
+  const scrollRegions = () => {
+    for (const w of document.querySelectorAll('.table-wrap:not([tabindex])')) w.tabIndex = 0;
+  };
+
   // In embed mode the top bar is there but hidden: the viewer uses its Markdown view.
   const start = () => {
     const search = topBar();
     if (embed) embedMode();
     else contents(search);
     tabs();
+    featureBar();
+    onPage();
+    folds();
+    modes();
+    showcase();
+    scrollRegions();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();

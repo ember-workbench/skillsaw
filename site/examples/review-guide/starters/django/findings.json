@@ -1,0 +1,50 @@
+{
+  "starter": "django",
+  "product": "Shelfmark, an invented library app",
+  "title": "Add the overdue list and the renewal of a loan",
+  "summary": "A member sees the overdue loans of that member in a list, and renews a loan for 14 days.",
+  "date": "2026-12-10",
+  "reviewer": "A subagent got the prompt of the area review (`skills/polish-once/reference/area-review.md`) with the starter text, the base and the changed files of the area. It got no other text.",
+  "findings": [
+    {
+      "path": "loans/views.py",
+      "line": 38,
+      "section": "Object access by id",
+      "severity": "Important",
+      "finding": "`renew` reads the loan with `get_object_or_404(Loan, pk=pk)` on the id from the URL, with no filter for the member. Each member who is signed in can renew the loan of a different member. No test shows that a member with no access is refused: the only renew test uses the owner.",
+      "remediation": "Read the loan through the member queryset: `get_object_or_404(Loan.objects.filter(member=request.user), pk=pk)`, or make the renewal a view on the `MemberLoans` base. Add a test that a different member gets 404 from `loan-renew`."
+    },
+    {
+      "path": "loans/serializers.py",
+      "line": 18,
+      "section": "Serializer and form fields",
+      "severity": "Important",
+      "finding": "`OverdueLoanSerializer` has `fields = \"__all__\"`. It shows each field of `Loan` (`member`, `renewals`) and each field that a later change adds to the model. It also makes `member`, the owner, a writable field of the serializer.",
+      "remediation": "Give an explicit list, for example `fields = [\"id\", \"book\", \"title\", \"due_on\"]`, with the fields read-only."
+    },
+    {
+      "path": "loans/serializers.py",
+      "line": 21,
+      "section": "N+1 queries",
+      "severity": "Important",
+      "finding": "`get_title` reads `loan.book.title` for each row, and the queryset of the new list endpoint `OverdueLoans` has no `select_related(\"book\")`: one query for each overdue loan. No test shows that the query count is the same for few rows and for many rows. The only list test has one loan.",
+      "remediation": "Add `.select_related(\"book\")` to the queryset of `OverdueLoans.get_queryset`. Add a test that compares the query count of the list with 1 loan and with many loans, for example with `django_assert_num_queries`."
+    },
+    {
+      "path": "loans/views.py",
+      "line": 39,
+      "section": "Ethos",
+      "severity": "Nit",
+      "finding": "The renewal logic (14 more days, the count of renewals, the save) is in the view.",
+      "remediation": "Put it on the model, for example `Loan.renew()`. The view only calls it."
+    }
+  ],
+  "notFlagged": [
+    {
+      "path": "loans/views.py",
+      "line": 27,
+      "section": "Object access by id",
+      "text": "`OverdueLoans` accepts no id and uses the `MemberLoans` base queryset. The base is filtered for the member, and it has the refusal test `test_a_different_member_gets_404`. This is the `Do not flag` item of the section."
+    }
+  ]
+}

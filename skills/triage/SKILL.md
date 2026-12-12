@@ -119,7 +119,7 @@ The PRD verdict has two modes. Ask the user which mode for each item:
 | Mode | What happens |
 |------|--------------|
 | `later` (recommended for a long run) | Comment the open questions on the item and add the label `needs-prd`. The user runs the plan skills later. |
-| `inline` | Stop the run. Do the `feature-one-pager` skill when the repo has no approved one-pager for the item, then the `prd` skill. Write the folder into `prdPage`, link the page from the item, then continue the run. |
+| `inline` | Stop the run. Do the `idea` skill when the repo has no accepted idea for the item, then the `prd` skill. Write the folder into `prdPage`, link the page from the item, then continue the run. |
 
 The one-pager comes before the PRD. Do not start `prd` without an approved one-pager.
 

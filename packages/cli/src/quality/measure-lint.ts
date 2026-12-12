@@ -1,9 +1,9 @@
 // The linter step of a measurement, and the state that each step shares.
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import type { Range } from './git'
 import { parseLint, parseLintConfig, type Hit } from './parse'
-import { findTool, installHint, type Run } from './run'
+import { findTool, installHint, toolHome, type Run } from './run'
 import { isTest, languageOf, type Spec } from './spec'
 import type { Measurement, Violation } from './measure-types'
 import { touches } from './measure-stats'
@@ -82,6 +82,24 @@ export function mergeHits(hits: Hit[]): Hit[] {
   )
 }
 
+/** The files that one copy of a tool reads. `dir` is the folder of the copy, from the repo root. */
+export interface ToolGroup {
+  dir: string
+  bin: string | undefined
+  files: string[]
+}
+
+/** The files, in a group for each folder that has its own copy of the tool. The other files use the tool of the repo root. */
+export function toolGroups(env: Env, id: string, files: string[]): ToolGroup[] {
+  const groups = new Map<string, ToolGroup>()
+  for (const file of files) {
+    const home = toolHome(env.spec, id, env.root, file) ?? { dir: '.', bin: env.tool(id) }
+    if (!groups.has(home.dir)) groups.set(home.dir, { ...home, files: [] })
+    groups.get(home.dir)!.files.push(file)
+  }
+  return [...groups.values()]
+}
+
 /** The linter findings that the linters of all languages gave, with the count for each file. */
 export interface LintState {
   lint: Map<string, Record<string, number>>
@@ -101,9 +119,9 @@ interface Rules {
 }
 
 /** The rules that the linter config of the repo enables for `file`, when the linter can print them. */
-function repoRules(env: Env, l: Linter, bin: string, file: string | undefined) {
+function repoRules(env: Env, l: Linter, bin: string, cwd: string, file: string | undefined) {
   if (!l.config || !file) return undefined
-  const r = env.run(bin, [...l.config.args, file], { cwd: env.root })
+  const r = env.run(bin, [...l.config.args, file], { cwd })
   return r ? parseLintConfig(l.config.format, r.stdout) : undefined
 }
 
@@ -131,22 +149,37 @@ function recordHits({ l, ids, enabled }: Rules, hits: Hit[], st: LintState) {
 
 export function lintLanguage(env: Env, lang: string, files: string[], st: LintState): void {
   const l = env.spec.languages[lang]!.linter
-  const ids = Object.keys(l.rules)
   // A file can go away while the tools run. A linter stops when one of its files is absent.
   const mine = files.filter(f => languageOf(env.spec, f) === lang && existsSync(join(env.root, f)))
-  const bin = env.tool(l.tool)
+  if (l.scope === 'project' || !mine.length) {
+    const bin = env.tool(l.tool)
+    if (!bin) return env.miss(lang, l.tool, Object.keys(l.rules))
+    if (l.scope === 'project') lintGroup(env, lang, { dir: '.', bin, files: mine }, st)
+    return
+  }
+  for (const group of toolGroups(env, l.tool, mine)) lintGroup(env, lang, group, st)
+}
+
+function lintGroup(env: Env, lang: string, g: ToolGroup, st: LintState): void {
+  const l = env.spec.languages[lang]!.linter
+  const ids = Object.keys(l.rules)
+  const { bin } = g
   if (!bin) return env.miss(lang, l.tool, ids)
-  if (l.scope === 'files' && !mine.length) return
+  // The linter runs in the folder of its copy, so it finds the config and the plugins there.
+  const cwd = join(env.root, g.dir)
+  const local = g.files.map(f => relative(cwd, join(env.root, f)))
   const once = () => {
-    const r = env.run(bin, lintArgs(l, mine), { cwd: env.root })
-    return r ? parseLint(l.format, r.stdout, env.root) : undefined
+    const r = env.run(bin, lintArgs(l, local), { cwd })
+    return r
+      ? parseLint(l.format, r.stdout, cwd)?.map(h => ({ ...h, file: join(g.dir, h.file) }))
+      : undefined
   }
   // On a machine with a high load, a linter can fail one time. A second try costs little.
   const hits = once() ?? once()
   if (!hits) return env.unreadable(lang, l.tool, ids)
-  for (const f of mine) st.lint.set(f, Object.fromEntries(ids.map(id => [id, 0])))
+  for (const f of g.files) st.lint.set(f, Object.fromEntries(ids.map(id => [id, 0])))
   const failed = new Set(hits.filter(h => h.fatal).map(h => h.file))
   for (const f of failed) st.lint.delete(f)
   if (failed.size) env.miss(lang, l.tool, ids, `${l.tool} did not parse ${failed.size} file(s)`)
-  recordHits({ l, ids, enabled: repoRules(env, l, bin, mine[0]) }, mergeHits(hits), st)
+  recordHits({ l, ids, enabled: repoRules(env, l, bin, cwd, local[0]) }, mergeHits(hits), st)
 }

@@ -25,7 +25,7 @@ description: The triage skill reviews the projects and epics of Linear, GitHub I
 <ol>
   <li><strong>Collect.</strong> The agent reads the projects and epics in the scope. The CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
   <li><strong>Read.</strong> For each item, the agent reads the description, the comments and the child tickets. It also reads the linked pull requests and the pages of the repo.</li>
-  <li><strong>Interview.</strong> 2 to 5 questions for each item. The proposed verdict is the first option.</li>
+  <li><strong>Interview.</strong> Required for the run: its scope, and the open run or a new one. Required for each item: the verdict, with the proposed verdict as the first option. Then 2 to 5 gaps for each item.</li>
   <li><strong>Apply.</strong> After your yes, the agent writes the comment, the status and the description. The run records each write, so a run that stops never writes twice.</li>
   <li><strong>Report.</strong> A triage page with each item, its verdict and its links. The agent publishes it to claude.ai when it can.</li>
 </ol>
@@ -40,7 +40,7 @@ description: The triage skill reviews the projects and epics of Linear, GitHub I
       <tr><td>Merge</td><td>Another item has the same goal.</td><td>The open tickets move to the target, with links on the two items.</td></tr>
       <tr><td>Split</td><td>Two or more goals that can ship one at a time.</td><td>A new item for each part, and the tickets move.</td></tr>
       <tr><td>Defer</td><td>Wanted, but not in this period.</td><td>A paused status, and a date when there is one.</td></tr>
-      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="feature-one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
+      <tr><td>PRD</td><td>Wanted now, but large or unclear.</td><td>Later: a <code>needs-prd</code> label and the open questions. Inline: a <a href="one-pager.html">one-pager</a> and a <a href="prd.html">PRD</a> now.</td></tr>
       <tr><td>Describe</td><td>Wanted now and clear, but the description is empty or wrong.</td><td>A short interim description: why, done when, open questions.</td></tr>
       <tr><td>Keep</td><td>The item is correct.</td><td>A comment that records the review.</td></tr>
     </tbody>

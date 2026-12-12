@@ -148,6 +148,72 @@ const MARKERS = [
 
 const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
 
+/** The values of `data-author` on a free-text block. */
+export const AUTHORS = ['human', 'agent']
+
+/**
+ * The free-text blocks of the sections: `div.authored`, with `data-author="human"` for the words of
+ * the user and `"agent"` for a section that the user asked the agent to write. With `required`,
+ * each section must have one. Each image in a block needs alt text. When `dir` is the folder of
+ * the page, the file of each image with a relative path must exist.
+ */
+export function authoredErrors(
+  doc: Node,
+  ids: string[],
+  required: boolean,
+  dir?: string,
+): string[] {
+  const out: string[] = []
+  for (const id of ids) {
+    const section = doc.byId(id)
+    if (!section) continue
+    const blocks = section.findAll(undefined, 'authored')
+    if (!blocks.length && required)
+      out.push(`section#${id} has no div.authored with the words of the user (data-author="human")`)
+    for (const block of blocks) {
+      if (!AUTHORS.includes(block.attrs['data-author'] ?? ''))
+        out.push(`section#${id}: div.authored needs data-author="human" or "agent"`)
+      if (!text0(block))
+        out.push(
+          `section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`,
+        )
+      out.push(...imageErrors(id, block, dir))
+    }
+  }
+  return out
+}
+
+/** The images of one free-text block: each needs alt text, and its file when it is in the repo. */
+function imageErrors(id: string, block: Node, dir: string | undefined): string[] {
+  const out: string[] = []
+  for (const img of block.findAll('img')) {
+    const src = img.attrs.src ?? ''
+    if (!(img.attrs.alt ?? '').trim())
+      out.push(`section#${id}: the image ${src} has no alt text; say what the image shows`)
+    if (dir && src && !/^(data:|https?:)/.test(src) && !existsSync(join(dir, src)))
+      out.push(`section#${id}: the image ${src} is missing; put the file in the folder of the page`)
+  }
+  return out
+}
+
+/** The count of words in the free-text blocks of a page. */
+export function authoredWords(text: string): number {
+  return parse(text)
+    .findAll(undefined, 'authored')
+    .reduce((n, block) => n + flat(block.text()).split(' ').filter(Boolean).length, 0)
+}
+
+/** The most words of free text that a one-pager can have before the check gives a warning. */
+export const WORD_LIMIT = 500
+
+/** The warnings of a one-pager: they do not make the check fail. */
+export function onePagerWarnings(text: string): string[] {
+  const words = authoredWords(text)
+  return words > WORD_LIMIT
+    ? [`the free text has ${words} words; keep it at ${WORD_LIMIT} words or fewer`]
+    : []
+}
+
 /** The header contract, which the index reads. */
 function headerErrors(doc: Node): string[] {
   const out: string[] = []
@@ -247,7 +313,25 @@ function panelErrors(name: string, panel: Node | undefined, dir: string | undefi
   return out
 }
 
+/** One slice of the stacked form: a screen picture or a mock-up, what it shows, and its mock-up links. */
+function sliceErrors(slice: Node, dir: string | undefined): string[] {
+  const name = slice.attrs['data-slice'] || 'slice'
+  const out: string[] = []
+  const shown = slice.findAll('iframe').length || slice.findAll('img', 'shot').length
+  if (!shown) out.push(`the UI example "${name}" has no iframe and no img.shot`)
+  if (!text0(slice.findAll(undefined, 'viewer-say')[0]))
+    out.push(`the UI example "${name}" has no .viewer-say that says what the page shows`)
+  for (const a of slice.findAll('a')) {
+    const href = a.attrs.href ?? ''
+    if (dir && href.startsWith('ui/') && !existsSync(join(dir, href)))
+      out.push(`the UI example "${name}" links ${href}, but that file is missing`)
+  }
+  return out
+}
+
 function exampleErrors(examples: Node, dir: string | undefined): string[] {
+  const slices = examples.findAll('article', 'slice')
+  if (slices.length) return slices.flatMap(s => sliceErrors(s, dir))
   const out: string[] = []
   const tabs = examples
     .findAll('div', 'tabs')
@@ -317,6 +401,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
+    ...authoredErrors(doc, SECTIONS, false, dir),
     ...(codebase && !codebase.findAll('code').length
       ? ['section#codebase names no path; put each path in a <code> element']
       : []),
