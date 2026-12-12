@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITLE}}</title>
+<!-- skillsaw:style --><!-- /skillsaw:style -->
+</head>
+<body>
+<div class="shell">
+<nav class="toc" aria-label="Contents"></nav>
+<main class="sheet">
+
+<!-- The bug-report skill fills each section from the words of the reporter. Keep each section id.
+     `skillsaw bug attach` adds the screenshots, the videos and the logs, and `skillsaw bug status`
+     sets the status, the failing test and the fix. -->
+<header>
+  <div class="overline">Bug report</div>
+  <h1>{{TITLE}}</h1>
+  <dl class="meta">
+    <div><dt>Status</dt><dd data-meta="status" data-status="reported"><span class="tag">Reported</span></dd></div>
+    <div><dt>Reported by</dt><dd data-meta="owner">{{OWNER}}</dd></div>
+    <div><dt>Date</dt><dd data-meta="date"><time>{{DATE}}</time></dd></div>
+    <div><dt>Related</dt><dd data-meta="related">{{RELATED}}</dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>Summary</h2>
+  <p>{{One paragraph: what goes wrong, where, and for whom.}}</p>
+</section>
+
+<section id="happened">
+  <h2>What happened</h2>
+  <p>{{What happened, in the words of the reporter.}}</p>
+</section>
+
+<section id="expected">
+  <h2>What the reporter expected</h2>
+  <p>{{What the reporter expected to see.}}</p>
+</section>
+
+<section id="steps">
+  <h2>Steps to reproduce</h2>
+  <ol>
+    <li>{{The first step. Add one li for each step.}}</li>
+  </ol>
+</section>
+
+<section id="media">
+  <h2>Screenshots, video and logs</h2>
+  <p class="bug-none">No screenshot, video or log yet.</p>
+  <div class="bug-media"><!-- bug:media --><!-- /bug:media --></div>
+</section>
+
+<section id="environment">
+  <h2>Environment</h2>
+  <dl class="bug-env">
+    <div><dt>Build or version</dt><dd data-env="version">Unknown</dd></div>
+    <div><dt>Commit</dt><dd data-env="commit">Unknown</dd></div>
+    <div><dt>Operating system</dt><dd data-env="os">Unknown</dd></div>
+    <div><dt>Browser or device</dt><dd data-env="device">Unknown</dd></div>
+    <div><dt>URL or screen</dt><dd data-env="where">Unknown</dd></div>
+    <div><dt>Account or role</dt><dd data-env="account">Unknown</dd></div>
+    <div><dt>Feature flags</dt><dd data-env="flags">Unknown</dd></div>
+  </dl>
+</section>
+
+<section id="frequency">
+  <h2>How often it happens</h2>
+  <!-- data-frequency: always, sometimes, once or unknown. -->
+  <p class="bug-frequency" data-frequency="unknown">Unknown.</p>
+</section>
+
+<section id="impact">
+  <h2>Impact</h2>
+  <p>Unknown.</p>
+</section>
+
+<section id="workaround">
+  <h2>Workaround</h2>
+  <p>None known.</p>
+</section>
+
+<section id="notes">
+  <h2>Other notes</h2>
+  <p>None.</p>
+</section>
+
+<section id="repro">
+  <h2>The failing test</h2>
+  <p class="bug-none">No failing test yet.</p>
+</section>
+
+<section id="fix">
+  <h2>The fix</h2>
+  <p class="bug-none">No fix yet.</p>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>{{DATE}}</td><td>{{OWNER}}</td><td>Made the report.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="foot">The HTML in this file is the source of truth. After each change, run <code>npx @skillsaw/cli bug build</code> and <code>bug check</code> on it.</p>
+</main>
+</div>
+<!-- skillsaw:script --><!-- /skillsaw:script -->
+</body>
+</html>
