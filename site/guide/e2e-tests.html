@@ -102,7 +102,7 @@
   <li><a href="#interview">The interview</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A PRD criterion has the form Given, When, Then. A Gherkin scenario has the same form. So the
   criterion and its test can use the same words, and a reader can compare them line by line.
@@ -111,7 +111,7 @@
   run.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it after the PRD, when you ask for e2e tests, acceptance tests, feature files, Gherkin
   scenarios or test harnesses. The <a href="qa-steps.html"><code>qa-steps</code></a> and
@@ -127,7 +127,7 @@
   <li><strong>Link the tests.</strong> Put the ref of each scenario on the PRD criterion, the Q/A check and the walkthrough step that it proves. Then build and check each page.</li>
 </ol>
 
-<h2 id="runners">The runners</h2>
+<h2 id="runners"><a class="anchor" href="#runners">The runners</a></h2>
 <p>The skill uses the Gherkin runner of the repo, with its adapter of Harnessed:</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The Gherkin runners">
   <table>
@@ -145,7 +145,7 @@
   a video of each test, so only Playwright gives the GIF of a Q/A check.
 </p>
 
-<h2 id="features">Feature files</h2>
+<h2 id="features"><a class="anchor" href="#features">Feature files</a></h2>
 <p>
   The skill writes one feature file for each area of the PRD, for example
   <code>e2e/features/holds.feature</code> and <code>e2e/features/check-in.feature</code>. An area
@@ -178,7 +178,7 @@
   <li><strong>A planned scenario.</strong> A criterion whose code is not there yet gets <code>@planned</code>. With playwright-bdd it also gets <code>@fixme</code>, so the runner skips it. With a different runner, add <code>not @planned</code> to the tags filter.</li>
 </ul>
 
-<h2 id="harnesses">Harnesses</h2>
+<h2 id="harnesses"><a class="anchor" href="#harnesses">Harnesses</a></h2>
 <p>
   A step never uses a raw selector. It uses a harness: a class with a method for each user action
   and a getter for each value. The skill writes a harness only for a component that has none.
@@ -201,7 +201,7 @@
 <span class="tok-cmd">}</span></code></pre>
 </div>
 
-<h2 id="steps">Step definitions</h2>
+<h2 id="steps"><a class="anchor" href="#steps">Step definitions</a></h2>
 <p>The skill writes one step file for each feature file, for example <code>e2e/steps/holds.steps.ts</code>.</p>
 <ul>
   <li>A step uses Cucumber expressions: <code>{string}</code>, <code>{int}</code>, <code>{word}</code>.</li>
@@ -220,7 +220,7 @@
   pass.
 </p>
 
-<h2 id="links">The links</h2>
+<h2 id="links"><a class="anchor" href="#links">The links</a></h2>
 <p>
   The ref of a scenario is the path of its feature file from the repo root, <code>#</code>, and
   the name of the scenario: <code>e2e/features/holds.feature#Place a hold on a title</code>.
@@ -253,7 +253,7 @@
   FR with a criterion that has no test.
 </p>
 
-<h2 id="interview">The interview</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview</a></h2>
 <p>The question bank has 7 questions. The agent asks only the questions that the repo does not answer.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The questions of the e2e-tests interview">
   <table>

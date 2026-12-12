@@ -99,7 +99,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   The skills make many pages: a one-pager, its design review, its PRD and the ADRs of its
   decisions. They also make a walkthrough and the quality reports. Each kind has its own folder
@@ -107,7 +107,7 @@
   base shows each page in one tree, in the order that the work happened.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <ol>
   <li><strong>Automatic.</strong> Each <code>new</code> and <code>build</code> of each kind rebuilds the tree and the breadcrumbs. You do nothing.</li>
   <li><strong>Hierarchy from the links.</strong> A PRD goes under its one-pager, and an ADR under its PRD. A design review goes under the oldest page that it reviews.</li>
@@ -120,7 +120,7 @@
   <li><strong>A family of repos.</strong> An <code>up</code> link in <code>tree.json</code>, <code>{ "title", "url" }</code>, names a page above the knowledge base. Each breadcrumb then starts at that page. <code>tree check</code> reports a URL that is not http or https.</li>
 </ol>
 
-<h3 id="frame">One frame on each page</h3>
+<h3 id="frame"><a class="anchor" href="#frame">One frame on each page</a></h3>
 <p>Each page and the knowledge base show the same frame. So a move from page to page changes only the main column.</p>
 <ul>
   <li><strong>The top bar.</strong> It has the logo and the livery name in large type, which links to the knowledge base. The breadcrumb is under the name. The bar also has a search of the pages, the Markdown button and the theme button.</li>
@@ -129,7 +129,7 @@
   <li><strong>The Share button.</strong> It is in the header of each document. It copies the team link (claude.ai), the public link (your <code>pagesUrl</code>) or a Markdown link. Each section and each card has a <code>#</code> button that copies the link to that part.</li>
 </ul>
 
-<h3 id="kb">The knowledge base page</h3>
+<h3 id="kb"><a class="anchor" href="#kb">The knowledge base page</a></h3>
 <ul>
   <li><strong>Two columns.</strong> The side column is the tree. The main column shows one project at a time.</li>
   <li><strong>One row for each kind.</strong> A project shows its one-pager, PRDs, ADRs, design reviews and walkthroughs, each kind in one row.</li>
@@ -137,7 +137,7 @@
   <li><strong>What's new.</strong> A pane lists the changes of the last 30 days, newest first.</li>
 </ul>
 
-<h2 id="bundle">On claude.ai: one artifact</h2>
+<h2 id="bundle"><a class="anchor" href="#bundle">On claude.ai: one artifact</a></h2>
 <p><code>npx @skillsaw/cli publish tree</code> writes the bundle: a viewer, each page of the knowledge base, the Markdown of each page, and the scripts and styles one time. The agent publishes it as one artifact. You share that artifact one time, and each reader who can open it can open each page.</p>
 <ul>
   <li><strong>The viewer.</strong> It shows the tree, the breadcrumb and a search of the text of all pages. A click shows the next page in place. The page on show stays until the next page is ready, so the screen does not flash. Back and Forward work.</li>
@@ -150,7 +150,7 @@
   <li><strong>The scripts and styles.</strong> With <code>bundle.assets</code> set to <code>cdn</code> (the default), they come from jsDelivr, at the version of the CLI, with <code>integrity</code>. With <code>files</code>, they are in the bundle.</li>
 </ul>
 
-<h2 id="example">The example</h2>
+<h2 id="example"><a class="anchor" href="#example">The example</a></h2>
 <p>The knowledge base of the example pages of this site. Select a project in the tree. Open a document from it. Then use the tree or the breadcrumb to return. The <code>tree.json</code> of the examples has an <code>up</code> link, so each breadcrumb starts at Ember Workbench.</p>
 <figure class="frame">
   <figcaption><span>The knowledge base, live</span><span><a href="../examples/skillsaw/index.html">Open the full page</a></span></figcaption>
@@ -177,7 +177,7 @@
   <figure><img src="../images/bundle-phone.png" alt="The bundle viewer on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>The bundle viewer, phone</figcaption></figure>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them. The <code>up</code> link is in <code>tree.json</code>, next to the knowledge base page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

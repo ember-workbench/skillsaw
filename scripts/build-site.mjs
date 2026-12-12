@@ -63,6 +63,32 @@ export function inline(text) {
     .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
 }
 
+/**
+ * Each h2 and h3 of a guide page gets an id and a link to itself (BRAND.md section 12). The link
+ * holds the heading text, so the search index and a screen reader get the text with no "#".
+ */
+export function anchorHeadings(html) {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))
+  const unique = base => {
+    let id = base
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+    ids.add(id)
+    return id
+  }
+  return html.replace(
+    /<h([23])((?: id="([^"]+)")?)>([\s\S]*?)<\/h\1>/g,
+    (all, level, attr, id, text) => {
+      const slug = text
+        .replace(/<[^>]+>/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      id ??= unique(slug || 'section')
+      return `<h${level} id="${id}"><a class="anchor" href="#${id}">${text}</a></h${level}>`
+    },
+  )
+}
+
 // The cells of one Markdown table row. A `|` in backticks is not a cell border.
 function cells(row) {
   const out = ['']
@@ -925,7 +951,7 @@ ${nav('../')}
 <div class="container guide-shell">
 ${guideMenu(pages, name)}
 <main id="main" class="doc">
-${expand(page.body).trim()}
+${anchorHeadings(expand(page.body).trim())}
 ${pager(pages, name)}
 </main>
 </div>

@@ -103,7 +103,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   "It works" in a pull request is a claim. A person who must test or use the feature needs the
   steps and what to see at each step. People write such documents by hand, and the
@@ -112,7 +112,7 @@
   same screenshots again.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it for the work of a branch, a PRD or a one-pager in a web app. It makes a document for
   each feature of the work. The document can be a walkthrough, a manual test script, QA steps, a
@@ -134,7 +134,7 @@
   the results in the browser. The tester can export them as JSON or as text.
 </p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The subject is the example "Fetch, with retries" in the guide of switchyard. The flow has no
   account and no data, so skip rules removed 7 questions. The maintainer answered 2.
@@ -240,7 +240,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The page has 7 steps and 7 screenshots, as a test script and as a help guide. Select a result
   for a step. Then load the page again: the result stays.
@@ -256,7 +256,7 @@
 </div>
 <p class="small">The pictures in the walkthrough are desktop screenshots of the app: the maintainer answered "Desktop only". The third picture above shows the walkthrough page itself on a phone.</p>
 
-<h2 id="video">Narrated video</h2>
+<h2 id="video"><a class="anchor" href="#video">Narrated video</a></h2>
 <p>
   <code>walkthrough capture --video</code> records the same run as the screenshots. A voice
   speaks the narration of each step. The page gets a Video tab with captions, chapters and a
@@ -268,7 +268,7 @@
   <video src="../examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/video/walkthrough.mp4" poster="../examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/video/poster.png" preload="none" controls playsinline width="1920" height="1080"><track kind="captions" srclang="en" label="Captions" src="data:text/vtt;base64,V0VCVlRUCgoxCjAwOjAwOjAwLjQwMCAtLT4gMDA6MDA6MDQuMTE1ClRoaXMgdmlkZW8gc2hvd3MgdGhlIEZldGNoLCB3aXRoIHJldHJpZXMgZXhhbXBsZSBvZiB0aGUgc3dpdGNoeWFyZCBndWlkZS4KCjIKMDA6MDA6MDQuMTE1IC0tPiAwMDowMDowNi41MDcKQSBmZXRjaCBmYWlscywgYW5kIHRoZW4gUmV0cnkgbWFrZXMgaXQgc3VjY2VlZC4KCjMKMDA6MDA6MDcuODIzIC0tPiAwMDowMDoxMC4zMTMKT3BlbiB0aGUgR2V0dGluZyBzdGFydGVkIHBhZ2Ugb2YgdGhlIGd1aWRlLgoKNAowMDowMDoxMC4zMTMgLS0+IDAwOjAwOjEyLjQ1NQpGaW5kIHRoZSBleGFtcGxlIEZldGNoLCB3aXRoIHJldHJpZXMuCgo1CjAwOjAwOjEyLjQ1NSAtLT4gMDA6MDA6MTMuNDk4ClRoZSBzdGF0ZSBpcyBJZGxlLgoKNgowMDowMDoxMy40OTggLS0+IDAwOjAwOjE3LjA4OApUaGUgY2hlY2tib3ggVGhlIEFQSSBpcyBkb3duIGlzIHNlbGVjdGVkLCBzbyBlYWNoIGZldGNoIGZhaWxzLgoKNwowMDowMDoxNy44NzYgLS0+IDAwOjAwOjE4LjU4MwpTZWxlY3QgRmV0Y2guCgo4CjAwOjAwOjE4LjU4MyAtLT4gMDA6MDA6MjEuNjgyClRoZSBzdGF0ZSB3aWxsIHNob3cgTG9hZGluZyBmb3IgYXBwcm94aW1hdGVseSBvbmUgc2Vjb25kLgoKOQowMDowMDoyMS42ODIgLS0+IDAwOjAwOjI0LjQwMQpUaGVuIGl0IHdpbGwgc2hvdyBGYWlsZWQsIGJlY2F1c2UgdGhlIEFQSSBpcyBkb3duLgoKMTAKMDA6MDA6MjcuMjY4IC0tPiAwMDowMDoyOS42MDgKVGhlIGZldGNoIGZhaWxzLCBiZWNhdXNlIHRoZSBBUEkgaXMgZG93bi4KCjExCjAwOjAwOjI5LjYwOCAtLT4gMDA6MDA6MzEuNTQ4Ck5vdyB5b3UgY2FuIHNlbGVjdCBSZXRyeSBvciBSZXNldC4KCjEyCjAwOjAwOjMxLjU0OCAtLT4gMDA6MDA6MzIuMjkwClNlbGVjdCBSZXRyeS4KCjEzCjAwOjAwOjMyLjI5MCAtLT4gMDA6MDA6MzUuOTk5ClRoZSByZXRyaWVzIG51bWJlciB3aWxsIGdvIHRvIG9uZSwgYW5kIHRoZSBmZXRjaCB3aWxsIGZhaWwgYWdhaW4uCgoxNAowMDowMDozOC44OTAgLS0+IDAwOjAwOjQwLjM3NgpUaGUgcmV0cmllcyBudW1iZXIgaXMgb25lLgoKMTUKMDA6MDA6NDAuMzc2IC0tPiAwMDowMDo0Mi4zNzcKQ2xlYXIgdGhlIGNoZWNrYm94IFRoZSBBUEkgaXMgZG93bi4KCjE2CjAwOjAwOjQyLjM3NyAtLT4gMDA6MDA6NDMuNjkxClRoZSBBUEkgY2FuIG5vdyBhbnN3ZXIuCgoxNwowMDowMDo0My42OTEgLS0+IDAwOjAwOjQ2LjMyMApUaGUgc3RhdGUgZG9lcyBub3QgY2hhbmdlIHVudGlsIHlvdSB0cnkgYWdhaW4uCgoxOAowMDowMDo0OC4yMTMgLS0+IDAwOjAwOjQ5LjQyMwpUaGUgY2hlY2tib3ggaXMgY2xlYXIuCgoxOQowMDowMDo0OS40MjMgLS0+IDAwOjAwOjUwLjQ2OApTZWxlY3QgUmV0cnkgYWdhaW4uCgoyMAowMDowMDo1MC40NjggLS0+IDAwOjAwOjU1LjE0NApBZnRlciBhcHByb3hpbWF0ZWx5IG9uZSBzZWNvbmQsIHRoZSBzdGF0ZSB3aWxsIHNob3cgRG9uZSwgd2l0aCB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMQowMDowMDo1Ny44NjUgLS0+IDAwOjAwOjU4LjkzMgpUaGUgZmV0Y2ggc3VjY2VlZHMuCgoyMgowMDowMDo1OC45MzIgLS0+IDAwOjAxOjAxLjE4MApUaGUgZXhhbXBsZSBzaG93cyB0aGUgdXNlciBBZGEgTG92ZWxhY2UuCgoyMwowMDowMTowMS4xODAgLS0+IDAwOjAxOjAyLjc1MwpTZWxlY3QgUmVzZXQgdG8gc3RhcnQgYWdhaW4uCgoyNAowMDowMTowNC42NjUgLS0+IDAwOjAxOjA3LjgzMwpUaGUgc3RhdGUgaXMgSWRsZSBhZ2FpbiwgYW5kIHRoZSByZXRyaWVzIG51bWJlciBpcyB6ZXJvLgoKMjUKMDA6MDE6MDcuODMzIC0tPiAwMDowMToxMS43OTQKVGhlIGNoZWNrYm94IHN0YXlzIGNsZWFyLCBzbyB0aGUgbmV4dCBmZXRjaCBzdWNjZWVkcyBhdCB0aGUgZmlyc3QgdHJ5LgoKMjYKMDA6MDE6MTMuMzk3IC0tPiAwMDowMToxNS42MDEKVGhlIGZldGNoIGZhaWxlZCB3aGlsZSB0aGUgQVBJIHdhcyBkb3duLgoKMjcKMDA6MDE6MTUuNjAxIC0tPiAwMDowMToxNy42MzkKUmV0cnkgY29udGludWVkIGl0LCBhbmQgaXQgc3VjY2VlZGVkLgoKMjgKMDA6MDE6MTcuNjM5IC0tPiAwMDowMToxOS42NzgKQWZ0ZXIgUmVzZXQsIHRoZSBzdGF0ZSBpcyBJZGxlIGFnYWluLgo=" default></video>
 </figure>
 
-<h3>What the video shows</h3>
+<h3 id="what-the-video-shows"><a class="anchor" href="#what-the-video-shows">What the video shows</a></h3>
 <ul>
   <li><strong>A title card and an end card</strong> with the logo and the name of the flow. The cards also have the <code>intro</code> and <code>outro</code> texts, and the voice speaks them. The end card names no repo path.</li>
   <li><strong>The real run</strong> of the steps, at the speed of the narration. The voice of a step starts when its actions and waits are complete. So it describes the screen that the viewer sees.</li>
@@ -276,7 +276,7 @@
   <li><strong>Privacy masking.</strong> A field that gets a secret from an environment variable is grey in each screenshot and in each frame. A narration text must have no secret: <code>check</code> refuses a text that looks like one.</li>
 </ul>
 
-<h3>How the voice is chosen</h3>
+<h3 id="how-the-voice-is-chosen"><a class="anchor" href="#how-the-voice-is-chosen">How the voice is chosen</a></h3>
 <ol>
   <li><code>walkthrough doctor</code> shows ffmpeg, Playwright and each speech engine, with what to do. The CLI never installs a program.</li>
   <li><code>walkthrough voice samples</code> makes a short sample of 3 or 4 voices, with a real sentence of the walkthrough. You listen and choose. <code>voice set</code> saves the voice.</li>
@@ -296,7 +296,7 @@
   </table>
 </div>
 
-<h3>What the real run learned</h3>
+<h3 id="what-the-real-run-learned"><a class="anchor" href="#what-the-real-run-learned">What the real run learned</a></h3>
 <p>The first video took 7 captures, and 3 failed. The run found 14 problems. After the fixes, one capture with a cold server gave the video above.</p>
 <ul class="learned">
   <li class="fixed">
@@ -338,7 +338,7 @@
   it in Safari or Firefox.
 </p>
 
-<h2 id="tests">The tests of the steps</h2>
+<h2 id="tests"><a class="anchor" href="#tests">The tests of the steps</a></h2>
 <p>
   A step can name the Gherkin scenario that does the same action and expects the same result. The
   rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
@@ -370,7 +370,7 @@
   <a href="qa-steps.html#config">config keys of the tests</a> are on the Q/A steps page.
 </p>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>
   This list is the full record, with the captures that failed. <code>skillsaw</code> is the
   built CLI of the repo.
@@ -422,7 +422,7 @@
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">lsof</span> <span class="tok-flag">-nP</span> <span class="tok-flag">-iTCP</span>:4327 <span class="tok-flag">-sTCP</span>:LISTEN<span class="c">   (the port is free)</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>
   The capture ran 7 times until each screenshot was correct, and 3 of those runs failed. The
   computer had a high load, so each time is longer than usual. The run found 16 problems.
@@ -471,7 +471,7 @@
 </ul>
 <p>Not done in these runs: phone screenshots of the app, and the options <code>--headed</code>, <code>--step</code> and <code>--save-state</code>.</p>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

@@ -101,7 +101,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   The code shows what a team chose. It does not show what the team did not choose, or why. An
   agent that reads the code a year later can undo a decision, because nothing told it the
@@ -109,7 +109,7 @@
   the cost of each. So a reader sees that the team made a choice.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it for a decision about architecture: a runtime, storage, a boundary, a protocol or a
   library. One decision is one ADR. A decision about product design goes into the
@@ -130,7 +130,7 @@
   chose its option in the interview.
 </p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   This ADR is for decision DEC-3 of the PRD. Look at the first two questions. The recommended
   option that the maintainer saw is not the first option of the list. An earlier free-text
@@ -250,7 +250,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   ADR-0001 compares three options against four drivers. Its status is Proposed: the maintainer
   chose the option in the interview but did not read the page.
@@ -266,7 +266,7 @@
   <figure><img src="../images/adr-phone.png" alt="The ADR on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>After the ADR, the links between the three pages changed. So the agent built the PRD and the one-pager again.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli adr new coverage-data-transport <span class="tok-flag">--title</span> <span class="tok-str">"Coverage Data Goes to the CLI Through an Explicit Write Call"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Joe Gaudet"</span> <span class="tok-flag">--prd</span> skillsaw/prd/2026-12-02-coverage-command <span class="tok-flag">--decision</span> DEC-3
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli adr build skillsaw/adr/0001-coverage-data-transport/index.html
@@ -279,7 +279,7 @@
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli index all</code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>The run took 3 minutes of agent time, because most content came from the decision card of the PRD.</p>
 <ul class="learned">
   <li class="fixed">
@@ -301,7 +301,7 @@
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

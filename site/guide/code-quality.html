@@ -102,7 +102,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   "Review this code" gives an opinion. The opinion changes from one run to the next. It also
   talks about old code that the change did not touch. A team cannot track an opinion. This
@@ -110,7 +110,7 @@
   The numbers come from tools that you can run without skillsaw.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>Use it when you plan, write or review code, and before a pull request. It has three roles:</p>
 <ul>
   <li><strong>Plan.</strong> The agent uses the rules and the limits while it designs a change.</li>
@@ -143,14 +143,14 @@
 </div>
 <p>Some languages have other defaults. For example, a Ruby function has a limit of 25 code lines. Go has a complexity limit of 15.</p>
 
-<h3 id="hints">Hints after each edit</h3>
+<h3 id="hints"><a class="anchor" href="#hints">Hints after each edit</a></h3>
 <p>
   <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
 
-<h2 id="limits">The limits of the measurement</h2>
+<h2 id="limits"><a class="anchor" href="#limits">The limits of the measurement</a></h2>
 <ul>
   <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
   <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. The tools are ESLint, ruff, RuboCop and Clippy.</li>
@@ -160,7 +160,7 @@
   <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
 </ul>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The request named the role and the base. So the agent asked only about the missing tools
   and about where to keep the report. The third question is the livery question: the agent
@@ -276,7 +276,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The change is the branch <code>feat/design-skill</code> of switchyard: 52 files and 7,467 added
   lines. There are three reports, one for each point: the review, and the two
@@ -317,7 +317,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   <figure><img src="../images/quality-phone.png" alt="The quality report on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>dependency-cruiser was missing, and the maintainer chose "lizard only". So the coupling metric shows as "not measured" in this run.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality doctor<span class="c">   # before the install: lizard and depcruise missing</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">python3</span> <span class="tok-flag">-m</span> venv <span class="tok-ph">&lt;S&gt;</span>/examples/venv <span class="tok-op">&amp;&amp;</span> <span class="tok-ph">&lt;S&gt;</span><span class="tok-cmd">/examples/venv/bin/pip</span> install <span class="tok-flag">-q</span> lizard
@@ -339,7 +339,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">node</span> <span class="tok-ph">&lt;S&gt;</span>/examples/tmp/shots.mjs <span class="tok-ph">&lt;report&gt;</span> <span class="tok-ph">&lt;index&gt;</span> <span class="tok-ph">&lt;out&gt;</span>/screens review<span class="c">   # headless Chromium: no console errors, filters used</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>The review took 20 minutes of agent time. Most of that was the read of 4,600 lines of TypeScript. The quality runs found 23 problems.</p>
 <ul class="learned">
   <li class="fixed">
@@ -380,7 +380,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   against a real tool run. A finding of the level Good can replace a measured limit in the report.
 </p>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to the report.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

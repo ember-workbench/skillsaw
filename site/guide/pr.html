@@ -102,7 +102,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   An agent can open a pull request in one command. The reviewer then gets a large diff with a
   description that lists files. If the agent polished the code first, the reviewer cannot see
@@ -111,7 +111,7 @@
   fixes, and what is not fixed.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when you want to create, open or ship a pull request. Do not use it to review a pull
   request that exists. The skill has no rules for branch names or issue trackers. A team puts
@@ -126,7 +126,7 @@
   <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
-<h3>With no GitHub</h3>
+<h3 id="with-no-github"><a class="anchor" href="#with-no-github">With no GitHub</a></h3>
 <p>
   If <code>gh</code> is absent, or the remote is not a GitHub host, no pull request opens. The
   skill writes the title and the description to
@@ -135,7 +135,7 @@
   is not GitHub unless you ask.
 </p>
 
-<h2 id="review">The review on GitHub</h2>
+<h2 id="review"><a class="anchor" href="#review">The review on GitHub</a></h2>
 <p>
   Each round posts one review. The heading gives the round and the level. Each finding is a
   comment on its line. The reply gives its state and what changed.
@@ -157,7 +157,7 @@
   round, a page on claude.ai. Each thread stays open, so the reviewer sees each finding and its
   reply with no click.
 </p>
-<h3>Who posts it</h3>
+<h3 id="who-posts-it"><a class="anchor" href="#who-posts-it">Who posts it</a></h3>
 <p>
   A GitHub App, <code>skillsaw-review</code>, posts the review with its own name and a bot
   badge. So the review does not look like you wrote it. You make the app one time:
@@ -172,7 +172,7 @@
   app, the review posts as you, and each comment starts with "🪚 skillsaw review".
 </p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   This run is the case with no GitHub: the remote of the scratch clone was a local bare repo.
   <strong>No pull request opened.</strong> The four answers are from the maintainer.
@@ -305,7 +305,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The agent wrote the pull request text to a file. The agent added the "Polish" part of the text
   after the loop. Each round tab shows the review of that round. The current CLI wrote each
@@ -1060,7 +1060,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> branch <span class="tok-flag">--show-current</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> symbolic-ref <span class="tok-flag">--short</span> refs/remotes/origin/HEAD
@@ -1080,7 +1080,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-loop</span> level=medium rounds=2 base=origin/main comments=yes<span class="c">   # step 6</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> .skillsaw/polish/feat-design-skill/pull-request.md<span class="c">   # the Polish section, after step 6</span></code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <ul class="learned">
   <li>
     <b>The files are sufficient when there is no GitHub.</b>
@@ -1112,7 +1112,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

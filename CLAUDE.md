@@ -22,6 +22,9 @@ Do not edit it.
 `ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. The settings of
 the site footer are in `workbench-footer.json`; `scripts/build-site.mjs` renders the footer.
 
+Before a change to the site, read https://ember-workbench.dev/BRAND.md. It gives the type, the
+code colours, the copy rules and the checks of each Workbench site.
+
 The search in the site header is the Scribe palette. `site/vendor/scribe-palette/` is a copy of
 the bundle; `scripts/scribe-palette/README.md` tells how to update it. Run
 `node scripts/scribe-palette/index.mjs` before a local preview, or the search finds nothing.

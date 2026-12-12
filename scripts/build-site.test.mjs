@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 import { check, KINDS } from './workbench-footer/footer.mjs'
 import {
+  anchorHeadings,
   build,
   chatView,
   configKeys,
@@ -29,6 +30,29 @@ import {
 const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+describe('anchorHeadings', () => {
+  it('makes the text of each h2 and h3 a link to the heading, and keeps the ids', () => {
+    assert.equal(
+      anchorHeadings('<h2 id="install">Install</h2>\n<h3>With <code>npm</code>, for you</h3>'),
+      '<h2 id="install"><a class="anchor" href="#install">Install</a></h2>\n' +
+        '<h3 id="with-npm-for-you"><a class="anchor" href="#with-npm-for-you">With <code>npm</code>, for you</a></h3>',
+    )
+  })
+
+  it('gives a new id that no other element of the page has', () => {
+    assert.equal(
+      anchorHeadings('<h3>Why</h3><p id="why">x</p><h3>Why</h3>'),
+      '<h3 id="why-2"><a class="anchor" href="#why-2">Why</a></h3><p id="why">x</p>' +
+        '<h3 id="why-3"><a class="anchor" href="#why-3">Why</a></h3>',
+    )
+  })
+
+  it('does not change an h1 or an h4', () => {
+    const html = '<h1>Start</h1><h4>Note</h4>'
+    assert.equal(anchorHeadings(html), html)
+  })
+})
 
 describe('inline', () => {
   it('escapes HTML and makes code from backticks', () => {
@@ -767,7 +791,10 @@ describe('build', () => {
     assert.match(page, /<h3 id="nested-example">/)
     assert.match(page, /services\/billing\/REVIEW\.md/)
     assert.match(page, /Guide: services\/billing \(repo\)/)
-    assert.match(page, /<h3 id="copy">How to copy a starter<\/h3>/)
+    assert.match(
+      page,
+      /<h3 id="copy"><a class="anchor" href="#copy">How to copy a starter<\/a><\/h3>/,
+    )
     assert.match(page, /id="iv-review-guide-starter-tab-0"/)
     assert.match(page, /id="iv-review-guide-tab-0"/, 'the first interview stays')
     assert.match(page, /\/skillsaw:review-guide starter=django/)
@@ -846,6 +873,15 @@ describe('build', () => {
       first.get('index.html'),
       /<code data-livery-command><span class="tok-cmd">npx<\/span> @skillsaw\/cli livery set <span class="tok-flag">--name<\/span> <span class="tok-str">"Acme"<\/span> <span class="tok-flag">--accent<\/span> <span class="tok-str">"#0ea5e9"<\/span><\/code>/,
     )
+  })
+
+  it('gives each h2 and h3 of a guide page an id and a link to it (BRAND.md section 12)', () => {
+    for (const [name, html] of first) {
+      if (!name.startsWith('guide/')) continue
+      const main = /<main[\s\S]*?<\/main>/.exec(html)[0]
+      for (const [h] of main.matchAll(/<h[23]\b[\s\S]*?<\/h[23]>/g))
+        assert.match(h, /^<h[23] id="([^"]+)"><a class="anchor" href="#\1">/, `${name}: ${h}`)
+    }
   })
 
   it('puts the same footer on the marketing page and on each guide page', () => {

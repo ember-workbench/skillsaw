@@ -105,7 +105,7 @@
   <li><a href="#commands">The commands</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   The agent reads each <a href="rules.html">rule</a> for each task, so a rule must be short. The
   people who review one part of the code know much more than a short rule can hold. They know
@@ -119,7 +119,7 @@
   reviewer of that area, and only when a change touches the area.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when a part of the code has its own reviewers, and their comments repeat. Run
   <code>/skillsaw:review-guide</code>. The skill also changes a guide and switches one off.
@@ -132,7 +132,7 @@
 </ol>
 <p>The skill has no CLI command and no config key. A guide is a file that you read, change and commit.</p>
 
-<h2 id="format">The format</h2>
+<h2 id="format"><a class="anchor" href="#format">The format</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a review guide">
   <table>
     <thead><tr><th>Part</th><th>Rule</th></tr></thead>
@@ -148,7 +148,7 @@
 </div>
 <p>The <a href="#artifact">guide of this repo</a> shows each part.</p>
 
-<h2 id="sections">The sections and their severity</h2>
+<h2 id="sections"><a class="anchor" href="#sections">The sections and their severity</a></h2>
 <p>
   A good guide has one section for each risk: a class of incident, such as "one user reads the
   data of a different user". A section for each layer of the code tells the reviewer where to
@@ -194,7 +194,7 @@
 </div>
 </div>
 
-<h2 id="chain">The chain</h2>
+<h2 id="chain"><a class="anchor" href="#chain">The chain</a></h2>
 <p>The agent looks for guides in four folders, in this order. The first folder is the nearest.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The four folders of the chain">
   <table>
@@ -215,7 +215,7 @@
   <li>A rule of the repo wins over a guide.</li>
 </ul>
 
-<h2 id="nested">A nested <code>REVIEW.md</code></h2>
+<h2 id="nested"><a class="anchor" href="#nested">A nested <code>REVIEW.md</code></a></h2>
 <p>
   A <code>REVIEW.md</code> in a folder below the repo root is a review guide for that folder.
   It needs no frontmatter. The area review reads it when a changed file is below its folder.
@@ -236,7 +236,7 @@
   <li><code>polish guides</code> prints each <code>REVIEW.md</code> of a diff, and the round record lists all of them.</li>
   <li>To switch one off, write a guide in <code>.claude/review-guides/</code> with the folder path as its <code>name</code> and with <code>paths: []</code>. The file name has <code>-</code> for each <code>/</code>: <code>packages-cli.md</code>.</li>
 </ul>
-<h3 id="nested-example">An example</h3>
+<h3 id="nested-example"><a class="anchor" href="#nested-example">An example</a></h3>
 <p>
   This is an invented example. Shelfmark, a library app, has the code of its late fees in
   <code>services/billing/</code>. The team of that folder keeps what its reviewers know in one
@@ -272,7 +272,7 @@
   <li>An amount in a float is an Important finding, from the heading. An amount field with no currency is a Nit, from its line. A job with a different name is a Nit, because the Names section gives no severity.</li>
 </ul>
 
-<h2 id="starters">The starters</h2>
+<h2 id="starters"><a class="anchor" href="#starters">The starters</a></h2>
 <p>
   A starter is a review guide for one framework. It ships with the skill, in
   <code>skills/review-guide/starters/</code>, but it is not active. It becomes a guide only
@@ -1074,7 +1074,7 @@
 </details>
 </div>
 </div>
-<h3 id="copy">How to copy a starter</h3>
+<h3 id="copy"><a class="anchor" href="#copy">How to copy a starter</a></h3>
 <p>To copy a starter, give its name. To see the list in the agent, give <code>list</code>.</p>
 <div class="install">
   <pre><code><span class="tok-cmd">/skillsaw:review-guide</span> starter=django
@@ -1152,7 +1152,7 @@
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> prose check .claude/review-guides/django.md<span class="c">   # ok</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # ?? .claude/</span></code></pre>
 
-<h2 id="area-review">The area review</h2>
+<h2 id="area-review"><a class="anchor" href="#area-review">The area review</a></h2>
 <p>
   <a href="polish-once.html"><code>polish-once</code></a> uses the guides. Its code-review pass
   first does the general review of all the changed files, which finds defects. Then it matches
@@ -1284,7 +1284,7 @@
 </ol>
 </div>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   This is the run that wrote the guide of this repo. It was a scheduled run with no person at
   the console, so the Asked tab is empty and each answer is an assumption. The run was before
@@ -1329,7 +1329,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The artifact is the file <code>.claude/review-guides/skill-text.md</code> of the skillsaw
   repo. It is for the reviewer of the skill text. The frontmatter is first, then the text as a
@@ -1425,7 +1425,7 @@
 </div>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>The skill uses git and the prose check. It has no command of its own.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># 1. read</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> .claude/review-guides .agents ~/.claude/review-guides<span class="c">   # no such folder: the chain has no guide</span>

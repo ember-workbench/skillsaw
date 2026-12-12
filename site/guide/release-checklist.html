@@ -101,7 +101,7 @@
   <li><a href="#interview">The interview</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   The release steps of a team are often in the head of one person. A step that the person
   forgets goes to production: a migration with no rollback, a variable with no value, a flag
@@ -114,7 +114,7 @@
   application against it, item by item, with a proof for each item.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it after the <a href="one-pager.html"><code>one-pager</code></a> is approved, before each
   release. Run <code>/skillsaw:release-checklist</code>. With <code>edit</code>, the skill writes
@@ -133,7 +133,7 @@
   command reads and changes nothing.
 </p>
 
-<h2 id="file">The checklist file</h2>
+<h2 id="file"><a class="anchor" href="#file">The checklist file</a></h2>
 <p>
   Each application has one file: <code>.skillsaw/release-checklists/&lt;app&gt;.md</code>. The
   files are the configuration of the skill: it has no config key and no CLI command. A repo with
@@ -181,7 +181,7 @@ owner: '@acme/web-team'
   </table>
 </div>
 
-<h2 id="items">The items that the agent proposes</h2>
+<h2 id="items"><a class="anchor" href="#items">The items that the agent proposes</a></h2>
 <p>The agent proposes an item only when the repo has its source, and it gives the source with the item.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The items that the agent proposes">
   <table>
@@ -198,7 +198,7 @@ owner: '@acme/web-team'
   </table>
 </div>
 
-<h2 id="check">A check of a release</h2>
+<h2 id="check"><a class="anchor" href="#check">A check of a release</a></h2>
 <p>A check reads the items of one stage. Run it two times for each release: before the deploy, and after it.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The stages of a check">
   <table>
@@ -222,7 +222,7 @@ Verdict: **Ready**. Release `v2.4.0` (`a1b2c3d`).
 | The flag of the one-pager is in each environment, and it is off. | Done | User |</code></pre>
 </div>
 
-<h2 id="flags">Then the feature flags</h2>
+<h2 id="flags"><a class="anchor" href="#flags">Then the feature flags</a></h2>
 <p>
   After a check with the verdict Ready, the team releases. Then it turns on the flag for each
   group of users, in its own flag tool. That step has no skill. The
@@ -231,7 +231,7 @@ Verdict: **Ready**. Release `v2.4.0` (`a1b2c3d`).
   each step.
 </p>
 
-<h2 id="interview">The interview</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview</a></h2>
 <p>
   The skill has two question banks. A new checklist is a medium task: 4 to 10 questions. Each
   time, you confirm the application, its globs, the items and the items that block the release.

@@ -100,7 +100,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A release plan that an agent writes sounds like an agent. The team stops to read it. This
   skill asks you to write each section in a few sentences of your own. The agent then proposes
@@ -109,7 +109,7 @@
   text.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it last, after the <a href="prd.html"><code>prd</code></a> is approved and each of its
   <a href="adr.html">ADRs</a> is accepted or rejected. The order is
@@ -127,7 +127,7 @@
   <li><strong>Build, check and review.</strong> The agent sets the status In review and stops. It sets Approved only with your words.</li>
 </ol>
 
-<h2 id="questions">The questions</h2>
+<h2 id="questions"><a class="anchor" href="#questions">The questions</a></h2>
 <p>The interview asks one question for each section of the release template, in this order. A team can change the words in <code>onePager.questions</code>.</p>
 <ol>
   <li>The title, in lower case, with one emoji.</li>
@@ -140,7 +140,7 @@
   <li>Infrastructure changes: does that change go first, and can it ship apart?</li>
 </ol>
 
-<h2 id="interview">An earlier run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">An earlier run</a></h2>
 <p>
   This run came before the idea page and the free-text interview: the one-pager came first, and
   the agent asked choice questions.
@@ -322,7 +322,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   This is the page that the agent made. The tabs in "UI examples" have four mock-ups that you
   can click. The coverage page has two variants for the <a href="design-review.html">design review</a>.
@@ -340,7 +340,7 @@
 </div>
 <p>The mock-ups are pages too: <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/write-report.html">the test run writes the report</a>, <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/text-report.html">the text report</a> and <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">the coverage page</a>. The coverage page also has <a href="../examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page-list.html">its variant B, with the missing parts first</a>.</p>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>The agent ran these commands. It ran <code>build</code> and <code>check</code> again after each change of the page.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli livery show
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli docs show
@@ -362,7 +362,7 @@
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager build skillsaw/one-pagers/2026-12-02-coverage-command
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> @skillsaw/cli one-pager check skillsaw/one-pagers/2026-12-02-coverage-command</code></pre>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

@@ -103,7 +103,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A review that only lists findings gives the work back to you. An agent that "cleans" code
   with no method changes things that nobody asked for. You cannot see what it did. This skill
@@ -112,7 +112,7 @@
   not change, and why.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it for one quick pass before or after a pull request. Use
   <a href="polish-loop.html"><code>polish-loop</code></a> to repeat the round until the diff is
@@ -147,7 +147,7 @@
   that tells the tool to ignore the line.
 </p>
 
-<h2 id="area-review">The area review</h2>
+<h2 id="area-review"><a class="anchor" href="#area-review">The area review</a></h2>
 <p>
   The general code review reads all the changed files and finds defects. The area review comes
   after it, in the same pass. A <a href="review-guide.html">review guide</a> has what the
@@ -166,7 +166,7 @@
 </ul>
 <p>The <a href="review-guide.html#area-review"><code>review-guide</code></a> page has a review of a real round with a guide.</p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   In this run the <a href="polish-loop.html"><code>polish-loop</code></a> skill called
   <code>polish-once</code> two times, so the skill itself asked nothing. The agent asked the
@@ -244,7 +244,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
   review from it. The review body has the order and the words of the quality report: the
@@ -1030,7 +1030,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 </div>
 
-<h2 id="reviewer">A reviewer from a different lab</h2>
+<h2 id="reviewer"><a class="anchor" href="#reviewer">A reviewer from a different lab</a></h2>
 <p>
   A model that reviews its own code has the same blind spots as the model that wrote it. With
   <code>reviewer</code>, the code-review pass and the security-review pass run on the CLI of a
@@ -1064,7 +1064,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
   it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
 </p>
-<h3 id="reviewer-config">How to configure it</h3>
+<h3 id="reviewer-config"><a class="anchor" href="#reviewer-config">How to configure it</a></h3>
 <ol>
   <li>Install the CLI of one other lab: <code>codex</code>, <code>gemini</code> or <code>claude</code>. For each other lab, install <code>opencode</code>.</li>
   <li>Sign in to that CLI one time, so that it can run with no question.</li>
@@ -1077,7 +1077,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   <pre><code><span class="tok-cmd">{</span> <span class="tok-str">"polish"</span>: { <span class="tok-str">"reviewer"</span>: <span class="tok-str">"auto"</span> } }</code></pre>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># round 1</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> rev-parse HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # 328b483, clean but for .skillsaw/polish/</span>
@@ -1115,7 +1115,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .skillsaw/polish/feat-design-skill/round-2.md<span class="c">   # with the stop line of the loop</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <ul class="learned">
   <li>
     <b>The gates found errors that the agent made.</b>
@@ -1142,7 +1142,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

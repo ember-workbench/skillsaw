@@ -106,7 +106,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why rules ship with the skills</h2>
+<h2 id="why"><a class="anchor" href="#why">Why rules ship with the skills</a></h2>
 <p>
   A metric finds a long function. It does not find a design problem, such as a status field
   that five functions assign. A person finds such a problem in a review, if the person has
@@ -115,7 +115,7 @@
   agree, the rule wins.
 </p>
 
-<h2 id="where">Where the files are</h2>
+<h2 id="where"><a class="anchor" href="#where">Where the files are</a></h2>
 <ul>
   <li><code>.claude/rules/</code> after <code>npx @skillsaw/cli install</code>, for Claude Code.</li>
   <li><code>.agents/rules/</code> after the same command, for other agents.</li>
@@ -128,7 +128,7 @@
   long. It is in <code>.claude/review-guides/</code>.
 </p>
 
-<h2 id="ste">Simplified Technical English</h2>
+<h2 id="ste"><a class="anchor" href="#ste">Simplified Technical English</a></h2>
 <p><code>simplified-technical-english.md</code></p>
 <p>
   The agent writes all text for people in ASD-STE100. The text includes comments, commit
@@ -160,7 +160,7 @@
 </tbody>
 </table></div>
 <p>Code, commands, error messages and the UI text of a product are not in scope. This guide obeys the rule too.</p>
-<h3>Why the skills are short</h3>
+<h3 id="why-the-skills-are-short"><a class="anchor" href="#why-the-skills-are-short">Why the skills are short</a></h3>
 <p>
   An agent reads the whole skill each time that it runs. Each word that does not change what the
   agent does costs time and tokens. It also hides the words that do. So each skill has a budget:
@@ -169,7 +169,7 @@
   full STE grammar. They are short because they say each fact one time.
 </p>
 
-<h2 id="state-machines">State machines</h2>
+<h2 id="state-machines"><a class="anchor" href="#state-machines">State machines</a></h2>
 <p><code>state-machines.md</code></p>
 <p>
   An implicit state machine is code that has states and permitted changes. It has no single
@@ -188,7 +188,7 @@
   from the <a href="switchyard.html">Switchyard</a> project.
 </p>
 
-<h2 id="enums">Enum comparisons</h2>
+<h2 id="enums"><a class="anchor" href="#enums">Enum comparisons</a></h2>
 <p><code>enum-comparisons.md</code></p>
 <p>
   A comparison with a string literal, such as <code>status == "failed"</code>, is an enum that
@@ -203,7 +203,7 @@
   cost: the list of values was in two places. You can change the rule in your repo.
 </p>
 
-<h2 id="interviews">Interviews</h2>
+<h2 id="interviews"><a class="anchor" href="#interviews">Interviews</a></h2>
 <p><code>skillsaw-interviews.md</code></p>
 <p>
   This rule is the method that each skill uses for its interview: the required questions
@@ -218,7 +218,7 @@
 </ul>
 <p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
 
-<h2 id="tests">Tests</h2>
+<h2 id="tests"><a class="anchor" href="#tests">Tests</a></h2>
 <p><code>skillsaw-tests.md</code></p>
 <p>
   This rule connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
@@ -236,7 +236,7 @@
   <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
 </ul>
 
-<h2 id="cross-lab">Cross-lab review</h2>
+<h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
 <p><code>cross-lab-review.md</code></p>
 <p>
   This rule applies only when you give <code>reviewer</code> to a review skill. The code
@@ -267,7 +267,7 @@
   and the <code>quality-reviewer</code> agent.
 </p>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>

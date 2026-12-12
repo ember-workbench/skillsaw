@@ -105,8 +105,8 @@
   <li><a href="#examples">The examples</a></li>
 </ul>
 
-<h2 id="install">Install</h2>
-<h3>Claude Code plugin</h3>
+<h2 id="install"><a class="anchor" href="#install">Install</a></h2>
+<h3 id="claude-code-plugin"><a class="anchor" href="#claude-code-plugin">Claude Code plugin</a></h3>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
 <span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw</code></pre>
@@ -117,7 +117,7 @@
   then <code>/skillsaw:&lt;name&gt;</code>, for example <code>/skillsaw:idea</code>.
   After the install, run <code>/skillsaw:configure</code> one time.
 </p>
-<h3>Any agent, with npm</h3>
+<h3 id="any-agent-with-npm"><a class="anchor" href="#any-agent-with-npm">Any agent, with npm</a></h3>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
@@ -134,12 +134,12 @@
   install itself asks no question, because an agent can run it.
 </p>
 
-<h2 id="local">Only for you: no change for your team</h2>
+<h2 id="local"><a class="anchor" href="#local">Only for you: no change for your team</a></h2>
 <p>
   You can try skillsaw in a shared repo with no change that your colleagues see. Git does not show
   the files, and you commit nothing. Your team can adopt it later, or never.
 </p>
-<h3>With the Claude Code plugin</h3>
+<h3 id="with-the-claude-code-plugin"><a class="anchor" href="#with-the-claude-code-plugin">With the Claude Code plugin</a></h3>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
 <span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw <span class="tok-flag">--scope</span> local
@@ -147,10 +147,10 @@
   <button type="button" class="copy" data-copy aria-label="Copy the local plugin commands">Copy</button>
 </div>
 <p>
-  <code>--scope local</code> turns the plugin on for you, in this repo only. <code>local</code>
-  hides the files that the skills write: the config, the pages and the logo.
+  <code>--scope local</code> turns the plugin on for you, in this repo only. The <code>local</code>
+  command hides the files that the skills write: the config, the pages and the logo.
 </p>
-<h3>With npm, for any agent</h3>
+<h3 id="with-npm-for-any-agent"><a class="anchor" href="#with-npm-for-any-agent">With npm, for any agent</a></h3>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install <span class="tok-flag">--local</span></code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the local npm command">Copy</button>
@@ -165,10 +165,10 @@
   Then do the <a href="configure.html"><code>configure</code></a> skill as usual: the livery, the
   folders and the tracker. Each <code>docs set</code> and <code>livery set</code> keeps the hidden
   list current. So a new docs folder or a new logo stays hidden too.
-  <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
+  The command <code>npx @skillsaw/cli local --off</code> shows the files again, for the day your team adopts it.
 </p>
 
-<h2 id="first">The first run</h2>
+<h2 id="first"><a class="anchor" href="#first">The first run</a></h2>
 <ol>
   <li>Open your agent in a repo.</li>
   <li>Write down an idea: use <code>/skillsaw:idea</code>, and answer each question in your own words.</li>
@@ -181,7 +181,7 @@
   only a walkthrough.
 </p>
 
-<h2 id="livery">Livery</h2>
+<h2 id="livery"><a class="anchor" href="#livery">Livery</a></h2>
 <p>
   The livery is the project name, the accent colour and the logo of each page. A skill looks
   for them in the repo before it makes the first page. It looks for the title of the README, a
@@ -212,7 +212,7 @@
 </tbody>
 </table></div>
 
-<h2 id="interviews">How the interviews work</h2>
+<h2 id="interviews"><a class="anchor" href="#interviews">How the interviews work</a></h2>
 <p>
   Each skill has a question bank. Each question in the bank has options and a rule that says
   when to skip it. Each question also has a note that says what the answer changes. The rule
@@ -245,7 +245,7 @@
   question tool writes numbered questions with lettered options, then stops and waits.
 </p>
 
-<h2 id="pages">Where the pages go</h2>
+<h2 id="pages"><a class="anchor" href="#pages">Where the pages go</a></h2>
 <p>
   A page is one HTML file in your repo, and the team commits it with the code. Each page type
   has a folder and an index page that the CLI writes.
@@ -287,11 +287,11 @@
 <p>
   The Markdown button opens the text of the page as Markdown, with Copy and Download. Give this
   text to an LLM: it has the text, the tables and the source of each diagram, with no styles.
-  <code>skillsaw markdown &lt;page&gt;</code> prints the same text with no browser.
+  The command <code>skillsaw markdown &lt;page&gt;</code> prints the same text with no browser.
   <code>--item WI-n</code> gives the context of one work item of a PRD.
 </p>
 
-<h2 id="chain">The chain of skills</h2>
+<h2 id="chain"><a class="anchor" href="#chain">The chain of skills</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The skills">
   <table>
     <thead><tr><th>Phase</th><th>Skill</th><th>Result</th></tr></thead>
@@ -327,7 +327,7 @@
   <li>The agent sets the walkthrough links of a PRD by hand: one link for each walkthrough of a feature. A link is necessary from the status Shipped.</li>
 </ul>
 
-<h2 id="examples">The examples in this guide are real</h2>
+<h2 id="examples"><a class="anchor" href="#examples">The examples in this guide are real</a></h2>
 <p>
   Each skill page shows one real run. On 2026-12-02, an agent followed each skill on a clone of
   the open-source library <a href="https://ember-workbench.dev/switchyard/">switchyard</a>. The

@@ -103,7 +103,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A stack is a chain of pull requests, each one on the branch of the one below it. A large
   feature is easier to review as a stack. But a review of one pull request sees only its own
@@ -116,7 +116,7 @@
   never has branches from different rounds, and the skill never pushes.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when the branch or the pull request is a part of a stack. Give one pull request or one
   branch of the stack, for example <code>/skillsaw:polish-stack pr=23</code>. The skill polishes
@@ -152,7 +152,7 @@
   </table>
 </div>
 
-<h2 id="wave">The wave: one round of the stack</h2>
+<h2 id="wave"><a class="anchor" href="#wave">The wave: one round of the stack</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The seven phases of a wave">
   <table>
     <thead><tr><th>Phase</th><th>What occurs</th></tr></thead>
@@ -185,7 +185,7 @@
   </table>
 </div>
 
-<h2 id="example">A worked example</h2>
+<h2 id="example"><a class="anchor" href="#example">A worked example</a></h2>
 <p class="callout">
   <strong>This is an invented example.</strong> Shelfmark is an invented library app. No run
   made this text. The commands and the form of each output are those of the current CLI. Each
@@ -200,7 +200,7 @@
   <pre><code><span class="tok-cmd">/skillsaw:polish-stack</span> pr=23 comments=yes</code></pre>
 </div>
 
-<h3 id="example-stack">1. The detected stack</h3>
+<h3 id="example-stack"><a class="anchor" href="#example-stack">1. The detected stack</a></h3>
 <p>
   <code>npx @skillsaw/cli polish stack --pr 23</code> goes down to <code>main</code> and up to
   the top. The stack has no fork, so the agent asks nothing about an arm.
@@ -221,7 +221,7 @@
   is <code>.skillsaw/polish/stack-holds-filter/ledger.json</code>.
 </p>
 
-<h3 id="example-contracts">2. The contract map</h3>
+<h3 id="example-contracts"><a class="anchor" href="#example-contracts">2. The contract map</a></h3>
 <p>
   The agent reads the diff of each pull request and finds what the upper ones use from the
   lower ones. It shows this table and asks: "Is this contract map correct?" The user adds C-4,
@@ -239,7 +239,7 @@
   </table>
 </div>
 
-<h3 id="example-finding">3. A finding that an upper loop sends to its owner</h3>
+<h3 id="example-finding"><a class="anchor" href="#example-finding">3. A finding that an upper loop sends to its owner</a></h3>
 <p>
   In round 1, the loop of #24 reads the filter. The filter is correct, but the list is wrong
   on page 2: the route drops the <code>status</code> parameter when it makes the next page.
@@ -271,7 +271,7 @@
 </li>
 </ol>
 
-<h3 id="example-contract">4. A contract change, with the question to the user</h3>
+<h3 id="example-contract"><a class="anchor" href="#example-contract">4. A contract change, with the question to the user</a></h3>
 <p>
   In the same round, the area review of #22 finds a break of its guide. <code>next</code> of
   the response is a page number, so a list that changes can show a hold two times. The fix
@@ -300,7 +300,7 @@
   the record of #22 as "Not fixed", with the reason.
 </p>
 
-<h3 id="example-wave">5. The wave of round 1</h3>
+<h3 id="example-wave"><a class="anchor" href="#example-wave">5. The wave of round 1</a></h3>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The wave of round 1 of the example">
   <table>
     <thead><tr><th>Phase</th><th>In this example</th></tr></thead>
@@ -321,7 +321,7 @@
   callers of C-2 and close M-2. Round 2 changes no file, so the stack is stable.
 </p>
 
-<h2 id="review">The reviews and the stack summary</h2>
+<h2 id="review"><a class="anchor" href="#review">The reviews and the stack summary</a></h2>
 <p>
   With <code>comments=yes</code>, each pull request gets one review for each round, from
   <a href="pr.html#review"><code>polish review</code></a>: the findings on its own lines. The
@@ -367,7 +367,7 @@
   The CLI refuses a post when the pull request does not have the local head.
 </p>
 
-<h2 id="report">The stack report</h2>
+<h2 id="report"><a class="anchor" href="#report">The stack report</a></h2>
 <p>
   The stack report is one page for the whole stack. Each pull request has its own quality
   report, and the stack report shows them together. <code>polish stack report</code> writes it
@@ -411,7 +411,7 @@
   <iframe src="../examples/polish-stack/stack-report/index.html" title="The stack report of the invented Shelfmark stack: four pull requests, stable after round 2" loading="lazy"></iframe>
 </figure>
 
-<h2 id="push">The push command</h2>
+<h2 id="push"><a class="anchor" href="#push">The push command</a></h2>
 <p>
   The skill never pushes. Each round makes local commits. At the end,
   <code>polish stack status</code> prints one command for all the branches, and you run it. In
@@ -433,7 +433,7 @@
 <span class="tok-cmd">npx</span> @skillsaw/cli polish stack summary <span class="tok-flag">--post</span></code></pre>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>These are the CLI commands that the skill runs. No command pushes.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The polish stack commands">
   <table>
@@ -452,7 +452,7 @@
   </table>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
