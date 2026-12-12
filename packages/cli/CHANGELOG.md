@@ -1,5 +1,14 @@
 # @skillsaw/cli
 
+## 0.20.0
+
+### Minor Changes
+
+- 53a82de: Release checklists. The new `release-checklist` skill writes the release checklist of one application: one Markdown file, `.skillsaw/release-checklists/<app>.md`, with the globs of the application, the items before, during and after the release, the items that block the release, and how the agent checks each item. Then it checks each release against the checklist of each application that the release changes. Each item gets a state with its proof, and each application gets a verdict: Ready or Not ready before the release, Done or Open after it. The skill reads the one-pager of the release. It never deploys and never changes a flag.
+- cdd65cc: `polish ladder add` copies the findings of the round record into the rung. Each item has `pass`, `severity`, `id`, `file`, `line`, `state` and `finding`. The finding text is cut at 160 characters, so 20 findings add 10 KB or less to `tree.json`. The command prints one more line with the count, for example `findings: 3 (1 fixed, 1 accepted, 1 not-fixed)`. A rung from before this change has no findings list, and `tree build` accepts it.
+- 875b74e: The side tree of each page folds. Each plan has a twist button, and only the plan of the page is open, so the page is near the top of a long tree. The rail scrolls to the page when its row is under the fold. A search shows the matches of a closed plan, and an empty search closes the plan again. On the knowledge base, each plan is closed.
+- cdd65cc: `links.json` is now version 2, for the story stick of Kiln. Each work item also has `min`, `median`, `max`, `team` and `state`. A work item card can have `data-estimate-min` and `data-estimate-max`: the 10th and the 90th percentile of its difficulty, in points, with `data-estimate` as the median. It can also have `data-state`, one of `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` and `canceled`. `prd check` refuses a range that is out of order, a range with one end only, and an unknown state. The facts of a work item card show the range and the state.
+
 ## 0.19.0
 
 ### Minor Changes
