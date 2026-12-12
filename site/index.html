@@ -38,6 +38,7 @@
 <ul>
 <li class="wide-only"><a href="index.html#why">Why</a></li>
 <li class="wide-only"><a href="index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="index.html#workflows">Workflows</a></li>
 <li><a href="guide/index.html">Guide</a></li>
 <li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
 <li><div data-scribe-palette data-index="search-index.json" data-label="Search the guide"></div></li>
@@ -163,7 +164,17 @@
       <li>
         <h3>A release that goes the same way each time</h3>
         <p class="was">Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
-        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
+        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
+      </li>
+      <li>
+        <h3>A short path for a small change</h3>
+        <p class="was">Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
+        <p><a href="guide/quick.html"><code>quick</code></a>, on the change ladder</p>
+      </li>
+      <li>
+        <h3>A bug that the next person can reproduce</h3>
+        <p class="was">Without it, the screenshot is in one message, the steps are in another, and the version is not there.</p>
+        <p><a href="guide/bug-report.html"><code>bug-report</code></a>, then <a href="guide/repro.html"><code>repro</code></a></p>
       </li>
     </ul>
     <ul class="answers">
@@ -220,12 +231,12 @@
 <li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="prove" aria-pressed="false"><span class="lc-n">6</span><b>Prove</b><span>Show that each feature works, with real screenshots and real test runs.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check each application, then give the feature to users in steps.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 <li><button type="button" class="lc-pick lc-bench" data-phase="measure" aria-pressed="false"><span class="lc-n">8</span><b>Measure</b><span>Compare the result of the release with the success measure of the idea.</span><em class="lc-tag">On the bench</em></button></li>
 </ol>
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
-<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">7 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">12 steps · 7 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tree"><b>tree</b><span>One knowledge base of all the pages, with a tree and a breadcrumb.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="plan" aria-label="Skills of Plan">
@@ -235,11 +246,14 @@
 <li><button type="button" class="lc-pick" data-skill="design-review"><b>design-review</b><span>The verdicts of the team on the options and the mock-ups.</span><span class="lc-count">10 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="track" aria-label="Skills of Track">
+<li><button type="button" class="lc-pick" data-skill="bug-report"><b>bug-report</b><span>The bug in the words of the reporter, with the screenshots, the video and the logs.</span><span class="lc-count">16 steps · 15 always · 13 free text</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="ticket"><b>ticket</b><span>One ticket: build, decision or tracking, with size and priority.</span><span class="lc-count">4 steps · 3 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tickets"><b>tickets</b><span>A set of tickets from a PRD, in one epic, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="triage"><b>triage</b><span>Each project and epic, worst first, with a verdict that you approve.</span><span class="lc-count">12 steps · 3 always</span></button></li>
 </ol>
 <ol data-phase="build" aria-label="Skills of Build">
+<li><button type="button" class="lc-pick" data-skill="quick"><b>quick</b><span>The change ladder: Patch, Fix or Win, and only the steps of the rung.</span><span class="lc-count">5 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="repro"><b>repro</b><span>One test that fails with the symptom, before the fix.</span><span class="lc-count">4 steps · 3 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="rules"><b>rules</b><span>State machines, enum comparisons and clear text, with hints after each edit.</span><span class="lc-count">0 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="switchyard-design"><b>switchyard-design</b><span>A state machine and a page that people use before the build.</span><span class="lc-count">12 steps · 12 always</span></button></li>
 </ol>
@@ -258,7 +272,9 @@
 </ol>
 <ol data-phase="rollout" aria-label="Skills of Rollout">
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="release-checklist"><b>release-checklist</b><span>The checklist of each application, and a check of each release against it.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="deploy:check"><b>deploy checklist</b><span>Before the code goes out: the database, the settings, CI and the flag.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="deploy:run"><b>deploy code</b><span>The steps of the target, in order, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="release-checklist"><b>release-checklist</b><span>After the deploy: the health checks, the errors and the Q/A steps. It must pass before the flag.</span><span class="lc-count">12 steps · 8 always</span></button></li>
 <li><button type="button" class="lc-pick lc-manual" data-skill="feature-flags"><b>feature flags</b><span>Turn on the flag for each group of users, in the flag tool of your team.</span><span class="lc-count">4 steps for the team</span><em class="lc-tag">No skill</em></button></li>
 </ol>
 <ol data-phase="measure" aria-label="Skills of Measure">
@@ -267,7 +283,7 @@
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="configure" aria-label="Steps of configure">
-<header><h3>configure</h3><span>7 steps · 5 always</span><a href="guide/configure.html">The guide →</a></header>
+<header><h3>configure</h3><span>12 steps · 7 always</span><a href="guide/configure.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -331,6 +347,51 @@
 <p class="lc-q">Which design system and app chrome do the mock-ups use?</p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The values that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A claude.ai design system</li><li><span class="lc-mark" aria-hidden="true"></span>Other values</li></ul>
 <p class="lc-rule">Required. Removed when the repo has no user interface.</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which changes move up the change ladder?</p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rules that you found<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required. Removed when the user did not ask about the ladder and <code>ladder</code> is set.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How large can a change be before it is a Feature?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>200 lines and 10 files<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other limits</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder.limits</code> is set.</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which targets deploy on their own?</p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The targets that you found<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required. Removed when the user did not ask about the deploy and <code>deploy</code> is set.</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which items block the deploy of (target)?</p>
+<p class="lc-note">The items that you propose from the repo: CI, the migrations, a snapshot of the database, the settings, the flag. Recommend the items that protect data and users.</p>
+<p class="lc-rule">Skipped when: <code>deploy.targets.&lt;target&gt;.checklist</code> is set.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can accept a blocking item that is not done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li></ul>
+<p class="lc-rule">Skipped when: <code>deploy.owner</code> is set.</p>
 </div>
 </li>
 </ol>
@@ -925,6 +986,169 @@
 </li>
 </ol>
 </section>
+<section data-skill="bug-report" aria-label="Steps of bug-report">
+<header><h3>bug-report</h3><span>16 steps · 15 always · 13 free text</span><a href="guide/bug-report.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent asks first, then reads the repo</p><p class="lc-rule">Your answers tell it where to read. Then it reads the code and the version, and marks each fact that it adds with its source.</p></div></li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What is the title? Name the screen and the symptom in one line.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">🐞 the search box of the site is empty when the page opens from a file</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What happened, in your own words? Paste each error text as it is.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">I opened site/index.html from the file system to check a change. The top bar has no search box. The console says <code>Access to script at file:///…/vendor/scribe-palette/palette.js from origin null has been blocked by CORS policy</code>.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What did you expect to happen, in your own words?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The search box shows in the top bar, as it does on ember-workbench.dev/skillsaw/.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which steps make it happen? Write one step on each line, from the first screen.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">1. Run <code>pnpm site</code>. 2. Open site/index.html from the file system in Chromium. 3. Look at the top bar, next to the theme button.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have screenshots? Paste them, or give the file paths.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The top bar from the file, and the same bar over http, side by side.</span><span class="lc-files"><span class="lc-file lc-file-image"><span class="lc-file-kind">image</span>nav-from-file.png</span><span class="lc-file lc-file-image"><span class="lc-file-kind">image</span>nav-over-http.png</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have a screen recording or a video link? Give the file path, or a Loom or YouTube link.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">A recording of the page from the file: the search box never loads.</span><span class="lc-files"><span class="lc-file lc-file-video"><span class="lc-file-kind">video</span>search-box-missing.webm</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have logs, console output or a network capture? Paste the text, or give the path of a log or a HAR file.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The console of the page: two errors, both about palette.js.</span><span class="lc-files"><span class="lc-file lc-file-text"><span class="lc-file-kind">text</span>console.log</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Where did it happen? Give the URL or the screen, the build or the version, the device, the OS and the browser.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The built site of the branch, Chromium 158 on Linux. The page is a local file.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which account or role did you use, and which feature flags were on?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">No account and no flags: the site is static.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">How often does it happen: always, sometimes or once? What changes it?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Always from a file. Never over http or https.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Who does it stop, and how badly? Can people still do their work?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Only a person who checks a site change from the file system. The rest of the page works.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Is there a way around it, in your own words?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Yes. Serve the folder over http, for example <code>python3 -m http.server -d site</code>.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Is there anything else to add? A link, a file, or what changed before it started.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The palette loads as a module script. A browser gives a file the origin null, and it refuses a module script from that origin.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">14</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Does this bug have a ticket?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The ticket that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make a ticket</li><li><span class="lc-mark" aria-hidden="true"></span>No ticket</li></ul>
+<p class="lc-rule">Required. Removed when the repo has no tracker.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A log or a capture held secrets or personal data: (name each). Do you approve what I removed?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Remove more</li></ul>
+<p class="lc-rule">Skipped when: No file held a secret or personal data.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the next step?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Reproduce it now<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Keep it for later</li><li><span class="lc-mark" aria-hidden="true"></span>Ask the reporter for more</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="ticket" aria-label="Steps of ticket">
 <header><h3>ticket</h3><span>4 steps · 3 always</span><a href="guide/tickets.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -1146,6 +1370,99 @@
 <p class="lc-q">Why do we close it?</p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The reason that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other</li></ul>
 <p class="lc-rule">Skipped when: The user gave the reason.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick" aria-label="Steps of quick">
+<header><h3>quick</h3><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">On which rung does the change start?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Patch</li><li><span class="lc-mark" aria-hidden="true"></span>Fix</li><li><span class="lc-mark" aria-hidden="true"></span>Win</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The ladder asks: (the <code>ask</code> of a rule). What is the answer?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> has no open question.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The change went up to (rung): (name each reason). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Take the new rung<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Split the change</li><li><span class="lc-mark" aria-hidden="true"></span>Keep the rung</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> gives the rung that you claimed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which bug page does the fix close?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The page that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The rung is not Fix, or <code>docs/bugs/</code> has no open page.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this plan: the rung, the branch, the test, the polish and the release?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it before the first edit.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="repro" aria-label="Steps of repro">
+<header><h3>repro</h3><span>4 steps · 3 always</span><a href="guide/repro.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which behavior must the test prove?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The expected result of the bug page<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another behavior</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">At which level does the test go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The lowest level that shows the defect<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>End to end</li><li><span class="lc-mark" aria-hidden="true"></span>No test now</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes on the current code. What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask for more facts<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Try another level</li><li><span class="lc-mark" aria-hidden="true"></span>Close it</li></ul>
+<p class="lc-rule">Skipped when: The test fails with the symptom.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this failing test: the name, the file and the failure line?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it before the fix starts.</p>
 </div>
 </li>
 </ol>
@@ -2203,6 +2520,81 @@
 </li>
 </ol>
 </section>
+<section data-skill="deploy:check" aria-label="Steps of deploy checklist">
+<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which target do you deploy?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The target that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each target with a change</li><li><span class="lc-mark" aria-hidden="true"></span>Another target</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which rung does the release have?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung of the labels<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another rung</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">The checklist asks: (the <code>ask</code> of the item). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The item has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the deploy<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is done.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="deploy:run" aria-label="Steps of deploy code">
+<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span> · The deploy of the code</p>
+<p class="lc-q">Do you approve these steps on (target) at (commit)?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Required. Ask it before the first step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">The step asks: (the <code>ask</code> of the step). Is it done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li></ul>
+<p class="lc-rule">Skipped when: The step has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">A step failed: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop and tell the owner<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Run the rollback of the one-pager</li></ul>
+<p class="lc-rule">Skipped when: Each step passed.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="release-checklist" aria-label="Steps of release-checklist">
 <header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -2320,14 +2712,14 @@
 <section data-skill="feature-flags" class="lc-manual" aria-label="Steps of feature flags">
 <header><h3>feature flags</h3><span>4 steps for the team</span><em class="lc-tag">No skill</em></header>
 <ol class="lc-steps">
-<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">The one-pager names the flag and who gets the feature first. The release checklist makes sure that the flag is there and is off. skillsaw does not change a flag.</p></div></li>
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">The one-pager names the flag and who gets the feature first. The deploy checklist makes sure that the flag is there and is off. skillsaw does not change a flag.</p></div></li>
 <li class="lc-step lc-manual">
 <span class="lc-num" aria-hidden="true">1</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">The team does it</span></p>
 <p class="lc-q">Turn on the flag for the first group.</p>
 <p class="lc-note">The first group of the one-pager: internal users, a percentage, or a group of customers.</p>
-<p class="lc-rule">When: The release check says Ready, and the release is in production.</p>
+<p class="lc-rule">When: The release checklist of the deploy says Done.</p>
 </div>
 </li>
 <li class="lc-step lc-manual">
@@ -2363,6 +2755,1987 @@
 <header><h3>Measure</h3><em class="lc-tag">On the bench</em></header>
 <ol class="lc-steps">
 <li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">The skills of this phase are in work. No release has them yet.</p><p class="lc-rule">They will compare the numbers after a release with the success measure of the idea: a usage number, the support tickets, a user quote or the revenue.</p></div></li>
+</ol>
+</section>
+</div>
+</div>
+<p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span><span><i class="lc-d-manual"></i>The team does it, with no skill</span></p>
+  </div>
+</section>
+
+<section class="section" id="workflows" aria-labelledby="workflows-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Three workflows</p>
+      <h2 id="workflows-title">A feature, a quick win and a bug report<a class="section-link" href="#workflows" aria-label="Link to “A feature, a quick win and a bug report”">#</a></h2>
+      <p>
+        Each change takes the path of its rung on the change ladder. A feature takes the full
+        chain. A quick win and a bug fix take a short path, with the same deploy checklist and
+        release checklist. Select a workflow, then a stop, to see each step where you are in the
+        loop.
+      </p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="group" aria-label="The rungs of the change ladder">
+      <table>
+        <thead><tr><th>Rung</th><th>The change</th><th>Test</th><th>Polish</th><th>Release</th></tr></thead>
+        <tbody>
+          <tr><td>Patch</td><td>Copy or style only</td><td>The tests that exist</td><td>None</td><td>The next deploy</td></tr>
+          <tr><td>Fix</td><td>A defect</td><td>A test that fails first</td><td><code>polish-once</code> at medium</td><td>The deploy and the release checklist</td></tr>
+          <tr><td>Win</td><td>A small new behavior</td><td>The test first</td><td><code>polish-once</code> at medium</td><td>A changeset, the deploy and the release checklist</td></tr>
+          <tr><td>Feature</td><td>Anything larger</td><td>The chain decides</td><td>The chain decides</td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      A migration or a change of auth moves a change to Win at least, with a high security pass. A
+      new dependency, a recorded decision, a change to a business process or the size moves it to
+      Feature. <a href="guide/quick.html">How the ladder decides</a>.
+    </p>
+    <div class="lc-ladder lc-flows" data-lifecycle="ladder">
+<ol class="lc-rung lc-phases" aria-label="Workflows">
+<li><button type="button" class="lc-pick" data-phase="feature" aria-pressed="true"><span class="lc-n">1</span><b>A new feature</b><span>The rung Feature: the plan, the tickets, the reviews and the proof, then the five steps of the rollout.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="quick-win" aria-pressed="false"><span class="lc-n">2</span><b>A quick win</b><span>The rung Win: a small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="bug" aria-pressed="false"><span class="lc-n">3</span><b>A bug report</b><span>The rung Fix: from the words and the files of the reporter to a test that fails, the fix, and the deploy.</span></button></li>
+</ol>
+<div class="lc-rung lc-skills">
+<ol data-phase="feature" aria-label="Stops of A new feature">
+<li><button type="button" class="lc-pick" data-skill="feature/idea"><b>idea</b><span>The idea in your words. The change is too large for the ladder.</span><span class="lc-count">16 steps · 8 always · 2 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/prd"><b>prd</b><span>The requirements and the work items, from the idea.</span><span class="lc-count">20 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One ticket for each work item, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, with polish-loop.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/qa-steps"><b>qa-steps</b><span>A check card for each requirement, for the tester.</span><span class="lc-count">8 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/one-pager"><b>one-pager</b><span>The flag, the release steps and the rollback, in your words.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/deploy:check"><b>deploy checklist</b><span>The flag is there and off. Each database item blocks.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/deploy:run"><b>deploy code</b><span>The migrations first, then the code.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/release-checklist"><b>release-checklist</b><span>The health checks, an hour of low errors, and the Q/A steps.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick lc-manual" data-skill="feature/feature-flags"><b>feature flags</b><span>Only after the release checklist says Done.</span><span class="lc-count">4 steps for the team</span><em class="lc-tag">No skill</em></button></li>
+</ol>
+<ol data-phase="quick-win" aria-label="Stops of A quick win">
+<li><button type="button" class="lc-pick" data-skill="quick-win/quick"><b>quick</b><span>The ladder says Win: 120 lines in 4 files, and no rule moves it up.</span><span class="lc-count">5 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/pr"><b>pr</b><span>polish-once at medium, and the label rung:win.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:check"><b>deploy checklist</b><span>CI passed. No migration, so the database items skip.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/release-checklist"><b>release-checklist</b><span>The health checks, and an hour of low errors.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+</ol>
+<ol data-phase="bug" aria-label="Stops of A bug report">
+<li><button type="button" class="lc-pick" data-skill="bug/bug-report"><b>bug-report</b><span>Thirteen free-text questions. Each answer can be a screenshot, a video or a log.</span><span class="lc-count">16 steps · 15 always · 13 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/repro"><b>repro</b><span>One test that fails with the symptom of the bug page.</span><span class="lc-count">4 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/quick"><b>quick</b><span>The ladder says Fix. A migration or auth moves it to Win.</span><span class="lc-count">5 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/pr"><b>pr</b><span>polish-once at medium, and the label rung:fix.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/deploy:check"><b>deploy checklist</b><span>CI passed. The items of the rung Fix run.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/release-checklist"><b>release-checklist</b><span>A smoke test on the deploy. Then the bug page says Released.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+</ol>
+</div>
+<div class="lc-rung lc-detail">
+<section data-skill="feature/idea" aria-label="Steps of idea">
+<header><h3>idea</h3><span>16 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-free">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Round 0: the idea, in free text</p>
+<p class="lc-q">What is the idea, in your own words?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">After a test run, I want to see which states and transitions of each machine no test reached. Today there is no way to know what the tests miss.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">New feature</span><span class="lc-chip">Change to a feature</span><span class="lc-chip">Integration</span><span class="lc-chip">Internal tool</span></span>
+<p class="lc-rule">Skipped when: The user gave the idea after the command (<code>/skillsaw:idea &lt;idea&gt;</code>).</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 1: sort the idea (one call)</p>
+<p class="lc-q">Who has the problem?</p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Users<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Admins</li><li><span class="lc-mark" aria-hidden="true"></span>Outside parties</li><li><span class="lc-mark" aria-hidden="true"></span>Our own team</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 1: sort the idea (one call)</p>
+<p class="lc-q">What does the idea touch?</p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Screens<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Data</li><li><span class="lc-mark" aria-hidden="true"></span>Background jobs</li><li><span class="lc-mark" aria-hidden="true"></span>Other systems</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Round 1: sort the idea (one call)</p>
+<p class="lc-q">What is the worst thing that can happen if we get it wrong?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Only an annoyance<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 1: sort the idea (one call)</p>
+<p class="lc-q">How will we know that it worked?</p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A usage number<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fewer support tickets</li><li><span class="lc-mark" aria-hidden="true"></span>A user quote</li><li><span class="lc-mark" aria-hidden="true"></span>Revenue</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose Data. Which records does it make or change?</p>
+<p class="lc-note">The real models and tables, each with its path.</p>
+<p class="lc-rule">Asked when: Data in 3.</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose Background jobs. Which jobs must it go through?</p>
+<p class="lc-note">The real jobs and pipelines, each with its path.</p>
+<p class="lc-rule">Asked when: Background jobs in 3.</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose Other systems. Which ones?</p>
+<p class="lc-note">The services that the code calls, for example storage, email or a third party.</p>
+<p class="lc-rule">Asked when: Other systems in 3.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose Outside parties. How do they get in?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Not decided<em>found in the repo</em></li></ul>
+<p class="lc-rule">Asked when: Outside parties in 2.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose A usage number. Which number?</p>
+<p class="lc-note">Single choice. The events or counts that the code records now, or a new count that the idea needs.</p>
+<p class="lc-rule">Asked when: A usage number in 5.</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 2: one follow-up for each choice</p>
+<p class="lc-q">You chose Screens. Which screens are part of the idea?</p>
+<p class="lc-note">The screens that the idea names, and the screens of the code that it changes. Each choice gets a follow-up in round 4.</p>
+<p class="lc-rule">Asked when: Screens in 3.</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 3: the workaround, the scope and the unknowns (one call)</p>
+<p class="lc-q">How do people solve this problem now?</p>
+<p class="lc-note">The workarounds that the answers and the code suggest, for example email, a different tool, or a later step on a computer.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 3: the workaround, the scope and the unknowns (one call)</p>
+<p class="lc-q">What is not part of this idea? Select each one that is out.</p>
+<p class="lc-note">The features next to the idea that the user did not name: the things that people will ask for next.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">14</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 3: the workaround, the scope and the unknowns (one call)</p>
+<p class="lc-q">What do we not know yet? Select each one to keep as an open question.</p>
+<p class="lc-note">The gaps that you found in the code and in the answers, each with the reason.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 4: one follow-up for each screen</p>
+<p class="lc-q">You chose &lt;screen&gt;. What is on it, and what does the user do?</p>
+<p class="lc-note">The parts that the screen can have, from the idea and the components of the repo. For example a list, a form, a status, a main action.</p>
+<p class="lc-rule">Asked when: One row for each screen in 11.</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Round 5: anything else (last)</p>
+<p class="lc-q">Is there anything else to add?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The roadmap item is in SWITCHYARD_PLAN.md, at line 241.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Nothing else</span><span class="lc-chip">A link or a file</span></span>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/prd" aria-label="Steps of prd">
+<header><h3>prd</h3><span>20 steps · 3 always</span><a href="guide/prd.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which idea is the source of this PRD?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The accepted idea that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Write it first</li><li><span class="lc-mark" aria-hidden="true"></span>Continue with none</li><li><span class="lc-mark" aria-hidden="true"></span>Wait</li><li><span class="lc-mark" aria-hidden="true"></span>Continue as Draft</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this a change to a thing that exists, or a new thing?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Standard<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Greenfield</li></ul>
+<p class="lc-rule">Skipped when: The code or the request answers it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who owns the PRD and approves it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner of the one-pager<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different person</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which customers is this for?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The groups of the one-pager<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>All</li><li><span class="lc-mark" aria-hidden="true"></span>Some groups</li></ul>
+<p class="lc-rule">Skipped when: <code>#change</code> of the one-pager says who uses the feature.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who in the company must review this, or gets a change from it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>None<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The teams that you found</li><li><span class="lc-mark" aria-hidden="true"></span>Other names</li></ul>
+<p class="lc-rule">Skipped when: The request names the reviewers.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which result shows that the feature works, with a number?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The metric that you found, with a target<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different metric</li><li><span class="lc-mark" aria-hidden="true"></span>Not known</li></ul>
+<p class="lc-rule">Skipped when: The request or issue gives the metric and target.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where does the new logic go in the code?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The module that the code points to<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A new module or service</li><li><span class="lc-mark" aria-hidden="true"></span>An architecture decision</li></ul>
+<p class="lc-rule">Skipped when: One place is clear from the code, or <code>#codebase</code> of the one-pager names it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which data does the feature add or change, and does old data need a backfill?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The fields that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A new table</li><li><span class="lc-mark" aria-hidden="true"></span>No change</li></ul>
+<p class="lc-rule">Skipped when: <code>#migrations</code> of the one-pager lists the migrations.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which parts of the API change (HTTP endpoints, library functions or CLI commands), and who can call them?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The ones that you found, with permissions<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Add or remove one</li><li><span class="lc-mark" aria-hidden="true"></span>No change</li></ul>
+<p class="lc-rule">Skipped when: The feature has no API, or <code>#interface</code> of the one-pager lists them.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which limit must the feature keep: time, volume, accessibility or cost?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The limit that the problem gives, with a number and a measure<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different limit</li><li><span class="lc-mark" aria-hidden="true"></span>Not known</li></ul>
+<p class="lc-rule">Skipped when: The request gives the limits with numbers.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The feature touches this personal or sensitive data: (name it). Which compliance rule applies?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The regimes of <code>prd.regimes</code><em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li><li><span class="lc-mark" aria-hidden="true"></span>Another regime</li><li><span class="lc-mark" aria-hidden="true"></span>Not known</li></ul>
+<p class="lc-rule">Skipped when: The feature touches no such data: tell the user in one line. No <code>prd.regimes</code> key means no regime.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">For each regime in the config: does it apply to this change?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No, with the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>TBD</li></ul>
+<p class="lc-rule">Skipped when: No regime, or the previous answer decides each one.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which screens change, and what shows them in the PRD?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The <code>ui/</code> mock-ups of the one-pager<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Screenshots</li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The one-pager has a mock-up for each screen in <code>#examples</code>, or <code>data-ui=&quot;none&quot;</code> on <code>#interface</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">14</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which product or UX standard is the best example for this job?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The prior art that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another, with its link</li></ul>
+<p class="lc-rule">Skipped when: The change has no UI.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a walkthrough of the flow?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Not yet<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A page in <code>docs/walkthroughs/</code></li><li><span class="lc-mark" aria-hidden="true"></span>An https URL</li></ul>
+<p class="lc-rule">Skipped when: No UI, or not built and no walkthrough.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How does the feature go to users, and how do we go back?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The release steps of the one-pager<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A flag with stages</li><li><span class="lc-mark" aria-hidden="true"></span>One release, no flag</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">17</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which teams do the work, and what is the unit of the estimates?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The code owners teams, in points<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other teams or unit</li></ul>
+<p class="lc-rule">Skipped when: The repo has one team.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">18</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What needs research, and what do we want but not commit to?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The spikes and stretch goals that you found, with time limits<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li><li><span class="lc-mark" aria-hidden="true"></span>Add one</li></ul>
+<p class="lc-rule">Skipped when: The request lists them.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">19</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Two or more real options are open: (name the cards and screens). Do you want a design review with the votes of the team?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, of the ones that you name<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: No such card or screen, or the user said no review.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">20</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which risk is the largest, and what decreases it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The risk that you found, with its mitigation<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another risk</li></ul>
+<p class="lc-rule">Skipped when: <code>#risks</code> of the one-pager has the risks.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/tickets" aria-label="Steps of tickets">
+<header><h3>tickets</h3><span>7 steps · 4 always</span><a href="guide/tickets.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">In which epic or project do the tickets go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The target that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A new epic</li><li><span class="lc-mark" aria-hidden="true"></span>A different epic or project</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Does this work wait for work in a different epic or project?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The dependencies that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li><li><span class="lc-mark" aria-hidden="true"></span>Other</li></ul>
+<p class="lc-rule">Skipped when: You found no ticket outside the target that the work needs, and the user named none.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do these tasks land in one ticket or in more?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Split<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Bundle</li></ul>
+<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A decision stops this work. Do we file a decision ticket?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The decision is made</li><li><span class="lc-mark" aria-hidden="true"></span>An ADR exists</li></ul>
+<p class="lc-rule">Skipped when: No question stops the scope or the size of a ticket.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which checks show that the flag is ready in production?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A person says yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The checks that the user gives</li></ul>
+<p class="lc-rule">Skipped when: The work has no flag rollout.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Is this path correct?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, file it</li><li><span class="lc-mark" aria-hidden="true"></span>Change it</li></ul>
+<p class="lc-rule">Required. Always show the path before you file.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve the titles, sizes and priorities of the set before I file?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it with the path, before you file.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/pr" aria-label="Steps of pr">
+<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A pull request is open for this branch already. What do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Polish it and update it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Required. Removed when no pull request is open for the branch.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which branch do you want for the pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>This branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>two names that you make</li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which title do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Two titles<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How much polish do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>loop<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>once</li><li><span class="lc-mark" aria-hidden="true"></span>none</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want to open the pull request first, or polish first?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>pr-first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>polish-first</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>. Do not remove it because the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a review for each round?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the round limit of the loop?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
+<p class="lc-rule">Required. Removed when the polish is not <code>loop</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a draft pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>draft<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>ready</li></ul>
+<p class="lc-rule">Required. Removed when the case is (b): no pull request can open, or the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The remote is not a GitHub host. Do you want to push the branch to it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>yes</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), the remote is a GitHub host, there is no remote, or the request of the user asks for the push.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base branch do you want?</p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The title pattern needs a value that the branch and the commits do not give (for example <code>{ticket}</code>). What is it?</p>
+<p class="lc-note"><code>none</code>: leave the placeholder out. The values that you found as candidates.</p>
+<p class="lc-rule">Skipped when: <code>pr.titlePattern</code> is absent, or each placeholder has a value.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/qa-steps" aria-label="Steps of qa-steps">
+<header><h3>qa-steps</h3><span>8 steps · 4 always</span><a href="guide/qa-steps.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which requirements do the checks test?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The FR and NFR that ship now<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>All the requirements</li><li><span class="lc-mark" aria-hidden="true"></span>A list that the user gives</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where does the tester run the checks?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The test app that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A local app</li><li><span class="lc-mark" aria-hidden="true"></span>An address that the user gives</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which accounts and data do the checks need?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The demo accounts and the seed data that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accounts that the user gives</li><li><span class="lc-mark" aria-hidden="true"></span>Unknown</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which release steps are in the test app now?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The steps that you found as done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>All steps</li><li><span class="lc-mark" aria-hidden="true"></span>A list that the user gives</li></ul>
+<p class="lc-rule">Skipped when: The one-pager has one release step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Does a check need access that a tester can lack, such as a flag, a job date or a script?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Mark the check Blocked without the access<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Give the access to the tester</li><li><span class="lc-mark" aria-hidden="true"></span>Remove the check</li></ul>
+<p class="lc-rule">Skipped when: No check needs special access.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which requirements get no check, and why?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The requirements that a tester cannot do by hand<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Add a check for each</li></ul>
+<p class="lc-rule">Skipped when: Each requirement has a check.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a video of the test?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No video yet<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A Loom link that the user gives</li></ul>
+<p class="lc-rule">Skipped when: The user gave a Loom link.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who owns the checks?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner of the PRD<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A tester that the user names</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/one-pager" aria-label="Steps of one-pager">
+<header><h3>one-pager</h3><span>17 steps · 12 always · 8 free text</span><a href="guide/one-pager.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What is the title?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">🧭 switchyard coverage</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What is the overall change, and its purpose? Write 1 to 3 sentences.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which parts of the codebase are involved? List them by app or package.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">@switchyard-ts/test writes the report file. @switchyard-ts/cli adds the command and the page.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What are the release logistics? Does it have to release in stages?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Three slices: the report file, then the text report, then the page. No flag: it is a new command, and no old command changes.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which interface components change? What will feel unfamiliar to longtime users? What is totally new?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">One new command and one new page. Nothing changes for a user who does not run it.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What are the key risks, from security risks to angry users?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Parallel test workers can write data for the same machine at the same time. A slow recorder makes people turn it off.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which migrations are there? Which apps have migrations, are there data migrations or other schema changes, and is there an impact on search indices?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">None. The library has no database. The feature adds one new file format.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which infrastructure changes are there? Does that change go first, and can it ship apart?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">None. The command is a part of @switchyard-ts/cli, and CI runs the same gate.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this feature for an epic or a project of the issue tracker?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The epic or the project that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different one</li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Required. Removed when the repo has no tracker (<code>tracker show</code> has exit code 1) and the request names none.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">In how many slices does the feature ship?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>One slice for each user-visible part (name them)<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>One slice</li><li><span class="lc-mark" aria-hidden="true"></span>Let the agent propose</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which screen is most important to see first?</p>
+<p class="lc-note">The screens that you found, 2 to 4</p>
+<p class="lc-rule">Skipped when: The feature has one screen, or no UI.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How detailed must the UI examples be?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Clickable main flow (recommended): one path through each screen<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Main flow and edge states: empty, error, no permission</li><li><span class="lc-mark" aria-hidden="true"></span>Static layout only</li></ul>
+<p class="lc-rule">Skipped when: The feature has no UI.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A screen has two or more designs: (name it). Do you want a design review of it, with the votes and notes of the team?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: No screen has two or more mock-ups, or the user said no review.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">14</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a feature flag?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, a new flag (name it)<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes, a flag that exists</li><li><span class="lc-mark" aria-hidden="true"></span>No flag</li></ul>
+<p class="lc-rule">Required. Removed when the repo has no flag system.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who gets the feature first?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Internal users, then all<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A percentage or a group of customers</li><li><span class="lc-mark" aria-hidden="true"></span>All at one time</li></ul>
+<p class="lc-rule">Required. Removed when the answer is &quot;No flag&quot;.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a step that cannot go back?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No, each step has a rollback<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes (name it)</li><li><span class="lc-mark" aria-hidden="true"></span>Not sure, let the agent find it</li></ul>
+<p class="lc-rule">Skipped when: No migration removes or changes data, and no message goes out to users.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">17</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is there a date or an event that the release must meet?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes (give the date and the reason)</li></ul>
+<p class="lc-rule">Skipped when: The request gives it, or the project has no release dates (for example an open-source library with no release plan).</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/deploy:check" aria-label="Steps of deploy checklist">
+<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which target do you deploy?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The target that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each target with a change</li><li><span class="lc-mark" aria-hidden="true"></span>Another target</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which rung does the release have?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung of the labels<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another rung</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">The checklist asks: (the <code>ask</code> of the item). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The item has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the deploy<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is done.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/deploy:run" aria-label="Steps of deploy code">
+<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span> · The deploy of the code</p>
+<p class="lc-q">Do you approve these steps on (target) at (commit)?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Required. Ask it before the first step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">The step asks: (the <code>ask</code> of the step). Is it done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li></ul>
+<p class="lc-rule">Skipped when: The step has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">A step failed: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop and tell the owner<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Run the rollback of the one-pager</li></ul>
+<p class="lc-rule">Skipped when: Each step passed.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/release-checklist" aria-label="Steps of release-checklist">
+<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which application is this checklist for?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The application that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each application of the repo</li><li><span class="lc-mark" aria-hidden="true"></span>The whole repo</li></ul>
+<p class="lc-rule">Required. Removed when the user changes a checklist that exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which files are in the application?</p>
+<p class="lc-note">The globs that you found, each with the count of files that it matches in <code>git ls-files</code>. A smaller set. A larger set, with the shared packages that the application uses.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items does the checklist have?</p>
+<p class="lc-note">The items that you propose from the repo (<code>checklist-format.md</code>, &quot;Items to propose&quot;), each with its source and its section. The user can add, change or remove an item in free text.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items block the release?</p>
+<p class="lc-note">Recommend the items that protect data, money or users: CI, migrations, secrets and the flag.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">How does the agent check this item: (name it)?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The command or the file that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A person answers</li></ul>
+<p class="lc-rule">Skipped when: The repo has no command, file or page that shows the state of the item.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Who accepts a blocking item that is not done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li><li><span class="lc-mark" aria-hidden="true"></span>No owner</li></ul>
+<p class="lc-rule">Skipped when: The checklist exists and has an owner.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which release do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The release that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Check a release</p>
+<p class="lc-q">Which applications does the release change?</p>
+<p class="lc-note">Each application whose <code>paths</code> match a changed file, with the count of files. An application with no checklist gets one first.</p>
+<p class="lc-rule">Required. Removed when the repo has one checklist.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which stage do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Before the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>After the release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">The agent cannot check this item: (name it). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The agent found the proof, or the <code>Only when:</code> condition is false.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is Done or Does not apply.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Where does the result go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A comment on the release pull request<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The release ticket</li><li><span class="lc-mark" aria-hidden="true"></span>Only this chat</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/feature-flags" class="lc-manual" aria-label="Steps of feature flags">
+<header><h3>feature flags</h3><span>4 steps for the team</span><em class="lc-tag">No skill</em></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">The one-pager names the flag and who gets the feature first. The deploy checklist makes sure that the flag is there and is off. skillsaw does not change a flag.</p></div></li>
+<li class="lc-step lc-manual">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">The team does it</span></p>
+<p class="lc-q">Turn on the flag for the first group.</p>
+<p class="lc-note">The first group of the one-pager: internal users, a percentage, or a group of customers.</p>
+<p class="lc-rule">When: The release checklist of the deploy says Done.</p>
+</div>
+</li>
+<li class="lc-step lc-manual">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">The team does it</span></p>
+<p class="lc-q">Watch the alarms and the numbers.</p>
+<p class="lc-note">The items of &quot;After the release&quot; in the release checklist of the application.</p>
+<p class="lc-rule">When: After each change of the flag.</p>
+</div>
+</li>
+<li class="lc-step lc-manual">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">The team does it</span></p>
+<p class="lc-q">Give the feature to the next group, or turn off the flag.</p>
+<p class="lc-note">To turn off the flag is the rollback of each step, until the point of no rollback of the one-pager.</p>
+<p class="lc-rule">When: The numbers stay at their usual level. Else, turn off the flag.</p>
+</div>
+</li>
+<li class="lc-step lc-manual">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">The team does it</span></p>
+<p class="lc-q">Remove the flag and the old code.</p>
+<p class="lc-note">Write a ticket for it with the <code>ticket</code> skill.</p>
+<p class="lc-rule">When: Each user has the feature, and the team keeps it.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/quick" aria-label="Steps of quick">
+<header><h3>quick</h3><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">On which rung does the change start?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Patch</li><li><span class="lc-mark" aria-hidden="true"></span>Fix</li><li><span class="lc-mark" aria-hidden="true"></span>Win</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The ladder asks: (the <code>ask</code> of a rule). What is the answer?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> has no open question.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The change went up to (rung): (name each reason). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Take the new rung<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Split the change</li><li><span class="lc-mark" aria-hidden="true"></span>Keep the rung</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> gives the rung that you claimed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which bug page does the fix close?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The page that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The rung is not Fix, or <code>docs/bugs/</code> has no open page.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this plan: the rung, the branch, the test, the polish and the release?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it before the first edit.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/pr" aria-label="Steps of pr">
+<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A pull request is open for this branch already. What do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Polish it and update it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Required. Removed when no pull request is open for the branch.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which branch do you want for the pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>This branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>two names that you make</li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which title do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Two titles<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How much polish do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>loop<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>once</li><li><span class="lc-mark" aria-hidden="true"></span>none</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want to open the pull request first, or polish first?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>pr-first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>polish-first</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>. Do not remove it because the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a review for each round?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the round limit of the loop?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
+<p class="lc-rule">Required. Removed when the polish is not <code>loop</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a draft pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>draft<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>ready</li></ul>
+<p class="lc-rule">Required. Removed when the case is (b): no pull request can open, or the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The remote is not a GitHub host. Do you want to push the branch to it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>yes</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), the remote is a GitHub host, there is no remote, or the request of the user asks for the push.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base branch do you want?</p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The title pattern needs a value that the branch and the commits do not give (for example <code>{ticket}</code>). What is it?</p>
+<p class="lc-note"><code>none</code>: leave the placeholder out. The values that you found as candidates.</p>
+<p class="lc-rule">Skipped when: <code>pr.titlePattern</code> is absent, or each placeholder has a value.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/deploy:check" aria-label="Steps of deploy checklist">
+<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which target do you deploy?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The target that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each target with a change</li><li><span class="lc-mark" aria-hidden="true"></span>Another target</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which rung does the release have?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung of the labels<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another rung</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">The checklist asks: (the <code>ask</code> of the item). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The item has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the deploy<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is done.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/deploy:run" aria-label="Steps of deploy code">
+<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span> · The deploy of the code</p>
+<p class="lc-q">Do you approve these steps on (target) at (commit)?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Required. Ask it before the first step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">The step asks: (the <code>ask</code> of the step). Is it done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li></ul>
+<p class="lc-rule">Skipped when: The step has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">A step failed: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop and tell the owner<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Run the rollback of the one-pager</li></ul>
+<p class="lc-rule">Skipped when: Each step passed.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/release-checklist" aria-label="Steps of release-checklist">
+<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which application is this checklist for?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The application that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each application of the repo</li><li><span class="lc-mark" aria-hidden="true"></span>The whole repo</li></ul>
+<p class="lc-rule">Required. Removed when the user changes a checklist that exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which files are in the application?</p>
+<p class="lc-note">The globs that you found, each with the count of files that it matches in <code>git ls-files</code>. A smaller set. A larger set, with the shared packages that the application uses.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items does the checklist have?</p>
+<p class="lc-note">The items that you propose from the repo (<code>checklist-format.md</code>, &quot;Items to propose&quot;), each with its source and its section. The user can add, change or remove an item in free text.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items block the release?</p>
+<p class="lc-note">Recommend the items that protect data, money or users: CI, migrations, secrets and the flag.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">How does the agent check this item: (name it)?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The command or the file that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A person answers</li></ul>
+<p class="lc-rule">Skipped when: The repo has no command, file or page that shows the state of the item.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Who accepts a blocking item that is not done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li><li><span class="lc-mark" aria-hidden="true"></span>No owner</li></ul>
+<p class="lc-rule">Skipped when: The checklist exists and has an owner.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which release do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The release that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Check a release</p>
+<p class="lc-q">Which applications does the release change?</p>
+<p class="lc-note">Each application whose <code>paths</code> match a changed file, with the count of files. An application with no checklist gets one first.</p>
+<p class="lc-rule">Required. Removed when the repo has one checklist.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which stage do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Before the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>After the release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">The agent cannot check this item: (name it). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The agent found the proof, or the <code>Only when:</code> condition is false.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is Done or Does not apply.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Where does the result go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A comment on the release pull request<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The release ticket</li><li><span class="lc-mark" aria-hidden="true"></span>Only this chat</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/bug-report" aria-label="Steps of bug-report">
+<header><h3>bug-report</h3><span>16 steps · 15 always · 13 free text</span><a href="guide/bug-report.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent asks first, then reads the repo</p><p class="lc-rule">Your answers tell it where to read. Then it reads the code and the version, and marks each fact that it adds with its source.</p></div></li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What is the title? Name the screen and the symptom in one line.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">🐞 the search box of the site is empty when the page opens from a file</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What happened, in your own words? Paste each error text as it is.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">I opened site/index.html from the file system to check a change. The top bar has no search box. The console says <code>Access to script at file:///…/vendor/scribe-palette/palette.js from origin null has been blocked by CORS policy</code>.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">What did you expect to happen, in your own words?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The search box shows in the top bar, as it does on ember-workbench.dev/skillsaw/.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which steps make it happen? Write one step on each line, from the first screen.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">1. Run <code>pnpm site</code>. 2. Open site/index.html from the file system in Chromium. 3. Look at the top bar, next to the theme button.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have screenshots? Paste them, or give the file paths.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The top bar from the file, and the same bar over http, side by side.</span><span class="lc-files"><span class="lc-file lc-file-image"><span class="lc-file-kind">image</span>nav-from-file.png</span><span class="lc-file lc-file-image"><span class="lc-file-kind">image</span>nav-over-http.png</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have a screen recording or a video link? Give the file path, or a Loom or YouTube link.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">A recording of the page from the file: the search box never loads.</span><span class="lc-files"><span class="lc-file lc-file-video"><span class="lc-file-kind">video</span>search-box-missing.webm</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Do you have logs, console output or a network capture? Paste the text, or give the path of a log or a HAR file.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The console of the page: two errors, both about palette.js.</span><span class="lc-files"><span class="lc-file lc-file-text"><span class="lc-file-kind">text</span>console.log</span></span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Where did it happen? Give the URL or the screen, the build or the version, the device, the OS and the browser.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The built site of the branch, Chromium 158 on Linux. The page is a local file.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Which account or role did you use, and which feature flags were on?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">No account and no flags: the site is static.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">How often does it happen: always, sometimes or once? What changes it?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Always from a file. Never over http or https.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Who does it stop, and how badly? Can people still do their work?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Only a person who checks a site change from the file system. The rest of the page works.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Is there a way around it, in your own words?</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">Yes. Serve the folder over http, for example <code>python3 -m http.server -d site</code>.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-free lc-must">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Free text</span> · Free-text questions</p>
+<p class="lc-q">Is there anything else to add? A link, a file, or what changed before it started.</p>
+<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The palette loads as a module script. A browser gives a file the origin null, and it refuses a module script from that origin.</span>
+<span class="lc-opts lc-aside"><span class="lc-chip">Does not apply</span><span class="lc-chip">Ask me later</span></span>
+<p class="lc-rule">Always</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">14</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Does this bug have a ticket?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The ticket that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make a ticket</li><li><span class="lc-mark" aria-hidden="true"></span>No ticket</li></ul>
+<p class="lc-rule">Required. Removed when the repo has no tracker.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A log or a capture held secrets or personal data: (name each). Do you approve what I removed?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Remove more</li></ul>
+<p class="lc-rule">Skipped when: No file held a secret or personal data.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the next step?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Reproduce it now<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Keep it for later</li><li><span class="lc-mark" aria-hidden="true"></span>Ask the reporter for more</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/repro" aria-label="Steps of repro">
+<header><h3>repro</h3><span>4 steps · 3 always</span><a href="guide/repro.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which behavior must the test prove?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The expected result of the bug page<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another behavior</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">At which level does the test go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The lowest level that shows the defect<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>End to end</li><li><span class="lc-mark" aria-hidden="true"></span>No test now</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes on the current code. What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask for more facts<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Try another level</li><li><span class="lc-mark" aria-hidden="true"></span>Close it</li></ul>
+<p class="lc-rule">Skipped when: The test fails with the symptom.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this failing test: the name, the file and the failure line?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it before the fix starts.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/quick" aria-label="Steps of quick">
+<header><h3>quick</h3><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">On which rung does the change start?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Patch</li><li><span class="lc-mark" aria-hidden="true"></span>Fix</li><li><span class="lc-mark" aria-hidden="true"></span>Win</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The ladder asks: (the <code>ask</code> of a rule). What is the answer?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> has no open question.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The change went up to (rung): (name each reason). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Take the new rung<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Split the change</li><li><span class="lc-mark" aria-hidden="true"></span>Keep the rung</li></ul>
+<p class="lc-rule">Skipped when: <code>ladder check</code> gives the rung that you claimed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which bug page does the fix close?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The page that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The rung is not Fix, or <code>docs/bugs/</code> has no open page.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Do you approve this plan: the rung, the branch, the test, the polish and the release?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>Change</li></ul>
+<p class="lc-rule">Required. Ask it before the first edit.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/pr" aria-label="Steps of pr">
+<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A pull request is open for this branch already. What do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Polish it and update it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Required. Removed when no pull request is open for the branch.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which branch do you want for the pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>This branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>two names that you make</li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which title do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Two titles<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How much polish do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>loop<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>once</li><li><span class="lc-mark" aria-hidden="true"></span>none</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want to open the pull request first, or polish first?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>pr-first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>polish-first</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>. Do not remove it because the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a review for each round?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Required. Removed when the polish is <code>none</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the round limit of the loop?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
+<p class="lc-rule">Required. Removed when the polish is not <code>loop</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a draft pull request?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>draft<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>ready</li></ul>
+<p class="lc-rule">Required. Removed when the case is (b): no pull request can open, or the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The remote is not a GitHub host. Do you want to push the branch to it?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>yes</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), the remote is a GitHub host, there is no remote, or the request of the user asks for the push.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base branch do you want?</p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when the pull request exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The title pattern needs a value that the branch and the commits do not give (for example <code>{ticket}</code>). What is it?</p>
+<p class="lc-note"><code>none</code>: leave the placeholder out. The values that you found as candidates.</p>
+<p class="lc-rule">Skipped when: <code>pr.titlePattern</code> is absent, or each placeholder has a value.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/deploy:check" aria-label="Steps of deploy checklist">
+<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which target do you deploy?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The target that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each target with a change</li><li><span class="lc-mark" aria-hidden="true"></span>Another target</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">Which rung does the release have?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rung of the labels<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Another rung</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">The checklist asks: (the <code>ask</code> of the item). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The item has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy checklist</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the deploy<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is done.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/deploy:run" aria-label="Steps of deploy code">
+<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-approve lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span> · The deploy of the code</p>
+<p class="lc-q">Do you approve these steps on (target) at (commit)?</p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Required. Ask it before the first step.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">The step asks: (the <code>ask</code> of the step). Is it done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li></ul>
+<p class="lc-rule">Skipped when: The step has a <code>run</code> command, or its <code>when</code> skips it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · The deploy of the code</p>
+<p class="lc-q">A step failed: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop and tell the owner<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Run the rollback of the one-pager</li></ul>
+<p class="lc-rule">Skipped when: Each step passed.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/release-checklist" aria-label="Steps of release-checklist">
+<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which application is this checklist for?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The application that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Each application of the repo</li><li><span class="lc-mark" aria-hidden="true"></span>The whole repo</li></ul>
+<p class="lc-rule">Required. Removed when the user changes a checklist that exists.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Which files are in the application?</p>
+<p class="lc-note">The globs that you found, each with the count of files that it matches in <code>git ls-files</code>. A smaller set. A larger set, with the shared packages that the application uses.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items does the checklist have?</p>
+<p class="lc-note">The items that you propose from the repo (<code>checklist-format.md</code>, &quot;Items to propose&quot;), each with its source and its section. The user can add, change or remove an item in free text.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Write the checklist of an application</p>
+<p class="lc-q">Which items block the release?</p>
+<p class="lc-note">Recommend the items that protect data, money or users: CI, migrations, secrets and the flag.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">How does the agent check this item: (name it)?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The command or the file that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A person answers</li></ul>
+<p class="lc-rule">Skipped when: The repo has no command, file or page that shows the state of the item.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Write the checklist of an application</p>
+<p class="lc-q">Who accepts a blocking item that is not done?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li><li><span class="lc-mark" aria-hidden="true"></span>No owner</li></ul>
+<p class="lc-rule">Skipped when: The checklist exists and has an owner.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which release do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The release that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-multi lc-must">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Check a release</p>
+<p class="lc-q">Which applications does the release change?</p>
+<p class="lc-note">Each application whose <code>paths</code> match a changed file, with the count of files. An application with no checklist gets one first.</p>
+<p class="lc-rule">Required. Removed when the repo has one checklist.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Which stage do you check?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Before the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>After the release</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">10</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">The agent cannot check this item: (name it). What is its state?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Done<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Not done</li><li><span class="lc-mark" aria-hidden="true"></span>Does not apply</li></ul>
+<p class="lc-rule">Skipped when: The agent found the proof, or the <code>Only when:</code> condition is false.</p>
+</div>
+</li>
+<li class="lc-step lc-choice">
+<span class="lc-num" aria-hidden="true">11</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">A blocking item is not done: (name it). What do you do?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Stop the release<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept the risk</li></ul>
+<p class="lc-rule">Skipped when: Each blocking item is Done or Does not apply.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must">
+<span class="lc-num" aria-hidden="true">12</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span> · Check a release</p>
+<p class="lc-q">Where does the result go?</p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A comment on the release pull request<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The release ticket</li><li><span class="lc-mark" aria-hidden="true"></span>Only this chat</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
 </ol>
 </section>
 </div>

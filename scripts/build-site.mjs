@@ -30,10 +30,11 @@ const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
   ['Plan', ['idea', 'prd', 'adr', 'design-review']],
-  ['Track', ['ticket', 'tickets', 'triage']],
+  ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
+  ['Build', ['quick', 'repro']],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
-  ['Rollout', ['one-pager', 'release-checklist']],
+  ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
 ]
 const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)
@@ -764,6 +765,7 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <ul>
 <li class="wide-only"><a href="${up}index.html#why">Why</a></li>
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="${up}index.html#workflows">Workflows</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
 <li><a href="${GITHUB}">GitHub</a></li>
 <li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>

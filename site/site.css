@@ -2987,6 +2987,51 @@ td:first-child code {
   margin-top: 0.35rem;
 }
 
+/* The files that a person attached to a free-text answer: screenshots, recordings and logs. */
+.lc-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.lc-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+
+.lc-file-kind {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lc-file-image .lc-file-kind {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* The workflows: the same ladder, with a little more room for the stops. */
+.lc-flows {
+  margin-top: 1.25rem;
+}
+
 .lc-chip {
   padding: 0.05rem 0.5rem;
   border: 1px dashed var(--line-strong);

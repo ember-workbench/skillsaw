@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>quick · skillsaw guide</title>
+<meta name="description" content="The quick skill takes a small change to a merged pull request on the change ladder. Patch, Fix and Win each get only their own steps. A migration, auth, a new dependency, a decision, a business process or the size moves a change up.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/quick.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="quick · skillsaw guide">
+<meta property="og:description" content="The quick skill takes a small change to a merged pull request on the change ladder. Patch, Fix and Win each get only their own steps. A migration, auth, a new dependency, a decision, a business process or the size moves a change up.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/quick.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html" aria-current="page">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Build</p>
+<h1><code>quick</code></h1>
+<p class="lead">A short path for small changes: the steps of the risk of the change, and no more.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#ladder">The ladder</a></li>
+  <li><a href="#raise">What moves a change up</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  A copy change does not need an idea, a PRD and a one-pager. A small change can still touch a
+  migration or a token, and then it needs more care. The change ladder gives each change the steps
+  of its risk. The CLI measures the diff, so the rung does not depend on a guess.
+</p>
+
+<h2 id="ladder"><a class="anchor" href="#ladder">The ladder</a></h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The rungs of the change ladder">
+  <table>
+    <thead><tr><th>Rung</th><th>The change</th><th>Test</th><th>Polish</th><th>Release</th></tr></thead>
+    <tbody>
+      <tr><td>Patch</td><td>Copy or style only.</td><td>The tests that exist pass.</td><td>None</td><td>The gate, then the next deploy.</td></tr>
+      <tr><td>Fix</td><td>A defect.</td><td>A test that fails first (<a href="repro.html"><code>repro</code></a>).</td><td><code>polish-once</code> at <code>medium</code></td><td>The deploy and the release checklist.</td></tr>
+      <tr><td>Win</td><td>A small new behavior.</td><td>The test first.</td><td><code>polish-once</code> at <code>medium</code></td><td>A changeset, the deploy and the release checklist.</td></tr>
+      <tr><td>Feature</td><td>Anything larger.</td><td>The chain decides.</td><td>The chain decides.</td><td>The full chain, then the five steps of the rollout.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="raise"><a class="anchor" href="#raise">What moves a change up</a></h2>
+<ul>
+  <li><strong>A migration or a schema change:</strong> at least Win, with a <code>high</code> security pass.</li>
+  <li><strong>Auth, tokens or secrets:</strong> at least Win, with a <code>high</code> security pass.</li>
+  <li><strong>A new dependency:</strong> Feature.</li>
+  <li><strong>A recorded decision:</strong> Feature, when the change goes against an ADR or a decision card.</li>
+  <li><strong>A business process:</strong> Feature, when the change materially changes how a person does their work. A person answers this question.</li>
+  <li><strong>The size:</strong> Feature, over 200 lines or 10 files. Tests, the lockfile and generated files do not count.</li>
+</ul>
+<p>A change never moves down by itself. Only the owner can keep a lower rung, with a reason in the pull request.</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<ol>
+  <li><strong>Read.</strong> The request, the bug page or the ticket, and <code>ladder check --json</code>.</li>
+  <li><strong>Interview.</strong> Required each time: the rung to start on, and your yes for the plan. Each question of a rule that the diff cannot answer.</li>
+  <li><strong>Branch.</strong> <code>{rung}/{slug}</code>, and the label <code>rung:{rung}</code> on the pull request. The deploy reads the label.</li>
+  <li><strong>Test, then code.</strong> As the rung says.</li>
+  <li><strong>Measure again.</strong> <code>ladder check --claim &lt;rung&gt;</code> after the code. A change that goes up gets the steps of its new rung.</li>
+  <li><strong>Pull request.</strong> <a href="pr.html"><code>pr</code></a> with the polish of the rung. The body has the rung and each reason.</li>
+  <li><strong>Release.</strong> <a href="deploy.html"><code>deploy</code></a> for a Fix and a Win.</li>
+</ol>
+<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli ladder check <span class="tok-flag">--claim</span> fix <span class="tok-flag">--slug</span> coverage-nested-states
+<span class="tok-cmd">npx</span> @skillsaw/cli ladder check <span class="tok-flag">--claim</span> fix <span class="tok-flag">--answer</span> business-process=no</code></pre>
+<p>The command prints the rung, each reason with its file, the size against the limits, the branch and the label. A rule with a question gives the question, and the command exits 1 until it has the answer.</p>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them. <code>ladder init</code> writes the defaults.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>ladder.limits</code></td><td>200 lines, 10 files</td><td>The size of a change above which it is a Feature. <code>ignore</code> lists globs that do not count: tests, lockfiles, generated files.</td><td>CLI: <code>ladder check</code>. Agent: <code>quick</code>, <code>configure</code>.</td></tr>
+<tr><td><code>ladder.rungs</code></td><td>Patch, Fix, Win, Feature</td><td>The test, the polish, the level, the changeset and the chain of each rung.</td><td>Agent: <code>quick</code>.</td></tr>
+<tr><td><code>ladder.raise</code></td><td>database, auth, dependency, decision, business-process, size</td><td>The rules that move a change up: <code>paths</code>, an <code>ask</code> for a person, or <code>size</code>, with the rung <code>to</code> and an optional <code>security</code> level.</td><td>CLI: <code>ladder check</code>. Write with <code>ladder init</code>.</td></tr>
+<tr><td><code>ladder.branch</code>, <code>ladder.label</code></td><td><code>{rung}/{slug}</code>, <code>rung:{rung}</code></td><td>The branch name and the pull request label of a change. <code>deploy</code> reads the label.</td><td>CLI: <code>ladder check --slug</code>, <code>deploy</code>.</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="triage.html" rel="prev"><span>Before</span>triage</a>
+<a class="pager-next" href="repro.html" rel="next"><span>Next</span>repro</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>
