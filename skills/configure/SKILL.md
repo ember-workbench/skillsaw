@@ -1,6 +1,6 @@
 ---
 name: configure
-description: Configure skillsaw for a repo one time after the install - the livery (the project name, the accent colour, the logo and the fonts of the pages), the folders of the artifacts and the issue tracker. Use one time after `npx @skillsaw/cli install`, when the user asks to configure skillsaw, to change the branding or the livery of the pages, or to change where pages and tickets go.
+description: Configure skillsaw for a repo one time after the install - the livery (the project name, the accent colour, the logo and the fonts of the pages), the folders of the artifacts, the issue tracker, the change ladder of small changes and the deploy targets with their checklists. Use one time after `npx @skillsaw/cli install`, when the user asks to configure skillsaw, to change the branding or the livery of the pages, or to change where pages and tickets go, or to configure the ladder or the deploy.
 ---
 
 # Configure
@@ -13,6 +13,10 @@ This skill writes `.skillsaw/config.json` for the host repo. It does four proced
 - The tracker (section 8): where tickets go, and which URL opens a page from a ticket.
 - The design system (section 10): the tokens, components, rules and chrome of the app, for
   the mock-ups. Ask about it only when the repo has a user interface.
+- The change ladder (`ladder`): the size limits and the rules that move a change up from Patch,
+  Fix or Win to Feature. The `quick` skill reads it.
+- The deploy targets (`deploy`): the deploy checklist, the steps and the release checklist of
+  each target. The `deploy` skill reads it. See `skills/deploy/reference/config.md`.
 
 `npx @skillsaw/cli install` (or `install --local`, or `local` after a plugin install) tells the user to do this skill next. The install asks no
 question, because an agent can run it. Each skill that makes a page also does the livery
@@ -36,6 +40,8 @@ procedure when the repo has no livery. This skill does it first, and other skill
    npx @skillsaw/cli docs show
    npx @skillsaw/cli tracker show
    npx @skillsaw/cli design show
+   npx @skillsaw/cli ladder show
+   npx @skillsaw/cli deploy show
    ```
 
 3. Read the sources that sections 6, 7 and 8 of `skillsaw-interviews.md` name: `README.md`,
@@ -63,13 +69,31 @@ npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>
 npx @skillsaw/cli design set --system "<name>" --tokens <a.css> --components <path|URL> --rules <a.md> --chrome <file> [--fonts-url https://…] [--claude https://claude.ai/…]
 ```
 
+For the ladder and the deploy, write the defaults, then change the keys in
+`.skillsaw/config.json` with the answers:
+
+```sh
+npx @skillsaw/cli ladder init
+npx @skillsaw/cli deploy init
+```
+
+- **Ladder.** Set `ladder.limits` and the `paths` of each rule of `ladder.raise` to the files of
+  the repo: the migrations, the sign-in and token code, the lockfiles, and the ADR and PRD
+  folders. Add a rule with `ask` for each question that only a person can answer.
+- **Deploy.** Write one target for each thing that deploys on its own: a site, a server, a
+  worker, an app. Give each target its `paths`, its `since` command, and its steps. Put the
+  database items in the deploy checklist of each target with migrations. Give each `run` item
+  that calls an API the URL of its documentation in `docs`. Write each secret as a variable of
+  the shell (`$NAME`), never as a value.
+
 Run `docs set` only when the folders are not the `docs/<kind>` defaults (section 7, step 5).
 Run `tracker set` only when the team uses a tracker. Run `design set` only when the repo has
 a user interface.
 
 ### 4. Report
 
-1. Run `livery show`, `docs show`, `tracker show` and `design show` again.
+1. Run `livery show`, `docs show`, `tracker show`, `design show`, `ladder show` and
+   `deploy show` again.
 2. Tell the user each value and its source, in one line each.
 3. If pages exist already, run `npx @skillsaw/cli <kind> build <file>` for each page, so that
    the pages get the new livery.
