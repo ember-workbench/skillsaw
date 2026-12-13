@@ -425,7 +425,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="https://claude.ai/artifact/GLoxrR1wGxAJteDLAJqXC1">Kiln PRD</a> and <a href="https://claude.ai/artifact/5pkGbzzGBseC2ksr6XH6pU">Kiln one-pager</a>, in the repo <a href="https://github.com/joegaudet/kiln">joegaudet/kiln</a> (<code>docs/prd/2026-12-04-kiln-plan</code> and <code>docs/one-pagers/2026-12-04-kiln</code>)</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="https://claude.ai/artifact/GLoxrR1wGxAJteDLAJqXC1">Kiln PRD</a> and <a href="https://claude.ai/artifact/5pkGbzzGBseC2ksr6XH6pU">Kiln one-pager</a>, in the repo <a href="https://github.com/ember-workbench/kiln">joegaudet/kiln</a> (<code>docs/prd/2026-12-04-kiln-plan</code> and <code>docs/one-pagers/2026-12-04-kiln</code>)</dd></div>
   </dl>
 </header>
 
@@ -647,7 +647,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>The issue ID is the first part of the <code>data-issue</code> path with the form <code>ABC-123</code>, as Linear and Jira use. A GitHub issue URL gives <code>owner/name#123</code>. Any other URL is its own ID. The decisions of an item are the decision cards that share a requirement with it. Its ADRs are the <code>p.adr</code> links of those cards.</p>
     <ul class="ac">
       <li><b>Given</b> the PRD <code>prd/2026-12-01-lattice-plan</code> with WI-8, <code>data-issue="https://linear.app/workbench/issue/LAT-42/port-tests"</code>, <code>data-reqs="FR-3"</code> and <code>data-depends="WI-7"</code><br><b>And</b> the card DEC-2 with <code>data-reqs="FR-3"</code> and a <code>p.adr</code> link to <code>adr/0003-port-tests-first</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> <code>docs/links.json</code> maps <code>LAT-42</code> to <code>prd/2026-12-01-lattice-plan#WI-8</code><br><b>And</b> that item has the reqs <code>FR-3</code>, the decisions <code>DEC-2</code>, the ADRs <code>adr/0003-port-tests-first</code> and the depends <code>WI-7</code><br></li>
-      <li><b>Given</b> a work item with <code>data-issue="https://github.com/joegaudet/kiln/issues/12"</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> the issue ID in <code>links.json</code> is <code>joegaudet/kiln#12</code><br></li>
+      <li><b>Given</b> a work item with <code>data-issue="https://github.com/ember-workbench/kiln/issues/12"</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> the issue ID in <code>links.json</code> is <code>joegaudet/kiln#12</code><br></li>
       <li><b>Given</b> a repo where no work item has a <code>data-issue</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> <code>links.json</code> has <code>"issues": {}</code> and each work item in <code>items</code><br></li>
     </ul>
   </article>
@@ -904,7 +904,7 @@ Report: docs/quality/2026-12-04-feat-row-pinning/index.html
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>$ npx @skillsaw/cli polish review --record round-1.json --pr 226 --post</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code><ins>Posts as: kiln[bot] through kiln-auth.vercel.app</ins>
-Review: https://github.com/joegaudet/ember-lattice/pull/226#pullrequestreview-1
+Review: https://github.com/ember-workbench/ember-lattice/pull/226#pullrequestreview-1
 The review body:
 <ins>&lt;!-- skillsaw:polish {"round":1,"report":"quality/2026-12-04-feat-row-pinning"} --&gt;</ins>
 ### 🪚 Polish round 1 of 3 · level medium

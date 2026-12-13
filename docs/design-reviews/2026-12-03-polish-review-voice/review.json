@@ -234,7 +234,7 @@
     }
   ],
   "context": "skillsaw polish posts one GitHub review for each round (PR #11). Today it posts as the person whose token runs it, so each comment looks like that person wrote it. The reply also says \"None.\" and then the state, on two lines.",
-  "repoUrl": "https://github.com/joegaudet/skillsaw/blob/feat/joe/polish-inline-review/",
+  "repoUrl": "https://github.com/ember-workbench/skillsaw/blob/feat/joe/polish-inline-review/",
   "published": {
     "url": "https://claude.ai/artifact/V69Xwj7n7otB5GsdpSL2vh",
     "date": "2026-12-03"

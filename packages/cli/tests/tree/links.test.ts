@@ -83,7 +83,7 @@ function plan(root: string) {
       .replace('{{Issue title, as the tracker will show it}}', 'Port the &lt;virtualizer&gt; tests')
       .replace(
         'data-estimate="2" data-team="{{Frontend}}" data-issue="">',
-        'data-estimate="2" data-team="{{Frontend}}" data-issue="https://github.com/joegaudet/kiln/issues/12">',
+        'data-estimate="2" data-team="{{Frontend}}" data-issue="https://github.com/ember-workbench/kiln/issues/12">',
       )
       .replace('{{Issue title}}', 'Cards view')
       .replace(
@@ -117,8 +117,8 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
     expect(issueId('https://linear.app/workbench/issue/LAT-42/port-tests')).toBe('LAT-42')
     expect(issueId('https://linear.app/workbench/issue/LAT-42')).toBe('LAT-42')
     expect(issueId('https://acme.atlassian.net/browse/SHOP-7')).toBe('SHOP-7')
-    expect(issueId('https://github.com/joegaudet/kiln/issues/12')).toBe('joegaudet/kiln#12')
-    expect(issueId('https://github.com/joegaudet/kiln/pull/31')).toBe('joegaudet/kiln#31')
+    expect(issueId('https://github.com/ember-workbench/kiln/issues/12')).toBe('joegaudet/kiln#12')
+    expect(issueId('https://github.com/ember-workbench/kiln/pull/31')).toBe('joegaudet/kiln#31')
     expect(issueId('LAT-42')).toBe('LAT-42')
     expect(issueId('https://tickets.example.com/view?id=77')).toBe(
       'https://tickets.example.com/view?id=77',
@@ -171,7 +171,7 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
         }),
         [`${PRD_KEY}#WI-2`]: item({
           title: 'Cards view',
-          issue: 'https://github.com/joegaudet/kiln/issues/12',
+          issue: 'https://github.com/ember-workbench/kiln/issues/12',
           reqs: ['FR-1'],
           decisions: ['DEC-2'],
           adrs: [ADR_KEY],
