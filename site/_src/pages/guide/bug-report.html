@@ -1,0 +1,72 @@
+<!--
+title: bug-report
+nav: bug-report
+description: The bug-report skill writes one bug report and files it in Linear, GitHub Issues, Jira or another tracker. It searches for a duplicate and reproduces the bug. The report has the steps, the expected and the actual result, the effect and the severity.
+-->
+<p class="eyebrow">Track</p>
+<h1><code>bug-report</code></h1>
+<p class="lead">One bug report that a person can reproduce, in the tracker of your team.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#body">The body</a></li>
+  <li><a href="#severity">Severity</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A bug report often says "the export is broken" and no more. The person who gets it must ask
+  for the steps, the version and the error text, and the bug waits. A second person files the
+  same bug again. This skill searches the tracker first, reproduces the bug when it can, and
+  writes the facts that the fix needs.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Read.</strong> Your words, the error text, the logs, the screenshot and the code near the failure.</li>
+  <li><strong>Search.</strong> The open and closed tickets of the tracker. An open ticket that fits gets the new facts as a comment. A closed ticket that fits makes the bug a regression.</li>
+  <li><strong>Reproduce.</strong> The agent runs the app or a test when it can. The report gives the result: <code>Reproduced</code>, <code>Not reproduced</code> or <code>Not tried</code>.</li>
+  <li><strong>Interview.</strong> Only for a fact that the evidence does not give. Required each time: the title, the severity and the priority before the agent files.</li>
+  <li><strong>File.</strong> After your yes, with the tracker tool of the agent. With no tool, the agent gives you the text to paste.</li>
+</ol>
+<p>
+  The skill does not fix the bug, and it writes no fix plan. For a security bug it stops: it
+  gives you the text, and you send it through the private channel of your team.
+</p>
+<p>For planned work, a decision or a problem to keep for later, use <a href="ticket.html"><code>ticket</code></a>.</p>
+
+<h2 id="body">The body of the report</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The sections of a bug report">
+  <table>
+    <thead><tr><th>Section</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>Steps to reproduce</td><td>Numbered steps from a state that a reader can make. One action in each step.</td></tr>
+      <tr><td>Expected, Actual</td><td>One line each. The actual result has the exact error text.</td></tr>
+      <tr><td>Effect</td><td>Who has the problem, how frequently, and the workaround if there is one.</td></tr>
+      <tr><td>Environment</td><td>The version or the commit, where it ran, and the browser, the device or the runtime.</td></tr>
+      <tr><td>Evidence</td><td>Links to the log, the trace or the screenshot, with no secret and no personal data.</td></tr>
+      <tr><td>Reproduction</td><td>The result (<code>Reproduced</code>, <code>Not reproduced</code> or <code>Not tried</code>) and who ran the steps.</td></tr>
+      <tr><td>Suspected cause</td><td>Optional: a file and a line, marked as a guess.</td></tr>
+      <tr><td>Related</td><td>The closed ticket of a regression, and the change that the bug started with.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="severity">Severity</h2>
+<p>The severity says how bad the bug is. The priority says when the team fixes it. The agent proposes the two, and you approve them.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The severity of a bug">
+  <table>
+    <thead><tr><th>Severity</th><th>Meaning</th><th>Proposed priority</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Data loss, a security hole, or the product is down for all users.</td><td>Urgent</td></tr>
+      <tr><td>S2</td><td>A primary flow is broken and there is no workaround.</td><td>High</td></tr>
+      <tr><td>S3</td><td>A flow is broken and there is a workaround, or a secondary flow is broken.</td><td>Medium</td></tr>
+      <tr><td>S4</td><td>Cosmetic: text, layout or a small visual defect.</td><td>Low</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<!--@config tracker.-->

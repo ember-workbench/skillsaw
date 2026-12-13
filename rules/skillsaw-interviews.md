@@ -197,7 +197,7 @@ at the repo root.
 ## 8. Tracker: before the first ticket or target in a repo
 
 The tracker config tells the skills where tickets go, and which URL opens a page from a ticket.
-The skills `configure`, `ticket`, `tickets` and `triage` do this procedure. The skills `adr` and
+The skills `configure`, `ticket`, `tickets`, `bug-report` and `triage` do this procedure. The skills `adr` and
 `one-pager` do it only when the user gives an epic or a project.
 
 1. Run `npx @skillsaw/cli tracker show`. With exit code 0, the repo has a tracker config: stop

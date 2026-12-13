@@ -34,13 +34,18 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 .q-filters button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
 .q-filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink);font-weight:600}
 .q-filters .filter{margin-left:auto}
-.q-card{border-left-width:4px;margin-bottom:var(--space-3)}
+/* a finding is one row: the title line, and the chevron of its fold on the right */
+.q-card{position:relative;border-left-width:4px;margin-bottom:var(--space-3);padding:var(--space-3) 48px var(--space-3) var(--space-4)}
+.q-card>h3{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0;font:inherit}
+.q-card>h3 code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
+.sheet .q-card>details.more{margin:0}
+.sheet .q-card>details.more>summary{position:absolute;top:9px;right:10px}
+.q-card>details.more>.more-body>:last-child{margin-bottom:0}
+#q-matrix th.row[data-tip]:hover,#q-matrix th.row[data-tip]:focus-within{background:var(--surface-2)}
 .q-card[data-level="Important"]{border-left-color:var(--bad)}
 .q-card[data-level="Nit"]{border-left-color:var(--warn)}
 .q-card[data-level="Good"]{border-left-color:var(--ok)}
 .q-card[data-level="Accepted"]{border-left-color:var(--line-strong)}
-.q-card header{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
-.q-card header code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
 .q-nowrap{white-space:nowrap}
 .q-card .q-measured{margin-left:auto;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
 .q-card p{margin-bottom:var(--space-2)}

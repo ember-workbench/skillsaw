@@ -377,6 +377,17 @@ pre.shiki .line.sk-should{border-left-color:var(--ok);background:var(--ok-bg)}
 .sheet details.more>summary:hover{text-decoration:underline}
 .sheet details.more[open]>:not(summary){animation:sk-in var(--motion) ease-out}
 .sheet details.more>.more-body{padding-top:var(--space-3)}
+/* the hover card of an element with data-tip (base.js) */
+[data-tip]{cursor:help}
+.sk-tip{position:fixed;z-index:60;width:min(340px,calc(100vw - 24px));padding:var(--space-4);border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-pop);font:400 14px/1.5 var(--font-sans);pointer-events:none}
+.sk-tip[hidden]{display:none}
+.sk-tip h4{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0 0 var(--space-2);font:600 14px/1.4 var(--font-sans)}
+.sk-tip p{margin:0 0 var(--space-2)}
+.sk-tip>:last-child{margin-bottom:0}
+.sk-tip dl{display:grid;grid-template-columns:auto 1fr;gap:2px var(--space-3);margin:var(--space-3) 0 0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.sk-tip dl:empty{display:none}
+.sk-tip dt{font:600 11px/1.9 var(--font-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sk-tip dd{margin:0}
 /* a section fold: a soft pill opens an inset that is carved into the page (paper is darker than surface in both themes) */
 .sheet details.more:not(h3+*)>summary{gap:var(--space-2);padding:6px var(--space-3) 6px var(--space-4);border-radius:var(--radius-pill);background:color-mix(in oklab,var(--accent) 9%,var(--surface));color:var(--accent-strong);font:500 14px/20px var(--font-sans);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--accent) 16%,var(--surface));transition:background-color var(--motion),color var(--motion),box-shadow var(--motion)}
 .sheet details.more:not(h3+*)>summary::after{width:14px;height:14px;-webkit-mask-size:14px;mask-size:14px;opacity:.8}
@@ -520,13 +531,18 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 .q-filters button{font:500 13px/1 var(--font-sans);color:var(--text);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius-pill);padding:7px 12px;cursor:pointer}
 .q-filters button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink);font-weight:600}
 .q-filters .filter{margin-left:auto}
-.q-card{border-left-width:4px;margin-bottom:var(--space-3)}
+/* a finding is one row: the title line, and the chevron of its fold on the right */
+.q-card{position:relative;border-left-width:4px;margin-bottom:var(--space-3);padding:var(--space-3) 48px var(--space-3) var(--space-4)}
+.q-card>h3{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin:0;font:inherit}
+.q-card>h3 code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
+.sheet .q-card>details.more{margin:0}
+.sheet .q-card>details.more>summary{position:absolute;top:9px;right:10px}
+.q-card>details.more>.more-body>:last-child{margin-bottom:0}
+#q-matrix th.row[data-tip]:hover,#q-matrix th.row[data-tip]:focus-within{background:var(--surface-2)}
 .q-card[data-level="Important"]{border-left-color:var(--bad)}
 .q-card[data-level="Nit"]{border-left-color:var(--warn)}
 .q-card[data-level="Good"]{border-left-color:var(--ok)}
 .q-card[data-level="Accepted"]{border-left-color:var(--line-strong)}
-.q-card header{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center;margin-bottom:var(--space-3)}
-.q-card header code{background:none;padding:0;min-width:0;overflow-wrap:anywhere}
 .q-nowrap{white-space:nowrap}
 .q-card .q-measured{margin-left:auto;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
 .q-card p{margin-bottom:var(--space-2)}
@@ -577,10 +593,17 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 
 /* The stack report of polish-stack. It adds to the styles of the quality report. */
 .ps-stack{list-style:none;margin:var(--space-4) 0 0;padding:0;counter-reset:ps}
-.ps-stack li{position:relative;margin:0 0 var(--space-6);counter-increment:ps}
-.ps-stack li+li::before{content:"";position:absolute;left:var(--space-6);top:calc(-1*var(--space-6));height:var(--space-6);border-left:2px solid var(--line-strong)}
-.ps-stack h3{margin:0 0 var(--space-1)}
-.ps-stack h3::before{content:counter(ps) ". ";color:var(--muted);font-weight:500}
+/* a pull request is one row: its number, its title, its line, and the chevron of its fold */
+.ps-stack li{position:relative;margin:0 0 var(--space-4)}
+.ps-stack li+li::before{content:"";position:absolute;left:var(--space-6);top:calc(-1*var(--space-4));height:var(--space-4);border-left:2px solid var(--line-strong)}
+.ps-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 var(--space-3);align-items:center;padding:var(--space-3) 48px var(--space-3) var(--space-4)}
+.ps-row>h3{grid-column:2;grid-row:1;margin:0;font:500 15px/1.5 var(--font-sans)}
+.ps-row>.ps-sum{grid-column:3;grid-row:1;margin:0;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
+.ps-sum [data-tip]{text-decoration:underline dotted;text-underline-offset:3px}
+.sheet .ps-row>details.more{grid-column:1/-1;grid-row:2;margin:0}
+.sheet .ps-row>details.more>summary{position:absolute;top:9px;right:10px}
+.ps-row>details.more>.more-body>:last-child{margin-bottom:0}
+@media (max-width:640px){.ps-row>.ps-sum{grid-column:2;grid-row:3}.sheet .ps-row>details.more{grid-row:2}}
 .ps-stack p{margin:0 0 var(--space-3)}
 .ps-stack code{overflow-wrap:anywhere}
 tr[data-changed="yes"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
@@ -592,7 +615,7 @@ tr[data-changed="yes"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
-<main class="sheet">
+<main class="sheet" data-folds="keep">
   <header>
     <div class="overline">Polish stack report</div>
     <h1>Polish stack: holds-filter</h1>
@@ -603,83 +626,82 @@ tr[data-changed="yes"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
       <div><dt>Top branch</dt><dd data-meta="branch"><code>holds-filter</code></dd></div>
       <div><dt>Base</dt><dd data-meta="base"><code>main</code></dd></div>
       <div><dt>Round</dt><dd data-meta="round">2 of 5</dd></div>
-      <div><dt>Date</dt><dd data-meta="date">2026-12-10</dd></div>
+      <div><dt>Date</dt><dd data-meta="date">2026-12-11</dd></div>
     </dl>
   </header>
 
   <section id="end">
     <h2>End state</h2>
-    <div class="callout ok"><p><strong>Stable.</strong> The last round changed no branch, and no message or decision is open.</p></div><h3>The push command</h3><p>This one command pushes the stack. The agent does not run it.</p><pre><code>git push --atomic origin holds-api holds-queue holds-filter --force-with-lease=holds-queue --force-with-lease=holds-filter</code></pre>
+    <div class="callout ok"><p><strong>Stable.</strong> The last round changed no branch, and no message or decision is open.</p></div><details class="more"><summary>Show the push command</summary><div class="more-body"><p>This one command pushes the stack. The agent does not run it.</p><pre><code>git push --atomic origin holds-api holds-queue holds-filter --force-with-lease=holds-queue --force-with-lease=holds-filter</code></pre></div></details>
   </section>
 
   <section id="stack">
     <h2>The stack</h2>
-    <p>The bottom pull request is first. Each pull request is on the branch of the one before it. The findings are those of all the rounds.</p>
+    <p>The bottom pull request is first. Each pull request is on the branch of the one before it. A row opens the facts of the pull request.</p>
     <ol class="ps-stack wide">
-<li class="card" id="pr-21"><h3>Add the Hold model and its states</h3><p><span class="id">#21</span> <code>holds-model</code> on <code>main</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +115 −0</dd></div><div><dt>Health</dt><dd>88 → 88</dd></div><div><dt>Findings</dt><dd>0 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-model/index.html</code></dd></div></dl></li>
-<li class="card" id="pr-22"><h3>Add the routes of the holds</h3><p><span class="id">#22</span> <code>holds-api</code> on <code>holds-model</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +240 −0</dd></div><div><dt>Health</dt><dd>74 → 83</dd></div><div><dt>Findings</dt><dd>2 fixed, 1 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-api/index.html</code></dd></div></dl></li>
-<li class="card" id="pr-23"><h3>Show the place in the queue</h3><p><span class="id">#23</span> <code>holds-queue</code> on <code>holds-api</code></p><dl class="q-facts"><div><dt>Size</dt><dd>3 files, +274 −0</dd></div><div><dt>Health</dt><dd>69 → 76</dd></div><div><dt>Findings</dt><dd>1 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-queue/index.html</code></dd></div></dl></li>
-<li class="card" id="pr-24"><h3>Filter the queue page by status</h3><p><span class="id">#24</span> <code>holds-filter</code> on <code>holds-queue</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +105 −0</dd></div><div><dt>Health</dt><dd>91 → 91</dd></div><div><dt>Findings</dt><dd>0 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd>None</dd></div></dl></li>
+<li><article class="card ps-row" id="pr-21"><span class="id">#21</span><h3>Add the Hold model and its states</h3><details class="more"><summary>Show the pull request</summary><div class="more-body"><p><code>holds-model</code> on <code>main</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +115 −0</dd></div><div><dt>Health</dt><dd>88 → 88</dd></div><div><dt>Findings</dt><dd>0 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-model/index.html</code></dd></div></dl></div></details><p class="ps-sum"><span data-tip="tip-health" tabindex="0">Health 88 → 88</span> · 0 fixed</p></article></li>
+<li><article class="card ps-row" id="pr-22"><span class="id">#22</span><h3>Add the routes of the holds</h3><details class="more"><summary>Show the pull request</summary><div class="more-body"><p><code>holds-api</code> on <code>holds-model</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +240 −0</dd></div><div><dt>Health</dt><dd>74 → 83</dd></div><div><dt>Findings</dt><dd>2 fixed, 1 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-api/index.html</code></dd></div></dl></div></details><p class="ps-sum"><span data-tip="tip-health" tabindex="0">Health 74 → 83</span> · 2 fixed</p></article></li>
+<li><article class="card ps-row" id="pr-23"><span class="id">#23</span><h3>Show the place in the queue</h3><details class="more"><summary>Show the pull request</summary><div class="more-body"><p><code>holds-queue</code> on <code>holds-api</code></p><dl class="q-facts"><div><dt>Size</dt><dd>3 files, +274 −0</dd></div><div><dt>Health</dt><dd>69 → 76</dd></div><div><dt>Findings</dt><dd>1 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd><code>docs/quality/2026-12-10-holds-queue/index.html</code></dd></div></dl></div></details><p class="ps-sum"><span data-tip="tip-health" tabindex="0">Health 69 → 76</span> · 1 fixed</p></article></li>
+<li><article class="card ps-row" id="pr-24"><span class="id">#24</span><h3>Filter the queue page by status</h3><details class="more"><summary>Show the pull request</summary><div class="more-body"><p><code>holds-filter</code> on <code>holds-queue</code></p><dl class="q-facts"><div><dt>Size</dt><dd>2 files, +105 −0</dd></div><div><dt>Health</dt><dd>91 → 91</dd></div><div><dt>Findings</dt><dd>0 fixed, 0 accepted, 0 not fixed</dd></div><div><dt>Quality report</dt><dd>None</dd></div></dl></div></details><p class="ps-sum"><span data-tip="tip-health" tabindex="0">Health 91 → 91</span> · 0 fixed</p></article></li>
 </ol>
   </section>
 
   <section id="contracts">
     <h2>Contract map</h2>
-    <p>A contract entry is one thing that an upper pull request uses from a lower one.</p>
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Kind</th><th>Name</th><th>Owner</th><th>Users</th><th>In this run</th></tr></thead><tbody>
+    <p>4 contract entries. Changed in this run: C-2.</p><details class="more"><summary>Show the contract map</summary><div class="more-body"><p>A contract entry is one thing that an upper pull request uses from a lower one.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Kind</th><th>Name</th><th>Owner</th><th>Users</th><th>In this run</th></tr></thead><tbody>
 <tr><td><span class="id">C-1</span></td><td>enum</td><td><code>HoldStatus</code></td><td>#21</td><td>#22, #24</td><td>No change</td></tr>
 <tr data-changed="yes"><td><span class="id">C-2</span></td><td>response shape</td><td><code>GET /api/holds</code></td><td>#22</td><td>#23, #24</td><td><span class="q-pill q-new">Changed in round 1</span></td></tr>
 <tr><td><span class="id">C-3</span></td><td>error code</td><td><code>409 hold_exists</code></td><td>#22</td><td>#23</td><td>No change</td></tr>
 <tr><td><span class="id">C-4</span></td><td>query parameter</td><td><code>status</code></td><td>#22</td><td>#24</td><td>No change</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
   </section>
 
   <section id="messages">
     <h2>Messages</h2>
-    <p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Round</th><th>Type</th><th>Raised in</th><th>Owner</th><th>Message</th><th>State</th><th>Decision of the user</th></tr></thead><tbody>
+    <p>4 messages, 0 open. 0 decisions wait for the user.</p><details class="more"><summary>Show the messages</summary><div class="more-body"><p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p><div class="table-wrap"><table><thead><tr><th>ID</th><th>Round</th><th>Type</th><th>Raised in</th><th>Owner</th><th>Message</th><th>State</th><th>Decision of the user</th></tr></thead><tbody>
 <tr><td><span class="id">M-1</span></td><td>1</td><td>Finding</td><td>#24</td><td>#22</td><td><code>server/holds/routes.py:42</code> The route ignores the <code>status</code> filter when the page is 2 or more.</td><td>Fixed in #22</td><td><span class="id">D-1</span> <span class="ps-decision" data-status="approved"><span class="tag">Approved</span></span> Do you approve the fix of the <code>status</code> filter in #22?</td></tr>
 <tr><td><span class="id">M-2</span></td><td>1</td><td>Contract change</td><td>#22</td><td>#23, #24</td><td>C-2: <code>next</code> changes from a page number to a cursor.</td><td>Closed</td><td><span class="id">D-2</span> <span class="ps-decision" data-status="approved"><span class="tag">Approved</span></span> Do you approve the change of <code>next</code> to a cursor?</td></tr>
 <tr><td><span class="id">M-3</span></td><td>1</td><td>Restack</td><td>#22</td><td>#23, #24</td><td>The files <code>server/holds/routes.py</code> and its test changed below.</td><td>Closed</td><td>None</td></tr>
 <tr><td><span class="id">M-4</span></td><td>1</td><td>Finding</td><td>Seam review</td><td>#21</td><td><code>server/holds/models.py:18</code> The value <code>expired</code> has no label for the filter.</td><td>Refused</td><td><span class="id">D-3</span> <span class="ps-decision" data-status="refused"><span class="tag">Refused</span></span> Do you approve a label for <code>expired</code> in #21?</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
   </section>
 
   <section id="rounds">
     <h2>Rounds</h2>
-    <p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p>
-    <div class="table-wrap"><table><thead><tr><th>Round</th><th>Loops that reviewed</th><th>Heads that moved</th><th>Fix commits</th><th>Restored</th></tr></thead><tbody>
-<tr><td>1</td><td>#21, #22, #23, #24</td><td>#22, #23, #24</td><td>#22 <code>7792abb3c</code>, #23 <code>be3d3c93e</code></td><td>No</td></tr>
+    <p>2 rounds.</p><details class="more"><summary>Show the rounds</summary><div class="more-body"><p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p><div class="table-wrap"><table><thead><tr><th>Round</th><th>Loops that reviewed</th><th>Heads that moved</th><th>Fix commits</th><th>Restored</th></tr></thead><tbody>
+<tr><td>1</td><td>#21, #22, #23, #24</td><td>#22, #23, #24</td><td>#22 <code>8f4c81246</code>, #23 <code>0979a8993</code></td><td>No</td></tr>
 <tr><td>2</td><td>#22, #23, #24</td><td>None</td><td>None</td><td>No</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
   </section>
 
   <section id="reviews">
     <h2>Reviews</h2>
-    <p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>
-    <div class="table-wrap"><table><thead><tr><th>Round</th><th>Pull request</th><th>Findings</th><th>Fixed</th><th>Commit</th><th>Reviewer lab</th><th>Author labs</th></tr></thead><tbody>
+    <p>7 round records. 4 findings, 3 fixed.</p><details class="more"><summary>Show the reviews</summary><div class="more-body"><p>One row for each round record. The reviewer lab is there when a different lab did the review.</p><div class="table-wrap"><table><thead><tr><th>Round</th><th>Pull request</th><th>Findings</th><th>Fixed</th><th>Commit</th><th>Reviewer lab</th><th>Author labs</th></tr></thead><tbody>
 <tr><td>1</td><td>#21</td><td>0</td><td>0</td><td>None</td><td>Not recorded</td><td>Not recorded</td></tr>
-<tr><td>1</td><td>#22</td><td>3</td><td>2</td><td><code>7792abb3c</code></td><td><code>openai/gpt-5.5</code></td><td>anthropic</td></tr>
-<tr><td>1</td><td>#23</td><td>1</td><td>1</td><td><code>be3d3c93e</code></td><td><code>openai/gpt-5.5</code></td><td>anthropic</td></tr>
+<tr><td>1</td><td>#22</td><td>3</td><td>2</td><td><code>8f4c81246</code></td><td><code>openai/gpt-5.5</code></td><td>anthropic</td></tr>
+<tr><td>1</td><td>#23</td><td>1</td><td>1</td><td><code>0979a8993</code></td><td><code>openai/gpt-5.5</code></td><td>anthropic</td></tr>
 <tr><td>1</td><td>#24</td><td>0</td><td>0</td><td>None</td><td>Not recorded</td><td>anthropic</td></tr>
 <tr><td>2</td><td>#22</td><td>0</td><td>0</td><td>None</td><td><code>openai/gpt-5.5</code></td><td>Not recorded</td></tr>
 <tr><td>2</td><td>#23</td><td>0</td><td>0</td><td>None</td><td><code>openai/gpt-5.5</code></td><td>Not recorded</td></tr>
 <tr><td>2</td><td>#24</td><td>0</td><td>0</td><td>None</td><td>Not recorded</td><td>Not recorded</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
   </section>
 
   <section id="changelog">
     <h2>Changelog</h2>
-    <div class="table-wrap"><table>
+    <details class="more"><summary>Show the changelog</summary><div class="more-body"><div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
       <tbody>
-<tr><td>2026-12-10</td><td>Shelfmark team (invented)</td><td>Built the stack report: stable, round 2 of 5.</td></tr>
+<tr><td>2026-12-11</td><td>Shelfmark team (invented)</td><td>Built the stack report: stable, round 2 of 5.</td></tr>
       </tbody>
-    </table></div>
+    </table></div></div></details>
   </section>
 
   <p class="foot">Made by <code>skillsaw polish stack report</code>, from the ledger of the stack and the round records of each pull request.</p>
 </main>
+</div>
+<div hidden id="sk-tips">
+<div id="tip-health"><h4>Health</h4><p>A score from 0 to 100: the value at the base, then the value now. A function scores 100 at half of its limit, 50 at its limit and 0 at two times its limit. A score of 80 or more is healthy.</p></div>
 </div>
 
 <!-- skillsaw:script --><script>
@@ -1107,11 +1129,52 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
     }, true);
     document.addEventListener('click', (e) => {
       const h = e.target.closest && e.target.closest('main.sheet article > h3');
-      if (!h || e.target.closest('a, button, summary')) return;
+      if (!h || e.target.closest('a, button, summary, [data-tip]')) return;
       const d = h.parentElement.querySelector(':scope > h3 + details.more');
       if (d) d.open = !d.open;
     });
     for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
+  // The hover card. An element with data-tip="<id>" shows a copy of the hidden element with that
+  // id: on hover, on focus and on a tap. The card is on the right of the element, or below it
+  // when the right has no space. Escape, or a tap out of the element, closes it.
+  function tips() {
+    let card = null, shown = null;
+    const place = () => {
+      const r = shown.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+      const right = r.right + 8 + w <= innerWidth - 8;
+      card.style.left = (right ? r.right + 8 : Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+      card.style.top = Math.max(8, Math.min(right ? r.top : r.bottom + 6, innerHeight - h - 8)) + 'px';
+    };
+    const show = (t) => {
+      const from = document.getElementById(t.dataset.tip);
+      if (!from) return;
+      if (!card) {
+        card = make('div', 'sk-tip');
+        card.id = 'sk-tip';
+        card.setAttribute('role', 'tooltip');
+        document.body.append(card);
+      }
+      card.replaceChildren(...from.cloneNode(true).childNodes);
+      card.hidden = false;
+      shown = t;
+      t.setAttribute('aria-describedby', 'sk-tip');
+      place();
+    };
+    const hide = () => { if (card) card.hidden = true; shown = null; };
+    const target = (e) => e.target.closest && e.target.closest('[data-tip]');
+    const enter = (e) => { const t = target(e); if (t && t !== shown) show(t); };
+    const leave = (e) => { const t = target(e); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hide(); };
+    document.addEventListener('mouseover', enter);
+    document.addEventListener('mouseout', leave);
+    document.addEventListener('focusin', enter);
+    document.addEventListener('focusout', leave);
+    document.addEventListener('click', (e) => { const t = target(e); if (!t) hide(); else if (t !== shown) show(t); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    // The card stays beside its element while the page moves.
+    addEventListener('scroll', () => { if (shown) place(); }, true);
+    addEventListener('resize', hide);
   }
 
   // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
@@ -1140,7 +1203,8 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
     root.dataset[attr] = v;
     for (const b of document.querySelectorAll('.sk-modes [data-attr="' + attr + '"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
     if (attr === 'density') {
-      for (const f of document.querySelectorAll('main.sheet details.more')) {
+      // A page with data-folds="keep" (a report) keeps each optional part closed in Compact too.
+      for (const f of document.querySelectorAll('main.sheet:not([data-folds="keep"]) details.more')) {
         if (v === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
         if (v === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
@@ -1416,6 +1480,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Shelfmark\u003c/span>"
     featureBar();
     onPage();
     folds();
+    tips();
     modes();
     showcase();
     scrollRegions();

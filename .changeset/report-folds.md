@@ -1,0 +1,5 @@
+---
+'@skillsaw/cli': minor
+---
+
+The quality report and the polish stack report now open small, as the one-pager does. The quality report shows the health and the metrics table. Each other part has one line and a `Show …` control: the points, the list of what was not measured, the commands, the round, the history, the coupling graph, the glossary, the interview record and the changelog. Each finding is one row that opens the code, the reason and the fix. A metric in the table, and a metric ID in a finding, shows a card with the meaning, the limit, the tool and the fix of the metric. The card opens on hover, on focus and on a tap, on the right of the metric. The stack report shows the end state and one row for each pull request. Each table has one line and a fold, and the messages stay open while a message is open or a decision waits for the user. The Compact density does not open the folds of the two reports. The base runtime has the hover card for each page kind: an element with `data-tip="<id>"` shows a copy of the hidden element with that id.

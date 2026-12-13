@@ -1,7 +1,7 @@
 {
   "name": "skillsaw",
   "displayName": "skillsaw",
-  "description": "Skills for AI coding: code quality, ADR, PRD, feature one-pager, release checklists, design review, walkthrough, Q/A steps, e2e tests, review guides, polish, pr, tickets and configure. Each skill has an adaptive interview and makes an HTML artifact in the livery of your repo.",
+  "description": "Skills for AI coding: code quality, ADR, PRD, feature one-pager, release checklists, design review, walkthrough, Q/A steps, e2e tests, review guides, polish, pr, tickets, bug reports and configure. Each skill has an adaptive interview and makes an HTML artifact in the livery of your repo.",
   "author": {
     "name": "Joe Gaudet"
   },

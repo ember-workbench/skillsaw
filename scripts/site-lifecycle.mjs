@@ -27,20 +27,15 @@ export const PHASES = [
     'plan',
     'Plan',
     'Agree on the feature before the build starts.',
-    ['idea', 'prd', 'adr', 'design-review'],
+    ['idea', 'prd', 'adr', 'design-review', 'switchyard-design'],
   ],
   [
     'track',
     'Track',
     'Put the work in the tracker, in dependency order.',
-    ['ticket', 'tickets', 'triage'],
+    ['ticket', 'tickets', 'bug-report', 'triage'],
   ],
-  [
-    'build',
-    'Build',
-    'Write the code with rules that the agent follows each time.',
-    ['rules', 'switchyard-design'],
-  ],
+  ['build', 'Build', 'Write the code with rules that the agent follows each time.', ['rules']],
   [
     'review',
     'Review',
@@ -89,6 +84,10 @@ const SKILLS = {
   ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
+  'bug-report': [
+    'bug-report',
+    'One bug: the steps, the expected and the actual result, and the severity.',
+  ],
   triage: ['triage', 'Each project and epic, worst first, with a verdict that you approve.'],
   rules: ['rules', 'State machines, enum comparisons and clear text, with hints after each edit.'],
   'switchyard-design': [
@@ -356,8 +355,14 @@ const RULE = {
   when: 'When',
 }
 
+/** The "#" link of a part of the ladder, to share it. */
+const link = (id, label) =>
+  `<a class="section-link" href="#${id}" aria-label="Link to ${esc(label)}">#</a>`
+
 /** One step where a person is in the loop, at full detail. */
-function stepView(s, i) {
+function stepView(s, i, skill) {
+  // With `skill`, the step has an id and a "#" link. site.js opens the ladder at the step.
+  const id = skill ? `lc-${skill}-${i + 1}` : ''
   const answer =
     s.kind === 'free'
       ? `<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">${md(s.sample || 'Your answer, in your own words.')}</span>
@@ -373,11 +378,11 @@ function stepView(s, i) {
   const rule = ['skip', 'ask', 'when'].includes(s.rule)
     ? `${RULE[s.rule]}: ${md(s.when)}`
     : `${RULE[s.rule]}${s.when ? `. ${md(s.when)}` : ''}`
-  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}">
+  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}"${id && ` id="${id}"`}>
 <span class="lc-num" aria-hidden="true">${i + 1}</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">${KIND[s.kind]}</span>${s.topic ? ` · ${esc(s.topic)}` : ''}${s.group ? ` · ${esc(s.group)}` : ''}</p>
-<p class="lc-q">${md(s.q)}</p>
+<p class="lc-q">${md(s.q)}${id && link(id, `step ${i + 1} of ${skill}`)}</p>
 ${answer}
 <p class="lc-rule">${rule}</p>
 </div>
@@ -385,9 +390,9 @@ ${answer}
 }
 
 /** The steps of one skill: read, the human steps, write. A step with no skill: the team. */
-function stepsView(skill) {
+function stepsView(skill, linked = false) {
   const human = skill.steps.length
-    ? skill.steps.map(stepView).join('\n')
+    ? skill.steps.map((s, i) => stepView(s, i, linked ? skill.name : '')).join('\n')
     : `<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>`
   const first = skill.manual
     ? `<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">${md(skill.about)}</p></div></li>`
@@ -494,9 +499,9 @@ ${data
     p.bench
       ? [benchPanel(p)]
       : p.skills.map(
-          s => `<section data-skill="${s.name}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
-<header><h3>${esc(s.title)}</h3><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
-${stepsView(s)}
+          s => `<section data-skill="${s.name}" id="lc-${s.name}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
+<header><h3>${esc(s.title)}${link(`lc-${s.name}`, `the steps of ${s.title}`)}</h3><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
+${stepsView(s, true)}
 </section>`,
         ),
   )
