@@ -6,7 +6,7 @@
     "name": "Joe Gaudet"
   },
   "homepage": "https://ember-workbench.dev/skillsaw/",
-  "repository": "https://github.com/joegaudet/skillsaw",
+  "repository": "https://github.com/ember-workbench/skillsaw",
   "license": "MIT",
   "keywords": ["code-quality", "adr", "prd", "planning", "walkthrough", "review"]
 }

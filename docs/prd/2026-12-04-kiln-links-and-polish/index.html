@@ -425,7 +425,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-04</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-05</time></dd></div>
     <div><dt>One-pager</dt><dd data-meta="one-pager">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="https://claude.ai/artifact/GLoxrR1wGxAJteDLAJqXC1">Kiln PRD</a> and <a href="https://claude.ai/artifact/5pkGbzzGBseC2ksr6XH6pU">Kiln one-pager</a>, in the repo <a href="https://github.com/joegaudet/kiln">joegaudet/kiln</a> (<code>docs/prd/2026-12-04-kiln-plan</code> and <code>docs/one-pagers/2026-12-04-kiln</code>)</dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="https://claude.ai/artifact/GLoxrR1wGxAJteDLAJqXC1">Kiln PRD</a> and <a href="https://claude.ai/artifact/5pkGbzzGBseC2ksr6XH6pU">Kiln one-pager</a>, in the repo <a href="https://github.com/ember-workbench/kiln">ember-workbench/kiln</a> (<code>docs/prd/2026-12-04-kiln-plan</code> and <code>docs/one-pagers/2026-12-04-kiln</code>)</dd></div>
   </dl>
 </header>
 
@@ -437,7 +437,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
 <section id="glossary">
   <h2>Glossary</h2>
   <dl class="glossary">
-    <div><dt>Kiln</dt><dd>The review app of Ember Workbench in the repo <code>joegaudet/kiln</code>: one Ember app with an Electron build and a PWA build.</dd></div>
+    <div><dt>Kiln</dt><dd>The review app of Ember Workbench in the repo <code>ember-workbench/kiln</code>: one Ember app with an Electron build and a PWA build.</dd></div>
     <div><dt>Links file</dt><dd><code>links.json</code> in the folder of the knowledge base, next to <code>tree.json</code>. It maps each issue to its work items and plan pages.</dd></div>
     <div><dt>Page key</dt><dd>The key of a page in <code>tree.json</code>, such as <code>quality/2026-12-04-feat-row-pinning</code>.</dd></div>
     <div><dt>Team link</dt><dd>The claude.ai link of the knowledge base bundle with a page link, such as <code>…#quality-2026-12-04-feat-row-pinning</code>. The knowledge base bundle PRD defines it.</dd></div>
@@ -647,7 +647,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p>The issue ID is the first part of the <code>data-issue</code> path with the form <code>ABC-123</code>, as Linear and Jira use. A GitHub issue URL gives <code>owner/name#123</code>. Any other URL is its own ID. The decisions of an item are the decision cards that share a requirement with it. Its ADRs are the <code>p.adr</code> links of those cards.</p>
     <ul class="ac">
       <li><b>Given</b> the PRD <code>prd/2026-12-01-lattice-plan</code> with WI-8, <code>data-issue="https://linear.app/workbench/issue/LAT-42/port-tests"</code>, <code>data-reqs="FR-3"</code> and <code>data-depends="WI-7"</code><br><b>And</b> the card DEC-2 with <code>data-reqs="FR-3"</code> and a <code>p.adr</code> link to <code>adr/0003-port-tests-first</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> <code>docs/links.json</code> maps <code>LAT-42</code> to <code>prd/2026-12-01-lattice-plan#WI-8</code><br><b>And</b> that item has the reqs <code>FR-3</code>, the decisions <code>DEC-2</code>, the ADRs <code>adr/0003-port-tests-first</code> and the depends <code>WI-7</code><br></li>
-      <li><b>Given</b> a work item with <code>data-issue="https://github.com/joegaudet/kiln/issues/12"</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> the issue ID in <code>links.json</code> is <code>joegaudet/kiln#12</code><br></li>
+      <li><b>Given</b> a work item with <code>data-issue="https://github.com/ember-workbench/kiln/issues/12"</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> the issue ID in <code>links.json</code> is <code>ember-workbench/kiln#12</code><br></li>
       <li><b>Given</b> a repo where no work item has a <code>data-issue</code><br><b>When</b> the user runs <code>skillsaw tree build</code><br><b>Then</b> <code>links.json</code> has <code>"issues": {}</code> and each work item in <code>items</code><br></li>
     </ul>
   </article>
@@ -691,7 +691,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <h3><span class="req-id">FR-6</span><code>polish review --post</code> can post as the Kiln app</h3>
     <p>With <code>polish.app.kiln</code>, the CLI reads the token of the user with <code>gh auth token</code>. It sends the token and the repo to the auth worker. Then it posts with the installation token that the worker gives, as for the own app today. With no <code>polish.app</code>, the review posts as the user, as today.</p>
     <ul class="ac">
-      <li><b>Given</b> <code>"polish": {"app": {"kiln": true}}</code> and the Kiln app on <code>joegaudet/skillsaw</code><br><b>When</b> the agent runs <code>polish review --record r.json --pr 31 --post</code><br><b>Then</b> the CLI makes one call to the hosted Kiln worker<br><b>And</b> the review posts as <code>kiln[bot]</code> with no skillsaw line<br></li>
+      <li><b>Given</b> <code>"polish": {"app": {"kiln": true}}</code> and the Kiln app on <code>ember-workbench/skillsaw</code><br><b>When</b> the agent runs <code>polish review --record r.json --pr 31 --post</code><br><b>Then</b> the CLI makes one call to the hosted Kiln worker<br><b>And</b> the review posts as <code>kiln[bot]</code> with no skillsaw line<br></li>
       <li><b>Given</b> the Kiln app is not on the repo<br><b>When</b> the agent runs <code>polish review --post</code><br><b>Then</b> the command exits with code 1 and prints the install link of the app<br><b>And</b> nothing posts as the user<br></li>
       <li><b>Given</b> an account of gh that cannot write to the repo<br><b>When</b> the agent runs <code>polish review --post</code><br><b>Then</b> the worker answers 403<br><b>And</b> the command says that the account has no write access to the repo<br></li>
     </ul>
@@ -701,7 +701,7 @@ ul.assumptions li::marker{color:var(--accent-strong)}
     <p><code>polish app set --kiln</code> writes <code>polish.app</code> as <code>{"kiln": true}</code>. <code>--worker URL</code> adds <code>worker</code>, for a team that deploys Kiln on its own Vercel account. With no <code>worker</code>, the CLI uses the hosted Kiln worker. <code>polish app</code> prints the account that posts and the worker.</p>
     <ul class="ac">
       <li><b>Given</b> a config with no <code>polish.app</code><br><b>When</b> the user runs <code>polish app set --kiln --worker https://kiln.acme.dev</code><br><b>Then</b> the config has <code>"polish": {"app": {"kiln": true, "worker": "https://kiln.acme.dev"}}</code><br></li>
-      <li><b>Given</b> <code>"polish": {"app": {"kiln": true}}</code> and the Kiln app on <code>joegaudet/skillsaw</code><br><b>When</b> the user runs <code>polish app --repo joegaudet/skillsaw</code><br><b>Then</b> it prints the account <code>kiln[bot]</code>, the host of the hosted worker and the repo<br></li>
+      <li><b>Given</b> <code>"polish": {"app": {"kiln": true}}</code> and the Kiln app on <code>ember-workbench/skillsaw</code><br><b>When</b> the user runs <code>polish app --repo ember-workbench/skillsaw</code><br><b>Then</b> it prints the account <code>kiln[bot]</code>, the host of the hosted worker and the repo<br></li>
       <li><b>Given</b> <code>"polish": {"app": {"kiln": true, "id": 123}}</code><br><b>When</b> a <code>polish</code> command reads the config<br><b>Then</b> it stops with a usage error that says to use <code>id</code> and <code>slug</code> for an own app, or <code>kiln</code> for the Kiln app<br></li>
       <li><b>Given</b> no <code>polish.app</code><br><b>When</b> the user runs <code>polish app</code><br><b>Then</b> it prints the steps for an own app and the command for the Kiln app<br></li>
     </ul>
@@ -904,7 +904,7 @@ Report: docs/quality/2026-12-04-feat-row-pinning/index.html
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>$ npx @skillsaw/cli polish review --record round-1.json --pr 226 --post</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code><ins>Posts as: kiln[bot] through kiln-auth.vercel.app</ins>
-Review: https://github.com/joegaudet/ember-lattice/pull/226#pullrequestreview-1
+Review: https://github.com/ember-workbench/ember-lattice/pull/226#pullrequestreview-1
 The review body:
 <ins>&lt;!-- skillsaw:polish {"round":1,"report":"quality/2026-12-04-feat-row-pinning"} --&gt;</ins>
 ### 🪚 Polish round 1 of 3 · level medium
@@ -934,7 +934,7 @@ $ npx @skillsaw/cli polish app --repo acme/shop</code></pre></div>
       <div class="exchange">
         <div><div class="overline">Request</div><pre class="request"><code>POST /api/installation-token
 Authorization: Bearer gho_… (the token of gh)
-{"repo": "joegaudet/skillsaw"}</code></pre></div>
+{"repo": "ember-workbench/skillsaw"}</code></pre></div>
         <div><div class="overline">Response</div><pre class="response"><code>200 OK
 {"token": "ghs_…", "expires_at": "2026-12-04T22:00:00Z",
  "app": "kiln", "permissions": {"pull_requests": "write"}}</code></pre></div>
@@ -1232,7 +1232,7 @@ Authorization: Bearer gho_… (the token of gh)
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Where does the stack view go?</td><td>"Update the PRD, so we can launch it as one thing, I think we should build it as it own review app, and repo on workbench." It became Kiln, in the repo <code>joegaudet/kiln</code>.</td><td>User</td></tr>
+      <tr><td>Where does the stack view go?</td><td>"Update the PRD, so we can launch it as one thing, I think we should build it as it own review app, and repo on workbench." It became Kiln, in the repo <code>ember-workbench/kiln</code>.</td><td>User</td></tr>
       <tr><td>What stays in skillsaw?</td><td>"Create repo, move the PRD." skillsaw keeps a short PRD for its own part: <code>links.json</code> and the polish reports in the knowledge base.</td><td>User</td></tr>
       <tr><td>Where do the polish reports go?</td><td>"Code polish reports should be in here too." "Everything should be in the knowledge base."</td><td>User</td></tr>
       <tr><td>Can Kiln post the skillsaw reviews?</td><td>"Also plan to make kiln an optional github application that can be used for the skillsaw reviews."</td><td>User</td></tr>
@@ -1267,7 +1267,7 @@ Authorization: Bearer gho_… (the token of gh)
     <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option <code>report=repo</code> of the polish skills (config <code>polish.report</code>). The default stays <code>artifact</code>, so the decisions of the ladder plan do not change. A round with <code>report=repo</code> commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in <code>published.tree</code>.</td></tr>
     <tr><td class="num">2026-12-05</td><td>Joe Gaudet (agent)</td><td>Built WI-1: <code>tree build</code> writes <code>links.json</code>, and <code>tracker set --issue-url</code> writes <code>tracker.issueUrl</code>. Each page of <code>pages</code> also has its repo path. Kiln reads a page at its path, and a key alone does not give the folder of its kind.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>First draft, from the Kiln brief: <code>links.json</code>, the polish reports in the knowledge base, the marker and the Kiln app option. The <code>stacks</code> command leaves the skillsaw plans. The worker URL of a self-hosted Kiln is in the config.</td></tr>
-    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>The Kiln PRD and the Kiln one-pager moved to the repo joegaudet/kiln. The Related cell links their artifacts and the repo.</td></tr>
+    <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>The Kiln PRD and the Kiln one-pager moved to the repo ember-workbench/kiln. The Related cell links their artifacts and the repo.</td></tr>
     <tr><td class="num">2026-12-04</td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The hosted worker is at kiln-auth.ember-workbench.dev. The bundle gets a report at the next publish. The marker holds the round and the report only. The CLI sends the gh token.</td></tr>
   </tbody>
   </table></div>
