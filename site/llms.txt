@@ -6,7 +6,7 @@ skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, th
 their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
 does not answer. It is a part of Ember Workbench and has the MIT licence.
 
-Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skillsaw`, then
+Install as a Claude Code plugin: `claude plugin marketplace add ember-workbench/skillsaw`, then
 `claude plugin install skillsaw@skillsaw`. Install for any agent: `npx @skillsaw/cli install`.
 
 ## Guide
@@ -38,6 +38,6 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 
 ## Links
 
-- [Source](https://github.com/joegaudet/skillsaw)
+- [Source](https://github.com/ember-workbench/skillsaw)
 - [npm package](https://www.npmjs.com/package/@skillsaw/cli)
 - [Ember Workbench](https://ember-workbench.dev/)

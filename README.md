@@ -113,7 +113,7 @@ The rules that ship with the skills: `state-machines`, `enum-comparisons`,
 ### Claude Code plugin
 
 ```sh
-claude plugin marketplace add joegaudet/skillsaw
+claude plugin marketplace add ember-workbench/skillsaw
 claude plugin install skillsaw@skillsaw
 ```
 
