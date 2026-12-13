@@ -400,18 +400,23 @@ export function lifecycle(root) {
 }
 
 /**
- * The three workflows of the change ladder. Each stop is an entry of the map with the note of
- * its workflow in place of its lead.
+ * The three workflows of the change ladder, each with its rung. Each stop is an entry of the map
+ * with the note of its workflow in place of its lead.
  */
 const FLOWS = [
   [
     'feature',
     'A new feature',
-    'The rung Feature: the plan, the tickets, the reviews and the proof, then the five steps of the rollout.',
+    'Feature',
+    'The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.',
     [
       ['idea', 'The idea in your words. The change is too large for the ladder.'],
       ['prd', 'The requirements and the work items, from the idea.'],
       ['tickets', 'One ticket for each work item, in dependency order.'],
+      [
+        'rules',
+        'The agent writes the code of each ticket. The rules of the repo run on each edit.',
+      ],
       ['pr', 'One pull request for each ticket, with polish-loop.'],
       ['qa-steps', 'A check card for each requirement, for the tester.'],
       ['one-pager', 'The flag, the release steps and the rollback, in your words.'],
@@ -424,7 +429,8 @@ const FLOWS = [
   [
     'quick-win',
     'A quick win',
-    'The rung Win: a small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.',
+    'Win',
+    'A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.',
     [
       ['quick', 'The ladder says Win: 120 lines in 4 files, and no rule moves it up.'],
       ['pr', 'polish-once at medium, and the label rung:win.'],
@@ -436,7 +442,8 @@ const FLOWS = [
   [
     'bug',
     'A bug report',
-    'The rung Fix: from the words and the files of the reporter to a test that fails, the fix, and the deploy.',
+    'Fix',
+    'From the words and the files of the reporter to a test that fails, the fix and the deploy.',
     [
       [
         'bug-report',
@@ -452,19 +459,23 @@ const FLOWS = [
   ],
 ]
 
-/** The workflows, each with its stops, in the form of the phases of the map. */
+/**
+ * The workflows. Each one has the phases of the map that its stops are in, in the order of the
+ * map, and each phase keeps its number on the map.
+ */
 export function workflows(root) {
-  return FLOWS.map(([id, title, lead, stops]) => ({
-    id,
-    title,
-    lead,
-    bench: false,
-    skills: stops.map(([name, note]) => ({
-      ...entry(root, name),
-      key: `${id}/${name}`,
-      lead: note,
-    })),
-  }))
+  return FLOWS.map(([id, title, rung, lead, stops]) => {
+    const phases = []
+    for (const [name, note] of stops) {
+      const at = PHASES.findIndex(([, , , names]) => names.includes(name))
+      if (at < 0) throw new Error(`The stop ${name} of ${id} is in no phase of the map`)
+      const [phase, phaseTitle, phaseLead] = PHASES[at]
+      if (phases.at(-1)?.id !== phase)
+        phases.push({ id: phase, n: at + 1, title: phaseTitle, lead: phaseLead, skills: [] })
+      phases.at(-1).skills.push({ ...entry(root, name), key: `${id}/${name}`, lead: note })
+    }
+    return { id, title, rung, lead, phases }
+  })
 }
 
 const KIND = {
@@ -607,14 +618,18 @@ const benchPanel =
  * Phases, then the skills of a phase, then the steps of a skill, from left to right. The
  * workflows use the same form: a workflow, then its stops, then the steps of a stop.
  */
-export function ladderView(data, { label = 'Phases', start = data[1], cls = '' } = {}) {
+export function ladderView(
+  data,
+  { label = 'Phases', start = data[1], cls = '', level = 3, legend: withLegend = true } = {},
+) {
   const key = s => s.key ?? s.name
+  const h = `h${level}`
   return `<div class="lc-ladder${cls}" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="${esc(label)}">
 ${data
   .map(
     (p, i) =>
-      `<li><button type="button" class="lc-pick${p.bench ? ' lc-bench' : ''}" data-phase="${p.id}" aria-pressed="${p === start}"><span class="lc-n">${i + 1}</span><b>${esc(p.title)}</b><span>${esc(p.lead)}</span>${p.bench ? tag(BENCH.tag) : ''}</button></li>`,
+      `<li><button type="button" class="lc-pick${p.bench ? ' lc-bench' : ''}" data-phase="${p.id}" aria-pressed="${p === start}"><span class="lc-n">${p.n ?? i + 1}</span><b>${esc(p.title)}</b><span>${esc(p.lead)}</span>${p.bench ? tag(BENCH.tag) : ''}</button></li>`,
   )
   .join('\n')}
 </ol>
@@ -643,7 +658,7 @@ ${data
       ? [benchPanel(p)]
       : p.skills.map(
           s => `<section data-skill="${key(s)}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
-<header><h3>${esc(s.title)}</h3><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
+<header><${h}>${esc(s.title)}</${h}><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
 ${stepsView(s)}
 </section>`,
         ),
@@ -651,14 +666,37 @@ ${stepsView(s)}
   .join('\n')}
 </div>
 </div>
-${legend()}`
+${withLegend ? legend() : ''}`
 }
 
-/** The three workflows, in the form of the ladder. The first workflow is open. */
-export const workflowsView = root => {
-  const data = workflows(root)
-  return ladderView(data, { label: 'Workflows', start: data[0], cls: ' lc-flows' })
-}
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/**
+ * The three workflows, one map for each, in the form of the skills map: the phases of the
+ * workflow, its stops, then the steps of a stop. The first phase of each map is open.
+ */
+export const workflowsView = root =>
+  `${workflows(root)
+    .map(
+      f => `<div class="lc-flow" id="workflow-${f.id}">
+<div class="lc-flow-head">
+<div class="lc-flow-title"><h3 id="workflow-${f.id}-title">${esc(f.title)}</h3>${tag(`Rung: ${f.rung}`)}<span class="lc-count">${plural(f.phases.length, 'phase')} · ${plural(
+        f.phases.reduce((n, p) => n + p.skills.length, 0),
+        'stop',
+      )}</span></div>
+<p>${esc(f.lead)}</p>
+</div>
+${ladderView(f.phases, {
+  label: `Phases of ${f.title}`,
+  start: f.phases[0],
+  cls: ' lc-flows',
+  level: 4,
+  legend: false,
+})}
+</div>`,
+    )
+    .join('\n')}
+${legend()}`
 
 const legend = () =>
   `<p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span><span><i class="lc-d-manual"></i>The team does it, with no skill</span></p>`

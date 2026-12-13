@@ -11,6 +11,7 @@ import {
   kanbanView,
   ladderView,
   lifecycle,
+  PHASES,
   workflows,
   workflowsView,
 } from './site-lifecycle.mjs'
@@ -172,12 +173,18 @@ describe('the bug report', () => {
 describe('workflows', () => {
   const flows = workflows(root)
   const flow = id => flows.find(f => f.id === id)
-  const names = id => flow(id).skills.map(s => s.name)
+  const stops = id => flow(id).phases.flatMap(p => p.skills)
+  const names = id => stops(id).map(s => s.name)
+  const phases = id => flow(id).phases.map(p => p.id)
 
-  it('has a new feature, a quick win and a bug report, in that order', () => {
+  it('has a new feature, a quick win and a bug report, in that order, each with its rung', () => {
     assert.deepEqual(
-      flows.map(f => f.id),
-      ['feature', 'quick-win', 'bug'],
+      flows.map(f => [f.id, f.rung]),
+      [
+        ['feature', 'Feature'],
+        ['quick-win', 'Win'],
+        ['bug', 'Fix'],
+      ],
     )
   })
 
@@ -194,21 +201,53 @@ describe('workflows', () => {
     assert.ok(!names('quick-win').includes('feature-flags'))
   })
 
-  it('gives each stop the note of its workflow, and a key that is unique on the page', () => {
-    const keys = flows.flatMap(f => f.skills.map(s => s.key))
-    assert.equal(new Set(keys).size, keys.length)
-    assert.ok(flows.every(f => f.skills.every(s => s.lead)))
+  it('puts each stop in its phase of the map, and keeps the order and the number of the map', () => {
+    assert.deepEqual(phases('feature'), ['plan', 'track', 'build', 'review', 'prove', 'rollout'])
+    assert.deepEqual(phases('quick-win'), ['build', 'review', 'rollout'])
+    assert.deepEqual(phases('bug'), ['track', 'build', 'review', 'rollout'])
+    assert.deepEqual(
+      flow('bug').phases.map(p => p.n),
+      [3, 4, 5, 7],
+    )
+    for (const f of flows)
+      for (const p of f.phases) {
+        const map = PHASES.find(([id]) => id === p.id)
+        assert.ok(
+          p.skills.every(s => map[3].includes(s.name)),
+          `${f.id}: each stop of ${p.id} is a skill of ${p.id}`,
+        )
+      }
   })
 
-  it('renders as a ladder: the workflows, the stops, then the steps', () => {
+  it('gives each stop the note of its workflow, and a key that is unique on the page', () => {
+    const keys = flows.flatMap(f => stops(f.id).map(s => s.key))
+    assert.equal(new Set(keys).size, keys.length)
+    assert.ok(flows.every(f => stops(f.id).every(s => s.lead)))
+  })
+
+  it('renders three maps, each in the form of the skills map, with one legend', () => {
     const html = workflowsView(root)
-    assert.match(html, /<div class="lc-ladder lc-flows" data-lifecycle="ladder">/)
-    assert.match(html, /aria-label="Workflows"/)
     assert.equal(
-      (html.match(/<button type="button" class="lc-pick[^"]*" data-phase=/g) ?? []).length,
+      (html.match(/<div class="lc-ladder lc-flows" data-lifecycle="ladder">/g) ?? []).length,
       3,
     )
+    for (const f of flows) {
+      assert.match(html, new RegExp(`<div class="lc-flow" id="workflow-${f.id}"`))
+      assert.match(html, new RegExp(`aria-label="Phases of ${f.title}"`))
+    }
+    assert.equal(
+      (html.match(/<button type="button" class="lc-pick[^"]*" data-phase=/g) ?? []).length,
+      6 + 3 + 4,
+    )
+    // The first phase of each map is open, with its number on the skills map.
+    assert.match(
+      html,
+      /data-phase="track" aria-pressed="true"><span class="lc-n">3<\/span><b>Track/,
+    )
+    assert.match(html, /<h3 id="workflow-bug-title">A bug report<\/h3>/)
+    assert.match(html, /<header><h4>bug-report<\/h4>/)
     assert.match(html, /data-skill="bug\/bug-report"/)
     assert.match(html, /<span class="lc-files">[\s\S]*?\.png/)
+    assert.equal((html.match(/class="lc-legend"/g) ?? []).length, 1)
   })
 })

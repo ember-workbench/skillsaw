@@ -78,7 +78,8 @@ Write the test first, see it fail, then write the code.
   the deploy of the code, the release checklist, then the feature flags. The deploy has two
   entries on the map (`PARTS` in `scripts/site-lifecycle.mjs`): one for each group of its bank.
   `FLOWS` gives the three workflows of the site (`<!--@lifecycle workflows-->`): a feature, a
-  quick win and a bug report.
+  quick win and a bug report. Each workflow is a map of its own, in the form of the skills map:
+  each stop is in its phase of `PHASES`, and the phase keeps its number on the map.
 - A bug report is a page kind (`bug`, `docs/bugs/`) with a `media/` folder. `bug attach` copies
   a file and removes the secret values of a log or a HAR file.
 - A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the

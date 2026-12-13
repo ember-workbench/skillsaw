@@ -2771,8 +2771,8 @@
       <p>
         Each change takes the path of its rung on the change ladder. A feature takes the full
         chain. A quick win and a bug fix take a short path, with the same deploy checklist and
-        release checklist. Select a workflow, then a stop, to see each step where you are in the
-        loop.
+        release checklist. Each workflow has a map of its own, in the form of the skills map.
+        Select a phase, then a stop, to see each step where you are in the loop.
       </p>
     </div>
     <div class="table-wrap" tabindex="0" role="group" aria-label="The rungs of the change ladder">
@@ -2791,45 +2791,48 @@
       new dependency, a recorded decision, a change to a business process or the size moves it to
       Feature. <a href="guide/quick.html">How the ladder decides</a>.
     </p>
-    <div class="lc-ladder lc-flows" data-lifecycle="ladder">
-<ol class="lc-rung lc-phases" aria-label="Workflows">
-<li><button type="button" class="lc-pick" data-phase="feature" aria-pressed="true"><span class="lc-n">1</span><b>A new feature</b><span>The rung Feature: the plan, the tickets, the reviews and the proof, then the five steps of the rollout.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="quick-win" aria-pressed="false"><span class="lc-n">2</span><b>A quick win</b><span>The rung Win: a small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="bug" aria-pressed="false"><span class="lc-n">3</span><b>A bug report</b><span>The rung Fix: from the words and the files of the reporter to a test that fails, the fix, and the deploy.</span></button></li>
+    <div class="lc-flow" id="workflow-feature">
+<div class="lc-flow-head">
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">6 phases · 11 stops</span></div>
+<p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
+</div>
+<div class="lc-ladder lc-flows" data-lifecycle="ladder">
+<ol class="lc-rung lc-phases" aria-label="Phases of A new feature">
+<li><button type="button" class="lc-pick" data-phase="plan" aria-pressed="true"><span class="lc-n">2</span><b>Plan</b><span>Agree on the feature before the build starts.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="track" aria-pressed="false"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="prove" aria-pressed="false"><span class="lc-n">6</span><b>Prove</b><span>Show that each feature works, with real screenshots and real test runs.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>
 <div class="lc-rung lc-skills">
-<ol data-phase="feature" aria-label="Stops of A new feature">
+<ol data-phase="plan" aria-label="Stops of Plan">
 <li><button type="button" class="lc-pick" data-skill="feature/idea"><b>idea</b><span>The idea in your words. The change is too large for the ladder.</span><span class="lc-count">16 steps · 8 always · 2 free text</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/prd"><b>prd</b><span>The requirements and the work items, from the idea.</span><span class="lc-count">20 steps · 3 always</span></button></li>
+</ol>
+<ol data-phase="track" aria-label="Stops of Track">
 <li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One ticket for each work item, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
+</ol>
+<ol data-phase="build" aria-label="Stops of Build">
+<li><button type="button" class="lc-pick" data-skill="feature/rules"><b>rules</b><span>The agent writes the code of each ticket. The rules of the repo run on each edit.</span><span class="lc-count">0 steps</span></button></li>
+</ol>
+<ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, with polish-loop.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+</ol>
+<ol data-phase="prove" aria-label="Stops of Prove">
 <li><button type="button" class="lc-pick" data-skill="feature/qa-steps"><b>qa-steps</b><span>A check card for each requirement, for the tester.</span><span class="lc-count">8 steps · 4 always</span></button></li>
+</ol>
+<ol data-phase="rollout" aria-label="Stops of Rollout">
 <li><button type="button" class="lc-pick" data-skill="feature/one-pager"><b>one-pager</b><span>The flag, the release steps and the rollback, in your words.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/deploy:check"><b>deploy checklist</b><span>The flag is there and off. Each database item blocks.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/deploy:run"><b>deploy code</b><span>The migrations first, then the code.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/release-checklist"><b>release-checklist</b><span>The health checks, an hour of low errors, and the Q/A steps.</span><span class="lc-count">12 steps · 8 always</span></button></li>
 <li><button type="button" class="lc-pick lc-manual" data-skill="feature/feature-flags"><b>feature flags</b><span>Only after the release checklist says Done.</span><span class="lc-count">4 steps for the team</span><em class="lc-tag">No skill</em></button></li>
 </ol>
-<ol data-phase="quick-win" aria-label="Stops of A quick win">
-<li><button type="button" class="lc-pick" data-skill="quick-win/quick"><b>quick</b><span>The ladder says Win: 120 lines in 4 files, and no rule moves it up.</span><span class="lc-count">5 steps · 2 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="quick-win/pr"><b>pr</b><span>polish-once at medium, and the label rung:win.</span><span class="lc-count">12 steps · 10 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:check"><b>deploy checklist</b><span>CI passed. No migration, so the database items skip.</span><span class="lc-count">4 steps · 2 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="quick-win/release-checklist"><b>release-checklist</b><span>The health checks, and an hour of low errors.</span><span class="lc-count">12 steps · 8 always</span></button></li>
-</ol>
-<ol data-phase="bug" aria-label="Stops of A bug report">
-<li><button type="button" class="lc-pick" data-skill="bug/bug-report"><b>bug-report</b><span>Thirteen free-text questions. Each answer can be a screenshot, a video or a log.</span><span class="lc-count">16 steps · 15 always · 13 free text</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/repro"><b>repro</b><span>One test that fails with the symptom of the bug page.</span><span class="lc-count">4 steps · 3 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/quick"><b>quick</b><span>The ladder says Fix. A migration or auth moves it to Win.</span><span class="lc-count">5 steps · 2 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/pr"><b>pr</b><span>polish-once at medium, and the label rung:fix.</span><span class="lc-count">12 steps · 10 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/deploy:check"><b>deploy checklist</b><span>CI passed. The items of the rung Fix run.</span><span class="lc-count">4 steps · 2 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="bug/release-checklist"><b>release-checklist</b><span>A smoke test on the deploy. Then the bug page says Released.</span><span class="lc-count">12 steps · 8 always</span></button></li>
-</ol>
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="feature/idea" aria-label="Steps of idea">
-<header><h3>idea</h3><span>16 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
+<header><h4>idea</h4><span>16 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-free">
@@ -2981,7 +2984,7 @@
 </ol>
 </section>
 <section data-skill="feature/prd" aria-label="Steps of prd">
-<header><h3>prd</h3><span>20 steps · 3 always</span><a href="guide/prd.html">The guide →</a></header>
+<header><h4>prd</h4><span>20 steps · 3 always</span><a href="guide/prd.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3167,7 +3170,7 @@
 </ol>
 </section>
 <section data-skill="feature/tickets" aria-label="Steps of tickets">
-<header><h3>tickets</h3><span>7 steps · 4 always</span><a href="guide/tickets.html">The guide →</a></header>
+<header><h4>tickets</h4><span>7 steps · 4 always</span><a href="guide/tickets.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3235,8 +3238,15 @@
 </li>
 </ol>
 </section>
+<section data-skill="feature/rules" aria-label="Steps of rules">
+<header><h4>rules</h4><span>0 steps</span><a href="guide/rules.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>
+</ol>
+</section>
 <section data-skill="feature/pr" aria-label="Steps of pr">
-<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<header><h4>pr</h4><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3350,7 +3360,7 @@
 </ol>
 </section>
 <section data-skill="feature/qa-steps" aria-label="Steps of qa-steps">
-<header><h3>qa-steps</h3><span>8 steps · 4 always</span><a href="guide/qa-steps.html">The guide →</a></header>
+<header><h4>qa-steps</h4><span>8 steps · 4 always</span><a href="guide/qa-steps.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3428,7 +3438,7 @@
 </ol>
 </section>
 <section data-skill="feature/one-pager" aria-label="Steps of one-pager">
-<header><h3>one-pager</h3><span>17 steps · 12 always · 8 free text</span><a href="guide/one-pager.html">The guide →</a></header>
+<header><h4>one-pager</h4><span>17 steps · 12 always · 8 free text</span><a href="guide/one-pager.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-free lc-must">
@@ -3595,7 +3605,7 @@
 </ol>
 </section>
 <section data-skill="feature/deploy:check" aria-label="Steps of deploy checklist">
-<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy checklist</h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3637,7 +3647,7 @@
 </ol>
 </section>
 <section data-skill="feature/deploy:run" aria-label="Steps of deploy code">
-<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy code</h4><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-approve lc-must">
@@ -3670,7 +3680,7 @@
 </ol>
 </section>
 <section data-skill="feature/release-checklist" aria-label="Steps of release-checklist">
-<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<header><h4>release-checklist</h4><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3784,7 +3794,7 @@
 </ol>
 </section>
 <section data-skill="feature/feature-flags" class="lc-manual" aria-label="Steps of feature flags">
-<header><h3>feature flags</h3><span>4 steps for the team</span><em class="lc-tag">No skill</em></header>
+<header><h4>feature flags</h4><span>4 steps for the team</span><em class="lc-tag">No skill</em></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">The one-pager names the flag and who gets the feature first. The deploy checklist makes sure that the flag is there and is off. skillsaw does not change a flag.</p></div></li>
 <li class="lc-step lc-manual">
@@ -3825,8 +3835,37 @@
 </li>
 </ol>
 </section>
+</div>
+</div>
+
+</div>
+<div class="lc-flow" id="workflow-quick-win">
+<div class="lc-flow-head">
+<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">3 phases · 5 stops</span></div>
+<p>A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</p>
+</div>
+<div class="lc-ladder lc-flows" data-lifecycle="ladder">
+<ol class="lc-rung lc-phases" aria-label="Phases of A quick win">
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="true"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
+</ol>
+<div class="lc-rung lc-skills">
+<ol data-phase="build" aria-label="Stops of Build">
+<li><button type="button" class="lc-pick" data-skill="quick-win/quick"><b>quick</b><span>The ladder says Win: 120 lines in 4 files, and no rule moves it up.</span><span class="lc-count">5 steps · 2 always</span></button></li>
+</ol>
+<ol data-phase="review" aria-label="Stops of Review">
+<li><button type="button" class="lc-pick" data-skill="quick-win/pr"><b>pr</b><span>polish-once at medium, and the label rung:win.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+</ol>
+<ol data-phase="rollout" aria-label="Stops of Rollout">
+<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:check"><b>deploy checklist</b><span>CI passed. No migration, so the database items skip.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/release-checklist"><b>release-checklist</b><span>The health checks, and an hour of low errors.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+</ol>
+</div>
+<div class="lc-rung lc-detail">
 <section data-skill="quick-win/quick" aria-label="Steps of quick">
-<header><h3>quick</h3><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
+<header><h4>quick</h4><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3877,7 +3916,7 @@
 </ol>
 </section>
 <section data-skill="quick-win/pr" aria-label="Steps of pr">
-<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<header><h4>pr</h4><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -3991,7 +4030,7 @@
 </ol>
 </section>
 <section data-skill="quick-win/deploy:check" aria-label="Steps of deploy checklist">
-<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy checklist</h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4033,7 +4072,7 @@
 </ol>
 </section>
 <section data-skill="quick-win/deploy:run" aria-label="Steps of deploy code">
-<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy code</h4><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-approve lc-must">
@@ -4066,7 +4105,7 @@
 </ol>
 </section>
 <section data-skill="quick-win/release-checklist" aria-label="Steps of release-checklist">
-<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<header><h4>release-checklist</h4><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4179,8 +4218,42 @@
 </li>
 </ol>
 </section>
+</div>
+</div>
+
+</div>
+<div class="lc-flow" id="workflow-bug">
+<div class="lc-flow-head">
+<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">4 phases · 7 stops</span></div>
+<p>From the words and the files of the reporter to a test that fails, the fix and the deploy.</p>
+</div>
+<div class="lc-ladder lc-flows" data-lifecycle="ladder">
+<ol class="lc-rung lc-phases" aria-label="Phases of A bug report">
+<li><button type="button" class="lc-pick" data-phase="track" aria-pressed="true"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
+</ol>
+<div class="lc-rung lc-skills">
+<ol data-phase="track" aria-label="Stops of Track">
+<li><button type="button" class="lc-pick" data-skill="bug/bug-report"><b>bug-report</b><span>Thirteen free-text questions. Each answer can be a screenshot, a video or a log.</span><span class="lc-count">16 steps · 15 always · 13 free text</span></button></li>
+</ol>
+<ol data-phase="build" aria-label="Stops of Build">
+<li><button type="button" class="lc-pick" data-skill="bug/repro"><b>repro</b><span>One test that fails with the symptom of the bug page.</span><span class="lc-count">4 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/quick"><b>quick</b><span>The ladder says Fix. A migration or auth moves it to Win.</span><span class="lc-count">5 steps · 2 always</span></button></li>
+</ol>
+<ol data-phase="review" aria-label="Stops of Review">
+<li><button type="button" class="lc-pick" data-skill="bug/pr"><b>pr</b><span>polish-once at medium, and the label rung:fix.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+</ol>
+<ol data-phase="rollout" aria-label="Stops of Rollout">
+<li><button type="button" class="lc-pick" data-skill="bug/deploy:check"><b>deploy checklist</b><span>CI passed. The items of the rung Fix run.</span><span class="lc-count">4 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/release-checklist"><b>release-checklist</b><span>A smoke test on the deploy. Then the bug page says Released.</span><span class="lc-count">12 steps · 8 always</span></button></li>
+</ol>
+</div>
+<div class="lc-rung lc-detail">
 <section data-skill="bug/bug-report" aria-label="Steps of bug-report">
-<header><h3>bug-report</h3><span>16 steps · 15 always · 13 free text</span><a href="guide/bug-report.html">The guide →</a></header>
+<header><h4>bug-report</h4><span>16 steps · 15 always · 13 free text</span><a href="guide/bug-report.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent asks first, then reads the repo</p><p class="lc-rule">Your answers tell it where to read. Then it reads the code and the version, and marks each fact that it adds with its source.</p></div></li>
 <li class="lc-step lc-free lc-must">
@@ -4343,7 +4416,7 @@
 </ol>
 </section>
 <section data-skill="bug/repro" aria-label="Steps of repro">
-<header><h3>repro</h3><span>4 steps · 3 always</span><a href="guide/repro.html">The guide →</a></header>
+<header><h4>repro</h4><span>4 steps · 3 always</span><a href="guide/repro.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4385,7 +4458,7 @@
 </ol>
 </section>
 <section data-skill="bug/quick" aria-label="Steps of quick">
-<header><h3>quick</h3><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
+<header><h4>quick</h4><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4436,7 +4509,7 @@
 </ol>
 </section>
 <section data-skill="bug/pr" aria-label="Steps of pr">
-<header><h3>pr</h3><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
+<header><h4>pr</h4><span>12 steps · 10 always</span><a href="guide/pr.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4550,7 +4623,7 @@
 </ol>
 </section>
 <section data-skill="bug/deploy:check" aria-label="Steps of deploy checklist">
-<header><h3>deploy checklist</h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy checklist</h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4592,7 +4665,7 @@
 </ol>
 </section>
 <section data-skill="bug/deploy:run" aria-label="Steps of deploy code">
-<header><h3>deploy code</h3><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
+<header><h4>deploy code</h4><span>3 steps · 1 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-approve lc-must">
@@ -4625,7 +4698,7 @@
 </ol>
 </section>
 <section data-skill="bug/release-checklist" aria-label="Steps of release-checklist">
-<header><h3>release-checklist</h3><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
+<header><h4>release-checklist</h4><span>12 steps · 8 always</span><a href="guide/release-checklist.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must">
@@ -4739,6 +4812,8 @@
 </ol>
 </section>
 </div>
+</div>
+
 </div>
 <p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span><span><i class="lc-d-manual"></i>The team does it, with no skill</span></p>
   </div>

@@ -2783,9 +2783,10 @@ td:first-child code {
   font-weight: 600;
 }
 
+/* The accent, the green and the amber of the dark theme are light, so a badge takes the dark text of the surface. */
 .lc-must .lc-num {
   background: var(--accent);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 .lc-free.lc-step .lc-num {
@@ -2799,7 +2800,7 @@ td:first-child code {
 .lc-approve .lc-num {
   border-color: var(--amber);
   background: var(--amber);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 .lc-agent .lc-num,
@@ -2956,7 +2957,7 @@ td:first-child code {
 .lc-approve li.lc-rec {
   border-color: var(--amber);
   background: var(--amber);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 /* A free-text answer: a text field with the words of the user in it. */
@@ -3027,9 +3028,30 @@ td:first-child code {
   color: var(--ok);
 }
 
-/* The workflows: the same ladder, with a little more room for the stops. */
+/* The workflows: one map for each, in the form of the skills map, with a head above it. */
+.lc-flow {
+  margin-top: 2.5rem;
+}
+
+.lc-flow-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.lc-flow-title h3 {
+  margin: 0;
+}
+
+.lc-flow-head p {
+  max-width: 62ch;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
 .lc-flows {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
 }
 
 .lc-chip {
