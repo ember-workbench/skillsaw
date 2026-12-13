@@ -411,14 +411,14 @@ describe('footer', () => {
     }
     assert.deepEqual(names(html), [
       'Guide guide/index.html',
-      'GitHub https://github.com/ember-workbench/skillsaw',
+      'GitHub https://github.com/joegaudet/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt llms.txt',
     ])
     assert.deepEqual(names(guide), [
       'Home ../index.html',
       'Guide ../guide/index.html',
-      'GitHub https://github.com/ember-workbench/skillsaw',
+      'GitHub https://github.com/joegaudet/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt ../llms.txt',
     ])
