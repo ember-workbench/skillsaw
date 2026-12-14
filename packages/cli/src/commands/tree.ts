@@ -1,4 +1,4 @@
-import { parseArgs, required, type Args } from '../core/args'
+import { flag, parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { existsSync, readFileSync } from 'node:fs'
@@ -6,7 +6,14 @@ import { join } from 'node:path'
 import { BUNDLE_DIR, BUNDLE_MARK } from '../bundle/bundle'
 import { bundleStale, recordBundle } from '../bundle/record'
 import { TREE_KEY } from '../tree/core'
-import { buildTree, checkTree, publishRecord, showTree, stalePages } from '../tree/tree'
+import {
+  buildTree,
+  checkTree,
+  linearRecord,
+  publishRecord,
+  showTree,
+  stalePages,
+} from '../tree/tree'
 
 const USAGE = `skillsaw tree <action>
 
@@ -24,11 +31,14 @@ const USAGE = `skillsaw tree <action>
                       the knowledge base last: publish in this order. With none: none. With a
                       record of the bundle, tree is stale when a file of the bundle changed, and
                       a page with no own link is not listed: the bundle has it.
-  publish-record <key|dir|file> --url URL
+  publish-record <key|dir|file> --url URL | --linear URL
                       Write the claude.ai link and the sha256 of the file now into published of
                       tree.json, then build the tree again. For tree, when
                       .skillsaw/publish/tree/ has a bundle (\`publish tree\`): the link, the
                       digest of each page, the asset names, the CLI version and the mode.
+                      --linear: write the URL of the Linear document of the page
+                      (\`publish <page> --to linear\`) and the sha256 of the file into linear
+                      of tree.json. The tree does not change.
 
   <key>    <kind>/<folder name> such as prd/2026-12-02-hold-queue, <kind>/index, or tree.
   The tree folder is docs.tree of the config (\`docs set --tree DIR\`); default: the common
@@ -78,6 +88,13 @@ function runStale(c: Call): number {
 
 function runPublishRecord(c: Call): number {
   if (!c.rest[0]) throw new UsageError('tree publish-record needs a key, a folder or a file')
+  const linear = flag(c.args, 'linear')
+  if (linear !== undefined) {
+    if (flag(c.args, 'url') !== undefined)
+      throw new UsageError('give --url or --linear, not the two in one call')
+    c.io.out(`${linearRecord(c.io.cwd, c.rest[0], linear)}: Linear document ${linear}`)
+    return 0
+  }
   const url = required(c.args, 'url')
   // The knowledge base: the bundle of \`publish tree\`, when its folder has one.
   const viewer = join(c.io.cwd, BUNDLE_DIR, 'index.html')

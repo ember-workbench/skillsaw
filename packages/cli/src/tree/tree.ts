@@ -18,6 +18,7 @@ import { factsOf } from './facts'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
+  LINEAR_URL,
   emptyTree,
   layout,
   MAINTENANCE,
@@ -243,6 +244,16 @@ export function readTree(root: string, dir: string): TreeFile {
   if (!isObject(t.published) || !Object.values(t.published).every(isObject))
     throw fail('published must be an object of { url, hash }')
   if (
+    t.linear !== undefined &&
+    !(
+      isObject(t.linear) &&
+      Object.values(t.linear).every(
+        d => isObject(d) && typeof d.url === 'string' && typeof d.hash === 'string',
+      )
+    )
+  )
+    throw fail('linear must be an object of { url, hash }')
+  if (
     t.up !== undefined &&
     !(isObject(t.up) && typeof t.up.title === 'string' && typeof t.up.url === 'string')
   )
@@ -341,7 +352,7 @@ export function hrefOf(
 }
 
 /** The URL of a page that opens from outside the repo: published, else under the pages URL. */
-function absHref(repo: Repo, tree: TreeFile, key: string): string | undefined {
+export function absHref(repo: Repo, tree: TreeFile, key: string): string | undefined {
   const target = key === TREE_KEY ? kbPath(repo.dir) : repo.files.get(key)!
   const published = tree.published[key]?.url
   if (published && HTTP.test(published)) return published
@@ -1089,7 +1100,8 @@ export function checkTree(root: string, strict: boolean): { path: string; errors
   }
 }
 
-const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex')
+export const sha256 = (file: string) =>
+  createHash('sha256').update(readFileSync(file)).digest('hex')
 
 /**
  * The pages, kind indexes and the knowledge base whose file differs from the published copy, or
@@ -1157,6 +1169,32 @@ export function publishRecord(root: string, target: string, url: string): string
   raw.published = { ...(raw.published as object | undefined), [key]: { url, hash: sha256(file) } }
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
   buildTree(root)
+  return key
+}
+
+/**
+ * Writes the Linear document of a page into `linear` of tree.json, with the sha256 of the page
+ * now. The tree does not change: a crumb never links a Linear document.
+ *
+ * @returns the key of the page.
+ * @throws UsageError when the URL is not a Linear URL, or the target is not a page.
+ */
+export function linearRecord(root: string, target: string, url: string): string {
+  if (!LINEAR_URL.test(url))
+    throw new UsageError(`--linear "${url}" must be an https://linear.app/ URL`)
+  const repo = readRepo(root)
+  const key = keyOf(repo, target)
+  if (key === TREE_KEY || key.endsWith('/index'))
+    throw new UsageError('only a page goes to Linear, not an index or the knowledge base')
+  const file = join(root, repo.files.get(key)!)
+  const json = join(root, repo.dir, TREE_FILE)
+  readTree(root, repo.dir)
+  const raw = (existsSync(json) ? JSON.parse(readFileSync(json, 'utf8')) : emptyTree()) as Record<
+    string,
+    unknown
+  >
+  raw.linear = { ...(raw.linear as object | undefined), [key]: { url, hash: sha256(file) } }
+  writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
   return key
 }
 
@@ -1258,7 +1296,7 @@ export function reportPage(root: string, key: string): { path: string; url?: str
 }
 
 /** The team link of a page key in the bundle, else its public link, else undefined (`reportPage`). */
-function bundleUrl(config: Config, tree: TreeFile, key: string): string | undefined {
+export function bundleUrl(config: Config, tree: TreeFile, key: string): string | undefined {
   const team = tree.published[TREE_KEY]?.url
   const pagesUrl = (config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
   const base =

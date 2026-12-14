@@ -6,13 +6,14 @@ import { loadConfig, saveConfig } from '../core/config'
 import { parse } from '../core/html'
 import { pageUrl, TRACKERS } from '../core/tracker'
 import { pageLink, withPart } from '../share/links'
-import { TREE_KEY } from '../tree/core'
+import { LINEAR_URL, TREE_KEY } from '../tree/core'
 import { kbPath, keyOf, readRepo, readTree } from '../tree/tree'
 
 const USAGE = `skillsaw tracker <action>
 
   show   Print the tracker config as JSON. Exit code 1: the repo has no tracker config.
   set [--kind ${TRACKERS.join('|')}] [--space NAME] [--pages-url URL] [--issue-url URL]
+      [--docs linear|none] [--docs-project URL]
          Write the tracker config into .skillsaw/config.json. One flag or more is necessary.
   url <file> [--part ID] [--team]
          Print the URL that opens a page from a ticket.
@@ -23,6 +24,11 @@ const USAGE = `skillsaw tracker <action>
                With no pages URL, url gives the blob URL of a GitHub remote origin.
   --issue-url  The https URL of an issue, with {id} for the issue ID, for example
                https://linear.app/team/issue/{id}. tree build copies it into links.json.
+  --docs       linear: the skills also publish each page as a Linear document
+               (\`publish <page> --to linear\`). none: they do not.
+  --docs-project
+               The https://linear.app/ URL of the project where a page goes as a Linear document
+               when the page has no project of its own (\`publish <page> --to linear\`).
   --part       The id of a section or a card of the page, such as FR-2 or rollout. The page must have it.
   --team       Print the claude.ai link of the page (tree publish-record writes it), not the public link.
                A page in the published bundle gets the link of the bundle with its page link.
@@ -107,6 +113,12 @@ export const command: Command = {
       const space = flag(args, 'space')
       const pagesUrl = flag(args, 'pages-url')
       const issueUrl = flag(args, 'issue-url')
+      const docs = flag(args, 'docs')
+      if (docs !== undefined && docs !== 'linear' && docs !== 'none')
+        throw new UsageError('--docs must be linear or none')
+      const docsProject = flag(args, 'docs-project')
+      if (docsProject !== undefined && !LINEAR_URL.test(docsProject))
+        throw new UsageError('--docs-project must be an https://linear.app/ URL')
       if (kind !== undefined && !(TRACKERS as readonly string[]).includes(kind))
         throw new UsageError(`--kind must be one of: ${TRACKERS.join(', ')}`)
       if (pagesUrl !== undefined && !/^https:\/\/[^\s"<>]+$/.test(pagesUrl))
@@ -117,7 +129,9 @@ export const command: Command = {
       )
         throw new UsageError('--issue-url must be an https URL with {id} in it')
       const patch = Object.fromEntries(
-        Object.entries({ kind, space, pagesUrl, issueUrl }).filter(e => e[1] !== undefined),
+        Object.entries({ kind, space, pagesUrl, issueUrl, docs, docsProject }).filter(
+          e => e[1] !== undefined,
+        ),
       )
       if (!Object.keys(patch).length)
         throw new UsageError('tracker set needs one flag or more, for example --kind')

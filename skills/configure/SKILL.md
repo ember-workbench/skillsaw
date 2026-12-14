@@ -60,6 +60,7 @@ Run the commands of the four sections with the answers:
 npx @skillsaw/cli livery set --name "<name>" --accent '#rrggbb' [--logo <path>] [--accent-dark '#rrggbb'] [--font-sans "<fonts>"] [--fonts-url https://…]
 npx @skillsaw/cli docs set --adr <dir> --prd <dir> --one-pager <dir> --walkthrough <dir> --quality <dir> --design-review <dir>
 npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…] [--issue-url https://…/{id}]
+npx @skillsaw/cli tracker set --docs linear [--docs-project https://linear.app/…]
 npx @skillsaw/cli design set --system "<name>" --tokens <a.css> --components <path|URL> --rules <a.md> --chrome <file> [--fonts-url https://…] [--claude https://claude.ai/…]
 ```
 

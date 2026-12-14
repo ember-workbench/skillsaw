@@ -3,10 +3,12 @@ import { UsageError, type Command, type IO } from '../core/command'
 import { ASSET_MODES, type AssetMode } from '../bundle/assets'
 import { shown } from '../bundle/bundle'
 import { writeBundle } from '../bundle/record'
+import { linearFolder, playwrightShoot } from '../publish/linear'
 import { publishFolder, shownDir, sizeOf } from '../publish/publish'
 import { TREE_KEY } from '../tree/core'
 
 const USAGE = `skillsaw publish <page> [--json]
+skillsaw publish <page> --to linear [--no-shots] [--json]
 skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]
 
   Write the publish folder of a page: the files that go to claude.ai as one artifact. The folder
@@ -27,11 +29,26 @@ skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]
   Each page is at its path under the docs folder, with its Markdown. index.md and llms.txt are
   the map of the pages, for an agent. Each style and script is in assets/ one time.
 
+  publish --to linear writes the page as a Linear document to .skillsaw/publish/<key>/linear/:
+
+    document.md     The text, as Markdown for the Linear editor. A callout links the live page
+                    for the interactive parts. Each mock-up is a picture. The interview record
+                    and the changelog are collapsible sections.
+    images/         A PNG of each mock-up (Playwright of the repo) and each image of the page.
+
+  --json prints {"key", "dir", "title", "document", "project", "live", "uploads", "existing",
+  "warnings"}. Upload each file of "uploads" to Linear and replace its "placeholder" in the text
+  with the URL of the upload. Save the document in "project" (a new document, or the "id" of
+  "existing"), then run \`tree publish-record <key> --linear <url>\`.
+
   <page>    A key (prd/2026-12-01-slug, prd/index), a page folder or its index.html.
   --assets  tree only. cdn (default): the scripts of skillsaw and Mermaid come from jsDelivr,
             with an integrity hash. files: each one is a file in assets/, for GitHub Pages.
             The default is bundle.assets of tree.json, else cdn.
   --out     tree only. Write the bundle to DIR, for example the docs folder of a site.
+  --to      claude (default) or linear.
+  --no-shots
+            linear only. Make no pictures of the mock-ups: name each one, with the live link.
   --json    Print {"key", "dir", "files": [{"as", "path"}]}: "as" is the path in the artifact,
             "path" is the absolute path of the file. For tree, each file also has "changed",
             and the output has "remove" (the files to remove from the artifact), "replace"
@@ -71,13 +88,47 @@ function publishTree(argv: string[], io: IO): number {
   return 0
 }
 
+async function publishLinear(
+  target: string | undefined,
+  extra: string | undefined,
+  flags: Record<string, string | true>,
+  io: IO,
+): Promise<number> {
+  if (!target || extra !== undefined) throw new UsageError('use `publish <page> --to linear`')
+  for (const name of ['assets', 'out'])
+    if (flags[name] !== undefined) throw new UsageError(`--${name} is for \`publish tree\``)
+  const warnings: string[] = []
+  const shoot = flags['no-shots'] === true ? undefined : playwrightShoot(io.cwd, warnings)
+  const out = await linearFolder(io.cwd, target, { shoot, warnings })
+  for (const w of out.warnings) io.err(`warning: ${w}`)
+  if (flags.json === true) {
+    io.out(JSON.stringify(out, null, 2))
+    return 0
+  }
+  io.out(`${shownDir(io.cwd, out.dir)}: ${out.title}`)
+  io.out(
+    `  project   ${out.project ?? 'none: give one, or run \`tracker set --docs-project URL\`'}`,
+  )
+  io.out(`  live page ${out.live ?? 'none'}`)
+  io.out(
+    `  document  ${out.existing ? `${out.existing.id}${out.existing.stale ? ' (stale)' : ''}` : 'new'}`,
+  )
+  for (const u of out.uploads) io.out(`  upload    ${shownDir(io.cwd, u.path)}`)
+  return 0
+}
+
 export const command: Command = {
   name: 'publish',
   usage: USAGE,
   summary: 'Write the files of a page for claude.ai, or the bundle of the knowledge base',
   run(argv, io) {
-    const args = parseArgs(argv, { booleans: ['json'] })
+    const args = parseArgs(argv, { booleans: ['json', 'no-shots'] })
     const [target, extra] = args.positionals
+    const to = flag(args, 'to') ?? 'claude'
+    if (to !== 'claude' && to !== 'linear') throw new UsageError('--to must be claude or linear')
+    if (to === 'linear') return publishLinear(target, extra, args.flags, io)
+    if (args.flags['no-shots'] !== undefined)
+      throw new UsageError('--no-shots is for `publish <page> --to linear`')
     if (target === TREE_KEY) return publishTree(argv, io)
     if (!target || extra !== undefined) throw new UsageError('use `publish <page> [--json]`')
     for (const name of ['assets', 'out'])
