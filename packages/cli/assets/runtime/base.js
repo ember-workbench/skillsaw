@@ -420,11 +420,52 @@
     }, true);
     document.addEventListener('click', (e) => {
       const h = e.target.closest && e.target.closest('main.sheet article > h3');
-      if (!h || e.target.closest('a, button, summary')) return;
+      if (!h || e.target.closest('a, button, summary, [data-tip]')) return;
       const d = h.parentElement.querySelector(':scope > h3 + details.more');
       if (d) d.open = !d.open;
     });
     for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
+  // The hover card. An element with data-tip="<id>" shows a copy of the hidden element with that
+  // id: on hover, on focus and on a tap. The card is on the right of the element, or below it
+  // when the right has no space. Escape, or a tap out of the element, closes it.
+  function tips() {
+    let card = null, shown = null;
+    const place = () => {
+      const r = shown.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+      const right = r.right + 8 + w <= innerWidth - 8;
+      card.style.left = (right ? r.right + 8 : Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+      card.style.top = Math.max(8, Math.min(right ? r.top : r.bottom + 6, innerHeight - h - 8)) + 'px';
+    };
+    const show = (t) => {
+      const from = document.getElementById(t.dataset.tip);
+      if (!from) return;
+      if (!card) {
+        card = make('div', 'sk-tip');
+        card.id = 'sk-tip';
+        card.setAttribute('role', 'tooltip');
+        document.body.append(card);
+      }
+      card.replaceChildren(...from.cloneNode(true).childNodes);
+      card.hidden = false;
+      shown = t;
+      t.setAttribute('aria-describedby', 'sk-tip');
+      place();
+    };
+    const hide = () => { if (card) card.hidden = true; shown = null; };
+    const target = (e) => e.target.closest && e.target.closest('[data-tip]');
+    const enter = (e) => { const t = target(e); if (t && t !== shown) show(t); };
+    const leave = (e) => { const t = target(e); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hide(); };
+    document.addEventListener('mouseover', enter);
+    document.addEventListener('mouseout', leave);
+    document.addEventListener('focusin', enter);
+    document.addEventListener('focusout', leave);
+    document.addEventListener('click', (e) => { const t = target(e); if (!t) hide(); else if (t !== shown) show(t); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    // The card stays beside its element while the page moves.
+    addEventListener('scroll', () => { if (shown) place(); }, true);
+    addEventListener('resize', hide);
   }
 
   // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
@@ -453,7 +494,8 @@
     root.dataset[attr] = v;
     for (const b of document.querySelectorAll('.sk-modes [data-attr="' + attr + '"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
     if (attr === 'density') {
-      for (const f of document.querySelectorAll('main.sheet details.more')) {
+      // A page with data-folds="keep" (a report) keeps each optional part closed in Compact too.
+      for (const f of document.querySelectorAll('main.sheet:not([data-folds="keep"]) details.more')) {
         if (v === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
         if (v === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
@@ -580,6 +622,11 @@
     const feed = make('a', 'sk-project-link', "What's new");
     feed.href = (onKb ? '' : navData.kb) + '#whats-new';
     more.append(feed);
+    if (navData.techTree) {
+      const tech = make('a', 'sk-project-link', 'Tech tree');
+      tech.href = (onKb ? '' : navData.kb) + '#tech-tree';
+      more.append(tech);
+    }
     list.append(more);
     nav.append(list);
     railSpy(pairs);
@@ -751,6 +798,7 @@
     featureBar();
     onPage();
     folds();
+    tips();
     modes();
     showcase();
     scrollRegions();

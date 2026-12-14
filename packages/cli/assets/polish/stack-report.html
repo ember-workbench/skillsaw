@@ -7,7 +7,7 @@
 
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
-<main class="sheet">
+<main class="sheet" data-folds="keep">
   <header>
     <div class="overline">Polish stack report</div>
     <h1>__TITLE__</h1>
@@ -29,46 +29,45 @@
 
   <section id="stack">
     <h2>The stack</h2>
-    <p>The bottom pull request is first. Each pull request is on the branch of the one before it. The findings are those of all the rounds.</p>
+    <p>The bottom pull request is first. Each pull request is on the branch of the one before it. A row opens the facts of the pull request.</p>
     __STACK__
   </section>
 
   <section id="contracts">
     <h2>Contract map</h2>
-    <p>A contract entry is one thing that an upper pull request uses from a lower one.</p>
     __CONTRACTS__
   </section>
 
   <section id="messages">
     <h2>Messages</h2>
-    <p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>
     __MESSAGES__
   </section>
 
   <section id="rounds">
     <h2>Rounds</h2>
-    <p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p>
     __ROUNDS__
   </section>
 
   <section id="reviews">
     <h2>Reviews</h2>
-    <p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>
     __REVIEWS__
   </section>
 
   <section id="changelog">
     <h2>Changelog</h2>
-    <div class="table-wrap"><table>
+    <details class="more"><summary>Show the changelog</summary><div class="more-body"><div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
       <tbody>
 __CHANGELOG__
       </tbody>
-    </table></div>
+    </table></div></div></details>
   </section>
 
   <p class="foot">Made by <code>skillsaw polish stack report</code>, from the ledger of the stack and the round records of each pull request.</p>
 </main>
+</div>
+<div hidden id="sk-tips">
+<div id="tip-health"><h4>Health</h4><p>A score from 0 to 100: the value at the base, then the value now. A function scores 100 at half of its limit, 50 at its limit and 0 at two times its limit. A score of 80 or more is healthy.</p></div>
 </div>
 
 <!-- skillsaw:script --><!-- /skillsaw:script -->

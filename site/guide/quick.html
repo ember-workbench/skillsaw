@@ -40,7 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
@@ -56,6 +56,7 @@
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
@@ -147,8 +148,11 @@
   <li><strong>Pull request.</strong> <a href="pr.html"><code>pr</code></a> with the polish of the rung. The body has the rung and each reason.</li>
   <li><strong>Release.</strong> <a href="deploy.html"><code>deploy</code></a> for a Fix and a Win.</li>
 </ol>
-<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli ladder check <span class="tok-flag">--claim</span> fix <span class="tok-flag">--slug</span> coverage-nested-states
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli ladder check <span class="tok-flag">--claim</span> fix <span class="tok-flag">--slug</span> coverage-nested-states
 <span class="tok-cmd">npx</span> @skillsaw/cli ladder check <span class="tok-flag">--claim</span> fix <span class="tok-flag">--answer</span> business-process=no</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the ladder commands">Copy</button>
+</div>
 <p>The command prints the rung, each reason with its file, the size against the limits, the branch and the label. A rule with a question gives the question, and the command exits 1 until it has the answer.</p>
 
 <h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
@@ -175,7 +179,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

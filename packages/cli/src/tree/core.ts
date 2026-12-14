@@ -24,6 +24,8 @@ export interface Page {
   changes: Change[]
   /** The keys of the pages that the header cells link. */
   cites: string[]
+  /** An idea: the keys of the pages that its Needs cell links (`dd[data-meta="needs"]`). */
+  needs?: string[]
   /** The href of the link in the status cell, when the page has one. */
   replacedBy?: string
   /** What the document holds, such as "12 FRs · 1 work item" (`factsOf`), or ''. */
@@ -450,6 +452,7 @@ export function treeErrors(list: Page[], file: TreeFile, strict = false): string
   }
   const { groups, loops } = layout(list, file)
   for (const loop of loops) out.push(`place: a loop of parents: ${loop.join(' → ')}`)
+  for (const loop of techTree(list).loops) out.push(`needs: a loop of ideas: ${loop.join(' → ')}`)
   for (const [key, p] of Object.entries(file.published))
     if (!CLAUDE_URL.test(p?.url ?? ''))
       out.push(`published: the url of ${key} must be an https://claude.ai/ URL`)
@@ -571,4 +574,72 @@ export function publishOrder(list: Page[], file: TreeFile): string[] {
   }
   for (const g of layout(list, file).groups) walk(g.nodes)
   return [...out, TREE_KEY]
+}
+
+/** One idea in the tech tree. */
+export interface TechNode {
+  page: Page
+  /** The ideas that this idea needs, without a need that closes a loop. */
+  needs: Page[]
+  /** An idea that it needs is not accepted. */
+  locked: boolean
+}
+
+/** The tech tree: the ideas in tiers, and one edge `[need, idea]` for each need. */
+export interface TechTree {
+  tiers: TechNode[][]
+  edges: [string, string][]
+  loops: string[][]
+}
+
+/**
+ * The tech tree of the ideas. An idea is one tier after the last idea that it needs. With no need
+ * in the repo, there is no tree. A need that closes a loop is in `loops` and not in the tree.
+ */
+export function techTree(list: Page[]): TechTree {
+  const ideas = list
+    .filter(p => p.kind === 'idea')
+    .sort((a, b) => dateOf(a).localeCompare(dateOf(b)) || a.key.localeCompare(b.key))
+  const byKey = new Map(ideas.map(p => [p.key, p]))
+  const needs = new Map(
+    ideas.map(p => [
+      p.key,
+      [...new Set(p.needs ?? [])].filter(k => k !== p.key && byKey.has(k)).sort(),
+    ]),
+  )
+  const loops: string[][] = []
+  const tier = new Map<string, number>()
+  const walk = (key: string, path: string[]): number => {
+    const done = tier.get(key)
+    if (done !== undefined) return done
+    let at = 0
+    for (const need of [...needs.get(key)!]) {
+      const from = path.indexOf(need)
+      if (from === -1) at = Math.max(at, walk(need, [...path, need]) + 1)
+      else {
+        loops.push([...path.slice(from), need])
+        needs.set(
+          key,
+          needs.get(key)!.filter(k => k !== need),
+        )
+      }
+    }
+    tier.set(key, at)
+    return at
+  }
+  for (const p of ideas) walk(p.key, [p.key])
+  const edges = ideas
+    .flatMap(p => needs.get(p.key)!.map((n): [string, string] => [n, p.key]))
+    .sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]))
+  if (!edges.length) return { tiers: [], edges, loops }
+  const tiers: TechNode[][] = []
+  for (const page of ideas) {
+    const list = needs.get(page.key)!.map(k => byKey.get(k)!)
+    ;(tiers[tier.get(page.key)!] ??= []).push({
+      page,
+      needs: list,
+      locked: list.some(n => n.state !== 'accepted'),
+    })
+  }
+  return { tiers, edges, loops }
 }

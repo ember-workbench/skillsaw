@@ -40,7 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
@@ -56,6 +56,7 @@
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
@@ -135,10 +136,13 @@
 <p>Only the owner can accept a blocking item that is not done, with a reason. The report keeps the name and the reason.</p>
 
 <h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
-<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli deploy show
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli deploy show
 <span class="tok-cmd">npx</span> @skillsaw/cli deploy check server
 <span class="tok-cmd">npx</span> @skillsaw/cli deploy run server <span class="tok-flag">--yes</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli deploy release server</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the deploy commands">Copy</button>
+</div>
 <ul>
   <li><strong>The four commands.</strong> <code>show</code> lists each target and the files changed since its last deploy. <code>check</code> gives Ready or Not ready. <code>run</code> runs the checklist again, then each step in order. <code>release</code> runs the release checklist, then the record.</li>
   <li><strong>The rung.</strong> <code>--rung auto</code> reads the <code>rung:*</code> labels of the pull requests since the last deploy. No label is Feature, so the items of a Feature run when nobody labelled the change. With no <code>--rung</code>, each item applies.</li>
@@ -173,7 +177,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

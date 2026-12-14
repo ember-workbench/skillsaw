@@ -23,13 +23,13 @@ import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
-const GITHUB = 'https://github.com/joegaudet/skillsaw'
+const GITHUB = 'https://github.com/ember-workbench/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
-  ['Plan', ['idea', 'prd', 'adr', 'design-review']],
+  ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
   ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
   ['Build', ['quick', 'repro']],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
@@ -767,7 +767,7 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
 <li class="wide-only"><a href="${up}index.html#workflows">Workflows</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
-<li><a href="${GITHUB}">GitHub</a></li>
+<li class="narrow-hide"><a href="${GITHUB}">GitHub</a></li>
 <li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>

@@ -1,6 +1,6 @@
 {
   "name": "@skillsaw/cli",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Installs the skillsaw skills and builds their HTML artifacts: ADR, PRD, feature one-pager, design review, triage run, quality report, walkthrough, Q/A steps and note.",
   "keywords": [
     "agent",
@@ -14,11 +14,11 @@
   "author": "Joe Gaudet joe@joegaudet.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/skillsaw.git",
+    "url": "git+https://github.com/ember-workbench/skillsaw.git",
     "directory": "packages/cli"
   },
   "homepage": "https://ember-workbench.dev/skillsaw/",
-  "bugs": "https://github.com/joegaudet/skillsaw/issues",
+  "bugs": "https://github.com/ember-workbench/skillsaw/issues",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {

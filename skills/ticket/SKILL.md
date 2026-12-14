@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Write or review the body of one ticket in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - which kind it is (build, decision or tracking), the format of the body, the size in points, the priority, its epic or project, and the links back to the one-pager, PRD and ADR pages. Use when the user asks to write, file, review or fix one ticket or issue, or to file a ticket from an investigation. To cut a feature, an epic, a work item or a PRD into a set of tickets, use the `tickets` skill.
+description: Write or review the body of one ticket in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - which kind it is (build, decision or tracking), the format of the body, the size in points, the priority, its epic or project, and the links back to the one-pager, PRD and ADR pages. Use when the user asks to write, file, review or fix one ticket or issue, or to file a ticket from an investigation. To cut a feature, an epic, a work item or a PRD into a set of tickets, use the `tickets` skill. To report a bug, use the `bug-report` skill.
 ---
 
 # Ticket

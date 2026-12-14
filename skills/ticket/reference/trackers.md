@@ -1,6 +1,6 @@
 # The words of each tracker
 
-The skills `ticket`, `tickets`, `adr`, `idea` and `one-pager` use generic words. This table
+The skills `ticket`, `tickets`, `bug-report`, `adr`, `idea` and `one-pager` use generic words. This table
 gives the name of each one in each tracker. `tracker show` gives the tracker of the repo.
 
 | Generic word | Linear | GitHub | Jira |
@@ -13,6 +13,9 @@ gives the name of each one in each tracker. `tracker show` gives the tracker of 
 | Space (`tracker.space`) | The team key | The repo, `owner/name` | The project key |
 | Estimate | Estimate | A number field of the project | Story points |
 | Priority | Priority | A single-select field of the project, or a label | Priority |
+| Bug: the type of a bug report | The label `Bug` | The issue type `Bug`, or the label `bug` | The issue type Bug |
+| Severity | A label: `S1` to `S4` | A label: `S1` to `S4` | The Severity field, if the project has one. If not, a label. |
+| Duplicate | The *Duplicate of* relation | Close as duplicate, with a link | The *Duplicates* link |
 
 ## Rules
 

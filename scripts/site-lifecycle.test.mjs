@@ -245,9 +245,49 @@ describe('workflows', () => {
       /data-phase="track" aria-pressed="true"><span class="lc-n">3<\/span><b>Track/,
     )
     assert.match(html, /<h3 id="workflow-bug-title">A bug report<\/h3>/)
-    assert.match(html, /<header><h4>bug-report<\/h4>/)
+    assert.match(html, /<header><h4>bug-report<a class="section-link" href="#lc-bug-bug-report"/)
     assert.match(html, /data-skill="bug\/bug-report"/)
     assert.match(html, /<span class="lc-files">[\s\S]*?\.png/)
     assert.equal((html.match(/class="lc-legend"/g) ?? []).length, 1)
+  })
+})
+
+describe('the links of the ladder', () => {
+  const html = ladderView(data)
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1])
+
+  it('gives each skill and each step where a person is in the loop one id, used one time', () => {
+    assert.equal(new Set(ids).size, ids.length)
+    for (const s of data.flatMap(p => p.skills)) {
+      assert.ok(ids.includes(`lc-${s.name}`), s.name)
+      s.steps.forEach((_, i) =>
+        assert.ok(ids.includes(`lc-${s.name}-${i + 1}`), `${s.name} ${i + 1}`),
+      )
+    }
+  })
+
+  it('has a "#" link to each id, with a label', () => {
+    for (const id of ids)
+      assert.match(
+        html,
+        new RegExp(`<a class="section-link" href="#${id}" aria-label="Link to [^"]+">#</a>`),
+        id,
+      )
+  })
+
+  it('adds no id to the kanban board, which copies its steps into a panel', () => {
+    assert.doesNotMatch(kanbanView(data), / id="lc-[a-z-]+-\d+"/)
+    assert.doesNotMatch(kanbanView(data), /section-link/)
+  })
+})
+
+describe('the bug-report skill on the ladder', () => {
+  const track = data.find(p => p.id === 'track')
+  const skill = track.skills.find(s => s.name === 'bug-report')
+
+  it('is in the Track phase, with the steps of its question bank', () => {
+    assert.ok(skill, 'bug-report is not in Track')
+    assert.ok(skill.steps.length >= 3)
+    assert.ok(skill.steps.some(s => s.rule === 'required'))
   })
 })

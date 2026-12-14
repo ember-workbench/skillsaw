@@ -43,10 +43,13 @@ description: The deploy skill runs the middle of the rollout - the deploy checkl
 <p>Only the owner can accept a blocking item that is not done, with a reason. The report keeps the name and the reason.</p>
 
 <h2 id="when">When to use it</h2>
-<pre><code>npx @skillsaw/cli deploy show
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli deploy show
 npx @skillsaw/cli deploy check server
 npx @skillsaw/cli deploy run server --yes
 npx @skillsaw/cli deploy release server</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the deploy commands">Copy</button>
+</div>
 <ul>
   <li><strong>The four commands.</strong> <code>show</code> lists each target and the files changed since its last deploy. <code>check</code> gives Ready or Not ready. <code>run</code> runs the checklist again, then each step in order. <code>release</code> runs the release checklist, then the record.</li>
   <li><strong>The rung.</strong> <code>--rung auto</code> reads the <code>rung:*</code> labels of the pull requests since the last deploy. No label is Feature, so the items of a Feature run when nobody labelled the change. With no <code>--rung</code>, each item applies.</li>

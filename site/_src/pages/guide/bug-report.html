@@ -1,7 +1,7 @@
 <!--
 title: bug-report
 nav: bug-report
-description: The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. The page is the start of a fix at the rung Fix.
+description: The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. It searches the tracker for a duplicate, proposes the severity, and is the start of a fix at the rung Fix.
 -->
 <p class="eyebrow">Track</p>
 <h1><code>bug-report</code></h1>
@@ -11,8 +11,10 @@ description: The bug-report skill turns a bug into one page in the words of the 
   <li><a href="#when">When and how</a></li>
   <li><a href="#questions">The questions</a></li>
   <li><a href="#page">The page</a></li>
+  <li><a href="#severity">Severity</a></li>
   <li><a href="#example">The example</a></li>
   <li><a href="#next">The next steps</a></li>
+  <li><a href="#config">Config keys</a></li>
 </ul>
 
 <h2 id="why">Why this skill exists</h2>
@@ -29,8 +31,14 @@ description: The bug-report skill turns a bug into one page in the words of the 
   <li><strong>Attach.</strong> Each screenshot, recording and log goes into the <code>media/</code> folder of the page. A Loom or YouTube link stays a link.</li>
   <li><strong>Remove secrets.</strong> The agent finds each token, password and cookie in a log or a capture, and replaces its value with <code>[removed]</code>. You approve what it removed.</li>
   <li><strong>Add the facts.</strong> The agent reads the code and the version, and marks each fact that it added with its source.</li>
+  <li><strong>Search.</strong> The open and closed tickets of the tracker. An open ticket that fits gets the new facts as a comment. A closed ticket that fits makes the bug a regression.</li>
   <li><strong>Check.</strong> <code>bug check</code> refuses an image with no alt text, a video with no caption, a missing file and an empty step list.</li>
 </ol>
+<p>
+  For a security bug the skill stops. It writes no page and files no public ticket. It gives you
+  the text, and you send it through the private channel of your team.
+</p>
+<p>For planned work, a decision or a problem to keep for later, use <a href="ticket.html"><code>ticket</code></a>.</p>
 
 <h2 id="questions">The questions</h2>
 <p>Each answer is free text, a pasted image, a file path or a link. "I do not know" is an answer: the section says Unknown.</p>
@@ -57,11 +65,28 @@ description: The bug-report skill turns a bug into one page in the words of the 
 
 <h2 id="page">The page</h2>
 <p>The page is <code>docs/bugs/YYYY-MM-DD-slug/index.html</code>, with its files in <code>media/</code>. The header shows the status: Reported, Reproduced, Fixed, then Released.</p>
-<pre><code>npx @skillsaw/cli bug new coverage-nested-states --title "Coverage page shows 0% for nested states"
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli bug new coverage-nested-states --title "Coverage page shows 0% for nested states"
 npx @skillsaw/cli bug attach docs/bugs/2026-12-12-coverage-nested-states coverage-page-0.png --caption "The page shows 0%" --alt "The coverage page with 0% for the checkout machine"
 npx @skillsaw/cli bug attach docs/bugs/2026-12-12-coverage-nested-states coverage-repro.webm console.log --caption "From the test run to the page"
 npx @skillsaw/cli bug build docs/bugs/2026-12-12-coverage-nested-states
 npx @skillsaw/cli bug check docs/bugs/2026-12-12-coverage-nested-states</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the bug commands">Copy</button>
+</div>
+
+<h2 id="severity">Severity</h2>
+<p>The severity says how bad the bug is. The priority says when the team fixes it. The agent proposes the two, and you approve them. They go first in <code>#impact</code> and into the fields of the ticket.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The severity of a bug">
+  <table>
+    <thead><tr><th>Severity</th><th>Meaning</th><th>Proposed priority</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Data loss, a security hole, or the product is down for all users.</td><td>Urgent</td></tr>
+      <tr><td>S2</td><td>A primary flow is broken and there is no workaround.</td><td>High</td></tr>
+      <tr><td>S3</td><td>A flow is broken and there is a workaround, or a secondary flow is broken.</td><td>Medium</td></tr>
+      <tr><td>S4</td><td>Cosmetic: text, layout or a small visual defect.</td><td>Low</td></tr>
+    </tbody>
+  </table>
+</div>
 
 <h2 id="example">The example</h2>
 <p>A real bug of this site. The search box of the top bar does not load when a page opens from a file. The page has two screenshots, a screen recording and the console log, each made with <code>bug attach</code>.</p>
@@ -77,3 +102,7 @@ npx @skillsaw/cli bug check docs/bugs/2026-12-12-coverage-nested-states</code></
   <li><strong>Ask for more.</strong> The reporter gets the list of the missing facts.</li>
 </ul>
 <p>After the fix merges, the page says Fixed. After the release checklist of the deploy passes, it says Released.</p>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<!--@config tracker.-->

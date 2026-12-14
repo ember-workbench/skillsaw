@@ -12,6 +12,10 @@ round records of each pull request and git. It changes no branch.
 | Rounds       | The loops that reviewed, the heads that moved, the fix commits, and a restored round.        |
 | Reviews      | One row for each round record, with the reviewer lab and the author labs.                    |
 
+The page opens small. The end state is open. Each pull request is one row, and each table has
+one line and a `Show …` control. The messages are open while a message is open or a decision
+waits for the user. A health value shows the meaning of the metric on hover.
+
 A loop reviewed in a round when it has a round record for that round. A section with no data
 shows an empty state: the command does not fail.
 

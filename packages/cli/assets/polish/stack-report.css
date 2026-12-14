@@ -1,9 +1,16 @@
 /* The stack report of polish-stack. It adds to the styles of the quality report. */
 .ps-stack{list-style:none;margin:var(--space-4) 0 0;padding:0;counter-reset:ps}
-.ps-stack li{position:relative;margin:0 0 var(--space-6);counter-increment:ps}
-.ps-stack li+li::before{content:"";position:absolute;left:var(--space-6);top:calc(-1*var(--space-6));height:var(--space-6);border-left:2px solid var(--line-strong)}
-.ps-stack h3{margin:0 0 var(--space-1)}
-.ps-stack h3::before{content:counter(ps) ". ";color:var(--muted);font-weight:500}
+/* a pull request is one row: its number, its title, its line, and the chevron of its fold */
+.ps-stack li{position:relative;margin:0 0 var(--space-4)}
+.ps-stack li+li::before{content:"";position:absolute;left:var(--space-6);top:calc(-1*var(--space-4));height:var(--space-4);border-left:2px solid var(--line-strong)}
+.ps-row{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 var(--space-3);align-items:center;padding:var(--space-3) 48px var(--space-3) var(--space-4)}
+.ps-row>h3{grid-column:2;grid-row:1;margin:0;font:500 15px/1.5 var(--font-sans)}
+.ps-row>.ps-sum{grid-column:3;grid-row:1;margin:0;font:500 13px/1.5 var(--font-mono);color:var(--muted)}
+.ps-sum [data-tip]{text-decoration:underline dotted;text-underline-offset:3px}
+.sheet .ps-row>details.more{grid-column:1/-1;grid-row:2;margin:0}
+.sheet .ps-row>details.more>summary{position:absolute;top:9px;right:10px}
+.ps-row>details.more>.more-body>:last-child{margin-bottom:0}
+@media (max-width:640px){.ps-row>.ps-sum{grid-column:2;grid-row:3}.sheet .ps-row>details.more{grid-row:2}}
 .ps-stack p{margin:0 0 var(--space-3)}
 .ps-stack code{overflow-wrap:anywhere}
 tr[data-changed="yes"]>td:first-child{box-shadow:inset 3px 0 0 var(--accent)}

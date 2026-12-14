@@ -411,14 +411,14 @@ describe('footer', () => {
     }
     assert.deepEqual(names(html), [
       'Guide guide/index.html',
-      'GitHub https://github.com/joegaudet/skillsaw',
+      'GitHub https://github.com/ember-workbench/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt llms.txt',
     ])
     assert.deepEqual(names(guide), [
       'Home ../index.html',
       'Guide ../guide/index.html',
-      'GitHub https://github.com/joegaudet/skillsaw',
+      'GitHub https://github.com/ember-workbench/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt ../llms.txt',
     ])
@@ -455,18 +455,33 @@ describe('build', () => {
     assert.deepEqual([...build(root)], [...first])
   })
 
+  it('keeps the bar in 320 px: a narrow phone shows Guide, the search and the theme only', () => {
+    const bar = first.get('index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0]
+    assert.match(
+      bar,
+      /<li class="narrow-hide"><a href="https:\/\/github\.com\/[^"]+">GitHub<\/a><\/li>/,
+    )
+    const css = readFileSync(join(root, 'site/site.css'), 'utf8')
+    assert.match(css, /@media \(max-width: 399px\) \{\s*\.narrow-hide \{\s*display: none;/)
+  })
+
   it('makes the marketing page, one guide page for each skill, and the site files', () => {
     for (const name of [
       'index.html',
       'guide/index.html',
       'guide/code-quality.html',
       'guide/idea.html',
+      'guide/tech-tree.html',
       'guide/one-pager.html',
       'guide/design-review.html',
       'guide/prd.html',
       'guide/adr.html',
       'guide/configure.html',
       'guide/ticket.html',
+      'guide/bug-report.html',
+      'guide/repro.html',
+      'guide/quick.html',
+      'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
       'guide/review-guide.html',

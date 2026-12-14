@@ -255,6 +255,14 @@ code {
   }
 }
 
+/* A narrow phone (320 px) has room for the brand, Guide, the search and the theme only. The
+   hero and the footer link GitHub. */
+@media (max-width: 399px) {
+  .narrow-hide {
+    display: none;
+  }
+}
+
 /* ---------- buttons, chips ---------- */
 
 .button {
@@ -3294,8 +3302,17 @@ td:first-child code {
 }
 
 h2:hover > .section-link,
+.lc-detail h3:hover > .section-link,
+.lc-q:hover > .section-link,
 .section-link:focus-visible {
   opacity: 1;
+}
+
+/* The step that a link opened. */
+.lc-step:target .lc-q {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.25em;
 }
 
 @media (hover: none) {

@@ -63,4 +63,4 @@ Each page records its interview in one table: question, answer and source.
 engine with its key in `OPENAI_API_KEY` or `ELEVENLABS_API_KEY` and consent in the repo.
 
 Read the [guide](https://ember-workbench.dev/skillsaw/guide/) and the
-[repo](https://github.com/joegaudet/skillsaw) for the full documentation.
+[repo](https://github.com/ember-workbench/skillsaw) for the full documentation.

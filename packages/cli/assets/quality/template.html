@@ -7,7 +7,7 @@
 
 <div class="shell">
 <nav class="toc" aria-label="Contents"></nav>
-<main class="sheet">
+<main class="sheet" data-folds="keep">
   <header>
     <div class="overline">Code quality report__OVERLINE__</div>
     <h1>__TITLE__</h1>
@@ -26,13 +26,13 @@
   <section id="summary">
     <h2>Health</h2>
     <div id="q-score" class="wide"></div>
-    <div id="q-deductions"></div>
+    <details class="more" hidden><summary>Show where the points go</summary><div class="more-body" id="q-deductions"></div></details>
     __NOT_MEASURED__
   </section>
 
   <section id="matrix">
     <h2>Metrics by file</h2>
-    <p>Each cell shows the value at the base, then the value now. A dot shows the direction of a metric: green is better, red is worse, yellow is no change. Size has no dot.</p>
+    <p>Each cell shows the value at the base, then the value now. Point at a metric to see its meaning.</p>
     <div class="table-wrap"><table id="q-matrix"></table></div>
   </section>
 
@@ -47,15 +47,18 @@
 
   <section id="trend">
     <h2>History of the branch</h2>
-    <p>The health of each run of this report on this branch.</p>
-    <figure id="q-trend"></figure>
+    <p>__TREND_LINE__</p>
+    <details class="more"><summary>Show the history</summary><div class="more-body"><figure id="q-trend"></figure></div></details>
   </section>
 
   <section id="coupling">
     <h2>Coupling of the changed modules</h2>
+    <p>__COUPLING_LINE__</p>
+    <details class="more"><summary>Show the graph</summary><div class="more-body">
     <p>An arrow goes from a module to a module that it imports. Select a module to see its numbers.</p>
     <figure id="q-graph"></figure>
     <div id="q-node" class="wide" aria-live="polite"></div>
+    </div></details>
   </section>
 
   <section id="glossary">
@@ -70,17 +73,18 @@
 
   <section id="changelog">
     <h2>Changelog</h2>
-    <div class="table-wrap"><table>
+    <details class="more"><summary>Show the changelog</summary><div class="more-body"><div class="table-wrap"><table>
       <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
       <tbody>
 __CHANGELOG__
       </tbody>
-    </table></div>
+    </table></div></div></details>
   </section>
 
   <p class="foot">Made by <code>skillsaw quality report</code>. The numbers come from lizard, the linter of each language and a dependency tool. This report is advice. It is not a gate.</p>
 </main>
 </div>
+__TIPS__
 
 <script type="application/json" id="quality-data">__DATA__</script>
 <!-- skillsaw:script --><!-- /skillsaw:script -->

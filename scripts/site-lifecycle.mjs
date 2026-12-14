@@ -29,7 +29,7 @@ export const PHASES = [
     'plan',
     'Plan',
     'Agree on the feature before the build starts.',
-    ['idea', 'prd', 'adr', 'design-review'],
+    ['idea', 'tech-tree', 'prd', 'adr', 'design-review', 'switchyard-design'],
   ],
   [
     'track',
@@ -41,7 +41,7 @@ export const PHASES = [
     'build',
     'Build',
     'Write the code with rules that the agent follows each time.',
-    ['quick', 'repro', 'rules', 'switchyard-design'],
+    ['quick', 'repro', 'rules'],
   ],
   [
     'review',
@@ -78,6 +78,7 @@ const SKILLS = {
   ],
   tree: ['tree', 'One knowledge base of all the pages, with a tree and a breadcrumb.'],
   idea: ['idea', 'The idea in your words, with the blast radius and rough mock-ups.'],
+  'tech-tree': ['tech-tree', 'The ideas in tiers: which idea must come before which.'],
   prd: ['prd', 'The requirements, the criteria, the diagrams and the work items.'],
   adr: ['adr', 'One architecture decision: the options, the choice and the reason.'],
   'design-review': ['design-review', 'The verdicts of the team on the options and the mock-ups.'],
@@ -507,8 +508,14 @@ const filesView = (files = []) =>
     ? `<span class="lc-files">${files.map(f => `<span class="lc-file lc-file-${fileKind(f)}"><span class="lc-file-kind">${fileKind(f)}</span>${esc(f)}</span>`).join('')}</span>`
     : ''
 
+/** The "#" link of a part of the ladder, to share it. */
+const link = (id, label) =>
+  `<a class="section-link" href="#${id}" aria-label="Link to ${esc(label)}">#</a>`
+
 /** One step where a person is in the loop, at full detail. */
-function stepView(s, i) {
+function stepView(s, i, skill, stem = skill) {
+  // With `skill`, the step has an id and a "#" link. site.js opens the ladder at the step.
+  const id = skill ? `lc-${stem}-${i + 1}` : ''
   const answer =
     s.kind === 'free'
       ? `<span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">${md(s.sample || 'Your answer, in your own words.')}</span>${filesView(s.files)}
@@ -524,11 +531,11 @@ function stepView(s, i) {
   const rule = ['skip', 'ask', 'when'].includes(s.rule)
     ? `${RULE[s.rule]}: ${md(s.when)}`
     : `${RULE[s.rule]}${s.when ? `. ${md(s.when)}` : ''}`
-  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}">
+  return `<li class="lc-step lc-${s.kind}${s.rule === 'required' || s.rule === 'always' ? ' lc-must' : ''}"${id && ` id="${id}"`}>
 <span class="lc-num" aria-hidden="true">${i + 1}</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">${KIND[s.kind]}</span>${s.topic ? ` · ${esc(s.topic)}` : ''}${s.group ? ` · ${esc(s.group)}` : ''}</p>
-<p class="lc-q">${md(s.q)}</p>
+<p class="lc-q">${md(s.q)}${id && link(id, `step ${i + 1} of ${skill}`)}</p>
 ${answer}
 <p class="lc-rule">${rule}</p>
 </div>
@@ -539,9 +546,9 @@ ${answer}
 const ASKS_FIRST = ['bug-report']
 
 /** The steps of one skill: read, the human steps, write. A step with no skill: the team. */
-function stepsView(skill) {
+function stepsView(skill, stem = '') {
   const human = skill.steps.length
-    ? skill.steps.map(stepView).join('\n')
+    ? skill.steps.map((s, i) => stepView(s, i, stem && skill.name, stem)).join('\n')
     : `<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>`
   const first = skill.manual
     ? `<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">No skill: the team does this step</p><p class="lc-rule">${md(skill.about)}</p></div></li>`
@@ -623,6 +630,8 @@ export function ladderView(
   { label = 'Phases', start = data[1], cls = '', level = 3, legend: withLegend = true } = {},
 ) {
   const key = s => s.key ?? s.name
+  // The id stem of a skill: its key, with "-" for the "/" of a workflow stop.
+  const stem = s => key(s).replace(/\//g, '-')
   const h = `h${level}`
   return `<div class="lc-ladder${cls}" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="${esc(label)}">
@@ -657,9 +666,9 @@ ${data
     p.bench
       ? [benchPanel(p)]
       : p.skills.map(
-          s => `<section data-skill="${key(s)}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
-<header><${h}>${esc(s.title)}</${h}><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
-${stepsView(s)}
+          s => `<section data-skill="${key(s)}" id="lc-${stem(s)}"${s.manual ? ' class="lc-manual"' : ''} aria-label="Steps of ${esc(s.title)}">
+<header><${h}>${esc(s.title)}${link(`lc-${stem(s)}`, `the steps of ${s.title}`)}</${h}><span>${count(s)}</span>${s.manual ? tag('No skill') : guideLink(s, '', 'The guide →')}</header>
+${stepsView(s, stem(s))}
 </section>`,
         ),
   )

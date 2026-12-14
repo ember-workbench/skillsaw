@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bug-report · skillsaw guide</title>
-<meta name="description" content="The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. The page is the start of a fix at the rung Fix.">
+<meta name="description" content="The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. It searches the tracker for a duplicate, proposes the severity, and is the start of a fix at the rung Fix.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/bug-report.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="bug-report · skillsaw guide">
-<meta property="og:description" content="The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. The page is the start of a fix at the rung Fix.">
+<meta property="og:description" content="The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. It searches the tracker for a duplicate, proposes the severity, and is the start of a fix at the rung Fix.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/bug-report.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -40,7 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
@@ -56,6 +56,7 @@
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
@@ -103,8 +104,10 @@
   <li><a href="#when">When and how</a></li>
   <li><a href="#questions">The questions</a></li>
   <li><a href="#page">The page</a></li>
+  <li><a href="#severity">Severity</a></li>
   <li><a href="#example">The example</a></li>
   <li><a href="#next">The next steps</a></li>
+  <li><a href="#config">Config keys</a></li>
 </ul>
 
 <h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
@@ -121,8 +124,14 @@
   <li><strong>Attach.</strong> Each screenshot, recording and log goes into the <code>media/</code> folder of the page. A Loom or YouTube link stays a link.</li>
   <li><strong>Remove secrets.</strong> The agent finds each token, password and cookie in a log or a capture, and replaces its value with <code>[removed]</code>. You approve what it removed.</li>
   <li><strong>Add the facts.</strong> The agent reads the code and the version, and marks each fact that it added with its source.</li>
+  <li><strong>Search.</strong> The open and closed tickets of the tracker. An open ticket that fits gets the new facts as a comment. A closed ticket that fits makes the bug a regression.</li>
   <li><strong>Check.</strong> <code>bug check</code> refuses an image with no alt text, a video with no caption, a missing file and an empty step list.</li>
 </ol>
+<p>
+  For a security bug the skill stops. It writes no page and files no public ticket. It gives you
+  the text, and you send it through the private channel of your team.
+</p>
+<p>For planned work, a decision or a problem to keep for later, use <a href="ticket.html"><code>ticket</code></a>.</p>
 
 <h2 id="questions"><a class="anchor" href="#questions">The questions</a></h2>
 <p>Each answer is free text, a pasted image, a file path or a link. "I do not know" is an answer: the section says Unknown.</p>
@@ -149,11 +158,28 @@
 
 <h2 id="page"><a class="anchor" href="#page">The page</a></h2>
 <p>The page is <code>docs/bugs/YYYY-MM-DD-slug/index.html</code>, with its files in <code>media/</code>. The header shows the status: Reported, Reproduced, Fixed, then Released.</p>
-<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli bug new coverage-nested-states <span class="tok-flag">--title</span> <span class="tok-str">"Coverage page shows 0% for nested states"</span>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli bug new coverage-nested-states <span class="tok-flag">--title</span> <span class="tok-str">"Coverage page shows 0% for nested states"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli bug attach docs/bugs/2026-12-12-coverage-nested-states coverage-page-0.png <span class="tok-flag">--caption</span> <span class="tok-str">"The page shows 0%"</span> <span class="tok-flag">--alt</span> <span class="tok-str">"The coverage page with 0% for the checkout machine"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli bug attach docs/bugs/2026-12-12-coverage-nested-states coverage-repro.webm console.log <span class="tok-flag">--caption</span> <span class="tok-str">"From the test run to the page"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli bug build docs/bugs/2026-12-12-coverage-nested-states
 <span class="tok-cmd">npx</span> @skillsaw/cli bug check docs/bugs/2026-12-12-coverage-nested-states</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the bug commands">Copy</button>
+</div>
+
+<h2 id="severity"><a class="anchor" href="#severity">Severity</a></h2>
+<p>The severity says how bad the bug is. The priority says when the team fixes it. The agent proposes the two, and you approve them. They go first in <code>#impact</code> and into the fields of the ticket.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The severity of a bug">
+  <table>
+    <thead><tr><th>Severity</th><th>Meaning</th><th>Proposed priority</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Data loss, a security hole, or the product is down for all users.</td><td>Urgent</td></tr>
+      <tr><td>S2</td><td>A primary flow is broken and there is no workaround.</td><td>High</td></tr>
+      <tr><td>S3</td><td>A flow is broken and there is a workaround, or a secondary flow is broken.</td><td>Medium</td></tr>
+      <tr><td>S4</td><td>Cosmetic: text, layout or a small visual defect.</td><td>Low</td></tr>
+    </tbody>
+  </table>
+</div>
 
 <h2 id="example"><a class="anchor" href="#example">The example</a></h2>
 <p>A real bug of this site. The search box of the top bar does not load when a page opens from a file. The page has two screenshots, a screen recording and the console log, each made with <code>bug attach</code>.</p>
@@ -169,6 +195,18 @@
   <li><strong>Ask for more.</strong> The reporter gets the list of the missing facts.</li>
 </ul>
 <p>After the fix merges, the page says Fixed. After the release checklist of the deploy passes, it says Released.</p>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>tracker.kind</code></td><td>empty</td><td>The issue tracker: <code>linear</code>, <code>github</code>, <code>jira</code> or <code>other</code>.</td><td>CLI: <code>src/commands/tracker.ts</code>. Write with <code>tracker set --kind</code>.</td></tr>
+<tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
+<tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
+<tr><td><code>tracker.issueUrl</code></td><td>empty</td><td>The https URL of an issue, with <code>{id}</code> for the issue ID. <code>tree build</code> copies it into <code>links.json</code>, so a reader makes the link of an issue.</td><td>CLI: <code>src/tree/links.ts</code>. <code>tracker set --issue-url</code>.</td></tr>
+</tbody>
+</table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="design-review.html" rel="prev"><span>Before</span>design-review</a>
 <a class="pager-next" href="ticket.html" rel="next"><span>Next</span>ticket</a>
@@ -182,7 +220,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

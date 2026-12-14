@@ -1,6 +1,6 @@
 # skillsaw
 
-> skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+> skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 
 skillsaw is a set of skills for AI coding agents, and a CLI, `@skillsaw/cli`, that builds
 their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
@@ -15,10 +15,11 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 - [configure](https://ember-workbench.dev/skillsaw/guide/configure.html): The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.
 - [tree](https://ember-workbench.dev/skillsaw/guide/tree.html): The tree skill builds the knowledge base of a repo: each skillsaw page in one tree, as initiatives, projects and documents. Each page gets one frame with the tree, a search and a breadcrumb back to its parents.
 - [idea](https://ember-workbench.dev/skillsaw/guide/idea.html): The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe.
+- [tech-tree](https://ember-workbench.dev/skillsaw/guide/tech-tree.html): The tech-tree skill goes through the idea one-pagers of a repo and asks which ideas each idea needs first. The knowledge base then draws the ideas in tiers, and an idea is locked until each idea that it needs is accepted.
 - [prd](https://ember-workbench.dev/skillsaw/guide/prd.html): The prd skill writes the low-level requirements of a feature from the accepted idea. It adds acceptance criteria, diagrams and work items. See a real interview and the real page.
 - [adr](https://ember-workbench.dev/skillsaw/guide/adr.html): The adr skill records one architecture decision as an interactive page. The page has the drivers, the options, a matrix, the decision and its consequences. See a real interview and the real page.
 - [design-review](https://ember-workbench.dev/skillsaw/guide/design-review.html): The design-review skill collects the verdicts and notes of several reviewers, on one page. The verdicts are on the alternatives of a plan. See a real review that is open now, its interview and what we learned.
-- [bug-report](https://ember-workbench.dev/skillsaw/guide/bug-report.html): The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. The page is the start of a fix at the rung Fix.
+- [bug-report](https://ember-workbench.dev/skillsaw/guide/bug-report.html): The bug-report skill turns a bug into one page in the words of the reporter. It asks thirteen free-text questions, and each answer can be a screenshot, a screen recording, a video link or a log. It searches the tracker for a duplicate, proposes the severity, and is the start of a fix at the rung Fix.
 - [ticket](https://ember-workbench.dev/skillsaw/guide/ticket.html): The ticket skill writes or reviews one ticket in Linear, GitHub Issues, Jira or another tracker. Its kind is build, decision or tracking. The ticket has its size, its priority, its epic or project and links back to the pages.
 - [tickets](https://ember-workbench.dev/skillsaw/guide/tickets.html): The tickets skill cuts a work item, a one-pager or a PRD into a set of tickets. The tickets go in one epic or project, in dependency order. The skill sets the dependency path in and between epics or projects.
 - [triage](https://ember-workbench.dev/skillsaw/guide/triage.html): The triage skill reviews the projects and epics of Linear, GitHub Issues, Jira or another tracker. It reviews them one at a time, worst first. Each item gets a verdict. The agent applies the verdict after your yes.
@@ -41,6 +42,6 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 
 ## Links
 
-- [Source](https://github.com/joegaudet/skillsaw)
+- [Source](https://github.com/ember-workbench/skillsaw)
 - [npm package](https://www.npmjs.com/package/@skillsaw/cli)
 - [Ember Workbench](https://ember-workbench.dev/)

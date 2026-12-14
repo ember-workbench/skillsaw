@@ -265,6 +265,19 @@
       box.querySelector('button[data-phase][aria-pressed="true"]') ||
       box.querySelector('button[data-phase]')
     phase(start.getAttribute('data-phase'))
+    // A link to a skill or to a step (#lc-<skill>, #lc-<skill>-<n>) opens the ladder at that part.
+    function fromHash() {
+      var part = location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+      var section = part && box.contains(part) && part.closest('section[data-skill]')
+      if (!section) return
+      var skill = section.getAttribute('data-skill')
+      var button = box.querySelector('button[data-skill="' + skill + '"]')
+      phase(button.closest('ol').getAttribute('data-phase'))
+      pick('data-skill', skill)
+      part.scrollIntoView({ block: 'center' })
+    }
+    fromHash()
+    window.addEventListener('hashchange', fromHash)
   }
 
   // The kanban board. A hover, a focus or a click on a card shows its steps in the panel under

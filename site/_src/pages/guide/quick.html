@@ -55,8 +55,11 @@ description: The quick skill takes a small change to a merged pull request on th
   <li><strong>Pull request.</strong> <a href="pr.html"><code>pr</code></a> with the polish of the rung. The body has the rung and each reason.</li>
   <li><strong>Release.</strong> <a href="deploy.html"><code>deploy</code></a> for a Fix and a Win.</li>
 </ol>
-<pre><code>npx @skillsaw/cli ladder check --claim fix --slug coverage-nested-states
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli ladder check --claim fix --slug coverage-nested-states
 npx @skillsaw/cli ladder check --claim fix --answer business-process=no</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the ladder commands">Copy</button>
+</div>
 <p>The command prints the rung, each reason with its file, the size against the limits, the branch and the label. A rule with a question gives the question, and the command exits 1 until it has the answer.</p>
 
 <h2 id="config">Config keys</h2>

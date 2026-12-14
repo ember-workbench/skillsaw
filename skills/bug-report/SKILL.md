@@ -1,6 +1,6 @@
 ---
 name: bug-report
-description: Turn a bug into one bug report page in the words of the reporter - what happened, what they expected, the steps, the screenshots, the screen recordings, the logs and the environment. The interview is free text, and each answer can be a file or a link. Use when the user reports a bug, pastes a screenshot or a video of a problem, says that something is broken, or asks to file, write or record a bug.
+description: Turn a bug into one bug report page in the words of the reporter - what happened, what they expected, the steps, the screenshots, the screen recordings, the logs and the environment. The interview is free text, and each answer can be a file or a link. Use when the user reports a bug, pastes a screenshot or a video of a problem, says that something is broken, or asks to file, write or record a bug. For planned work, a decision or a problem to keep for later, use the `ticket` skill.
 ---
 
 # Bug report
@@ -18,6 +18,8 @@ and check it with the CLI. The CLI writes `docs/bugs/index.html`; do not edit it
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The free-text questions and the question bank |
+| [reference/report-rules.md](reference/report-rules.md) | The severity, the rules of the text and the checklist |
+| [../ticket/reference/trackers.md](../ticket/reference/trackers.md) | The words and the fields of each tracker, for the bug type and the severity |
 
 ## The page
 
@@ -39,6 +41,13 @@ and check it with the CLI. The CLI writes `docs/bugs/index.html`; do not edit it
 The status in the header goes Reported, Reproduced, Fixed, then Released.
 
 ## Procedure
+
+### 0. A security bug stops here
+
+If the bug lets a person read or change data that is not theirs, or run code, do not write a
+page that goes into git, and do not file a ticket that the public can read. Tell the user to
+use the private channel of the team (for example a GitHub security advisory). Give the report
+as text in the chat.
 
 ### 1. Ask first
 
@@ -79,12 +88,34 @@ Write `#summary` yourself, in STE, from the answers: `data-author="agent"`.
 - `#frequency` has `p.bug-frequency` with `data-frequency`: `always`, `sometimes`, `once` or
   `unknown`. The words of the reporter go in the paragraph.
 
-### 4. Read, then add the facts
+### 4. Read, search, then add the facts
 
 Read the code of the screen or the route, the newest commits that touch it, and the version of
-the build. Add each fact that the reporter did not know to `#environment` or `#notes`, and mark
+the build. Then do the tracker procedure of `skillsaw-interviews.md` (section 8), and search the
+tracker for the same bug: the exact error text, then the name of the component with the
+symptom. Search open and closed tickets.
+
+- An open ticket fits: ask the ticket question of the interview. Add the new facts to that
+  ticket. Do not file a second one.
+- A closed ticket fits: the bug is a regression. Add the closed ticket to `#notes`, as
+  "Regression of", and link it from the new ticket.
+- `git log` or `git bisect` shows the change that started the bug: add it to `#notes`, as
+  "Started with".
+
+ Add each fact that the reporter did not know to `#environment` or `#notes`, and mark
 it: `<span class="added" data-source="Code: path">…</span>`. Do not guess a cause on the page.
-A cause that you suspect goes in `#notes`, as a question for the `repro` skill.
+A cause that you suspect goes in `#notes`, as a question for the `repro` skill. A cause is a
+guess until a test proves it. Do not write a fix plan: the person who fixes the bug writes it.
+
+Do not write a step that nobody ran as a fact. If you ran the steps, say so in `#notes`, with
+the commit. Else the steps are the report of the reporter.
+
+### 4a. The severity
+
+Propose the severity (S1 to S4) and the priority from `#impact` and `#workaround`, with the
+table of `reference/report-rules.md`. The user approves them with the last questions of the bank.
+Put them first in `#impact`, as an added fact:
+`<p><span class="added" data-source="Review">Severity S2, priority High: the reason.</span></p>`.
 
 ### 5. Build and check
 
@@ -99,7 +130,15 @@ https, and a script or a frame in `#media`. Correct each problem until `check` e
 
 ### 6. Next steps
 
-Ask the last questions of the bank: the ticket and the next step. Then tell the user the path,
+Ask the last questions of the bank: the ticket, the severity and the next step. Do not file a
+ticket before the user says yes. Before you file one, remove each secret and each item of
+personal data from its body: tokens, passwords, keys, email addresses and names of customers.
+
+- If the agent has a tool for the tracker (an MCP server, or a CLI such as `gh`), use it.
+- If it has none, give the user the title, the body and the fields as text to paste.
+
+The ticket links the page, and has the bug type or label, the severity and the priority. Add
+the ticket link to `#notes`. Then tell the user the path,
 the number of files, the facts that you added, and what you removed from a log.
 
 | Next step | What happens |
@@ -115,3 +154,5 @@ the number of files, the facts that you added, and what you removed from a log.
 | The reporter sends a new file | `bug attach`, then `build` and `check`. Add a changelog row. |
 | The fix merges | `bug status docs/bugs/<dir> fixed --pr <https link of the pull request>`. |
 | The fix is in production | `bug status docs/bugs/<dir> released`, after the release checklist of the deploy passes. |
+
+Before you stop, do the checklist of `reference/report-rules.md`.

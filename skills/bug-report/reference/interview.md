@@ -27,6 +27,8 @@ path or a link. The reporter can answer "I do not know": write Unknown in the se
 Read them after the free-text questions.
 
 - The request of the user, and the issue, the thread or the error that it links.
+- `npx @skillsaw/cli tracker show`, then the open and closed tickets of the tracker that have
+  the same error text or the same component.
 - The pages in `docs/bugs/` (`npx @skillsaw/cli markdown docs/bugs`). If a page has the same
   symptom, add the new facts to that page. Do not write a second page.
 - The code of the screen or the route, and the newest commits that touch it.
@@ -39,7 +41,8 @@ Ask these after the page is written. The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Does this bug have a ticket? | **The ticket that you found** (recommended): it names the same symptom. **Make a ticket**: the `ticket` skill files it, and it links the page. **No ticket**. | **Required.** Removed when the repo has no tracker. | The tracker cell of the page. |
+| Does this bug have a ticket? | **The open ticket that you found** (recommended): add the new facts to it as a comment, and file no second ticket. **Make a ticket**: file it after the user says yes, and link the page. **No ticket**. | **Required.** Removed when the repo has no tracker. | The ticket link in `#notes`, and a comment or a new ticket. |
+| Do you approve this severity and priority? (Show each, with its reason.) | **Yes** (recommended). **Change**: the user gives the change. | **Required.** | The first line of `#impact`, and the fields of the ticket. |
 | A log or a capture held secrets or personal data: (name each). Do you approve what I removed? | **Yes** (recommended): show each value that you replaced with `[removed]`. **Remove more**: the reporter names it. | No file held a secret or personal data. | The media files. |
 | What is the next step? | **Reproduce it now** (recommended): the `repro` skill writes a failing test, then the `quick` skill fixes it at the rung Fix. **Keep it for later**: the page stays Reported. **Ask the reporter for more**: a list of the missing facts. | **Required.** | The skill that runs next, and the status of the page. |
 

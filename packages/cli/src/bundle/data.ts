@@ -83,6 +83,8 @@ export interface ViewerData {
    * report pages are in the group of `groups` with the id `pane`.
    */
   maintenance?: { title: string; project: string; pane: string; prs: ViewerPr[] }
+  /** The overview has a tech tree pane (`#tech-tree`). */
+  techTree?: true
   indexes: ViewerIndex[]
 }
 

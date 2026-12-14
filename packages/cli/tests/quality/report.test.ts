@@ -6,6 +6,8 @@ import { parse } from '../../src/core/html'
 import { proseErrors } from '../../src/prose/prose'
 import { measure } from '../../src/quality/measure'
 import { checkReport, readFindings, writeReport } from '../../src/quality/report'
+import { pageFill } from '../../src/quality/report-page'
+import { loadSpec } from '../../src/quality/spec'
 import type { RoundRecord } from '../../src/polish/record'
 import { record } from '../polish/helpers'
 import { fakeRun, pyRepo, write } from './helpers'
@@ -315,5 +317,76 @@ describe('writeReport with a round record', () => {
 
   it('has no round section with no record', () => {
     expect(report().path && parse(readFileSync(report().path, 'utf8')).byId('round')).toBeFalsy()
+  })
+})
+
+describe('the folds and the hover cards of the report page', () => {
+  const r = report()
+  const doc = parse(readFileSync(r.path, 'utf8'))
+  const folds = (id: string) => doc.byId(id)!.findAll('details', 'more')
+
+  it('has no fold that is open, and Compact does not open the folds', () => {
+    expect(doc.findAll('details').filter(d => 'open' in d.attrs)).toEqual([])
+    expect(doc.findAll('main', 'sheet')[0]!.attrs['data-folds']).toBe('keep')
+  })
+
+  it('has each optional part in a fold with a Show label', () => {
+    const labels = (id: string) => folds(id).map(d => d.findAll('summary')[0]!.text())
+    expect(labels('summary')).toEqual(['Show where the points go'])
+    expect(labels('findings')).toEqual(['Show the commands of the review'])
+    expect(labels('trend')).toEqual(['Show the history'])
+    expect(labels('coupling')).toEqual(['Show the graph'])
+    expect(labels('glossary')).toEqual(['Show the glossary'])
+    expect(labels('interview')).toEqual(['Show the questions'])
+    expect(labels('changelog')).toEqual(['Show the changelog'])
+    expect(folds('summary')[0]!.byId('q-deductions')).toBeDefined()
+    expect(folds('trend')[0]!.byId('q-trend')).toBeDefined()
+    expect(folds('coupling')[0]!.byId('q-graph')).toBeDefined()
+  })
+
+  it('has one line before the fold of the history, the coupling and the glossary', () => {
+    const line = (id: string) => doc.byId(id)!.findAll('p')[0]!.text()
+    expect(line('trend')).toBe('1 run of this branch. The health now is ' + r.m.score.after + '.')
+    expect(line('coupling')).toMatch(/^\d+ modules? and \d+ imports? in the graph\.$/)
+    expect(line('glossary')).toContain('on hover')
+  })
+
+  it('folds the list of what was not measured, and keeps a warning open: a warning is not optional', () => {
+    const m = { ...r.m, warnings: ['The base has no commit.'], noTool: ['notes.xyz'] }
+    const html = pageFill({
+      spec: loadSpec(),
+      m,
+      review: undefined,
+      findings: [],
+      runs: [],
+      owner: 'A',
+      date: 'd',
+      counts: '',
+      health: '',
+    }).NOT_MEASURED!
+    const part = parse(html)
+    const list = part.findAll('details', 'more')[0]!
+    expect(list.findAll('summary')[0]!.text()).toBe('Show what was not measured')
+    expect(list.text()).toContain('notes.xyz')
+    expect(list.text()).not.toContain('The base has no commit.')
+    expect(part.text()).toContain('The base has no commit.')
+  })
+
+  it('has a hidden card for each metric, with its meaning, limit, tool and fix', () => {
+    const tips = doc.byId('sk-tips')!
+    expect('hidden' in tips.attrs).toBe(true)
+    for (const metric of loadSpec().metrics) {
+      const card = doc.byId(`tip-${metric.id}`)!
+      expect(card, metric.id).toBeDefined()
+      const text = card.text()
+      expect(text).toContain(metric.name)
+      expect(text).toContain(metric.measuredBy)
+      if (metric.fix) expect(text).toContain(metric.fix)
+    }
+    expect(doc.byId('tip-CQ-CC')!.text()).toContain('≤ 10')
+    expect(doc.byId('tip-direction')!.text()).toContain('UP')
+    expect(doc.byId('tip-functions')!.text()).toContain('functions')
+    expect(proseErrors(doc.byId('tip-direction')!)).toEqual([])
+    expect(proseErrors(doc.byId('tip-functions')!)).toEqual([])
   })
 })

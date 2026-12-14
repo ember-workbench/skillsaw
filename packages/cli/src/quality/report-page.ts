@@ -1,5 +1,5 @@
 // The parts of the report page that the CLI writes as HTML: the glossary, the notes and the records.
-import { escapeHtml } from '../core/html'
+import { escapeHtml, fold } from '../core/html'
 import { inlineJson } from '../core/runtime'
 import type { Measurement } from './measure'
 import { metricText, type Spec } from './spec'
@@ -12,6 +12,28 @@ const tableHtml = (head: string[], rows: string[][], cls = '') =>
   `<div class="table-wrap"><table${cls && ` class="${cls}"`}><thead><tr>${head.map(h => `<th>${e(h)}</th>`).join('')}</tr></thead><tbody>\n${rows
     .map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`)
     .join('\n')}\n</tbody></table></div>`
+
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
+
+/**
+ * The hidden cards that the hover card of base.js shows: one for each metric, and one each for
+ * the two rows of the matrix that have no metric ID.
+ */
+export function tips(spec: Spec): string {
+  const values = { ...spec.defaults, healthy: spec.healthy }
+  const fact = (label: string, value: string | undefined) =>
+    value ? `<dt>${label}</dt><dd>${rich(value)}</dd>` : ''
+  const cards = spec.metrics.map(
+    x =>
+      `<div id="tip-${e(x.id)}"><h4><span class="id">${e(x.id)}</span> ${e(x.name)}</h4><p>${rich(x.description)}</p>` +
+      `<dl>${fact('Limit', metricText(x.threshold, values))}${fact('Tool', x.measuredBy)}${fact('Fix', x.fix)}</dl></div>`,
+  )
+  return (
+    `<div hidden id="sk-tips">\n${cards.join('\n')}\n` +
+    `<div id="tip-direction"><h4>Direction</h4><p>UP: the health went up by 1 or more. DOWN: it went down by 1 or more. No change: it is the same. NEW: new code, with no health at the base.</p></div>\n` +
+    `<div id="tip-functions"><h4>Functions</h4><p>The number of functions that the tool found in the file. It has no limit.</p></div>\n</div>`
+  )
+}
 
 export function glossary(spec: Spec, m: Measurement): string {
   const values = { ...spec.defaults, healthy: spec.healthy }
@@ -36,6 +58,13 @@ export function glossary(spec: Spec, m: Measurement): string {
         ]),
       )
     : ''
+  return (
+    `<p>The direction, the ratchet, the levels and each metric. A metric ID on this page shows its meaning on hover.</p>` +
+    fold('Show the glossary', glossaryBody(metrics, limits))
+  )
+}
+
+function glossaryBody(metrics: string, limits: string): string {
   return (
     `<p><strong>Direction.</strong> <span class="q-pill q-up">▲ UP</span> the health went up by 1 or more. ` +
     `<span class="q-pill q-down">▼ DOWN</span> it went down by 1 or more. <span class="q-pill q-same">■ No change</span> it is the same. ` +
@@ -73,21 +102,34 @@ function notMeasured(spec: Spec, m: Measurement): string {
     ? `<div class="callout warn"><p><strong>Warnings.</strong> The numbers of this report are possibly not correct.</p><ul>${m.warnings.map(w => `<li>${e(w)}</li>`).join('')}</ul></div>`
     : ''
   if (!rows.length && !notes.length && !noTool.length) return warnings
-  return `${warnings}<div class="callout warn"><p><strong>Not measured.</strong> A metric with no tool shows as n/a. It is not a failure.</p><ul>${[...rows, ...notes, ...noTool].join('')}</ul></div>`
+  // A warning stays open: it is not optional.
+  return (
+    warnings +
+    fold(
+      'Show what was not measured',
+      `<div class="callout warn"><p><strong>Not measured.</strong> A metric with no tool shows as n/a. It is not a failure.</p><ul>${[...rows, ...notes, ...noTool].join('')}</ul></div>`,
+    )
+  )
 }
 
 const commandsHtml = (review: Findings | undefined) =>
   review?.commands.length
-    ? `<h3>Commands of the review</h3><ul>${review.commands.map(c => `<li><code>${e(c.command)}</code>: ${e(c.result)}</li>`).join('')}</ul>`
+    ? fold(
+        'Show the commands of the review',
+        `<ul>${review.commands.map(c => `<li><code>${e(c.command)}</code>: ${e(c.result)}</li>`).join('')}</ul>`,
+      )
     : ''
 
 const interviewHtml = (interview: Findings['interview']) =>
   interview.length
-    ? tableHtml(
-        ['Question', 'Answer', 'Source'],
-        interview.map(q => [rich(q.question), rich(q.answer), rich(q.source)]),
-        // The class of the interview record in each page kind: the base styles stack its rows on a phone.
-        'interview',
+    ? fold(
+        'Show the questions',
+        tableHtml(
+          ['Question', 'Answer', 'Source'],
+          interview.map(q => [rich(q.question), rich(q.answer), rich(q.source)]),
+          // The class of the interview record in each page kind: the base styles stack its rows on a phone.
+          'interview',
+        ),
       )
     : '<p>No interview record. The report used the default for each choice: the base that the CLI found and the thresholds of <code>.skillsaw/config.json</code>.</p>'
 
@@ -132,7 +174,17 @@ export function pageFill(d: PageData): Record<string, string> {
     DATE: d.date,
     NOT_MEASURED: notMeasured(d.spec, m),
     COMMANDS: commandsHtml(review),
+    TREND_LINE: e(
+      `${plural(d.runs.filter(r => r.score !== null).length, 'run')} of this branch.` +
+        (m.score.after === null ? '' : ` The health now is ${m.score.after}.`),
+    ),
+    COUPLING_LINE: e(
+      m.coupling
+        ? `${plural(m.coupling.nodes.length, 'module')} and ${plural(m.coupling.edges.length, 'import')} in the graph.`
+        : 'The coupling was not measured for this change.',
+    ),
     GLOSSARY: glossary(d.spec, m),
+    TIPS: tips(d.spec),
     INTERVIEW: interviewHtml(review?.interview ?? []),
     CHANGELOG: changelogHtml(d.runs),
     DATA: inlineJson({
