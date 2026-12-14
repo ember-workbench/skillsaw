@@ -229,7 +229,8 @@
 <li><button type="button" class="lc-pick" data-skill="tree"><b>tree</b><span>One knowledge base of all the pages, with a tree and a breadcrumb.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="plan" aria-label="Skills of Plan">
-<li><button type="button" class="lc-pick" data-skill="idea"><b>idea</b><span>The idea in your words, with the blast radius and rough mock-ups.</span><span class="lc-count">16 steps · 8 always · 2 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="idea"><b>idea</b><span>The idea in your words, with the blast radius and rough mock-ups.</span><span class="lc-count">17 steps · 8 always · 2 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="tech-tree"><b>tech-tree</b><span>The ideas in tiers: which idea must come before which.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="prd"><b>prd</b><span>The requirements, the criteria, the diagrams and the work items.</span><span class="lc-count">20 steps · 3 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="adr"><b>adr</b><span>One architecture decision: the options, the choice and the reason.</span><span class="lc-count">12 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="design-review"><b>design-review</b><span>The verdicts of the team on the options and the mock-ups.</span><span class="lc-count">10 steps · 4 always</span></button></li>
@@ -379,7 +380,7 @@
 </ol>
 </section>
 <section data-skill="idea" id="lc-idea" aria-label="Steps of idea">
-<header><h3>idea<a class="section-link" href="#lc-idea" aria-label="Link to the steps of idea">#</a></h3><span>16 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
+<header><h3>idea<a class="section-link" href="#lc-idea" aria-label="Link to the steps of idea">#</a></h3><span>17 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-free" id="lc-idea-1">
@@ -512,20 +513,62 @@
 <li class="lc-step lc-multi" id="lc-idea-15">
 <span class="lc-num" aria-hidden="true">15</span>
 <div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 3: the workaround, the scope and the unknowns (one call)</p>
+<p class="lc-q">Which ideas must come before this idea?<a class="section-link" href="#lc-idea-15" aria-label="Link to step 15 of idea">#</a></p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>None<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: The repo has no other idea.</p>
+</div>
+</li>
+<li class="lc-step lc-multi" id="lc-idea-16">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick any</span> · Round 4: one follow-up for each screen</p>
-<p class="lc-q">You chose &lt;screen&gt;. What is on it, and what does the user do?<a class="section-link" href="#lc-idea-15" aria-label="Link to step 15 of idea">#</a></p>
+<p class="lc-q">You chose &lt;screen&gt;. What is on it, and what does the user do?<a class="section-link" href="#lc-idea-16" aria-label="Link to step 16 of idea">#</a></p>
 <p class="lc-note">The parts that the screen can have, from the idea and the components of the repo. For example a list, a form, a status, a main action.</p>
 <p class="lc-rule">Asked when: One row for each screen in 11.</p>
 </div>
 </li>
-<li class="lc-step lc-free lc-must" id="lc-idea-16">
-<span class="lc-num" aria-hidden="true">16</span>
+<li class="lc-step lc-free lc-must" id="lc-idea-17">
+<span class="lc-num" aria-hidden="true">17</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Free text</span> · Round 5: anything else (last)</p>
-<p class="lc-q">Is there anything else to add?<a class="section-link" href="#lc-idea-16" aria-label="Link to step 16 of idea">#</a></p>
+<p class="lc-q">Is there anything else to add?<a class="section-link" href="#lc-idea-17" aria-label="Link to step 17 of idea">#</a></p>
 <span class="lc-field" role="textbox" aria-readonly="true" aria-label="Example answer">The roadmap item is in SWITCHYARD_PLAN.md, at line 241.</span>
 <span class="lc-opts lc-aside"><span class="lc-chip">Nothing else</span><span class="lc-chip">A link or a file</span></span>
 <p class="lc-rule">Required</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="tech-tree" id="lc-tech-tree" aria-label="Steps of tech-tree">
+<header><h3>tech-tree<a class="section-link" href="#lc-tech-tree" aria-label="Link to the steps of tech-tree">#</a></h3><span>3 steps · 1 always</span><a href="guide/tech-tree.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-multi lc-must" id="lc-tech-tree-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which ideas must come before &lt;idea&gt;?<a class="section-link" href="#lc-tech-tree-1" aria-label="Link to step 1 of tech-tree">#</a></p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The ideas that its text names or that its Needs cell links now<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Required. One row for each idea. Removed for an idea with the status rejected or superseded.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-tech-tree-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">These ideas need each other in a loop: &lt;loop&gt;. Which link is wrong?<a class="section-link" href="#lc-tech-tree-2" aria-label="Link to step 2 of tech-tree">#</a></p>
+<p class="lc-note">Single choice. One option for each link of the loop, &quot;&lt;idea&gt; needs &lt;idea&gt;&quot;.</p>
+<p class="lc-rule">Skipped when: <code>tree check</code> reports no loop of needs.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-tech-tree-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is the order of the tiers correct?<a class="section-link" href="#lc-tech-tree-3" aria-label="Link to step 3 of tech-tree">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: Never. Ask it one time, after the build, with the ideas of each tier.</p>
 </div>
 </li>
 </ol>

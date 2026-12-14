@@ -50,6 +50,7 @@ Ask only the rows of the choices that the user made. Start each question with "Y
 | 12 | How do people solve this problem now? | Multi-select. The workarounds that the answers and the code suggest, for example email, a different tool, or a later step on a computer. | Never. | `#problem` |
 | 13 | What is not part of this idea? Select each one that is out. | Multi-select. The features next to the idea that the user did not name: the things that people will ask for next. | Never. | `#scope` |
 | 14 | What do we not know yet? Select each one to keep as an open question. | Multi-select. The gaps that you found in the code and in the answers, each with the reason. | Never. | `#open-questions` |
+| 17 | Which ideas must come before this idea? | Multi-select. The other idea pages of the repo, each with its status. Then **None**. | The repo has no other idea. | The Needs cell of the header |
 
 ## Round 4: one follow-up for each screen
 

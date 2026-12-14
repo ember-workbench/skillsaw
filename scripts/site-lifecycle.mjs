@@ -27,7 +27,7 @@ export const PHASES = [
     'plan',
     'Plan',
     'Agree on the feature before the build starts.',
-    ['idea', 'prd', 'adr', 'design-review', 'switchyard-design'],
+    ['idea', 'tech-tree', 'prd', 'adr', 'design-review', 'switchyard-design'],
   ],
   [
     'track',
@@ -71,6 +71,7 @@ const SKILLS = {
   ],
   tree: ['tree', 'One knowledge base of all the pages, with a tree and a breadcrumb.'],
   idea: ['idea', 'The idea in your words, with the blast radius and rough mock-ups.'],
+  'tech-tree': ['tech-tree', 'The ideas in tiers: which idea must come before which.'],
   prd: ['prd', 'The requirements, the criteria, the diagrams and the work items.'],
   adr: ['adr', 'One architecture decision: the options, the choice and the reason.'],
   'design-review': ['design-review', 'The verdicts of the team on the options and the mock-ups.'],
