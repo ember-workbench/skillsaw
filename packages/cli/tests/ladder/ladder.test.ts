@@ -176,6 +176,18 @@ describe('readLadder', () => {
       'docs/prd/**',
     ])
   })
+
+  it('the default chain of a Feature builds each ticket with implement, before the pull request', () => {
+    const d = readLadder(defaultLadder({ adr: 'docs/adr', prd: 'docs/prd' }))
+    expect(d.rungs.feature.chain).toEqual([
+      'idea',
+      'prd',
+      'tickets',
+      'implement',
+      'pr',
+      'one-pager',
+    ])
+  })
 })
 
 // The command runs git in a real repo in a temporary folder. It calls no network.
