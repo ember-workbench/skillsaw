@@ -297,6 +297,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   const pr = flag(args, 'pr')
   checkPr(pr)
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
+  if (args.flags.post && flag(args, 'out') !== undefined)
+    throw new UsageError('--out has no effect with --post: give one of the two')
   const file = required(args, 'record')
   const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
   // People read this text on the pull request: it must be STE before the plan or the post.

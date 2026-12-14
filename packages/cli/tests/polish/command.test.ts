@@ -572,3 +572,16 @@ describe('polish app', () => {
     ).rejects.toThrow(/slug must be/)
   })
 })
+
+describe('polish review: --post with --out', () => {
+  it('refuses the two flags together, and posts nothing', async () => {
+    const g = remote()
+    await expect(
+      run(
+        ['review', '--record', 'round.json', '--pr', '7', '--post', '--out', 'plan.json'],
+        g.exec,
+      ),
+    ).rejects.toThrow(/--out has no effect with --post/)
+    expect(g.calls.filter(c => c.args.includes('POST'))).toEqual([])
+  })
+})
