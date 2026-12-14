@@ -40,8 +40,8 @@ export const PHASES = [
   [
     'build',
     'Build',
-    'Write the code with rules that the agent follows each time.',
-    ['quick', 'repro', 'rules'],
+    'Write the code: a test first for each criterion, and rules that the agent follows each time.',
+    ['quick', 'repro', 'implement', 'rules'],
   ],
   [
     'review',
@@ -101,6 +101,10 @@ const SKILLS = {
   ],
   repro: ['repro', 'One test that fails with the symptom, before the fix.'],
   quick: ['quick', 'The change ladder: Patch, Fix or Win, and only the steps of the rung.'],
+  implement: [
+    'implement',
+    'Each acceptance criterion with a test first. The full gate before each push.',
+  ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
   triage: ['triage', 'Each project and epic, worst first, with a verdict that you approve.'],
@@ -415,8 +419,8 @@ const FLOWS = [
       ['prd', 'The requirements and the work items, from the idea.'],
       ['tickets', 'One ticket for each work item, in dependency order.'],
       [
-        'rules',
-        'The agent writes the code of each ticket. The rules of the repo run on each edit.',
+        'implement',
+        'A failing test, the code and a commit for each criterion. The full gate before each push.',
       ],
       ['pr', 'One pull request for each ticket, with polish-loop.'],
       ['qa-steps', 'A check card for each requirement, for the tester.'],

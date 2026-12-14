@@ -17,6 +17,8 @@ This skill writes `.skillsaw/config.json` for the host repo. It does four proced
   Fix or Win to Feature. The `quick` skill reads it.
 - The deploy targets (`deploy`): the deploy checklist, the steps and the release checklist of
   each target. The `deploy` skill reads it. See `skills/deploy/reference/config.md`.
+- The PR media store (`pr.media`): the repo of the pictures of visual work. The `implement`
+  skill reads it. Ask about it only when the repo has a user interface.
 
 `npx @skillsaw/cli install` (or `install --local`, or `local` after a plugin install) tells the user to do this skill next. The install asks no
 question, because an agent can run it. Each skill that makes a page also does the livery
@@ -80,6 +82,8 @@ npx @skillsaw/cli deploy init
 - **Ladder.** Set `ladder.limits` and the `paths` of each rule of `ladder.raise` to the files of
   the repo: the migrations, the sign-in and token code, the lockfiles, and the ADR and PRD
   folders. Add a rule with `ask` for each question that only a person can answer.
+- **PR media store.** Write `pr.media` (`repo`, `branch`, `folder`) when the user named a media
+  repo. The `implement` skill puts the pictures of visual work there.
 - **Deploy.** Write one target for each thing that deploys on its own: a site, a server, a
   worker, an app. Give each target its `paths`, its `since` command, and its steps. Put the
   database items in the deploy checklist of each target with migrations. Give each `run` item

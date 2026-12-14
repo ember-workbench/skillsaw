@@ -24,7 +24,7 @@ against it.
 | Patch | Copy or style only. No behavior changes. | The tests that exist pass. | None | The gate, then the next deploy. |
 | Fix | A defect. | A test that fails first (the `repro` skill). | `polish-once` at `medium` | The deploy, and the release checklist of the rung Fix. |
 | Win | A small new behavior. | The test first. | `polish-once` at `medium` | A changeset, the deploy and the release checklist. |
-| Feature | Anything larger. | The chain decides. | The chain decides. | The full chain: `idea`, `prd`, `tickets`, `pr`, `one-pager`, then the rollout. |
+| Feature | Anything larger. | The chain decides. | The chain decides. | The full chain: `idea`, `prd`, `tickets`, `implement`, `pr`, `one-pager`, then the rollout. |
 
 A rule of `ladder.raise` moves a change up. The defaults:
 

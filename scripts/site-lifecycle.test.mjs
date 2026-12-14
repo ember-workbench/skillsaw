@@ -189,6 +189,26 @@ describe('workflows', () => {
     )
   })
 
+  it('builds each ticket of a feature with implement, between tickets and pr', () => {
+    const n = names('feature')
+    assert.deepEqual(n.slice(n.indexOf('tickets'), n.indexOf('tickets') + 3), [
+      'tickets',
+      'implement',
+      'pr',
+    ])
+    const build = flow('feature').phases.find(p => p.id === 'build')
+    assert.deepEqual(
+      build.skills.map(s => s.name),
+      ['implement'],
+    )
+    assert.match(build.skills[0].lead, /full gate/)
+  })
+
+  it('puts quick, repro and implement in the Build phase of the skills map', () => {
+    const build = PHASES.find(([id]) => id === 'build')
+    assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
+  })
+
   it('starts the bug report with the report, then the failing test, then the ladder', () => {
     assert.deepEqual(names('bug').slice(0, 3), ['bug-report', 'repro', 'quick'])
   })
