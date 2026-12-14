@@ -1,0 +1,34 @@
+# Interview: implement
+
+The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+One ticket is a medium task: 0 to 4 questions.
+
+## Sources to read first
+
+- The ticket: `npx @skillsaw/cli tracker show`, then the ticket with the tracker tool of the
+  agent. Or the work item of a PRD: `npx @skillsaw/cli markdown docs/prd/<dir> --item WI-n`.
+- `CLAUDE.md` or `AGENTS.md` at the root, and the README of each app that the change touches.
+- The package manifests, and the CI workflow that runs on a pull request: the test commands and
+  the gate commands.
+- `.skillsaw/config.json`: `polish.gates`, `pr.media` and `ladder.branch`.
+- The code that each criterion touches, and the tests nearest to it.
+- `git branch --show-current`, the default branch of the remote, and `git log` for the message
+  style.
+
+## Question bank
+
+The option that you recommend is first.
+
+| Question | Options | Skip when | Changes |
+|----------|---------|-----------|---------|
+| Which acceptance criteria do I build, in this order? | **The criteria of the ticket that you found** (recommended): list each one, in the order of the spec. **Other criteria**: the user gives them. | **Required.** | The list of red-green cycles, and their order. |
+| Which command is the full gate of this project? | **The gate commands that you found** (recommended): name each command and its source (`CLAUDE.md`, `polish.gates` or the CI workflow). **Other commands**: the user gives them. | **Required.** | The commands of step 7, before each push and before the pull request. |
+| Which command runs only the tests of the files that I touch? | **The scoped command that you found** (recommended): for example the test runner with one file. **The full gate each time**: the project has no scoped command. | The project instructions give the scoped command. | The command of step 4.3. |
+| Where do the pictures of the visible changes go? | **A media repo that the user names** (recommended): `owner/name`, the branch and the folder. **No pictures**: the pull request says that it has no pictures. | `pr.media` is set, or the change has no part that a user can see. | `pr.media` of `.skillsaw/config.json`, and step 6. |
+| The test passes before the change. What do I do? | **Find the reason** (recommended): the behavior is there already, or the test does not reach it. **Change the criterion**: the user gives the change. | Each test failed for the right reason. | The test, or the criterion. |
+| The full gate fails in a file that I did not touch. What do I do? | **Fix it in this branch** (recommended): a failure in the gate is yours to fix. **Stop**: tell the user the failure and do not push. | The full gate passes. | A fix commit, or a stop before the push. |
+
+## Record
+
+This skill makes no page. Give each answer and each assumption, with its source, to the user,
+and give the criteria, the gate counts and the picture links to the `pr` skill.

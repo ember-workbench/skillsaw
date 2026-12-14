@@ -1,0 +1,61 @@
+<!--
+title: implement
+nav: implement
+description: The implement skill builds one ticket on a feature branch with a test first for each acceptance criterion. Scoped tests run at each step, and the full gate of the project runs before each push. Then the pr skill opens the pull request.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>implement</code></h1>
+<p class="lead">The code of one ticket, one acceptance criterion at a time, each with a test that failed first.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#before">Before it starts</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#gate">The full gate</a></li>
+  <li><a href="#pictures">Pictures</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  An agent that writes the code first writes tests that prove only what the code does. A push that
+  skips the full gate breaks the build for the team. This skill writes each test first, sees it
+  fail, and runs the full gate before each push. Then it gives the work to
+  <a href="pr.html"><code>pr</code></a>.
+</p>
+
+<h2 id="before">Before it starts</h2>
+<ul>
+  <li><strong>A feature branch.</strong> The skill stops on the default branch.</li>
+  <li><strong>Acceptance criteria.</strong> From the ticket in your tracker, a work item of a PRD, or the conversation. With no criteria, the skill does not guess them.</li>
+  <li><strong>The project instructions.</strong> <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and the README of each app that the change touches.</li>
+</ul>
+
+<h2 id="when">When to use it</h2>
+<p>After <a href="tickets.html"><code>tickets</code></a> in the Feature chain, or when you ask the agent to build a ticket. For each acceptance criterion, in the order of the spec:</p>
+<ol>
+  <li><strong>Red.</strong> Write the test, run it, and see it fail for the right reason.</li>
+  <li><strong>Green.</strong> Make the smallest change that makes the test pass.</li>
+  <li><strong>Scoped tests.</strong> Run only the tests of the files that changed, with the commands of the project.</li>
+  <li><strong>Commit.</strong> Named paths only, no <code>--no-verify</code>, and no amend of a pushed commit.</li>
+</ol>
+<p>A pure refactor skips the red step. The tests that exist must stay green.</p>
+
+<h2 id="gate">The full gate before each push</h2>
+<p>
+  The full gate is the gate commands of <code>CLAUDE.md</code>, else <code>polish.gates</code>, else
+  the CI command of a pull request. It runs before each push and before the pull request. Each
+  red-green step runs only the scoped tests. A failure in the gate is the work of this skill to fix, also in a file that it
+  did not touch. The pull request body gets the pass and fail counts.
+</p>
+
+<h2 id="pictures">Pictures of visual work</h2>
+<p>
+  Each change that a user can see gets a GIF or screenshots of the working result. A short script
+  on the Playwright library takes the frames, and ffmpeg makes the GIF. The pictures go to the
+  media repo of <code>pr.media</code>, outside the repo of the work. The ticket gets a comment with
+  what each picture shows and its link, when the tracker allows it.
+</p>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
+<!--@config pr.media polish.gates-->

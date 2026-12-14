@@ -134,7 +134,7 @@ export function defaultLadder(docs: { adr: string; prd: string }): Ladder {
       patch: { test: 'existing', polish: 'none' },
       fix: { test: 'repro', polish: 'once', level: 'medium' },
       win: { test: 'first', polish: 'once', level: 'medium', changeset: true },
-      feature: { chain: ['idea', 'prd', 'tickets', 'pr', 'one-pager'] },
+      feature: { chain: ['idea', 'prd', 'tickets', 'implement', 'pr', 'one-pager'] },
     },
     raise: [
       {
