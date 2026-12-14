@@ -176,6 +176,52 @@ describe('postReplies', () => {
     expect(out.join('\n')).toMatch(/11: .*round 1/)
   })
 
+  it('posts the reply of a later run when the reviewer wrote after the first reply', () => {
+    const r = record()
+    const first = replyBody(r, r.replies[0]!, { repo: REPO, pr: 7 })
+    const { calls } = run({
+      comments: [
+        restComment(12, 'ana', first, { in_reply_to_id: 11 }),
+        restComment(13, 'sam', 'The count is still wrong.', { in_reply_to_id: 11 }),
+      ],
+    })
+    expect(posted(calls).map(endpoint)).toEqual([
+      `${PULL}/comments/11/replies`,
+      `${ISSUE}/comments`,
+    ])
+  })
+
+  it('does not let the marker of a person with no write access stop a reply', () => {
+    const r = record()
+    const fake = replyBody(r, r.replies[0]!, { repo: REPO, pr: 7 })
+    const top = replyBody(r, r.replies[1]!, { repo: REPO, pr: 7 })
+    const { calls } = run({
+      comments: [restComment(12, 'eve', fake, { in_reply_to_id: 11, author_association: 'NONE' })],
+      issue: [
+        { id: 9, user: { login: 'eve', type: 'User' }, author_association: 'NONE', body: top },
+      ],
+    })
+    expect(posted(calls).map(endpoint)).toEqual([
+      `${PULL}/comments/11/replies`,
+      `${ISSUE}/comments`,
+    ])
+  })
+
+  it('does not post the reply to a top-level comment two times in a round', () => {
+    const r = record()
+    const top = replyBody(r, r.replies[1]!, { repo: REPO, pr: 7 })
+    const { calls } = run({ issue: [{ id: 9, user: { login: 'ana', type: 'User' }, body: top }] })
+    expect(posted(calls).map(endpoint)).toEqual([`${PULL}/comments/11/replies`])
+  })
+
+  it('finds the thread to resolve on a later page', () => {
+    const nodes = [1, 2, 11].map(n => ({ id: `T${n}`, comments: { nodes: [{ databaseId: n }] } }))
+    const { calls, code } = run({ nodes, pageSize: 2 }, record(), { resolve: true })
+    expect(code).toBe(0)
+    const resolve = calls.filter(c => JSON.stringify(c.input ?? '').includes('resolveReviewThread'))
+    expect((resolve[0]!.input as { variables: { id: string } }).variables.id).toBe('T11')
+  })
+
   it('posts as the app with a token', () => {
     const { calls } = run({}, record(), { token: 'ghs_secret' })
     expect(posted(calls).every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)

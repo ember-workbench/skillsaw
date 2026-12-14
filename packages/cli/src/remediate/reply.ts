@@ -7,7 +7,8 @@ import type { Exec } from '../polish/exec'
 import { Refused, api } from '../polish/post'
 import { EMOJI } from '../polish/review'
 import { fieldErrors } from '../prose/prose'
-import { STATES, markerOf, replyMarker, type State } from './queue'
+import { STATES, isReply, markerOf, replyMarker, type State } from './queue'
+import { comment, pages, threadNodes, type RestComment } from './threads'
 
 export interface Reply {
   /** The id of the thread in the queue of `remediate threads`. */
@@ -175,46 +176,12 @@ interface Posted {
   html_url: string
 }
 
-/** Each page of a REST list of comments. */
-function bodies(exec: Exec, path: string): string[] {
-  const all: string[] = []
-  for (let page = 1; ; page++) {
-    const part = (api(exec, 'GET', `${path}?per_page=100&page=${page}`) ?? []) as {
-      body?: string
-    }[]
-    all.push(...part.map(c => c.body ?? ''))
-    if (part.length < 100) return all
-  }
-}
-
-const NODES = `query($owner: String!, $name: String!, $pr: Int!) {
-  repository(owner: $owner, name: $name) {
-    pullRequest(number: $pr) {
-      reviewThreads(first: 100) { nodes { id comments(first: 1) { nodes { databaseId } } } }
-    }
-  }
-}`
 const RESOLVE = `mutation($id: ID!) { resolveReviewThread(input: { threadId: $id }) { thread { id } } }`
 
 /** Resolves the review thread whose first comment is `thread`. Returns the problem, or undefined. */
 function resolveThread(exec: Exec, repo: string, pr: number, thread: string): string | undefined {
-  const [owner, name] = repo.split('/')
   try {
-    const data = api(exec, 'POST', 'graphql', {
-      query: NODES,
-      variables: { owner, name, pr },
-    }) as {
-      data: {
-        repository: {
-          pullRequest: {
-            reviewThreads: {
-              nodes: { id: string; comments: { nodes: { databaseId: number }[] } }[]
-            }
-          }
-        }
-      }
-    }
-    const node = data.data.repository.pullRequest.reviewThreads.nodes.find(
+    const node = threadNodes(exec, repo, pr).find(
       n => String(n.comments.nodes[0]?.databaseId) === thread,
     )
     if (!node) return 'GitHub lists no thread with that first comment'
@@ -223,6 +190,33 @@ function resolveThread(exec: Exec, repo: string, pr: number, thread: string): st
   } catch (e) {
     return (e as Error).message
   }
+}
+
+/**
+ * The round of a reply of this skill that is there already, or undefined. In a thread: its last
+ * comment is a reply of the skill, so the reviewer wrote nothing after it. For a review body or a
+ * top-level comment: a comment of the pull request names it in this round.
+ */
+function there(
+  r: Reply,
+  round: number,
+  inThreads: RestComment[],
+  onPull: RestComment[],
+  author: string | undefined,
+): number | undefined {
+  if (/^\d+$/.test(r.thread)) {
+    const id = Number(r.thread)
+    const last = inThreads
+      .filter(c => c.id === id || c.in_reply_to_id === id)
+      .sort((a, b) => a.id - b.id)
+      .at(-1)
+    return last && isReply(comment(last), author) ? markerOf(last.body)?.round : undefined
+  }
+  const named = onPull.some(c => {
+    const m = markerOf(c.body ?? '')
+    return isReply(comment(c), author) && m?.thread === r.thread && m.round === round
+  })
+  return named ? round : undefined
 }
 
 /** Posts one reply: in its thread, else as a comment of the pull request. Returns its URL. */
@@ -259,19 +253,16 @@ export function postReplies(input: PostInput): number {
   const replies = record.replies.filter(r => !input.thread || r.thread === input.thread)
   if (input.thread && !replies.length)
     throw new UsageError(`the reply record has no reply for the thread ${input.thread}`)
-  const posted = new Set(
-    [
-      ...bodies(exec, `repos/${repo}/pulls/${pr}/comments`),
-      ...bodies(exec, `repos/${repo}/issues/${pr}/comments`),
-    ]
-      .map(markerOf)
-      .filter(m => m?.skill === 'remediate-comments' && m.round === record.round)
-      .map(m => m!.thread),
-  )
+  const author = (
+    api(exec, 'GET', `repos/${repo}/pulls/${pr}`) as { user: { login: string } | null }
+  ).user?.login
+  const inThreads = pages<RestComment>(exec, `repos/${repo}/pulls/${pr}/comments`)
+  const onPull = pages<RestComment>(exec, `repos/${repo}/issues/${pr}/comments`)
   let code = 0
   for (const r of replies) {
-    if (posted.has(r.thread)) {
-      input.out(`${r.thread}: the reply of round ${record.round} is there already. Not posted.`)
+    const round = there(r, record.round, inThreads, onPull, author)
+    if (round !== undefined) {
+      input.out(`${r.thread}: the reply of round ${round} is there already. Not posted.`)
       continue
     }
     input.out(`Reply: ${postOne(input, exec, r)}`)

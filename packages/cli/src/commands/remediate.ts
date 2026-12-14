@@ -17,7 +17,9 @@ const USAGE = `skillsaw remediate <action>
                        a thread whose last comment is a reply of the remediate-comments skill or of
                        the author of the pull request, and a finding of a polish round whose state
                        is Fixed or Accepted. A polish finding with the state Not fixed is in the
-                       queue. The threads come from the GraphQL API of GitHub. With no GraphQL,
+                       queue. A hidden marker counts only from a bot, from the author of the pull
+                       request or from a person with write access. The threads come from the
+                       GraphQL API of GitHub. With no GraphQL,
                        they come from the REST comments: the resolved state is then not known
                        (null), and a warning says so. It changes nothing on GitHub.
 
@@ -27,7 +29,7 @@ const USAGE = `skillsaw remediate <action>
   --from WHO           people, bots (with the polish findings) or all. Default: all.
   --repo OWNER/NAME    The GitHub repo. Default: the origin remote, else \`gh repo view\`.
   --json               Print the queue as JSON: "threads" (id, type, from, author, path, line,
-                       resolved, outdated, comments), "skipped" (the counts by reason) and
+                       resolved, outdated, comments with the association of each author), "skipped" (the counts by reason) and
                        "warnings". Default: one line for each thread.
 
   reply --record FILE (--pr NUMBER [--thread ID] [--resolve] | --out DIR) [--repo OWNER/NAME]
@@ -35,8 +37,8 @@ const USAGE = `skillsaw remediate <action>
                        each one in its thread, or as a comment of the pull request for a review
                        body or a top-level comment. A reply has the state (Fixed with the commit,
                        Declined, Ticket with the link, or Answered), the text, the author line and
-                       a hidden marker, <!-- skillsaw:review {…} -->. A reply of the same round
-                       and thread never posts two times. Posts as the GitHub App of \`polish app\`;
+                       a hidden marker, <!-- skillsaw:review {…} -->. A thread whose last comment
+                       is a reply of the skill gets no second reply. Posts as the GitHub App of \`polish app\`;
                        with no app, posts as you. Exit code 1: the text of the record is not STE
                        (\`prose check\`), and nothing posts.
 
@@ -99,6 +101,7 @@ async function reply(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<num
   const out = flag(args, 'out')
   if (!pr && !out) throw new UsageError('remediate reply needs --pr NUMBER or --out DIR')
   if (out && args.flags.resolve) throw new UsageError('--resolve needs --pr NUMBER, with no --out')
+  if (out && flag(args, 'thread')) throw new UsageError('--thread needs --pr NUMBER, with no --out')
   // People read this text on the pull request: it must be STE before the post.
   const prose = replyProblems(record)
   if (prose.length) return printCheck(io, file, prose) ? 1 : 0

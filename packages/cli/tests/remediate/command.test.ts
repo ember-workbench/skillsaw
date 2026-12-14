@@ -172,6 +172,9 @@ describe('remediate reply', () => {
     await expect(
       run(['reply', '--record', 'r.json', '--out', 'o', '--resolve'], posting().exec, root),
     ).rejects.toThrow(/--resolve/)
+    await expect(
+      run(['reply', '--record', 'r.json', '--out', 'o', '--thread', '11'], posting().exec, root),
+    ).rejects.toThrow(/--thread/)
   })
 
   it('gives exit code 1 and the message when GitHub fails', async () => {

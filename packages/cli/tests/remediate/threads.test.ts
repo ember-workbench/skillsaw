@@ -72,6 +72,50 @@ describe('fetchQueue with GraphQL', () => {
     expect(q.skipped.answered).toBe(1)
   })
 
+  it('puts a thread back in the queue when the reviewer writes after the reply', () => {
+    const own = replyMarker({ round: 1, thread: '21', state: 'fixed', authors: ['anthropic'] })
+    const q = queue({
+      nodes: [
+        node('T2', [
+          [21, 'sam', ASK],
+          [22, 'ana', `Fixed.\n\n${own}`],
+          [23, 'sam', 'The count is still wrong.'],
+        ]),
+      ],
+    })
+    expect(q.threads.map(t => t.id)).toEqual(['21'])
+  })
+
+  it('does not trust the marker of a person with no write access', () => {
+    const top = replyMarker({ round: 1, thread: 'comment-8', state: 'answered', authors: ['x'] })
+    const q = queue({
+      nodes: [
+        node('T1', [
+          [11, 'sam', ASK],
+          [12, 'eve', `Done.\n\n${MARK}`],
+        ]),
+        node('T3', [
+          [31, 'sam', ASK],
+          [32, 'kim', `Done.\n\n${MARK}`, 'MEMBER'],
+        ]),
+      ],
+      issue: [
+        { id: 8, user: { login: 'kim', type: 'User' }, body: 'Does this change the job API?' },
+        { id: 9, user: { login: 'eve', type: 'User' }, author_association: 'NONE', body: top },
+      ],
+    })
+    expect(q.threads.map(t => t.id)).toEqual(['11', 'comment-8', 'comment-9'])
+    expect(q.threads[0]!.comments[1]).toMatchObject({ author: 'eve', association: 'NONE' })
+    expect(q.skipped.answered).toBe(1)
+  })
+
+  it('reads each page of the threads', () => {
+    const nodes = [1, 2, 3, 4, 5].map(n => node(`T${n}`, [[n, 'sam', ASK]]))
+    const q = queue({ nodes, pageSize: 2 })
+    expect(q.threads.map(t => t.id)).toEqual(['1', '2', '3', '4', '5'])
+    expect(q.warnings).toEqual([])
+  })
+
   it('removes a thread whose last comment is a reply of the author of the pull request', () => {
     const q = queue({
       nodes: [

@@ -34,7 +34,7 @@ export function resolveRepo(exec: Exec, cwd: string): string | undefined {
 export class Refused extends Error {}
 
 /** Runs `gh api` with a JSON `body` on the standard input, or a `jq` filter. Returns the output as text. */
-export function gh(
+function gh(
   exec: Exec,
   method: string,
   path: string,

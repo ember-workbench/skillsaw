@@ -12,6 +12,8 @@ export interface Comment {
   author: string
   bot: boolean
   body: string
+  /** The relation of the author to the repo on GitHub, for example `MEMBER` or `NONE`. */
+  association?: string
   at?: string
   url?: string
 }
@@ -93,8 +95,20 @@ export function markerOf(body: string): Marker | undefined {
   }
 }
 
+const WRITERS = ['OWNER', 'MEMBER', 'COLLABORATOR']
+
+/**
+ * True when a hidden marker of the comment counts: the author is a bot, the author of the pull
+ * request, or a person with write access. A different person can write the same HTML comment, and
+ * must not remove a thread from the queue with it. With no `author` (a comments file), each
+ * comment counts.
+ */
+export const trusted = (c: Comment, author: string | undefined) =>
+  author === undefined || c.bot || c.author === author || WRITERS.includes(c.association ?? '')
+
 /** True for a reply that this skill wrote. */
-const isReply = (c: Comment) => markerOf(c.body)?.skill === SKILL
+export const isReply = (c: Comment, author: string | undefined) =>
+  markerOf(c.body)?.skill === SKILL && trusted(c, author)
 
 const BY_USER = /^🪚 skillsaw review\n+/
 const SEVERITY = '(?:Critical|Important|Nit)'
@@ -127,13 +141,14 @@ export interface QueueOptions {
   from: From
 }
 
-type Verdict = keyof Skipped | QueueItem['from']
+type Verdict = Exclude<keyof Skipped, 'filtered'> | QueueItem['from']
 
 /** Why a thread is not in the queue, or who asks. */
 function verdict(t: RawThread, named: Set<string>, author: string | undefined): Verdict {
   const [first, last] = [t.comments[0]!, t.comments.at(-1)!]
   if (t.resolved === true) return 'resolved'
-  if (isReply(last) || named.has(t.id)) return 'answered'
+  // A reply in a thread is its last comment. A reply to a top-level comment names it.
+  if (isReply(last, author) || (t.type !== 'thread' && named.has(t.id))) return 'answered'
   const polish = isFinding(first)
   const stateLast = polish && (t.comments.length === 1 || polishState(last) !== undefined)
   if (stateLast) return closedFinding(t) ? 'closed' : 'polish'
@@ -157,15 +172,18 @@ export function buildQueue(
   const skipped: Skipped = { resolved: 0, answered: 0, closed: 0, filtered: 0 }
   // A reply to a review body or a top-level comment names it in its marker.
   const named = new Set(
-    raw.flatMap(t => t.comments.map(c => (isReply(c) ? markerOf(c.body)!.thread : undefined))),
+    raw.flatMap(t =>
+      t.comments.map(c => (isReply(c, author) ? markerOf(c.body)!.thread : undefined)),
+    ),
   )
   const threads: QueueItem[] = []
   for (const t of raw) {
     const first = t.comments[0]
     if (!first?.body.trim()) continue
-    if (t.type !== 'thread' && (isSkillsaw(first) || first.author === author)) continue
+    const own = first.author === author || (isSkillsaw(first) && trusted(first, author))
+    if (t.type !== 'thread' && own) continue
     const v = verdict(t, named as Set<string>, author)
-    if (v === 'resolved' || v === 'answered' || v === 'closed' || v === 'filtered') skipped[v]++
+    if (v === 'resolved' || v === 'answered' || v === 'closed') skipped[v]++
     else if (!wanted(v, from)) skipped.filtered++
     else threads.push({ ...t, from: v, author: first.author })
   }

@@ -6,15 +6,15 @@ import type { Exec } from '../polish/exec'
 import { api } from '../polish/post'
 import { buildQueue, type Comment, type From, type Queue, type RawThread } from './queue'
 
-const THREADS = `query($owner: String!, $name: String!, $pr: Int!) {
+const THREADS = `query($owner: String!, $name: String!, $pr: Int!, $after: String) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $pr) {
-      reviewThreads(first: 100) {
-        pageInfo { hasNextPage }
+      reviewThreads(first: 100, after: $after) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           id isResolved isOutdated path line
           comments(first: 100) {
-            nodes { databaseId body url createdAt author { login __typename } }
+            nodes { databaseId body url createdAt authorAssociation author { login __typename } }
           }
         }
       }
@@ -24,17 +24,16 @@ const THREADS = `query($owner: String!, $name: String!, $pr: Int!) {
 
 const NO_GRAPHQL =
   'GraphQL is not available, so the resolved state of each thread is not known. A resolved thread can be in the queue.'
-const MORE_THREADS =
-  'The pull request has more than 100 review threads. The queue has the first 100 only.'
 
 interface User {
   login: string
   type?: string
 }
-interface RestComment {
+export interface RestComment {
   id: number
   user: User | null
   body: string
+  author_association?: string
   path?: string
   line?: number | null
   in_reply_to_id?: number
@@ -54,6 +53,7 @@ interface Node {
       body: string
       url: string
       createdAt: string
+      authorAssociation?: string
       author: { login: string; __typename: string } | null
     }[]
   }
@@ -61,7 +61,9 @@ interface Node {
 interface ThreadsData {
   data?: {
     repository?: {
-      pullRequest?: { reviewThreads: { pageInfo: { hasNextPage: boolean }; nodes: Node[] } }
+      pullRequest?: {
+        reviewThreads: { pageInfo: { hasNextPage: boolean; endCursor?: string }; nodes: Node[] }
+      }
     }
   }
 }
@@ -69,17 +71,18 @@ interface ThreadsData {
 const GHOST = 'ghost'
 const isBot = (u: User | null) => u?.type === 'Bot' || !!u?.login.endsWith('[bot]')
 
-const comment = (c: RestComment): Comment => ({
+export const comment = (c: RestComment): Comment => ({
   id: c.id,
   author: c.user?.login ?? GHOST,
   bot: isBot(c.user),
   body: c.body ?? '',
+  ...(c.author_association ? { association: c.author_association } : {}),
   ...((c.created_at ?? c.submitted_at) ? { at: c.created_at ?? c.submitted_at } : {}),
   ...(c.html_url ? { url: c.html_url } : {}),
 })
 
 /** Each page of a REST list. */
-function pages<T>(exec: Exec, path: string): T[] {
+export function pages<T>(exec: Exec, path: string): T[] {
   const all: T[] = []
   for (let page = 1; ; page++) {
     const part = (api(exec, 'GET', `${path}?per_page=100&page=${page}`) ?? []) as T[]
@@ -93,22 +96,34 @@ const place = (path: string | undefined, line: number | null | undefined) => ({
   ...(typeof line === 'number' ? { line } : {}),
 })
 
-/** The review threads from GraphQL, or undefined when GraphQL is not available. */
-function graphThreads(
-  exec: Exec,
-  repo: string,
-  pr: number,
-): { raw: RawThread[]; more: boolean } | undefined {
+/**
+ * Each review thread of the pull request from GraphQL, page by page.
+ *
+ * @throws Error when GraphQL is not available or gives no threads.
+ */
+export function threadNodes(exec: Exec, repo: string, pr: number): Node[] {
   const [owner, name] = repo.split('/')
-  let data: ThreadsData
+  const nodes: Node[] = []
+  for (let after: string | undefined; ;) {
+    const variables = { owner, name, pr, ...(after ? { after } : {}) }
+    const data = api(exec, 'POST', 'graphql', { query: THREADS, variables }) as ThreadsData
+    const threads = data?.data?.repository?.pullRequest?.reviewThreads
+    if (!threads) throw new Error('GitHub gave no review threads')
+    nodes.push(...threads.nodes)
+    if (!threads.pageInfo?.hasNextPage || !threads.pageInfo.endCursor) return nodes
+    after = threads.pageInfo.endCursor
+  }
+}
+
+/** The review threads from GraphQL, or undefined when GraphQL is not available. */
+function graphThreads(exec: Exec, repo: string, pr: number): RawThread[] | undefined {
+  let nodes: Node[]
   try {
-    data = api(exec, 'POST', 'graphql', { query: THREADS, variables: { owner, name, pr } }) as never
+    nodes = threadNodes(exec, repo, pr)
   } catch {
     return undefined
   }
-  const threads = data?.data?.repository?.pullRequest?.reviewThreads
-  if (!threads) return undefined
-  const raw = threads.nodes
+  return nodes
     .filter(n => n.comments.nodes.length)
     .map((n): RawThread => {
       const comments = n.comments.nodes.map(c =>
@@ -118,6 +133,7 @@ function graphThreads(
           body: c.body,
           html_url: c.url,
           created_at: c.createdAt,
+          ...(c.authorAssociation ? { author_association: c.authorAssociation } : {}),
         }),
       )
       return {
@@ -131,7 +147,6 @@ function graphThreads(
         comments,
       }
     })
-  return { raw, more: threads.pageInfo?.hasNextPage === true }
 }
 
 /** The review threads from the REST comments: each first comment with its replies, by id. */
@@ -182,7 +197,7 @@ export function fetchQueue(exec: Exec, { repo, pr, from }: FetchInput): Queue {
     throw new UsageError(`cannot read pull request ${pr} of ${repo}: ${(e as Error).message}`)
   }
   const graph = graphThreads(exec, repo, pr)
-  const threads = graph?.raw ?? restThreads(pages<RestComment>(exec, `${base}/comments`))
+  const threads = graph ?? restThreads(pages<RestComment>(exec, `${base}/comments`))
   const reviews = pages<RestComment>(exec, `${base}/reviews`).map(r => single('review', r))
   const issue = pages<RestComment>(exec, `repos/${repo}/issues/${pr}/comments`)
   const author = pull.user?.login
@@ -195,7 +210,7 @@ export function fetchQueue(exec: Exec, { repo, pr, from }: FetchInput): Queue {
     head: pull.head.sha,
     base: pull.base.ref,
     ...buildQueue(raw, { author, from }),
-    warnings: [...(graph ? [] : [NO_GRAPHQL]), ...(graph?.more ? [MORE_THREADS] : [])],
+    warnings: graph ? [] : [NO_GRAPHQL],
   }
 }
 

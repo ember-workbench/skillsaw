@@ -31,7 +31,7 @@ export const restComment = (
 /** One review thread of the GraphQL API. */
 export const node = (
   id: string,
-  comments: [number, string, string][],
+  comments: [number, string, string, string?][],
   over: Record<string, unknown> = {},
 ) => ({
   id,
@@ -40,9 +40,10 @@ export const node = (
   path: 'src/jobs/retry.ts',
   line: 42,
   comments: {
-    nodes: comments.map(([databaseId, login, body]) => ({
+    nodes: comments.map(([databaseId, login, body, authorAssociation = 'NONE']) => ({
       databaseId,
       body,
+      authorAssociation,
       url: `https://github.com/${REPO}/pull/7#discussion_r${databaseId}`,
       createdAt: '2026-12-01T10:00:00Z',
       author: { login, __typename: login.endsWith('[bot]') ? 'Bot' : 'User' },
@@ -54,6 +55,8 @@ export const node = (
 export interface Remote {
   /** The GraphQL threads. Absent: GraphQL fails, and the REST comments give the threads. */
   nodes?: unknown[]
+  /** The count of threads on one GraphQL page. Default: 100. */
+  pageSize?: number
   comments?: unknown[]
   reviews?: unknown[]
   issue?: unknown[]
@@ -71,12 +74,19 @@ export function github(r: Remote = {}) {
     const path = endpoint(c)
     if (path === 'graphql') {
       if (!r.nodes) return { code: 1, stderr: 'gh: GraphQL is not available (HTTP 403)' }
+      // Two threads on each page, so a test can show the paging.
+      const size = r.pageSize ?? 100
+      const after = Number((c.input as { variables?: { after?: string } }).variables?.after ?? 0)
+      const hasNextPage = after + size < r.nodes.length
       return {
         stdout: JSON.stringify({
           data: {
             repository: {
               pullRequest: {
-                reviewThreads: { pageInfo: { hasNextPage: false }, nodes: r.nodes },
+                reviewThreads: {
+                  pageInfo: { hasNextPage, endCursor: String(after + size) },
+                  nodes: r.nodes.slice(after, after + size),
+                },
               },
             },
           },
