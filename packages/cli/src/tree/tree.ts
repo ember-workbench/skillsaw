@@ -27,6 +27,7 @@ import {
   RANK,
   publishOrder,
   TREE_KEY,
+  techTree,
   treeErrors,
   whatsNew,
   type Change,
@@ -170,6 +171,13 @@ export function readRepo(root: string): Repo {
       date: DATE.test(date) ? date : '',
       changes: changesOf(r.doc),
       cites,
+      ...(r.kind === 'idea'
+        ? {
+            needs: (cell('needs')?.findAll('a') ?? [])
+              .map(a => linkedKey(r.path, a.attrs.href ?? '', byPath))
+              .filter((k): k is string => !!k),
+          }
+        : {}),
       replacedBy: cell('status')?.findAll('a')[0]?.attrs.href,
       project: projectOf(cells),
       facts: factsOf(r.kind, r.doc),
@@ -390,6 +398,8 @@ interface Nav {
   here: string
   /** The knowledge base, relative to this page. */
   kb: string
+  /** The knowledge base has a tech tree pane (`#tech-tree`). */
+  techTree?: true
   groups: {
     title: string
     projects: {
@@ -501,6 +511,7 @@ function navData(
   return {
     here: key,
     kb: onKb ? '#' : kb,
+    ...(techTree(repo.pages).tiers.length ? { techTree: true as const } : {}),
     groups: [
       ...groups
         .filter(g => g.id !== MAINTENANCE.id)
@@ -783,6 +794,67 @@ ${rows}
 </section>`
 }
 
+const TT = { w: 220, h: 56, dx: 72, dy: 20 }
+
+// shortcut: a line that goes over two tiers or more can go behind a box between them; route
+// such lines when a real tree shows the problem.
+/**
+ * The tech tree pane: one box for each idea, in one column for each tier, and one line from each
+ * idea to an idea that needs it. The build gives each position, so the pane needs no script.
+ */
+function techTreePane(repo: Repo, tree: TreeFile, from: string, local: boolean): string {
+  const { tiers } = techTree(repo.pages)
+  if (!tiers.length) return ''
+  const at = new Map<string, { x: number; y: number }>()
+  tiers.forEach((tier, col) =>
+    tier.forEach((n, row) =>
+      at.set(n.page.key, { x: col * (TT.w + TT.dx), y: row * (TT.h + TT.dy) }),
+    ),
+  )
+  const cut = (text: string) => (text.length > 28 ? `${text.slice(0, 27)}…` : text)
+  const nodes = tiers.flat()
+  const edges = nodes.flatMap(n =>
+    n.needs.map(need => {
+      const a = at.get(need.key)!
+      const b = at.get(n.page.key)!
+      const [x1, y1, x2, y2] = [a.x + TT.w, a.y + TT.h / 2, b.x, b.y + TT.h / 2]
+      return `<path class="kb-tt-edge" d="M${x1} ${y1}C${x1 + TT.dx / 2} ${y1} ${x2 - TT.dx / 2} ${y2} ${x2} ${y2}"/>`
+    }),
+  )
+  const boxes = nodes.map(n => {
+    const { x, y } = at.get(n.page.key)!
+    const label = [
+      n.page.title,
+      n.page.status,
+      ...(n.needs.length ? [`needs ${n.needs.map(p => p.title).join(', ')}`] : []),
+    ].join(', ')
+    const href = hrefOf(repo, tree, n.page.key, from, local)
+    return `<a class="kb-tt-node" href="${esc(href ?? '#')}" aria-label="${esc(label)}" data-state="${esc(n.page.state)}"${n.locked ? ' data-locked' : ''}><title>${esc(n.page.title)}</title><rect x="${x}" y="${y}" width="${TT.w}" height="${TT.h}" rx="8"/><text x="${x + 12}" y="${y + 23}">${esc(cut(n.page.title))}</text><text class="kb-tt-status" x="${x + 12}" y="${y + 42}">${esc(n.locked ? `${n.page.status} · locked` : n.page.status)}</text></a>`
+  })
+  const list = tiers
+    .map(
+      (tier, i) =>
+        `<li>Tier ${i + 1}: ${tier
+          .map(n =>
+            [
+              esc(n.page.title),
+              ` (${esc(n.page.status)}${n.locked ? ', locked' : ''}`,
+              n.needs.length ? `, needs ${esc(n.needs.map(p => p.title).join(', '))})` : ')',
+            ].join(''),
+          )
+          .join('; ')}</li>`,
+    )
+    .join('')
+  const width = tiers.length * (TT.w + TT.dx) - TT.dx
+  const height = Math.max(...tiers.map(t => t.length)) * (TT.h + TT.dy) - TT.dy
+  return `<section class="kb-pane" id="tech-tree" aria-labelledby="tech-tree-h">
+          <h2 id="tech-tree-h">Tech tree</h2>
+          <p class="kb-note">Each idea, after the ideas that it needs. An idea is locked until each idea that it needs is accepted.</p>
+          <ol class="kb-tt-list">${list}</ol>
+          <div class="kb-tt"><svg viewBox="-2 -2 ${width + 4} ${height + 4}" width="${width + 4}" height="${height + 4}" role="group" aria-labelledby="tech-tree-h">${edges.join('')}${boxes.join('')}</svg></div>
+        </section>`
+}
+
 /**
  * The text of the knowledge base page. It writes nothing. `local`: each link to a page is relative,
  * for the bundle, which has each page in it.
@@ -806,11 +878,14 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = fals
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
     PANES: [
+      techTreePane(repo, tree, from, local),
       ...groups
         .filter(g => g.id !== MAINTENANCE.id)
         .flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, ladders, local))),
       ...(ladders.maintenance.length ? [maintenancePane(ladders.maintenance, rung, reports)] : []),
-    ].join('\n'),
+    ]
+      .filter(Boolean)
+      .join('\n'),
     FEED: feed
       .map(
         r =>

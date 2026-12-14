@@ -622,6 +622,11 @@
     const feed = make('a', 'sk-project-link', "What's new");
     feed.href = (onKb ? '' : navData.kb) + '#whats-new';
     more.append(feed);
+    if (navData.techTree) {
+      const tech = make('a', 'sk-project-link', 'Tech tree');
+      tech.href = (onKb ? '' : navData.kb) + '#tech-tree';
+      more.append(tech);
+    }
     list.append(more);
     nav.append(list);
     railSpy(pairs);

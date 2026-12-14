@@ -66,6 +66,10 @@ that the user chooses into the `div.authored` of the section. Remove each `todo`
 | `#scope` | 13. What is not part of it. |
 | `#mockups` | 11. The screens, and 15. what is on each one. |
 | `#open-questions` | 14. What we do not know yet. |
+| Header `dd[data-meta="needs"]` | 17. One relative link to each idea that must come first, or "None". |
+
+The knowledge base draws the Needs cells as a tech tree (`tree` skill): each idea comes after the
+ideas that it needs. An idea is locked until each of those ideas is accepted.
 
 ### 4. Draw the rough mock-ups
 

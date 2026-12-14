@@ -461,6 +461,7 @@ describe('build', () => {
       'guide/index.html',
       'guide/code-quality.html',
       'guide/idea.html',
+      'guide/tech-tree.html',
       'guide/one-pager.html',
       'guide/design-review.html',
       'guide/prd.html',
