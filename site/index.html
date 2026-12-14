@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each ticket and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each ticket and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -167,6 +167,11 @@
         <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
       </li>
       <li>
+        <h3>Code with a test for each criterion</h3>
+        <p class="was">Without it, the agent writes the code first, and its tests prove only what the code does. A push breaks the build of the team.</p>
+        <p><a href="guide/implement.html"><code>implement</code></a>, with the full gate before each push</p>
+      </li>
+      <li>
         <h3>A short path for a small change</h3>
         <p class="was">Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
         <p><a href="guide/quick.html"><code>quick</code></a>, on the change ladder</p>
@@ -228,7 +233,7 @@
 <li><button type="button" class="lc-pick" data-phase="start" aria-pressed="false"><span class="lc-n">1</span><b>Start</b><span>Configure the repo one time, then find each page in one place.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="plan" aria-pressed="true"><span class="lc-n">2</span><b>Plan</b><span>Agree on the feature before the build starts.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="track" aria-pressed="false"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="prove" aria-pressed="false"><span class="lc-n">6</span><b>Prove</b><span>Show that each feature works, with real screenshots and real test runs.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
@@ -236,7 +241,7 @@
 </ol>
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
-<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">12 steps · 7 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">13 steps · 7 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tree"><b>tree</b><span>One knowledge base of all the pages, with a tree and a breadcrumb.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="plan" aria-label="Skills of Plan">
@@ -256,6 +261,7 @@
 <ol data-phase="build" aria-label="Skills of Build">
 <li><button type="button" class="lc-pick" data-skill="quick"><b>quick</b><span>The change ladder: Patch, Fix or Win, and only the steps of the rung.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="repro"><b>repro</b><span>One test that fails with the symptom, before the fix.</span><span class="lc-count">4 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="implement"><b>implement</b><span>Each acceptance criterion with a test first. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="rules"><b>rules</b><span>State machines, enum comparisons and clear text, with hints after each edit.</span><span class="lc-count">0 steps</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
@@ -284,7 +290,7 @@
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="configure" id="lc-configure" aria-label="Steps of configure">
-<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>12 steps · 7 always</span><a href="guide/configure.html">The guide →</a></header>
+<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>13 steps · 7 always</span><a href="guide/configure.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-configure-1">
@@ -390,7 +396,16 @@
 <span class="lc-num" aria-hidden="true">12</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-12" aria-label="Link to step 12 of configure">#</a></p>
+<p class="lc-q">Where do the pictures of visual work go?<a class="section-link" href="#lc-configure-12" aria-label="Link to step 12 of configure">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No media store</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the repo has no user interface.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-configure-13">
+<span class="lc-num" aria-hidden="true">13</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-13" aria-label="Link to step 13 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li></ul>
 <p class="lc-rule">Skipped when: <code>deploy.owner</code> is set.</p>
 </div>
@@ -1633,6 +1648,66 @@
 </li>
 </ol>
 </section>
+<section data-skill="implement" id="lc-implement" aria-label="Steps of implement">
+<header><h3>implement<a class="section-link" href="#lc-implement" aria-label="Link to the steps of implement">#</a></h3><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-implement-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which acceptance criteria do I build, in this order?<a class="section-link" href="#lc-implement-1" aria-label="Link to step 1 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The criteria of the ticket that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other criteria</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-implement-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The full gate passes.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="rules" id="lc-rules" aria-label="Steps of rules">
 <header><h3>rules<a class="section-link" href="#lc-rules" aria-label="Link to the steps of rules">#</a></h3><span>0 steps</span><a href="guide/rules.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -2852,7 +2927,7 @@
 <ol class="lc-rung lc-phases" aria-label="Phases of A new feature">
 <li><button type="button" class="lc-pick" data-phase="plan" aria-pressed="true"><span class="lc-n">2</span><b>Plan</b><span>Agree on the feature before the build starts.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="track" aria-pressed="false"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="prove" aria-pressed="false"><span class="lc-n">6</span><b>Prove</b><span>Show that each feature works, with real screenshots and real test runs.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
@@ -2866,7 +2941,7 @@
 <li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One ticket for each work item, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="build" aria-label="Stops of Build">
-<li><button type="button" class="lc-pick" data-skill="feature/rules"><b>rules</b><span>The agent writes the code of each ticket. The rules of the repo run on each edit.</span><span class="lc-count">0 steps</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, with polish-loop.</span><span class="lc-count">12 steps · 10 always</span></button></li>
@@ -3299,11 +3374,64 @@
 </li>
 </ol>
 </section>
-<section data-skill="feature/rules" id="lc-feature-rules" aria-label="Steps of rules">
-<header><h4>rules<a class="section-link" href="#lc-feature-rules" aria-label="Link to the steps of rules">#</a></h4><span>0 steps</span><a href="guide/rules.html">The guide →</a></header>
+<section data-skill="feature/implement" id="lc-feature-implement" aria-label="Steps of implement">
+<header><h4>implement<a class="section-link" href="#lc-feature-implement" aria-label="Link to the steps of implement">#</a></h4><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
-<li class="lc-step lc-none"><span class="lc-num" aria-hidden="true">–</span><div class="lc-body"><p class="lc-q">No questions</p><p class="lc-rule">The rules and the hints run on each edit. A person reads the hints in the diff.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-implement-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which acceptance criteria do I build, in this order?<a class="section-link" href="#lc-feature-implement-1" aria-label="Link to step 1 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The criteria of the ticket that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other criteria</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-implement-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-feature-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-feature-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-feature-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-feature-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-feature-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The full gate passes.</p>
+</div>
+</li>
 </ol>
 </section>
 <section data-skill="feature/pr" id="lc-feature-pr" aria-label="Steps of pr">
@@ -3907,7 +4035,7 @@
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A quick win">
-<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="true"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="true"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>
@@ -4291,7 +4419,7 @@
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A bug report">
 <li><button type="button" class="lc-pick" data-phase="track" aria-pressed="true"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
-<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code with rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>

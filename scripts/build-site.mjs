@@ -31,7 +31,7 @@ const GUIDE = [
   ['Start', ['index', 'configure', 'tree']],
   ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
   ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
-  ['Build', ['quick', 'repro']],
+  ['Build', ['quick', 'repro', 'implement']],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['Rollout', ['one-pager', 'deploy', 'release-checklist']],

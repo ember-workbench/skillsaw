@@ -481,6 +481,7 @@ describe('build', () => {
       'guide/bug-report.html',
       'guide/repro.html',
       'guide/quick.html',
+      'guide/implement.html',
       'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
