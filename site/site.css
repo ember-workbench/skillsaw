@@ -3320,3 +3320,49 @@ h2:hover > .section-link,
     opacity: 0.6;
   }
 }
+
+/* ---------- the type of work, above the skills map ---------- */
+
+.lc-work > [role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: var(--bg);
+}
+
+.lc-work > [role='tablist'] > [role='tab'] {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.lc-work > [role='tablist'] > [role='tab'] > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.lc-work > [role='tablist'] > [role='tab'][aria-selected='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+}
+
+.lc-work > [role='tabpanel'] {
+  padding-top: 1.75rem;
+}
+
+@media (max-width: 575px) {
+  .lc-work > [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

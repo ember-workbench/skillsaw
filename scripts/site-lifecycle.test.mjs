@@ -12,6 +12,7 @@ import {
   ladderView,
   lifecycle,
   PHASES,
+  tabsView,
   workflows,
   workflowsView,
 } from './site-lifecycle.mjs'
@@ -309,5 +310,54 @@ describe('the bug-report skill on the ladder', () => {
     assert.ok(skill, 'bug-report is not in Track')
     assert.ok(skill.steps.length >= 3)
     assert.ok(skill.steps.some(s => s.rule === 'required'))
+  })
+})
+
+describe('tabsView: the type of work, above the skills map', () => {
+  const html = tabsView(root)
+  const tabs = [
+    ...html.matchAll(
+      /<button type="button" role="tab" id="work-([a-z-]+)"[^>]*aria-selected="(true|false)"[^>]*>([^<]+)</g,
+    ),
+  ]
+
+  it('has one tab list with All skills first and selected, then the three workflows', () => {
+    assert.match(html, /<div class="lc-work" data-tabs>/)
+    assert.match(html, /<div role="tablist" aria-label="The type of work">/)
+    assert.deepEqual(
+      tabs.map(m => [m[1], m[2], m[3]]),
+      [
+        ['all', 'true', 'All skills'],
+        ['feature', 'false', 'A new feature'],
+        ['quick-win', 'false', 'A quick win'],
+        ['bug', 'false', 'A bug report'],
+      ],
+    )
+  })
+
+  it('gives each tab one panel, and only the first panel shows at first', () => {
+    for (const [, id] of tabs) {
+      assert.match(html, new RegExp(`role="tab" id="work-${id}" aria-controls="work-${id}-panel"`))
+      assert.match(
+        html,
+        new RegExp(`<div role="tabpanel" id="work-${id}-panel" aria-labelledby="work-${id}"`),
+      )
+    }
+    assert.equal((html.match(/role="tabpanel"[^>]* hidden/g) ?? []).length, 3)
+  })
+
+  it('shows the full skills map in the first panel, and one map for each workflow after it', () => {
+    assert.equal((html.match(/data-lifecycle="ladder"/g) ?? []).length, 4)
+    const first = html.slice(
+      html.indexOf('id="work-all-panel"'),
+      html.indexOf('id="work-feature-panel"'),
+    )
+    assert.equal((first.match(/data-lifecycle="ladder"/g) ?? []).length, 1)
+    assert.doesNotMatch(first, /lc-flows/)
+    assert.match(html, /<em class="lc-tag">Rung: Win<\/em>/)
+  })
+
+  it('has one legend for the four maps', () => {
+    assert.equal((html.match(/class="lc-legend"/g) ?? []).length, 1)
   })
 })
