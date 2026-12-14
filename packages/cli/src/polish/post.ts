@@ -15,10 +15,10 @@ export function resolveRepo(exec: Exec, cwd: string): string | undefined {
 }
 
 /** A refusal of GitHub (HTTP 422): the review has a comment on a line that is not in the diff. */
-class Refused extends Error {}
+export class Refused extends Error {}
 
 /** Runs `gh api` with a JSON `body` on the standard input, or a `jq` filter. Returns the output as text. */
-function gh(
+export function gh(
   exec: Exec,
   method: string,
   path: string,
@@ -28,7 +28,7 @@ function gh(
   if (jq) args.push('--jq', jq)
   if (body !== undefined) args.push('--input', '-')
   const r = exec('gh', args, body === undefined ? undefined : JSON.stringify(body))
-  if (!r) throw new Error('gh is not installed. Run `polish review` with --out instead of --post.')
+  if (!r) throw new Error('gh is not installed. Give --out to write files with no post.')
   if (r.code !== 0) throw ghError(r, `gh api ${method} ${path}`)
   return r.stdout.trim()
 }
@@ -45,7 +45,7 @@ function ghError(r: { stdout: string; stderr: string }, call: string): Error {
 }
 
 /** Runs `gh api` and parses the JSON answer. */
-function api(exec: Exec, method: string, path: string, body?: unknown): unknown {
+export function api(exec: Exec, method: string, path: string, body?: unknown): unknown {
   const out = gh(exec, method, path, { body })
   return out ? JSON.parse(out) : undefined
 }
