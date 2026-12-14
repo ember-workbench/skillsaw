@@ -204,6 +204,16 @@ describe('workflows', () => {
     assert.match(build.skills[0].lead, /full gate/)
   })
 
+  it('polishes after pr: a loop on each pull request of a feature, then the stack; one round for a win or a fix', () => {
+    const review = id =>
+      flow(id)
+        .phases.find(p => p.id === 'review')
+        .skills.map(s => s.name)
+    assert.deepEqual(review('feature'), ['pr', 'polish-loop', 'polish-stack'])
+    assert.deepEqual(review('quick-win'), ['pr', 'polish-once'])
+    assert.deepEqual(review('bug'), ['pr', 'polish-once'])
+  })
+
   it('puts quick, repro and implement in the Build phase of the skills map', () => {
     const build = PHASES.find(([id]) => id === 'build')
     assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
