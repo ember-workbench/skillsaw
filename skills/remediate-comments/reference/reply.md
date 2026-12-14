@@ -26,7 +26,7 @@ file of the formatter (for example `.prettierignore`), if one exists, and tell t
 | `round`    | The round number.                                                                                |
 | `agent`    | The agent that made the fixes, for example `Claude Code` or `Codex`. Do not write the name of a different agent. |
 | `authors`  | The author labs (`cross-lab-review.md`), for example `["anthropic"]`.                            |
-| `reviewer` | Optional. The lab of the cross-lab check, when `reviewer` is not `self`.                         |
+| `reviewer` | Optional. The `<lab>/<model>` of the cross-lab check, when `reviewer` is not `self`.            |
 | `replies`  | A list. One entry for each thread that gets a reply.                                             |
 
 | Reply field    | Contents                                                                                    |
@@ -89,7 +89,9 @@ The CLI writes it: the state, your text, the author line and a hidden marker.
   account is configured, so the line tells a reader who wrote the text.
 - The marker is the marker of `cross-lab-review.md`, with the round, the thread and the
   state. `remediate threads` reads it: a thread whose last comment has it is not in the queue,
-  and a reply of the same round and thread does not post two times.
+  and gets no second reply. When the reviewer writes after the reply, the thread comes back.
+  The marker counts only from a bot, from the author of the pull request or from a person
+  with write access.
 - A thread reply goes in its thread. A reply to a review body or to a top-level comment is a
   new comment of the pull request, and starts with a link to the comment that it answers.
 - If GitHub refuses a thread reply, the CLI posts it as a comment of the pull request, with

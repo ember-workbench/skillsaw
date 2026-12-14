@@ -148,9 +148,9 @@
   <li>The review bodies and the top-level comments of other people.</li>
 </ul>
 <p>
-  A thread whose last comment is a reply of this skill, or of the author of the pull request, has
-  an answer and is not in the queue. The command gives the count of the comments that it left out,
-  for each reason.
+  A thread has an answer when its last comment is a reply of this skill, or of the author of the
+  pull request. It is not in the queue. The command gives the count of the comments that it left
+  out, for each reason.
 </p>
 <h3 id="with-no-github"><a class="anchor" href="#with-no-github">With no GitHub</a></h3>
 <p>
@@ -183,7 +183,9 @@
 <p>
   A reply has the state, what changed in the words of the agent, the author line and a hidden
   marker. The author line names the agent and its AI lab. <code>remediate threads</code> reads the
-  marker, so a thread with a reply is not in the next queue, and a reply never posts two times.
+  marker, so a thread with a reply is not in the next queue and gets no second reply. When the
+  reviewer writes after the reply, the thread comes back. The marker counts only from a bot, from
+  the author of the pull request or from a person with write access.
 </p>
 <ul>
   <li>The <code>skillsaw-review</code> GitHub App posts the replies when you made it for <a href="pr.html#review"><code>pr</code></a>. With no app, the replies post as you, and the author line says who wrote them.</li>
@@ -282,7 +284,7 @@
 <p>— Authored by Claude Code (anthropic) 🤖</p>
 <h5>polish round 1 · <code>packages/cli/src/polish/post.ts:169</code></h5>
 <p>⏸️ <strong>Declined</strong></p>
-<p>No change in this round. <code>polish review</code> can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. <code>remediate reply</code> has this check from the start: a reply of the same round and thread posts one time.</p>
+<p>No change in this round. <code>polish review</code> can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. <code>remediate reply</code> has this check from the start: a thread whose last comment is a reply of the skill gets no second reply.</p>
 <p>— Authored by Claude Code (anthropic) 🤖</p>
 <h5>polish round 1 · <code>packages/cli/src/commands/polish.ts:130</code></h5>
 <p>✅ <strong>Fixed</strong> in <code>895442f</code></p>

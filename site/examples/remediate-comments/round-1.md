@@ -13,7 +13,7 @@
 
 ⏸️ **Declined**
 
-No change in this round. `polish review` can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. `remediate reply` has this check from the start: a reply of the same round and thread posts one time.
+No change in this round. `polish review` can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. `remediate reply` has this check from the start: a thread whose last comment is a reply of the skill gets no second reply.
 
 — Authored by Claude Code (anthropic) 🤖
 <!-- skillsaw:review {"skill":"remediate-comments","round":1,"thread":"4791622438","state":"declined","authors":["anthropic"]} -->

@@ -19,6 +19,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "**Code review** · Nit\n\nWith `--post --out x.json`, the command posts and writes no file, and it does not tell the user that it ignored `--out`.",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:17Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622425"
         },
@@ -27,6 +28,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "None.\n\nNot fixed: below the level",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:34Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791626519"
         }
@@ -48,6 +50,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "**Code review** · Nit\n\nThe post is not idempotent: when a reply or a resolve fails after GitHub created the review, a second run posts a second review.",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:17Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622438"
         },
@@ -56,6 +59,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "None.\n\nNot fixed: below the level",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:36Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791626845"
         }
@@ -77,6 +81,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "**Security review** · Nit\n\n`--repo` is not validated, so a value such as `acme/widget/../../other/repo` changes the path of each `gh api` call. Only the operator gives this value.",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:17Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622447"
         },
@@ -85,6 +90,7 @@
           "author": "joegaudet",
           "bot": false,
           "body": "None.\n\nNot fixed: below the level",
+          "association": "MEMBER",
           "at": "2026-12-03T21:17:38Z",
           "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791627171"
         }

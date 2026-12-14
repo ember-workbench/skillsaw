@@ -53,9 +53,9 @@ description: The remediate-comments skill reads the review comments of a pull re
   <li>The review bodies and the top-level comments of other people.</li>
 </ul>
 <p>
-  A thread whose last comment is a reply of this skill, or of the author of the pull request, has
-  an answer and is not in the queue. The command gives the count of the comments that it left out,
-  for each reason.
+  A thread has an answer when its last comment is a reply of this skill, or of the author of the
+  pull request. It is not in the queue. The command gives the count of the comments that it left
+  out, for each reason.
 </p>
 <h3>With no GitHub</h3>
 <p>
@@ -88,7 +88,9 @@ description: The remediate-comments skill reads the review comments of a pull re
 <p>
   A reply has the state, what changed in the words of the agent, the author line and a hidden
   marker. The author line names the agent and its AI lab. <code>remediate threads</code> reads the
-  marker, so a thread with a reply is not in the next queue, and a reply never posts two times.
+  marker, so a thread with a reply is not in the next queue and gets no second reply. When the
+  reviewer writes after the reply, the thread comes back. The marker counts only from a bot, from
+  the author of the pull request or from a person with write access.
 </p>
 <ul>
   <li>The <code>skillsaw-review</code> GitHub App posts the replies when you made it for <a href="pr.html#review"><code>pr</code></a>. With no app, the replies post as you, and the author line says who wrote them.</li>
