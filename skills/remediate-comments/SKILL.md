@@ -8,9 +8,8 @@ argument-hint: "[pr=NUMBER] [from=people|bots|all] [resolve=yes|no] [push=ask|ye
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-A reviewer wrote comments on a pull request. This skill reads the comments that have no
-answer, sorts them, fixes each one in a commit of its own, and replies in each thread. It
-changes code, and it posts text that other people read: start it only when the user asks.
+This skill reads the review comments that have no answer, fixes each one in a commit of its
+own, and replies in each thread. Start it only when the user asks.
 
 In `reference/`, `interview.md` has the questions, `triage.md` the verdicts, `reply.md` the
 reply record and the text of a reply, and `comments-file.md` the comments file of case (b).
@@ -26,9 +25,7 @@ The safety rules of `polish-once` apply, with these changes:
 - Do not resolve a thread, unless `resolve=yes`. The reviewer resolves it.
 - Do not skip a comment in silence. When you do not agree with a comment, ask the user. Each
   thread of the queue gets a verdict, and the result lists each one.
-- Write each reply in your own words. Do not paste the text of the reviewer, of a tool or of
-  CI.
-- Each reply has the author line: the agent that made the fix, and its lab.
+- Write each reply in your own words. Each reply has the author line: the agent and its lab.
 
 ## Arguments and config
 
@@ -42,9 +39,8 @@ The safety rules of `polish-once` apply, with these changes:
 | `reviewer` | `self`, `auto`, `<lab>[/<model>]` | `polish.reviewer`, else `self`            |
 | `file`     | The path of a comments file       | None. Case (b) needs it.                  |
 
-The agent reads the keys from `.skillsaw/config.json`. `from=bots` includes the open findings
-of the polish rounds. With `push=no`, the commits stay local, and the skill posts no reply: a
-reply names a commit that the reviewer cannot see.
+The agent reads the keys from `.skillsaw/config.json`. `from=bots` includes the open polish
+findings. With `push=no`, the commits stay local, and the skill posts no reply.
 
 ## Two cases: GitHub or not
 
@@ -58,17 +54,14 @@ Find the case before the interview, and tell the user.
   `.skillsaw/remediate/<branch-slug>/round-<n>.json` and `round-<n>.md`. With no comments
   file, stop: tell the user the format of the file.
 
-`<branch-slug>` is the branch name, with `-` for each character that is not a letter, a
-digit, `.`, `_` or `-`. The folder `.skillsaw/remediate/` is for the user to commit or ignore:
-do not stage it.
+`<branch-slug>` is as in `polish-once`. Do not stage `.skillsaw/remediate/`.
 
 ## Steps
 
 ### 1. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value gives the first option. Skip each question that an argument or the config
-answers.
+Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. Skip each
+question that an argument or the config answers.
 
 ### 2. Check the scope
 
@@ -88,10 +81,8 @@ answers.
 - Case (b): `npx @skillsaw/cli remediate threads --from-file <file> --from <from> --json`
 
 The command prints the queue: each review thread, review body and top-level comment that
-needs an answer. It also gives the counts of the comments that are not in the queue, and
-each warning. It leaves out a resolved thread, a thread that has an answer, and a polish
-finding whose state is Fixed or Accepted. A polish finding with the state Not fixed is in the
-queue (`from` is `polish`).
+needs an answer. It leaves out a resolved thread, a thread that has an answer, and a polish
+finding whose state is Fixed or Accepted, and gives their counts.
 
 Read each comment of each thread, and the code at its place. Give each thread a verdict as
 `reference/triage.md` says. An outdated thread is on code that a later commit changed: find
@@ -132,8 +123,7 @@ Run all the gates one time on the last commit. Record the pass and fail counts.
 
 ### 6. Review the whole branch
 
-A fix for a comment can add a new defect, and the reviewer reads the full pull request again
-after the push. So review the branch one time before the push: run `polish-once` with
+A fix can add a new defect. So review the branch one time before the push: run `polish-once` with
 `level=medium`, `comments=no`, `reviewer` and the base of the pull request. It asks no
 questions. Then make one commit for each Critical or Important finding that the round
 fixed, with a test first when the fix changes behaviour. If the round fixed such a finding,
@@ -177,10 +167,3 @@ the user the threads that stay in the queue.
 - The outcome of the branch review of step 6, with each finding that is open.
 - If the commits are pushed, and if a thread was resolved.
 - Each assumption that you made with no question.
-
-## What this skill does not do
-
-- It does not open a pull request: use `pr`.
-- It does not review the diff with its own passes: use `polish-once` or `polish-loop`.
-- It does not work on a stack of pull requests: use `polish-stack`.
-- It does not merge.

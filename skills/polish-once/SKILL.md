@@ -188,5 +188,4 @@ skip it too. Run
 - With `comments=no`: a note that nothing is committed.
 - Each assumption that you made with no question.
 
-This skill fixes the findings of its own passes. For the comments of other reviewers on the
-pull request, tell the user to use `remediate-comments`.
+For the comments of other reviewers, use `remediate-comments`.
