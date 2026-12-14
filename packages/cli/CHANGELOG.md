@@ -1,5 +1,13 @@
 # @skillsaw/cli
 
+## 0.21.0
+
+### Minor Changes
+
+- 41ad109: Bug reports. The new `bug-report` skill writes one bug report and files it in the issue tracker of the team (Linear, GitHub Issues, Jira or other). It searches the open and closed tickets for the same bug first. An open ticket gets the new facts as a comment, and a closed ticket makes the bug a regression. It reproduces the bug when it can, and the report gives the result. The body has the steps, the expected and the actual result, the effect, the environment and the evidence. A suspected cause is marked as a guess. The ticket gets a severity from S1 to S4 and a priority, and the user approves them before the agent files. The skill removes secrets and personal data, stops for a security bug, and leaves the fix to the team.
+- 4bea489: The tech tree of the ideas. The header of an idea has a new Needs cell, `dd[data-meta="needs"]`, with one link to each idea that must come first. The `idea` skill asks for those ideas in its interview. When one idea or more needs an idea, the knowledge base shows a Tech tree pane, and the side tree and the viewer of the bundle link it. The pane shows each idea one tier after the last idea that it needs, with one line for each need. An idea is locked until each idea that it needs is accepted. `tree check` reports a loop of needs, and `idea check` fails for a Needs link that opens no idea page. An idea with no Needs cell stays correct. The new `tech-tree` skill goes through the ideas of the repo one at a time, asks which ideas each idea needs first, writes the Needs cells and builds the tree.
+- 41ad109: The quality report and the polish stack report now open small, as the one-pager does. The quality report shows the health and the metrics table. Each other part has one line and a `Show …` control: the points, the list of what was not measured, the commands, the round, the history, the coupling graph, the glossary, the interview record and the changelog. Each finding is one row that opens the code, the reason and the fix. A metric in the table, and a metric ID in a finding, shows a card with the meaning, the limit, the tool and the fix of the metric. The card opens on hover, on focus and on a tap, on the right of the metric. The stack report shows the end state and one row for each pull request. Each table has one line and a fold, and the messages stay open while a message is open or a decision waits for the user. The Compact density does not open the folds of the two reports. The base runtime has the hover card for each page kind: an element with `data-tip="<id>"` shows a copy of the hidden element with that id.
+
 ## 0.20.0
 
 ### Minor Changes
