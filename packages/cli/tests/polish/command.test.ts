@@ -585,3 +585,21 @@ describe('polish review: --post with --out', () => {
     expect(g.calls.filter(c => c.args.includes('POST'))).toEqual([])
   })
 })
+
+describe('polish: the --repo flag', () => {
+  it.each(['acme/widget/../../other/repo', 'acme', '../widget', 'acme/..'])(
+    'refuses %s before a gh call',
+    async repo => {
+      const g = remote()
+      await expect(run(['guides', '--pr', '7', '--repo', repo], g.exec)).rejects.toThrow(
+        /--repo must be OWNER\/NAME/,
+      )
+      expect(g.calls).toEqual([])
+    },
+  )
+
+  it('takes a repo with a dot, a dash and an underscore', async () => {
+    const r = await run(['guides', '--pr', '7', '--repo', 'acme-co/widget_2.js'], remote().exec)
+    expect(r.code).toBe(0)
+  })
+})

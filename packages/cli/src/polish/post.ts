@@ -1,9 +1,25 @@
 // Posts the review of a polish round to GitHub. Each call goes through `gh api`.
+import { flag, type Args } from '../core/args'
 import { UsageError } from '../core/command'
 import { githubRepo } from '../core/tracker'
 import type { Exec } from './exec'
 import type { RoundRecord } from './record'
 import { buildPlan, inlineFindings, type Plan, type PlanContext, type ReviewFacts } from './review'
+
+const REPO = /^[\w.-]+\/[\w.-]+$/
+
+/**
+ * Checks the `--repo` flag: each `gh api` path has its value, so it must be `OWNER/NAME` with no
+ * other path part.
+ *
+ * @throws UsageError for a different value.
+ */
+export function checkRepo(args: Args): void {
+  const repo = flag(args, 'repo')
+  if (repo === undefined) return
+  if (!REPO.test(repo) || repo.split('/').some(part => /^\.+$/.test(part)))
+    throw new UsageError('--repo must be OWNER/NAME, the GitHub repo')
+}
 
 /** The GitHub repo of `origin`, else of `gh repo view` (run in the current folder), else undefined. */
 export function resolveRepo(exec: Exec, cwd: string): string | undefined {

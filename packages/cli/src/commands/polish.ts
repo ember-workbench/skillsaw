@@ -18,7 +18,7 @@ import { diffLines } from '../polish/diff'
 import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
-import { postReview, resolveRepo, type PostInput } from '../polish/post'
+import { checkRepo, postReview, resolveRepo, type PostInput } from '../polish/post'
 import {
   NO_REPORT_PAGE,
   readRecord,
@@ -533,6 +533,7 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish'] })
       const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
+      checkRepo(args)
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
         'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',

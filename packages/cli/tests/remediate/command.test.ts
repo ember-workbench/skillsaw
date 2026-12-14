@@ -190,3 +190,13 @@ describe('remediate reply', () => {
     expect(r.err).toMatch(/error: .*HTTP 500/)
   })
 })
+
+describe('remediate: the --repo flag', () => {
+  it('refuses a value that is not OWNER/NAME, before a gh call', async () => {
+    const g = open()
+    await expect(
+      run(['threads', '--pr', '7', '--repo', 'acme/widget/../../other/repo'], g.exec),
+    ).rejects.toThrow(/--repo must be OWNER\/NAME/)
+    expect(g.calls).toEqual([])
+  })
+})

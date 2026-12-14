@@ -4,7 +4,7 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { configToken, noApp, realAppDeps, type AppDeps } from '../polish/app'
 import { realExec, type Exec } from '../polish/exec'
-import { resolveRepo } from '../polish/post'
+import { checkRepo, resolveRepo } from '../polish/post'
 import { FROM, type From, type Queue, type QueueItem } from '../remediate/queue'
 import { postReplies, readReplies, replyProblems, writeReplies } from '../remediate/reply'
 import { fetchQueue, fileQueue } from '../remediate/threads'
@@ -137,6 +137,7 @@ export function remediateCommand(exec: Exec, deps: AppDeps = realAppDeps()): Com
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'resolve'] })
       const action = args.positionals[0]
+      checkRepo(args)
       if (action === 'threads') return threads(exec, args, io)
       if (action === 'reply') return reply(exec, args, io, deps)
       throw new UsageError(
