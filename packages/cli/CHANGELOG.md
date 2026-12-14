@@ -1,5 +1,23 @@
 # @skillsaw/cli
 
+## 0.22.0
+
+### Minor Changes
+
+- 5d7f9d7: Add the change ladder and a checked rollout. `ladder check` and `ladder init` measure a diff
+  against the rungs Patch, Fix, Win and Feature. `deploy show`, `deploy check`, `deploy run`,
+  `deploy release` and `deploy init` run the deploy checklist, the steps and the release
+  checklist of each target in the `deploy` key, on a laptop and in CI. The new page kind `bug`
+  (`bug new`, `bug attach`, `bug status`, `build` and `check`) keeps a bug report with its
+  screenshots, recordings and logs. The new skills are `quick`, `repro`, `bug-report` and
+  `deploy`. The site shows three workflows: a feature, a quick win and a bug report.
+- d0bf826: Add the `implement` skill. It builds one ticket on a feature branch with a test first for each
+  acceptance criterion, and runs the full gate of the project before each push and before the pull
+  request. Each change that a user can see gets pictures in the PR media store of the new `pr.media`
+  key. The default chain of the rung Feature in `ladder init` is now `idea`, `prd`, `tickets`,
+  `implement`, `pr` and `one-pager`. The Feature workflow of the site has a Build stop for
+  `implement`.
+
 ## 0.21.0
 
 ### Minor Changes
