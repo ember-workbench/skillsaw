@@ -2969,7 +2969,7 @@
 <div role="tabpanel" id="work-feature-panel" aria-labelledby="work-feature" hidden>
 <div class="lc-flow" id="workflow-feature">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">6 phases · 12 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">6 phases · 14 stops</span></div>
 <p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -2993,7 +2993,9 @@
 <li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
-<li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, with polish-loop.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, on the branch of the ticket before it.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/polish-loop"><b>polish-loop</b><span>Rounds on each pull request, until its diff is stable.</span><span class="lc-count">4 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/polish-stack"><b>polish-stack</b><span>All the pull requests of the feature, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/remediate-comments"><b>remediate-comments</b><span>One commit and one reply for each review comment of the team. You approve the push.</span><span class="lc-count">7 steps</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Stops of Prove">
@@ -3598,6 +3600,99 @@
 </li>
 </ol>
 </section>
+<section data-skill="feature/polish-loop" id="lc-feature-polish-loop" aria-label="Steps of polish-loop">
+<header><h4>polish-loop<a class="section-link" href="#lc-feature-polish-loop" aria-label="Link to the steps of polish-loop">#</a></h4><span>4 steps · 4 always</span><a href="guide/polish-loop.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want for each round?<a class="section-link" href="#lc-feature-polish-loop-1" aria-label="Link to step 1 of polish-loop">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the round limit?<a class="section-link" href="#lc-feature-polish-loop-2" aria-label="Link to step 2 of polish-loop">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a commit and a review after each round?<a class="section-link" href="#lc-feature-polish-loop-3" aria-label="Link to step 3 of polish-loop">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base do you want for the diff?<a class="section-link" href="#lc-feature-polish-loop-4" aria-label="Link to step 4 of polish-loop">#</a></p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when a caller gives it, or only one base is possible.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/polish-stack" id="lc-feature-polish-stack" aria-label="Steps of polish-stack">
+<header><h4>polish-stack<a class="section-link" href="#lc-feature-polish-stack" aria-label="Link to the steps of polish-stack">#</a></h4><span>5 steps · 5 always</span><a href="guide/polish-stack.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-stack-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The stack has a fork. Which arm do you want to polish?<a class="section-link" href="#lc-feature-polish-stack-1" aria-label="Link to step 1 of polish-stack">#</a></p>
+<p class="lc-note">One option for each arm: its top branch, and the pull requests that only that arm has. Put first the arm with the given pull request or branch.</p>
+<p class="lc-rule">Required. Removed when the stack has no fork.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-stack-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want for each round?<a class="section-link" href="#lc-feature-polish-stack-2" aria-label="Link to step 2 of polish-stack">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-stack-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What is the round limit?<a class="section-link" href="#lc-feature-polish-stack-3" aria-label="Link to step 3 of polish-stack">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-polish-stack-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a review for each pull request and a stack summary?<a class="section-link" href="#lc-feature-polish-stack-4" aria-label="Link to step 4 of polish-stack">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-approve lc-must" id="lc-feature-polish-stack-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Approve</span></p>
+<p class="lc-q">Is this contract map correct?<a class="section-link" href="#lc-feature-polish-stack-5" aria-label="Link to step 5 of polish-stack">#</a></p>
+<ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>correct</li><li><span class="lc-mark" aria-hidden="true"></span>change it</li></ul>
+<p class="lc-rule">Required. Ask it in step 3, after you find the map.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="feature/remediate-comments" id="lc-feature-remediate-comments" aria-label="Steps of remediate-comments">
 <header><h4>remediate-comments<a class="section-link" href="#lc-feature-remediate-comments" aria-label="Link to the steps of remediate-comments">#</a></h4><span>7 steps</span><a href="guide/remediate-comments.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -4151,7 +4246,7 @@
 <div role="tabpanel" id="work-quick-win-panel" aria-labelledby="work-quick-win" hidden>
 <div class="lc-flow" id="workflow-quick-win">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">3 phases · 5 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">3 phases · 6 stops</span></div>
 <p>A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -4165,7 +4260,8 @@
 <li><button type="button" class="lc-pick" data-skill="quick-win/quick"><b>quick</b><span>The ladder says Win: 120 lines in 4 files, and no rule moves it up.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
-<li><button type="button" class="lc-pick" data-skill="quick-win/pr"><b>pr</b><span>polish-once at medium, and the label rung:win.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/pr"><b>pr</b><span>The pull request, with the label rung:win.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win/polish-once"><b>polish-once</b><span>One round at medium.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Stops of Rollout">
 <li><button type="button" class="lc-pick" data-skill="quick-win/deploy:check"><b>deploy checklist</b><span>CI passed. No migration, so the database items skip.</span><span class="lc-count">4 steps · 2 always</span></button></li>
@@ -4335,6 +4431,48 @@
 <p class="lc-q">The title pattern needs a value that the branch and the commits do not give (for example <code>{ticket}</code>). What is it?<a class="section-link" href="#lc-quick-win-pr-12" aria-label="Link to step 12 of pr">#</a></p>
 <p class="lc-note"><code>none</code>: leave the placeholder out. The values that you found as candidates.</p>
 <p class="lc-rule">Skipped when: <code>pr.titlePattern</code> is absent, or each placeholder has a value.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win/polish-once" id="lc-quick-win-polish-once" aria-label="Steps of polish-once">
+<header><h4>polish-once<a class="section-link" href="#lc-quick-win-polish-once" aria-label="Link to the steps of polish-once">#</a></h4><span>4 steps · 4 always</span><a href="guide/polish-once.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-quick-win-polish-once-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want for this round?<a class="section-link" href="#lc-quick-win-polish-once-1" aria-label="Link to step 1 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-quick-win-polish-once-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a commit and a review for this round?<a class="section-link" href="#lc-quick-win-polish-once-2" aria-label="Link to step 2 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>yes</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-quick-win-polish-once-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The diff has commits and also changes that are not committed. Which do you want in the round?<a class="section-link" href="#lc-quick-win-polish-once-3" aria-label="Link to step 3 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>all<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>committed only</li></ul>
+<p class="lc-rule">Required. Removed when the working tree is clean, <code>comments=no</code>, or a caller gives it. Files that are not tracked and that other skillsaw skills wrote do not count.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-quick-win-polish-once-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base do you want for the diff?<a class="section-link" href="#lc-quick-win-polish-once-4" aria-label="Link to step 4 of polish-once">#</a></p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when a caller gives it, or only one base is possible.</p>
 </div>
 </li>
 </ol>
@@ -4536,7 +4674,7 @@
 <div role="tabpanel" id="work-bug-panel" aria-labelledby="work-bug" hidden>
 <div class="lc-flow" id="workflow-bug">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">4 phases · 7 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">4 phases · 8 stops</span></div>
 <p>From the words and the files of the reporter to a test that fails, the fix and the deploy.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -4555,7 +4693,8 @@
 <li><button type="button" class="lc-pick" data-skill="bug/quick"><b>quick</b><span>The ladder says Fix. A migration or auth moves it to Win.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
-<li><button type="button" class="lc-pick" data-skill="bug/pr"><b>pr</b><span>polish-once at medium, and the label rung:fix.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/pr"><b>pr</b><span>The pull request, with the label rung:fix.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug/polish-once"><b>polish-once</b><span>One round at medium.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Stops of Rollout">
 <li><button type="button" class="lc-pick" data-skill="bug/deploy:check"><b>deploy checklist</b><span>CI passed. The items of the rung Fix run.</span><span class="lc-count">4 steps · 2 always</span></button></li>
@@ -4943,6 +5082,48 @@
 </li>
 </ol>
 </section>
+<section data-skill="bug/polish-once" id="lc-bug-polish-once" aria-label="Steps of polish-once">
+<header><h4>polish-once<a class="section-link" href="#lc-bug-polish-once" aria-label="Link to the steps of polish-once">#</a></h4><span>4 steps · 4 always</span><a href="guide/polish-once.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-bug-polish-once-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which review level do you want for this round?<a class="section-link" href="#lc-bug-polish-once-1" aria-label="Link to step 1 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-bug-polish-once-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want a commit and a review for this round?<a class="section-link" href="#lc-bug-polish-once-2" aria-label="Link to step 2 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>yes</li></ul>
+<p class="lc-rule">Required. Removed when a caller gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-bug-polish-once-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The diff has commits and also changes that are not committed. Which do you want in the round?<a class="section-link" href="#lc-bug-polish-once-3" aria-label="Link to step 3 of polish-once">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>all<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>committed only</li></ul>
+<p class="lc-rule">Required. Removed when the working tree is clean, <code>comments=no</code>, or a caller gives it. Files that are not tracked and that other skillsaw skills wrote do not count.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-bug-polish-once-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which base do you want for the diff?<a class="section-link" href="#lc-bug-polish-once-4" aria-label="Link to step 4 of polish-once">#</a></p>
+<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
+<p class="lc-rule">Required. Removed when a caller gives it, or only one base is possible.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="bug/deploy:check" id="lc-bug-deploy:check" aria-label="Steps of deploy checklist">
 <header><h4>deploy checklist<a class="section-link" href="#lc-bug-deploy:check" aria-label="Link to the steps of deploy checklist">#</a></h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -5161,7 +5342,7 @@
           <tr><td>Patch</td><td>Copy or style only</td><td>The tests that exist</td><td>None</td><td>The next deploy</td></tr>
           <tr><td>Fix</td><td>A defect</td><td>A test that fails first</td><td><code>polish-once</code> at medium</td><td>The deploy and the release checklist</td></tr>
           <tr><td>Win</td><td>A small new behavior</td><td>The test first</td><td><code>polish-once</code> at medium</td><td>A changeset, the deploy and the release checklist</td></tr>
-          <tr><td>Feature</td><td>Anything larger</td><td>The chain decides</td><td>The chain decides</td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
+          <tr><td>Feature</td><td>Anything larger</td><td>The chain decides</td><td><code>polish-loop</code> on each pull request, then <code>polish-stack</code></td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
         </tbody>
       </table>
     </div>

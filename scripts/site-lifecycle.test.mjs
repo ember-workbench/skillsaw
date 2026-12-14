@@ -204,6 +204,16 @@ describe('workflows', () => {
     assert.match(build.skills[0].lead, /full gate/)
   })
 
+  it('polishes after pr: a loop on each pull request of a feature, then the stack; one round for a win or a fix', () => {
+    const review = id =>
+      flow(id)
+        .phases.find(p => p.id === 'review')
+        .skills.map(s => s.name)
+    assert.deepEqual(review('feature'), ['pr', 'polish-loop', 'polish-stack', 'remediate-comments'])
+    assert.deepEqual(review('quick-win'), ['pr', 'polish-once'])
+    assert.deepEqual(review('bug'), ['pr', 'polish-once'])
+  })
+
   it('puts quick, repro and implement in the Build phase of the skills map', () => {
     const build = PHASES.find(([id]) => id === 'build')
     assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
@@ -218,19 +228,20 @@ describe('workflows', () => {
     assert.ok(skill.steps.some(s => /resolve/.test(s.q)))
   })
 
-  it('answers the review comments of a feature after pr, in the Review phase', () => {
+  it('answers the review comments of a feature after pr and the polish, in the Review phase', () => {
     const n = names('feature')
-    assert.deepEqual(n.slice(n.indexOf('pr'), n.indexOf('pr') + 3), [
-      'pr',
+    assert.ok(n.indexOf('remediate-comments') > n.indexOf('pr'))
+    assert.deepEqual(n.slice(n.indexOf('polish-stack'), n.indexOf('polish-stack') + 3), [
+      'polish-stack',
       'remediate-comments',
       'qa-steps',
     ])
     const review = flow('feature').phases.find(p => p.id === 'review')
     assert.deepEqual(
       review.skills.map(s => s.name),
-      ['pr', 'remediate-comments'],
+      ['pr', 'polish-loop', 'polish-stack', 'remediate-comments'],
     )
-    assert.match(review.skills[1].lead, /commit/)
+    assert.match(review.skills.at(-1).lead, /commit/)
   })
 
   it('starts the bug report with the report, then the failing test, then the ladder', () => {
