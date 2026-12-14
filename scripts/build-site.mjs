@@ -32,7 +32,18 @@ const GUIDE = [
   ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
   ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
   ['Build', ['quick', 'repro', 'implement']],
-  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
+  [
+    'Review',
+    [
+      'code-quality',
+      'review-guide',
+      'polish-once',
+      'polish-loop',
+      'polish-stack',
+      'pr',
+      'remediate-comments',
+    ],
+  ],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
@@ -816,6 +827,28 @@ function parse(source) {
   return page
 }
 
+const REPLY_STATES = {
+  fixed: 'Fixed',
+  declined: 'Declined',
+  ticket: 'Ticket',
+  answered: 'Answered',
+}
+
+/**
+ * The queue of a `remediate threads` run as a table: who asks, the place, the first comment of the
+ * thread with no heading line, and the state of its reply in the reply record.
+ */
+function remediateQueue(queue, record) {
+  const state = id => REPLY_STATES[record.replies.find(r => r.thread === id)?.state] ?? 'No reply'
+  const rows = queue.threads.map(t => [
+    t.from === 'polish' ? 'A polish round' : `${t.author}${t.from === 'bot' ? ' (bot)' : ''}`,
+    `\`${t.path ?? t.type}${t.line ? `:${t.line}` : ''}\`${t.outdated ? ' (outdated)' : ''}`,
+    t.comments[0].body.split('\n\n').slice(1).join(' ') || t.comments[0].body,
+    state(t.id),
+  ])
+  return table(['From', 'Place', 'Comment', 'Reply'], rows)
+}
+
 /** The directives of a page source: `<!--@name arg…-->`, each one a function that gives HTML. */
 function directivesOf(root) {
   const read = path => readFileSync(join(root, path), 'utf8')
@@ -858,6 +891,15 @@ function directivesOf(root) {
         starterSection(root, name, heading.join(' ')),
       )}\n</div>\n</div>`,
     review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
+    remediate: part =>
+      part === 'queue'
+        ? remediateQueue(
+            JSON.parse(read('site/examples/remediate-comments/queue.json')),
+            JSON.parse(read('site/examples/remediate-comments/round-1.replies.json')),
+          )
+        : `<div class="review">\n<div class="review-body md">\n${markdown(
+            read('site/examples/remediate-comments/round-1.md'),
+          )}\n</div>\n</div>`,
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
     lifecycle: form => lifecycleView(root, form),

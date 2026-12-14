@@ -209,6 +209,30 @@ describe('workflows', () => {
     assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
   })
 
+  it('puts remediate-comments in the Review phase of the skills map, after pr', () => {
+    const review = PHASES.find(([id]) => id === 'review')
+    assert.deepEqual(review[3].slice(-2), ['pr', 'remediate-comments'])
+    const skill = entry('review', 'remediate-comments')
+    assert.equal(skill.page, 'remediate-comments')
+    assert.match(skill.lead, /review comment/)
+    assert.ok(skill.steps.some(s => /resolve/.test(s.q)))
+  })
+
+  it('answers the review comments of a feature after pr, in the Review phase', () => {
+    const n = names('feature')
+    assert.deepEqual(n.slice(n.indexOf('pr'), n.indexOf('pr') + 3), [
+      'pr',
+      'remediate-comments',
+      'qa-steps',
+    ])
+    const review = flow('feature').phases.find(p => p.id === 'review')
+    assert.deepEqual(
+      review.skills.map(s => s.name),
+      ['pr', 'remediate-comments'],
+    )
+    assert.match(review.skills[1].lead, /commit/)
+  })
+
   it('starts the bug report with the report, then the failing test, then the ladder', () => {
     assert.deepEqual(names('bug').slice(0, 3), ['bug-report', 'repro', 'quick'])
   })

@@ -1,0 +1,105 @@
+{
+  "pr": 11,
+  "repo": "ember-workbench/skillsaw",
+  "source": "rest",
+  "author": "joegaudet",
+  "head": "ac71fee69e32db545207c8142c32bb5f412f15ba",
+  "base": "main",
+  "threads": [
+    {
+      "id": "4791622425",
+      "type": "thread",
+      "path": "packages/cli/src/commands/polish.ts",
+      "resolved": null,
+      "outdated": true,
+      "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622425",
+      "comments": [
+        {
+          "id": 4791622425,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "**Code review** · Nit\n\nWith `--post --out x.json`, the command posts and writes no file, and it does not tell the user that it ignored `--out`.",
+          "at": "2026-12-03T21:17:17Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622425"
+        },
+        {
+          "id": 4791626519,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "None.\n\nNot fixed: below the level",
+          "at": "2026-12-03T21:17:34Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791626519"
+        }
+      ],
+      "from": "polish",
+      "author": "joegaudet"
+    },
+    {
+      "id": "4791622438",
+      "type": "thread",
+      "path": "packages/cli/src/polish/post.ts",
+      "line": 169,
+      "resolved": null,
+      "outdated": false,
+      "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622438",
+      "comments": [
+        {
+          "id": 4791622438,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "**Code review** · Nit\n\nThe post is not idempotent: when a reply or a resolve fails after GitHub created the review, a second run posts a second review.",
+          "at": "2026-12-03T21:17:17Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622438"
+        },
+        {
+          "id": 4791626845,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "None.\n\nNot fixed: below the level",
+          "at": "2026-12-03T21:17:36Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791626845"
+        }
+      ],
+      "from": "polish",
+      "author": "joegaudet"
+    },
+    {
+      "id": "4791622447",
+      "type": "thread",
+      "path": "packages/cli/src/commands/polish.ts",
+      "line": 130,
+      "resolved": null,
+      "outdated": false,
+      "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622447",
+      "comments": [
+        {
+          "id": 4791622447,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "**Security review** · Nit\n\n`--repo` is not validated, so a value such as `acme/widget/../../other/repo` changes the path of each `gh api` call. Only the operator gives this value.",
+          "at": "2026-12-03T21:17:17Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791622447"
+        },
+        {
+          "id": 4791627171,
+          "author": "joegaudet",
+          "bot": false,
+          "body": "None.\n\nNot fixed: below the level",
+          "at": "2026-12-03T21:17:38Z",
+          "url": "https://github.com/ember-workbench/skillsaw/pull/11#discussion_r4791627171"
+        }
+      ],
+      "from": "polish",
+      "author": "joegaudet"
+    }
+  ],
+  "skipped": {
+    "resolved": 0,
+    "answered": 0,
+    "closed": 9,
+    "filtered": 0
+  },
+  "warnings": [
+    "GraphQL is not available, so the resolved state of each thread is not known. A resolved thread can be in the queue."
+  ]
+}

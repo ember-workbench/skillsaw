@@ -1,0 +1,20 @@
+{
+  "round": 1,
+  "replies": [
+    {
+      "thread": "4791622425",
+      "state": "fixed",
+      "body": "✅ **Fixed** in `57ac623`\n\n`polish review` now stops with a usage error when it gets `--post` and `--out` together. A new test shows the defect: the command posted and wrote no file.\n\n— Authored by Claude Code (anthropic) 🤖\n<!-- skillsaw:review {\"skill\":\"remediate-comments\",\"round\":1,\"thread\":\"4791622425\",\"state\":\"fixed\",\"authors\":[\"anthropic\"]} -->"
+    },
+    {
+      "thread": "4791622438",
+      "state": "declined",
+      "body": "⏸️ **Declined**\n\nNo change in this round. `polish review` can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. `remediate reply` has this check from the start: a reply of the same round and thread posts one time.\n\n— Authored by Claude Code (anthropic) 🤖\n<!-- skillsaw:review {\"skill\":\"remediate-comments\",\"round\":1,\"thread\":\"4791622438\",\"state\":\"declined\",\"authors\":[\"anthropic\"]} -->"
+    },
+    {
+      "thread": "4791622447",
+      "state": "fixed",
+      "body": "✅ **Fixed** in `895442f`\n\n`checkRepo` now refuses a `--repo` value that is not `OWNER/NAME`, before a `gh api` call. `polish` and `remediate` use it. New tests show the defect with four bad values.\n\n— Authored by Claude Code (anthropic) 🤖\n<!-- skillsaw:review {\"skill\":\"remediate-comments\",\"round\":1,\"thread\":\"4791622447\",\"state\":\"fixed\",\"authors\":[\"anthropic\"]} -->"
+    }
+  ]
+}
