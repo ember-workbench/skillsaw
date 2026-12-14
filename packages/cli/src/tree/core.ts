@@ -129,6 +129,15 @@ export interface Published {
   mode?: string
 }
 
+/** The Linear document of a page: its URL and the sha256 of the page when it was published. */
+export interface LinearDoc {
+  url: string
+  hash: string
+}
+
+/** A Linear URL, such as the URL of a document or a project. */
+export const LINEAR_URL = /^https:\/\/linear\.app\/[^\s"'<>]+$/
+
 /** The settings of the bundle of the knowledge base (`publish tree`). */
 export interface BundleSettings {
   /** Where the runtime comes from: jsDelivr (`cdn`, the default) or files in the bundle. */
@@ -151,6 +160,8 @@ export interface TreeFile {
   place: Record<string, Place>
   /** The claude.ai link of each published page, by key, and of the knowledge base page (`tree`). */
   published: Record<string, Published>
+  /** The Linear document of each page that goes to Linear, by key (`tree publish-record --linear`). */
+  linear?: Record<string, LinearDoc>
   /** The first crumb of each page, of each kind index and of the knowledge base page. */
   up?: Up
   bundle?: BundleSettings

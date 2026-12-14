@@ -78,6 +78,10 @@ folder. The CLI writes the index again each time it builds a page.
   the page, its Markdown (`index.md`), the context of each work item (`items/WI-n.md`) and the
   styles and the scripts in `assets/`. An agent that reads the artifact reads `index.md`, not
   the HTML. The skills publish each page this way when the agent has a tool for it.
+- **Publish to Linear.** `npx @skillsaw/cli publish <page> --to linear` writes the page as a
+  Linear document: the text, with each Mermaid diagram, and a picture of each mock-up. A callout
+  links the live page for the tabs, the mock-ups and the buttons. The skills save it in the
+  project of the page when `tracker set --docs linear` is on and the agent has a Linear tool.
 - **Links.** An ADR can link one PRD and one of its decision cards: `adr new --prd <dir>
 --decision DEC-n`. An ADR or a one-pager can link an epic or a project of the issue
   tracker: `--epic <url>` or `--project <url>`.

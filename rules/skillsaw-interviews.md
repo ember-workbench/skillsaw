@@ -215,12 +215,15 @@ The skills `configure`, `ticket`, `tickets`, `bug-report` and `triage` do this p
    | Question | Options | Skip when | Changes |
    |----------|---------|-----------|---------|
    | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
+   | Do the pages also go to Linear as documents? | **Yes** (recommended when the tracker is Linear and the agent has a Linear tool). **No**. | The tracker is not Linear, or `tracker show` has `docs`. | `tracker set --docs linear` or `--docs none`. |
+   | Into which Linear project does a page with no project go? | **The project that you found** (recommended). **None**: ask for each page. **Other**: the user gives the URL. | The pages do not go to Linear. | `tracker set --docs-project`. |
    | At which https URL are the pages of this repo served? | **The URL of the publish step that you found** (recommended). **None**: a ticket links the file on the GitHub remote. **Other URL**: the user gives it. | The repo has no publish step and a GitHub remote, or the user said "no pages URL". | `tracker set --pages-url`. |
 
 5. Save the values:
 
    ```sh
    npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…]
+   npx @skillsaw/cli tracker set --docs linear [--docs-project https://linear.app/…]
    ```
 
 6. To link a page from a ticket, run `npx @skillsaw/cli tracker url <page folder>`. It gives the
@@ -279,6 +282,33 @@ above. An agent that reads the page then reads all the HTML.
 
 **No tool.** Tell the user that the pages are not published. The links use `tracker.pagesUrl`,
 or relative paths.
+
+**Linear documents.** When `tracker show` has `"docs": "linear"` and the agent has a Linear
+tool that saves a document, also publish each page that you made or changed as a Linear
+document. The page in the repo stays the source. The document is a copy for the team in Linear.
+
+1. Run `npx @skillsaw/cli publish <key> --to linear --json`. It writes
+   `.skillsaw/publish/<key>/linear/` and prints:
+   - `title` and `document`: the title and the path of the text (`document.md`).
+   - `project`: the Linear project of the page. It comes from the tracker cell of the page, from
+     the one-pager of a PRD, or from `docsProject` of the config. When it is `null`, ask the user
+     for the project one time.
+   - `live`: the link of the interactive page. The callout at the top of the text links it.
+   - `uploads`: a picture of each mock-up and each image of the page. With no Playwright in the
+     repo, there are no pictures of mock-ups: the text names each mock-up, and `warnings` tells
+     why. Tell the user each warning.
+   - `existing`: the document of an earlier publish, with its `id`, or `null`.
+2. For each item of `uploads`, one at a time: upload the file at `path` with the upload tool of
+   Linear (its `contentType` and `size` are in the item), then replace the `placeholder` in the
+   text with the URL of the upload. Do not change other text.
+3. Save the document with the Linear tool. When `existing` is `null`, make a new document with
+   the `title` in the `project`. Else, update the document `existing.id` with the full text.
+4. Run `npx @skillsaw/cli tree publish-record <key> --linear <url>` with the URL of the document.
+   A link to this page in the next Linear document then opens this document.
+5. Give the user the link of the document.
+
+Publish the claude.ai artifact first. Then the callout links the new live page. Do not edit the
+document in Linear: the next publish replaces its text.
 
 **Links.** Do not write a link by hand. Run
 `npx @skillsaw/cli tracker url <page> --team --part <id>` for the claude.ai link of a page or of

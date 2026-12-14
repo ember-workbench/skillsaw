@@ -171,6 +171,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `tree publish-record` keeps the hash of the source. base.js saves **Download .md** with the
   `downloads` capability when `window.claude.use` is there, and hides the button when the
   viewer gives no capability.
+- `skillsaw publish <page> --to linear [--no-shots] [--json]` (`src/publish/linear.ts`) writes a
+  page as a Linear document to `.skillsaw/publish/<key>/linear/`: `document.md` and `images/`.
+  `linearMarkdown` (pure) changes the Markdown of the page: the `h1` is the title, a callout
+  links the live page (the claude.ai link, the bundle, else under `pagesUrl`), each mock-up is a
+  picture (a Playwright PNG, `playwrightShoot`) at a `skillsaw-upload:` address that the agent
+  replaces after the upload, and the interview record and the changelog are `>>>` sections. The
+  project comes from the tracker cell, the one-pager of a PRD, else `tracker.docsProject`.
+  `tree publish-record <key> --linear <url>` writes `linear` of tree.json; a link to that page
+  in the next document opens the Linear document. The CLI calls no network.
 - `skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]` (`src/bundle/`) writes the
   knowledge base as one artifact, the bundle, to `.skillsaw/publish/tree/`. `index.html` is the
   viewer (`assets/tree/viewer.*`), and the knowledge base page is `overview.html`. Each page of
