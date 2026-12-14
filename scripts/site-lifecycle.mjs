@@ -684,15 +684,12 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
  * The three workflows, one map for each, in the form of the skills map: the phases of the
  * workflow, its stops, then the steps of a stop. The first phase of each map is open.
  */
-export const workflowsView = root =>
-  `${workflows(root)
-    .map(
-      f => `<div class="lc-flow" id="workflow-${f.id}">
+const flowView = f => `<div class="lc-flow" id="workflow-${f.id}">
 <div class="lc-flow-head">
 <div class="lc-flow-title"><h3 id="workflow-${f.id}-title">${esc(f.title)}</h3>${tag(`Rung: ${f.rung}`)}<span class="lc-count">${plural(f.phases.length, 'phase')} · ${plural(
-        f.phases.reduce((n, p) => n + p.skills.length, 0),
-        'stop',
-      )}</span></div>
+  f.phases.reduce((n, p) => n + p.skills.length, 0),
+  'stop',
+)}</span></div>
 <p>${esc(f.lead)}</p>
 </div>
 ${ladderView(f.phases, {
@@ -702,15 +699,53 @@ ${ladderView(f.phases, {
   level: 4,
   legend: false,
 })}
-</div>`,
-    )
-    .join('\n')}
+</div>`
+
+export const workflowsView = root => `${workflows(root).map(flowView).join('\n')}
 ${legend()}`
+
+/**
+ * The type of work, as tabs above the skills map: All skills (the full map), then one map for
+ * each workflow. The tabs of `site.js` switch the panels. One legend serves the four maps.
+ */
+export const tabsView = root => {
+  const flows = workflows(root)
+  const panes = [
+    {
+      id: 'all',
+      title: 'All skills',
+      note: 'The full map',
+      body: ladderView(lifecycle(root), { legend: false }),
+    },
+    ...flows.map(f => ({ id: f.id, title: f.title, note: `Rung: ${f.rung}`, body: flowView(f) })),
+  ]
+  return `<div class="lc-work" data-tabs>
+<div role="tablist" aria-label="The type of work">
+${panes
+  .map(
+    (p, i) =>
+      `<button type="button" role="tab" id="work-${p.id}" aria-controls="work-${p.id}-panel" aria-selected="${i === 0}">${esc(p.title)}<span>${esc(p.note)}</span></button>`,
+  )
+  .join('\n')}
+</div>
+${panes
+  .map(
+    (p, i) =>
+      `<div role="tabpanel" id="work-${p.id}-panel" aria-labelledby="work-${p.id}"${i ? ' hidden' : ''}>
+${p.body}
+</div>`,
+  )
+  .join('\n')}
+</div>
+${legend()}`
+}
 
 const legend = () =>
   `<p class="lc-legend"><span><i class="lc-d-choice lc-must"></i>Asked each time</span><span><i class="lc-d-choice"></i>Asked only when the repo does not say</span><span><i class="lc-d-free lc-must"></i>Free text, in your words</span><span><i class="lc-d-approve lc-must"></i>You approve before it acts</span><span><i class="lc-d-manual"></i>The team does it, with no skill</span></p>`
 
 export const lifecycleView = (root, form) =>
-  form === 'workflows'
-    ? workflowsView(root)
-    : (form === 'ladder' ? ladderView : kanbanView)(lifecycle(root))
+  form === 'tabs'
+    ? tabsView(root)
+    : form === 'workflows'
+      ? workflowsView(root)
+      : (form === 'ladder' ? ladderView : kanbanView)(lifecycle(root))
