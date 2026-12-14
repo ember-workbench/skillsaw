@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -38,6 +40,7 @@
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
 <li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -97,7 +100,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A bug report often says "the export is broken" and no more. The person who gets it must ask
   for the steps, the version and the error text, and the bug waits. A second person files the
@@ -105,7 +108,7 @@
   writes the facts that the fix needs.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <ol>
   <li><strong>Read.</strong> Your words, the error text, the logs, the screenshot and the code near the failure.</li>
   <li><strong>Search.</strong> The open and closed tickets of the tracker. An open ticket that fits gets the new facts as a comment. A closed ticket that fits makes the bug a regression.</li>
@@ -119,7 +122,7 @@
 </p>
 <p>For planned work, a decision or a problem to keep for later, use <a href="ticket.html"><code>ticket</code></a>.</p>
 
-<h2 id="body">The body of the report</h2>
+<h2 id="body"><a class="anchor" href="#body">The body of the report</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The sections of a bug report">
   <table>
     <thead><tr><th>Section</th><th>Contents</th></tr></thead>
@@ -136,7 +139,7 @@
   </table>
 </div>
 
-<h2 id="severity">Severity</h2>
+<h2 id="severity"><a class="anchor" href="#severity">Severity</a></h2>
 <p>The severity says how bad the bug is. The priority says when the team fixes it. The agent proposes the two, and you approve them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The severity of a bug">
   <table>
@@ -150,7 +153,7 @@
   </table>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
