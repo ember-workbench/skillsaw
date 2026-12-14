@@ -1,0 +1,22 @@
+/* Bug report styles. `skillsaw bug build` inlines this file after base.css. */
+[data-status="reported"] .tag{background:var(--info-bg);color:var(--info)}
+[data-status="reported"] .tag::before{content:"\1F41E"}
+[data-status="reproduced"] .tag{background:var(--warn-bg);color:var(--warn)}
+[data-status="reproduced"] .tag::before{content:"\1F50E"}
+[data-status="fixed"] .tag{background:var(--accent-soft);color:var(--accent-ink)}
+[data-status="fixed"] .tag::before{content:"\1F527"}
+[data-status="released"] .tag{background:var(--ok-bg);color:var(--ok)}
+[data-status="released"] .tag::before{content:"\2705"}
+.bug-none{color:var(--muted)}
+.bug-media{display:grid;gap:var(--space-4)}
+.bug-media:empty{display:none}
+.bug-item{margin:0;padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);min-width:0}
+.bug-item img,.bug-item video{display:block;max-width:100%;height:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
+.bug-item video{width:100%;background:#000}
+.bug-item pre{margin:0;max-height:360px;overflow:auto}
+.bug-item p{margin:0;overflow-wrap:anywhere}
+.bug-env{display:grid;grid-template-columns:max-content 1fr;gap:var(--space-2) var(--space-4);margin:0}
+.bug-env>div{display:contents}
+.bug-env dt{color:var(--muted)}
+.bug-env dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:600px){.bug-env{grid-template-columns:1fr}.bug-env dd{margin-bottom:var(--space-2)}}

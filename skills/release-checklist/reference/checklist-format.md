@@ -31,7 +31,7 @@ owner: '@acme/web-team'
 
 ## Before the release
 
-- [ ] **Blocking.** CI passes on the release commit. Check: `gh run list --commit <sha> --json conclusion`.
+- [ ] **Blocking.** CI passes on the release commit. Check: `gh run list --commit <sha> --json conclusion --jq 'all(.conclusion == "success")' | grep -qx true`.
 - [ ] **Blocking.** Each migration can go back, or the one-pager names the point of no rollback. Only when: the release has a migration.
 - [ ] The flag of the one-pager is in each environment, and it is off. Only when: the one-pager names a flag.
 - [ ] The changelog has an entry for each change. Check: `CHANGELOG.md`.
@@ -55,7 +55,7 @@ owner: '@acme/web-team'
 | The sections | `## Before the release`, `## The release` and `## After the release`, in this order. Remove a section that has no item. |
 | An item | One `- [ ]` line with one thing that a person or the agent can check. |
 | `**Blocking.**` | The release stops while this item is not done. |
-| `Check:` | Optional. A command, a file or a page that shows the state. The agent puts in the commit, the tag or the version of the release. With no `Check:`, a person answers. |
+| `Check:` | Optional. A command, a file or a page that shows the state. The agent puts in the commit, the tag or the version of the release. With no `Check:`, a person answers. A command must exit with a code other than 0 when the item is not done, because `deploy` reads only the exit code. |
 | `Only when:` | Optional. A condition. When it is false for the release, the state is Does not apply. |
 
 The file has no state: a run does not change it. A team changes it in a pull request, as code.

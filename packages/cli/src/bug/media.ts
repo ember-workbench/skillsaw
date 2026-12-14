@@ -1,0 +1,381 @@
+// The media of a bug report: the screenshots, the screen recordings, the logs and the links in
+// section#media. `bug attach` copies each file into `media/` beside the page and adds a figure.
+// A text file loses its secret values before the copy, because the page is for other people.
+// A URL becomes a link, never a frame: a frame runs the code of another site in the page.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { UsageError } from '../core/command'
+import { escapeHtml, type Node } from '../core/html'
+
+/** `bug attach` refuses a file over this size. */
+export const MAX_MEDIA = 50 * 1024 * 1024
+/** `bug check` warns on a media file over this size. */
+export const BIG_MEDIA = 10 * 1024 * 1024
+/** The lines of a log that the page shows. */
+export const EXCERPT_LINES = 200
+
+const IMAGE = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'])
+const VIDEO = new Set(['.mp4', '.webm', '.mov'])
+const TEXT = new Set(['.log', '.txt', '.json', '.har'])
+const JSON_EXT = new Set(['.json', '.har'])
+
+/** The start and the end of the list of figures in section#media. */
+const OPEN = '<!-- bug:media -->'
+const CLOSE = '<!-- /bug:media -->'
+const REMOVED = '[removed]'
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i
+const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
+
+export type MediaKind = 'image' | 'video' | 'log' | 'file' | 'link'
+
+/** The kind of a media file by its extension. */
+export function mediaKind(name: string): Exclude<MediaKind, 'link'> {
+  const ext = extname(name).toLowerCase()
+  if (IMAGE.has(ext)) return 'image'
+  if (VIDEO.has(ext)) return 'video'
+  if (TEXT.has(ext)) return 'log'
+  return 'file'
+}
+
+/** True for an https URL with a host. */
+export function isHttps(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !!url.hostname && !/[\s"'<>]/.test(value)
+  } catch {
+    return false
+  }
+}
+
+/** A name of a header or a field that holds a secret. */
+const SECRET_NAME = /authorization|cookie|token|secret|passw(or)?d|api[-_]?key|session|credential/i
+/** A header line with a secret value: the rest of the line goes. */
+const SECRET_HEADER =
+  /^(\s*(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key)\s*:\s*)(.+)$/gim
+/** A key and a value, as key=value, key: value or "key": "value". */
+const SECRET_PAIR =
+  /(["']?\b[\w-]*(?:token|secret|passw(?:or)?d|api[-_]?key|session|credential)[\w-]*\b["']?\s*[:=]\s*["']?)([^\s"'&,;]+)/gi
+
+/** Removes the secret values of a text. Returns the text and the count of the values it removed. */
+export function redactText(text: string): { text: string; count: number } {
+  let count = 0
+  const swap = (_: string, head: string, value: string) => {
+    if (value === REMOVED) return head + value
+    count++
+    return head + REMOVED
+  }
+  const out = text.replace(SECRET_HEADER, swap).replace(SECRET_PAIR, swap)
+  return { text: out, count }
+}
+
+/**
+ * Removes the secret values of a JSON value, such as a HAR file: the value of each header, query
+ * item or field with a secret name, each cookie value, and each secret in a string. Changes the
+ * value in place, and returns the count of the values it removed.
+ */
+function redactJson(value: unknown, key = ''): number {
+  if (typeof value !== 'object' || value === null) return 0
+  let count = 0
+  const entries: [string | number, unknown][] = Array.isArray(value)
+    ? value.map((v, i) => [i, v])
+    : Object.entries(value)
+  const obj = value as Record<string | number, unknown>
+  const pair =
+    !Array.isArray(value) && typeof obj.name === 'string' && typeof obj.value === 'string'
+  if (pair && obj.value && (key === 'cookies' || SECRET_NAME.test(obj.name as string))) {
+    obj.value = REMOVED
+    count++
+  }
+  for (const [k, v] of entries) {
+    if (pair && k === 'value') continue
+    if (typeof v === 'string') {
+      if (!Array.isArray(value) && SECRET_NAME.test(String(k)) && v && v !== REMOVED) {
+        obj[k] = REMOVED
+        count++
+        continue
+      }
+      const r = redactText(v)
+      obj[k] = r.text
+      count += r.count
+    } else count += redactJson(v, Array.isArray(value) ? key : String(k))
+  }
+  return count
+}
+
+/** The text of a log or a JSON file with no secret value, and the text that the page shows. */
+function cleanText(name: string, raw: string): { file: string; shown: string; count: number } {
+  if (JSON_EXT.has(extname(name).toLowerCase())) {
+    try {
+      const data: unknown = JSON.parse(raw)
+      const count = redactJson(data)
+      const pretty = JSON.stringify(data, null, 2)
+      return { file: count ? pretty : raw, shown: pretty, count }
+    } catch {
+      // Not JSON: read it as text.
+    }
+  }
+  const { text, count } = redactText(raw)
+  return { file: text, shown: text, count }
+}
+
+/** The href of a file of the page folder: each part of the path in URL form. */
+const href = (path: string) => path.split('/').map(encodeURIComponent).join('/')
+
+/** A free name in `dir` for `name`: the name, else the name with -2, -3 and so on. */
+function freeName(dir: string, name: string, taken: Set<string>): string {
+  const ext = extname(name)
+  const stem = name.slice(0, name.length - ext.length)
+  let out = name
+  for (let n = 2; existsSync(join(dir, out)) || taken.has(out); n++) out = `${stem}-${n}${ext}`
+  taken.add(out)
+  return out
+}
+
+export interface AttachOptions {
+  /** The caption of each item. A video and a URL need one. */
+  caption?: string
+  /** The alt text of each image. Default: the caption. */
+  alt?: string
+}
+
+/** One item to add: where it comes from, where it goes and its kind. */
+interface Plan {
+  source: string
+  kind: MediaKind
+  /** The path in the page folder, such as `media/shot.png`, or the URL. */
+  target: string
+  copy: boolean
+}
+
+/** Checks one source and plans its copy. Throws before any file changes. */
+function plan(
+  root: string,
+  pageDir: string,
+  source: string,
+  opts: AttachOptions,
+  taken: Set<string>,
+): Plan {
+  const caption = flat(opts.caption ?? '')
+  if (SCHEME.test(source) || source.startsWith('//')) {
+    if (!isHttps(source))
+      throw new UsageError(
+        `${source} is not an https link: give an https URL, such as a Loom share link`,
+      )
+    if (!caption)
+      throw new UsageError(`the link ${source} needs --caption: say what the reader sees there`)
+    return { source, kind: 'link', target: source, copy: false }
+  }
+  const abs = resolve(root, source)
+  if (!existsSync(abs)) throw new UsageError(`${source} does not exist`)
+  const stat = statSync(abs)
+  if (!stat.isFile()) throw new UsageError(`${source} is a folder: give a file`)
+  if (stat.size > MAX_MEDIA)
+    throw new UsageError(
+      `${source} is over 50 MB: cut the video or zip the log, or upload it and give its https link`,
+    )
+  const kind = mediaKind(abs)
+  if (kind === 'image' && !flat(opts.alt ?? '') && !caption)
+    throw new UsageError(`the image ${source} needs --alt: the text that a screen reader says`)
+  if (kind === 'video' && !caption)
+    throw new UsageError(`the video ${source} needs --caption: say what the video shows`)
+  if (extname(abs).toLowerCase() === '.svg') {
+    const svg = readFileSync(abs, 'utf8')
+    if (/<script|<foreignobject|\son[a-z]+\s*=|javascript:/i.test(svg))
+      throw new UsageError(`${source} has a script: attach a PNG of the image`)
+  }
+  const media = join(pageDir, 'media')
+  if (abs.startsWith(media + sep)) {
+    const target = `media/${relative(media, abs).split(sep).join('/')}`
+    return { source: abs, kind, target, copy: false }
+  }
+  return { source: abs, kind, target: `media/${freeName(media, basename(abs), taken)}`, copy: true }
+}
+
+/** The figure of one item. `shown` is the text of a log. */
+function figure(item: Plan, opts: AttachOptions, shown?: string): string {
+  const caption = flat(opts.caption ?? '')
+  const name = escapeHtml(basename(item.target))
+  const src = escapeHtml(item.kind === 'link' ? item.target : href(item.target))
+  const fig = (body: string, cap: string) =>
+    `<figure class="bug-item" data-media="${item.kind}">${body}${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`
+  switch (item.kind) {
+    case 'image': {
+      const alt = escapeHtml(flat(opts.alt ?? '') || caption)
+      const img = `<img src="${src}" alt="${alt}" loading="lazy">`
+      // An SVG opens in the page origin, so only a raster image gets a link to the full size.
+      const body = item.target.toLowerCase().endsWith('.svg') ? img : `<a href="${src}">${img}</a>`
+      return fig(body, escapeHtml(caption))
+    }
+    case 'video':
+      return fig(
+        `<video controls preload="metadata" src="${src}"></video>`,
+        `${escapeHtml(caption)} · <a href="${src}">${name}</a>`,
+      )
+    case 'log': {
+      const lines = (shown ?? '').replace(/\r?\n$/, '').split(/\r?\n/)
+      const more =
+        lines.length > EXCERPT_LINES ? ` · the first ${EXCERPT_LINES} of ${lines.length} lines` : ''
+      const excerpt = escapeHtml(lines.slice(0, EXCERPT_LINES).join('\n'))
+      return fig(
+        `<pre><code>${excerpt}</code></pre>`,
+        `${escapeHtml(caption || basename(item.target))} · <a href="${src}">${name}</a>${more}`,
+      )
+    }
+    case 'file':
+      return fig(
+        `<p><a href="${src}" download>${name}</a></p>`,
+        escapeHtml(caption || basename(item.target)),
+      )
+    case 'link':
+      return fig(
+        `<p><a href="${src}" rel="noopener noreferrer">${src}</a></p>`,
+        escapeHtml(caption),
+      )
+  }
+}
+
+export interface Attached {
+  /** The path of each new media file, relative to the root, or the URL of each link. */
+  added: string[]
+  warnings: string[]
+}
+
+/**
+ * Adds each file or https URL in `sources` to section#media of the page at `path`. A file goes
+ * into `media/` beside the page, with -2, -3 and so on after a name that is there. A file that is
+ * in `media/` stays where it is. Paths start at `root`.
+ *
+ * @throws UsageError, and changes no file, when a source is missing, too big, not https, or needs
+ *   a caption or an alt text that is not there.
+ */
+export function attachMedia(
+  root: string,
+  path: string,
+  sources: string[],
+  opts: AttachOptions = {},
+): Attached {
+  if (!sources.length)
+    throw new UsageError('bug attach needs a file or an https URL after the page')
+  const text = readFileSync(path, 'utf8')
+  const start = text.indexOf('<section id="media">')
+  const close = text.indexOf(CLOSE, start)
+  if (start === -1 || close === -1 || text.indexOf(OPEN, start) === -1)
+    throw new UsageError(
+      `the page has no list of media (${OPEN}): start from the template of \`skillsaw bug new\``,
+    )
+  const pageDir = dirname(path)
+  const taken = new Set<string>()
+  const plans = sources.map(s => plan(root, pageDir, s, opts, taken))
+  const figures: string[] = []
+  const warnings: string[] = []
+  for (const item of plans) {
+    let shown: string | undefined
+    if (item.kind !== 'link') {
+      const target = join(pageDir, ...item.target.split('/'))
+      mkdirSync(dirname(target), { recursive: true })
+      if (item.kind === 'log') {
+        const clean = cleanText(target, readFileSync(item.source, 'utf8'))
+        if (item.copy || clean.count) writeFileSync(target, clean.file)
+        if (clean.count)
+          warnings.push(
+            `removed ${clean.count} secret value${clean.count === 1 ? '' : 's'} from ${basename(item.target)}`,
+          )
+        shown = clean.shown
+      } else if (item.copy) copyFileSync(item.source, target)
+    }
+    figures.push(figure(item, opts, shown))
+  }
+  const head = text
+    .slice(0, close)
+    .replace(/(<section id="media">[\s\S]*?)\s*<p class="bug-none">[\s\S]*?<\/p>/, '$1')
+  writeFileSync(path, head + figures.map(f => `\n${f}\n`).join('') + text.slice(close))
+  return {
+    added: plans.map(p => (p.kind === 'link' ? p.target : relative(root, join(pageDir, p.target)))),
+    warnings,
+  }
+}
+
+const VOWEL = /^[aeiou]/
+/** The tags that run code or show another page. The media section links a file or a URL instead. */
+const ACTIVE = ['script', 'iframe', 'frame', 'embed', 'object']
+
+/** Each `src` and `href` of the section, with the element. */
+function references(section: Node): { el: Node; value: string }[] {
+  return section
+    .findAll()
+    .flatMap(el =>
+      ['src', 'href'].flatMap(a =>
+        el.attrs[a] !== undefined ? [{ el, value: el.attrs[a]! }] : [],
+      ),
+    )
+    .filter(r => !r.value.startsWith('#'))
+}
+
+/** The file of a relative reference in the page folder, or undefined when it is outside `media/`. */
+function mediaFile(value: string, pageDir: string): string | undefined {
+  let path: string
+  try {
+    path = decodeURIComponent(value.split(/[?#]/)[0]!)
+  } catch {
+    return undefined
+  }
+  const file = resolve(pageDir, path)
+  const media = join(pageDir, 'media')
+  if (!file.startsWith(media + sep) || !existsSync(file) || !statSync(file).isFile())
+    return undefined
+  return file
+}
+
+/** The caption of a figure without the text of its links. */
+function captionText(fig: Node): string {
+  const cap = fig.findAll('figcaption')[0]
+  if (!cap) return ''
+  let text = cap.text()
+  for (const a of cap.findAll('a')) text = text.replace(a.text(), '')
+  return flat(text.replace(/·/g, ' '))
+}
+
+/** The problems of section#media. `pageDir` is the folder of the page. */
+export function mediaErrors(section: Node, pageDir: string): string[] {
+  const out = new Set<string>()
+  for (const tag of ACTIVE)
+    if (section.findAll(tag).length)
+      out.add(
+        `the media section has ${VOWEL.test(tag) ? 'an' : 'a'} <${tag}>: link the file or the URL instead`,
+      )
+  for (const img of section.findAll('img'))
+    if (!flat(img.attrs.alt ?? ''))
+      out.add(`an image of the media section has no alt text: ${img.attrs.src ?? '(no src)'}`)
+  for (const fig of section.findAll('figure')) {
+    const kind = fig.attrs['data-media']
+    if (kind !== 'video' && kind !== 'link' && kind !== 'file') continue
+    if (captionText(fig)) continue
+    const ref = fig.findAll('video')[0]?.attrs.src ?? fig.findAll('a')[0]?.attrs.href ?? '(no link)'
+    out.add(`a ${kind} of the media section has no caption: ${ref}`)
+  }
+  for (const { value } of references(section)) {
+    if (SCHEME.test(value) || value.startsWith('//')) {
+      if (!isHttps(value)) out.add(`${value} in the media section is not an https URL`)
+    } else if (!mediaFile(value, pageDir))
+      out.add(`${value} is not a file in the media folder of the page`)
+  }
+  return [...out]
+}
+
+/** The warnings of section#media: no item, and a file over 10 MB. */
+export function mediaWarnings(section: Node, pageDir: string): string[] {
+  const out = new Set<string>()
+  if (!section.findAll('figure').length)
+    out.add(
+      'the media section has no screenshot, video or log: run `skillsaw bug attach` to add one',
+    )
+  for (const { value } of references(section)) {
+    if (SCHEME.test(value) || value.startsWith('//')) continue
+    const file = mediaFile(value, pageDir)
+    if (file && statSync(file).size > BIG_MEDIA)
+      out.add(
+        `${relative(pageDir, file).split(sep).join('/')} is over 10 MB: a big file makes the repo slow to clone`,
+      )
+  }
+  return [...out]
+}

@@ -455,6 +455,16 @@ describe('build', () => {
     assert.deepEqual([...build(root)], [...first])
   })
 
+  it('keeps the bar in 320 px: a narrow phone shows Guide, the search and the theme only', () => {
+    const bar = first.get('index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0]
+    assert.match(
+      bar,
+      /<li class="narrow-hide"><a href="https:\/\/github\.com\/[^"]+">GitHub<\/a><\/li>/,
+    )
+    const css = readFileSync(join(root, 'site/site.css'), 'utf8')
+    assert.match(css, /@media \(max-width: 399px\) \{\s*\.narrow-hide \{\s*display: none;/)
+  })
+
   it('makes the marketing page, one guide page for each skill, and the site files', () => {
     for (const name of [
       'index.html',
@@ -469,6 +479,9 @@ describe('build', () => {
       'guide/configure.html',
       'guide/ticket.html',
       'guide/bug-report.html',
+      'guide/repro.html',
+      'guide/quick.html',
+      'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
       'guide/review-guide.html',
@@ -495,12 +508,13 @@ describe('build', () => {
     assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
   })
 
-  it('puts one-pager and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
+  it('puts one-pager, deploy and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
     const page = first.get('guide/index.html')
     assert.match(
       page,
-      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
+      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="deploy\.html">deploy<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
     )
+    assert.match(first.get('guide/deploy.html'), /<p class="eyebrow">Rollout<\/p>/)
     assert.doesNotMatch(/<li><p>Plan<\/p><ul>[\s\S]*?<\/ul><\/li>/.exec(page)[0], /one-pager/)
     assert.match(first.get('guide/one-pager.html'), /<p class="eyebrow">Rollout<\/p>/)
     assert.match(first.get('guide/release-checklist.html'), /<p class="eyebrow">Rollout<\/p>/)
@@ -509,9 +523,25 @@ describe('build', () => {
     assert.ok(first.get('llms.txt').includes(`- [release-checklist](${url}): `))
   })
 
+  it('puts bug-report in Track, and quick and repro in a Build group', () => {
+    const page = first.get('guide/index.html')
+    assert.match(
+      page,
+      /<li><p>Track<\/p><ul>\n<li><a href="bug-report\.html">bug-report<\/a><\/li>/,
+    )
+    assert.match(
+      page,
+      /<li><p>Build<\/p><ul>\n<li><a href="quick\.html">quick<\/a><\/li>\n<li><a href="repro\.html">repro<\/a><\/li>/,
+    )
+    assert.match(first.get('guide/quick.html'), /<p class="eyebrow">Build<\/p>/)
+  })
+
   it('names the Rollout and Measure phases in the chain of the guide', () => {
     const chain = /<h2 id="chain">[\s\S]*?<\/table>/.exec(first.get('guide/index.html'))[0]
     assert.match(chain, /<td>Rollout<\/td><td><a href="one-pager\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td><a href="deploy\.html">/)
+    assert.match(chain, /<td>Track<\/td><td><a href="bug-report\.html">/)
+    assert.match(chain, /<td>Build<\/td><td><a href="quick\.html">/)
     assert.match(chain, /<td>Rollout<\/td><td><a href="release-checklist\.html">/)
     assert.match(chain, /<td>Rollout<\/td><td>Feature flags/)
     assert.match(chain, /<td>Measure<\/td><td>On the bench/)

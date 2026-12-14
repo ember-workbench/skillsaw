@@ -68,10 +68,20 @@ Write the test first, see it fail, then write the code.
   run `pnpm site` after a change to one.
 - A release checklist is one Markdown file for one application:
   `.skillsaw/release-checklists/<app>.md`. `skills/release-checklist/reference/checklist-format.md`
-  is the one definition of its format and of the result of a check. The CLI does not read it,
-  and the skill never deploys or changes a flag. Feature flags are a step of the Rollout phase
+  is the one definition of its format and of the result of a check. `deploy` reads it when a
+  target names it in `checklistFile`, and the skill never changes a flag. Feature flags are a step of the Rollout phase
   of the site with no skill (`MANUAL` in `scripts/site-lifecycle.mjs`), and Measure is a phase
   on the bench (`{ bench: true }`): it has no skill yet.
+- The change ladder is the `ladder` key, and `ladder check` measures a diff against it. The
+  deploy targets are the `deploy` key: `skills/deploy/reference/config.md` is the one definition
+  of its format. The rollout of the site has five steps: the one-pager, the deploy checklist,
+  the deploy of the code, the release checklist, then the feature flags. The deploy has two
+  entries on the map (`PARTS` in `scripts/site-lifecycle.mjs`): one for each group of its bank.
+  `FLOWS` gives the three workflows of the site (`<!--@lifecycle workflows-->`): a feature, a
+  quick win and a bug report. Each workflow is a map of its own, in the form of the skills map:
+  each stop is in its phase of `PHASES`, and the phase keeps its number on the map.
+- A bug report is a page kind (`bug`, `docs/bugs/`) with a `media/` folder. `bug attach` copies
+  a file and removes the secret values of a log or a HAR file.
 - A nested `REVIEW.md` is a review guide for its folder, and its name is the path of the
   folder. So the pass of a round record can be `Guide: packages/cli (repo)`.
 - The area review of `polish-once` (`reference/area-review.md`) is a prompt, with no file in

@@ -6,7 +6,16 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { kanbanView, ladderView, lifecycle } from './site-lifecycle.mjs'
+import {
+  bankSteps,
+  kanbanView,
+  ladderView,
+  lifecycle,
+  PHASES,
+  workflows,
+  workflowsView,
+} from './site-lifecycle.mjs'
+import { readFileSync } from 'node:fs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const data = lifecycle(root)
@@ -21,12 +30,41 @@ describe('lifecycle', () => {
     )
   })
 
-  it('puts the release one-pager in Rollout, then the release checklist, then the feature flags', () => {
+  it('has the five steps of the rollout: one-pager, deploy checklist, deploy code, release checklist, feature flags', () => {
     assert.deepEqual(
       phase('rollout').skills.map(s => s.name),
-      ['one-pager', 'release-checklist', 'feature-flags'],
+      ['one-pager', 'deploy:check', 'deploy:run', 'release-checklist', 'feature-flags'],
+    )
+    assert.deepEqual(
+      phase('rollout').skills.map(s => s.title),
+      ['one-pager', 'deploy checklist', 'deploy code', 'release-checklist', 'feature flags'],
     )
     assert.ok(!phase('plan').skills.some(s => s.name === 'one-pager'))
+  })
+
+  it('splits the bank of deploy into the deploy checklist and the deploy of the code', () => {
+    const check = entry('rollout', 'deploy:check')
+    const run = entry('rollout', 'deploy:run')
+    assert.equal(check.page, 'deploy')
+    assert.equal(run.page, 'deploy')
+    assert.ok(check.steps.length >= 3)
+    assert.ok(check.steps.every(s => s.group === 'The deploy checklist'))
+    assert.ok(run.steps.length >= 1)
+    assert.ok(run.steps.every(s => s.group === 'The deploy of the code'))
+    assert.ok(
+      run.steps.some(s => s.kind === 'approve'),
+      'the person approves the steps',
+    )
+  })
+
+  it('puts bug-report in Track, and quick and repro in Build', () => {
+    assert.equal(phase('track').skills[0].name, 'bug-report')
+    assert.deepEqual(
+      phase('build')
+        .skills.map(s => s.name)
+        .slice(0, 2),
+      ['quick', 'repro'],
+    )
   })
 
   it('reads the steps of release-checklist from its question bank', () => {
@@ -108,6 +146,109 @@ describe('kanbanView', () => {
         html,
       )[1]
     assert.doesNotMatch(card, /class="lc-more"/)
+  })
+})
+
+describe('the bug report', () => {
+  const steps = bankSteps(
+    'bug-report',
+    readFileSync(join(root, 'skills/bug-report/reference/interview.md'), 'utf8'),
+  )
+
+  it('asks each section in free text, then the ticket and the next step', () => {
+    const free = steps.filter(s => s.kind === 'free')
+    assert.ok(free.length >= 12)
+    assert.ok(free.every(s => s.rule === 'always'))
+    assert.ok(steps.some(s => s.kind === 'choice' && /next step/.test(s.q)))
+  })
+
+  it('shows the files of the reporter: screenshots, a recording and the logs', () => {
+    const files = steps.flatMap(s => s.files)
+    assert.ok(files.some(f => /\.png$/.test(f)))
+    assert.ok(files.some(f => /\.(webm|mp4|mov)$/.test(f)))
+    assert.ok(files.some(f => /\.(log|har)$/.test(f)))
+  })
+})
+
+describe('workflows', () => {
+  const flows = workflows(root)
+  const flow = id => flows.find(f => f.id === id)
+  const stops = id => flow(id).phases.flatMap(p => p.skills)
+  const names = id => stops(id).map(s => s.name)
+  const phases = id => flow(id).phases.map(p => p.id)
+
+  it('has a new feature, a quick win and a bug report, in that order, each with its rung', () => {
+    assert.deepEqual(
+      flows.map(f => [f.id, f.rung]),
+      [
+        ['feature', 'Feature'],
+        ['quick-win', 'Win'],
+        ['bug', 'Fix'],
+      ],
+    )
+  })
+
+  it('starts the bug report with the report, then the failing test, then the ladder', () => {
+    assert.deepEqual(names('bug').slice(0, 3), ['bug-report', 'repro', 'quick'])
+  })
+
+  it('ends each workflow with the deploy checklist, the deploy and the release checklist', () => {
+    for (const f of flows) {
+      const rollout = names(f.id).filter(n => /^(deploy:|release-checklist)/.test(n))
+      assert.deepEqual(rollout, ['deploy:check', 'deploy:run', 'release-checklist'], f.id)
+    }
+    assert.equal(names('feature').at(-1), 'feature-flags')
+    assert.ok(!names('quick-win').includes('feature-flags'))
+  })
+
+  it('puts each stop in its phase of the map, and keeps the order and the number of the map', () => {
+    assert.deepEqual(phases('feature'), ['plan', 'track', 'build', 'review', 'prove', 'rollout'])
+    assert.deepEqual(phases('quick-win'), ['build', 'review', 'rollout'])
+    assert.deepEqual(phases('bug'), ['track', 'build', 'review', 'rollout'])
+    assert.deepEqual(
+      flow('bug').phases.map(p => p.n),
+      [3, 4, 5, 7],
+    )
+    for (const f of flows)
+      for (const p of f.phases) {
+        const map = PHASES.find(([id]) => id === p.id)
+        assert.ok(
+          p.skills.every(s => map[3].includes(s.name)),
+          `${f.id}: each stop of ${p.id} is a skill of ${p.id}`,
+        )
+      }
+  })
+
+  it('gives each stop the note of its workflow, and a key that is unique on the page', () => {
+    const keys = flows.flatMap(f => stops(f.id).map(s => s.key))
+    assert.equal(new Set(keys).size, keys.length)
+    assert.ok(flows.every(f => stops(f.id).every(s => s.lead)))
+  })
+
+  it('renders three maps, each in the form of the skills map, with one legend', () => {
+    const html = workflowsView(root)
+    assert.equal(
+      (html.match(/<div class="lc-ladder lc-flows" data-lifecycle="ladder">/g) ?? []).length,
+      3,
+    )
+    for (const f of flows) {
+      assert.match(html, new RegExp(`<div class="lc-flow" id="workflow-${f.id}"`))
+      assert.match(html, new RegExp(`aria-label="Phases of ${f.title}"`))
+    }
+    assert.equal(
+      (html.match(/<button type="button" class="lc-pick[^"]*" data-phase=/g) ?? []).length,
+      6 + 3 + 4,
+    )
+    // The first phase of each map is open, with its number on the skills map.
+    assert.match(
+      html,
+      /data-phase="track" aria-pressed="true"><span class="lc-n">3<\/span><b>Track/,
+    )
+    assert.match(html, /<h3 id="workflow-bug-title">A bug report<\/h3>/)
+    assert.match(html, /<header><h4>bug-report<a class="section-link" href="#lc-bug-bug-report"/)
+    assert.match(html, /data-skill="bug\/bug-report"/)
+    assert.match(html, /<span class="lc-files">[\s\S]*?\.png/)
+    assert.equal((html.match(/class="lc-legend"/g) ?? []).length, 1)
   })
 })
 
