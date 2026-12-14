@@ -38,6 +38,6 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 
 ## Links
 
-- [Source](https://github.com/joegaudet/skillsaw)
+- [Source](https://github.com/ember-workbench/skillsaw)
 - [npm package](https://www.npmjs.com/package/@skillsaw/cli)
 - [Ember Workbench](https://ember-workbench.dev/)

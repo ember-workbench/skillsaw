@@ -23,7 +23,7 @@ import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
-const GITHUB = 'https://github.com/joegaudet/skillsaw'
+const GITHUB = 'https://github.com/ember-workbench/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 
 // The guide, in reading order. A group is one heading of the side menu.
