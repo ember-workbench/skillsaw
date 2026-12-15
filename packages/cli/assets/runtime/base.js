@@ -354,6 +354,35 @@
     draw();
   }
 
+  // The steps of the process of an idea or a bug report, and the step to do next. The CLI finds
+  // the state of each step from the pages, the tickets and the pull requests (src/tree/steps.ts).
+  function stepRow() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top || !navData || !navData.steps) return;
+    const WORD = { done: 'done', current: 'the next step', todo: 'not started', skipped: 'not necessary' };
+    const row = make('nav', 'sk-steps');
+    row.setAttribute('aria-label', 'The steps of this work');
+    row.dataset.md = 'skip';
+    const list = make('ol');
+    for (const s of navData.steps) {
+      const li = make('li');
+      li.dataset.state = s.state;
+      if (s.state === 'current') li.setAttribute('aria-current', 'step');
+      const name = make(s.href ? 'a' : 'span', 'sk-step', s.title);
+      if (s.href) name.href = s.href;
+      // The state is also in words, so the colour is not the only sign.
+      name.title = s.title + ': ' + WORD[s.state] + (s.note ? '. ' + s.note : '');
+      li.append(name, make('span', 'sk-step-state', WORD[s.state]));
+      list.append(li);
+    }
+    row.append(list);
+    const next = navData.steps.find((s) => s.id === navData.next);
+    row.append(make('p', 'sk-steps-next', next
+      ? 'Next: ' + next.title + (next.note ? ' (' + next.note + ')' : '') + '. Run /skillsaw:next on this page.'
+      : 'Each step is done.'));
+    top.append(row);
+  }
+
   // The documents of the feature of this page, as a row of chips that a reader can collapse.
   function featureBar() {
     const top = document.querySelector('main.sheet > header');
@@ -795,6 +824,7 @@
     if (embed) embedMode();
     else contents(search);
     tabs();
+    stepRow();
     featureBar();
     onPage();
     folds();

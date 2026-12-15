@@ -52,7 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html" aria-current="page">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
@@ -275,6 +277,10 @@
 </tbody>
 </table></div>
 <p>
+  A repo also has one doc target: the place where the team reads the pages. It is claude.ai,
+  Notion or Linear. See <a href="publish.html#targets">the publish targets</a>.
+</p>
+<p>
   Before the first page of a repo, the agent looks at <code>docs/</code>. If all of
   <code>docs/</code> is a published site or generated files, the agent asks for a different
   folder. It recommends <code>skillsaw/&lt;kind&gt;</code>. <code>docs show</code> prints the
@@ -305,6 +311,8 @@
   <table>
     <thead><tr><th>Phase</th><th>Skill</th><th>Result</th></tr></thead>
     <tbody>
+      <tr><td>Start</td><td><a href="next.html"><code>next</code></a></td><td>The status of a feature or a bug from its idea page or its bug report, and the skill of the next step.</td></tr>
+      <tr><td>Start</td><td><a href="publish.html"><code>publish</code></a></td><td>One page as a Notion page or a Linear document, with a link back to the interactive page.</td></tr>
       <tr><td>Plan</td><td><a href="idea.html"><code>idea</code></a></td><td>The idea, in your words, with the blast radius and rough mock-ups. It comes first.</td></tr>
       <tr><td>Plan</td><td><a href="tech-tree.html"><code>tech-tree</code></a></td><td>The order of the ideas: which idea must come before which. The knowledge base draws it as a tech tree.</td></tr>
       <tr><td>Plan</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements, from the accepted idea.</td></tr>

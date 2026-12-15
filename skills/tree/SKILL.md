@@ -39,6 +39,8 @@ at that part. Each page has a **Share** button that copies its links.
   rung for each round of `polish-once`. Each rung links the quality report of its round.
   `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 1. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree show`. `tree show` prints

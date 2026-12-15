@@ -23,6 +23,8 @@ CLI. The CLI writes `docs/adr/index.html` and `docs/adr/_assets/` (Mermaid); do 
 A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
 `<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source; `build` fills them.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## An ADR is not a PRD
 
 | | PRD (`prd` skill) | ADR (this skill) |

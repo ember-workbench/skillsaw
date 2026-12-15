@@ -21,6 +21,8 @@ rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in
 
 The `qa-steps` and `walkthrough` skills run this procedure when the user wants the missing tests.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 ### 1. Read

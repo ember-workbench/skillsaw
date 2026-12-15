@@ -1,0 +1,96 @@
+<!--
+title: publish
+nav: publish
+description: The publish skill sends one skillsaw page to Notion or Linear as a native page or document. The copy keeps the section emoji, the grids and the folds, has each diagram as static Mermaid text, and links back to the interactive page on claude.ai.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>publish</code></h1>
+<p class="lead">Your pages in the tool where your team reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#targets">The targets</a></li>
+  <li><a href="#configure">Configure</a></li>
+  <li><a href="#form">The form of each part</a></li>
+  <li><a href="#diagrams">Diagrams</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The pages of skillsaw are interactive HTML, and claude.ai shows them well. But many teams read
+  their plans in Notion or Linear. This skill makes a copy of a page there, so the team reads it
+  in its own tool. The HTML page in the repo stays the source.
+</p>
+
+<h2 id="targets">The publish targets</h2>
+<p>
+  A repo has one doc target for its pages, and one task target for its tickets.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The publish targets">
+  <table>
+    <thead><tr><th>Target</th><th>State</th><th>What the team gets</th></tr></thead>
+    <tbody>
+      <tr><td>claude.ai</td><td>The default</td><td>All the pages as one artifact, with a tree, a search and interactive diagrams. See <a href="tree.html#bundle">the bundle</a>.</td></tr>
+      <tr><td>Notion</td><td>Available</td><td>One page for each skillsaw page, under the parent page that you name.</td></tr>
+      <tr><td>Linear</td><td>Available</td><td>One document for each skillsaw page, in your project or team.</td></tr>
+      <tr><td>Kiln</td><td>Coming soon</td><td>Pages in the review app of the Ember Workbench. The configuration accepts Kiln as the task target now.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The task target is the issue tracker of the repo: Linear, GitHub Issues, Jira or Kiln. The
+  <a href="tickets.html"><code>tickets</code></a> skill writes the tickets there.
+</p>
+
+<h2 id="configure">Configure the target</h2>
+<p>
+  The <a href="configure.html"><code>configure</code></a> skill asks one question: where does the
+  team read the pages? It saves the answer with this command.
+</p>
+<pre><code>npx @skillsaw/cli docs set --target notion --place https://www.notion.so/acme/Specs-1a2b
+npx @skillsaw/cli tracker set --kind linear --space ENG</code></pre>
+<p>
+  After that, each skill that builds a page sends it to the target and asks no question: the
+  configuration is the approval. The pages also go to claude.ai, so each copy can link back.
+  To send one page to a different target, run <code>/skillsaw:publish</code>. The agent then asks
+  for a yes before it sends.
+</p>
+
+<h2 id="form">The form of each part</h2>
+<p>
+  A target cannot show each part of a page, so each part has a fixed form. The copy has no
+  contents rail, no breadcrumb and no Share button.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The form of each part on each target">
+  <table>
+    <thead><tr><th>Part of the page</th><th>Notion</th><th>Linear</th></tr></thead>
+    <tbody>
+      <tr><td>Section heading</td><td>Heading 2, with the section emoji first</td><td>Heading 2, with the section emoji first</td></tr>
+      <tr><td>Fold</td><td>A toggle block</td><td>A collapsible section</td></tr>
+      <tr><td>Grid</td><td>A column list</td><td>A table</td></tr>
+      <tr><td>Status</td><td>The emoji and the word, with a colour</td><td>The emoji and the word in bold</td></tr>
+      <tr><td>Requirement or decision card</td><td>A callout block with a toggle</td><td>Heading 3 with a collapsible section</td></tr>
+      <tr><td>Work item</td><td>A child page</td><td>One line that links its issue</td></tr>
+      <tr><td>Diagram</td><td>Static Mermaid text</td><td>Static Mermaid text</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The first block of each copy names the source file and links the interactive page. A person
+  does not edit a copy: the next publish replaces it.
+</p>
+
+<h2 id="diagrams">Diagrams</h2>
+<ul>
+  <li><strong>Static.</strong> A target draws the Mermaid text with its own theme. It has no click, toggle or zoom, so each diagram links back to its figure on claude.ai.</li>
+  <li><strong>Each state.</strong> A diagram with a Current state and a Proposed state shows the two, one after the other.</li>
+  <li><strong>Colours.</strong> A flowchart and a state diagram keep the green, orange and red strokes of the Added, Changed and Removed marks.</li>
+  <li><strong>Words.</strong> The list of elements is in a fold, and each changed element has its mark in words.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li>The publish goes in one direction. An edit in Notion or Linear does not come back to the repo.</li>
+  <li>With no tool for the target, the agent writes the copy to a file in <code>.skillsaw/publish/</code> and tells you.</li>
+  <li><code>.skillsaw/targets.json</code> records the link of each copy, so the next publish updates the same page.</li>
+</ul>

@@ -218,6 +218,103 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
+<section class="section soft" id="next" aria-labelledby="next-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">One direction</p>
+      <h2 id="next-title">The idea page shows where the work is<a class="section-link" href="#next" aria-label="Link to “The idea page shows where the work is”">#</a></h2>
+      <p>
+        Each feature goes in one direction, from the idea to the rollout. The idea page shows
+        the steps as a row at the top, with the next step. The CLI finds each step from the
+        pages, the tickets and the pull requests, so no person and no agent sets a status by hand.
+      </p>
+    </div>
+    <ol class="direction" aria-label="The steps of a feature, in order">
+          <li><b>Idea</b><span>The idea is accepted.</span></li>
+          <li><b>PRD</b><span>The PRD is approved.</span></li>
+          <li><b>Decisions</b><span>No ADR is open.</span></li>
+          <li><b>Tickets</b><span>Each work item has a ticket.</span></li>
+          <li><b>Build</b><span>Each work item is merged.</span></li>
+          <li><b>Prove</b><span>The Q/A steps or a walkthrough are there.</span></li>
+          <li><b>Rollout</b><span>The PRD is shipped.</span></li>
+    </ol>
+    <ul class="cards">
+      <li class="card">
+        <h3>One command for the next step</h3>
+        <p>
+          Run <code>/skillsaw:next</code> with an idea page. The agent reads the status, names
+          the next step and starts the skill of that step. Then it stops and tells you the step
+          after it.
+        </p>
+      </li>
+      <li class="card">
+        <h3>A bug and a quick win too</h3>
+        <p>
+          A bug report shows its own steps: Report, Repro, Fix and Release. A quick win has no
+          page, so its pull request and the label of its rung show its status.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Your open work</h3>
+        <p>
+          With no page, <code>/skillsaw:next</code> lists each feature and each bug that has a
+          next step. Your work comes first.
+        </p>
+      </li>
+    </ul>
+    <p class="review-actions">
+      <a class="button" href="guide/next.html">Read about <code>next</code></a>
+    </p>
+  </div>
+</section>
+
+<section class="section" id="targets" aria-labelledby="targets-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Publish targets</p>
+      <h2 id="targets-title">The pages go where your team reads<a class="section-link" href="#targets" aria-label="Link to “The pages go where your team reads”">#</a></h2>
+      <p>
+        The HTML page in your repo is the source. You choose one doc target in the
+        configuration, and each build sends the page there. A copy in Notion or Linear keeps
+        the section emoji, the grids and the folds, and links back to the interactive page.
+      </p>
+    </div>
+    <ul class="cards">
+      <li class="card">
+        <h3>claude.ai</h3>
+        <p>
+          The default. All the pages are one artifact with a tree, a search and interactive
+          diagrams. You share it one time.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Notion</h3>
+        <p>
+          A page under the parent page that you name. A fold is a toggle, a grid is a column
+          list, and a work item is a child page.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Linear</h3>
+        <p>
+          A document in your project or team. A fold is a collapsible section, a grid is a
+          table, and a work item links its issue.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Kiln <span class="badge rec">Coming soon</span></h3>
+        <p>
+          The review app of the Ember Workbench. The configuration accepts Kiln as the task
+          target now. Pages in Kiln come later.
+        </p>
+      </li>
+    </ul>
+    <p class="review-actions">
+      <a class="button" href="guide/publish.html">Read about the targets</a>
+    </p>
+  </div>
+</section>
+
 <section class="section" id="interview" aria-labelledby="interview-title">
   <div class="container split">
     <div>

@@ -21,6 +21,8 @@ and check it with the CLI. The CLI writes `docs/bugs/index.html`; do not edit it
 | [reference/report-rules.md](reference/report-rules.md) | The severity, the rules of the text and the checklist |
 | [../ticket/reference/trackers.md](../ticket/reference/trackers.md) | The words and the fields of each tracker, for the bug type and the severity |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## The page
 
 | Section | Contents |

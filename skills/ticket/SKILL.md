@@ -16,6 +16,8 @@ so a reader can open the one-pager, the PRD and the ADR from the ticket.
 | [reference/interview.md](reference/interview.md) | The question bank of the interview |
 | [reference/trackers.md](reference/trackers.md) | The words and the fields of each tracker |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 1. Read the request, the investigation or the work item, and the pages that it links.

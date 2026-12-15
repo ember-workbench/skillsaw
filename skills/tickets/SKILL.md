@@ -17,6 +17,8 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 | [reference/categories.md](reference/categories.md) | The types of work, their order, their default size and their split rules |
 | `../ticket/reference/trackers.md` | The words and the fields of each tracker |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## The inputs
 
 | Input | What to read | One ticket is |

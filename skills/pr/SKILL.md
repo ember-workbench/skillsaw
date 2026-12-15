@@ -12,6 +12,8 @@ The main path: open the pull request, then run `polish-loop` with comments. Each
 one commit and one review: each finding inline on its line, and a reply with its remediation. This skill has no passes of its
 own.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Safety rules
 
 The safety rules of `polish-once` apply, with these changes:

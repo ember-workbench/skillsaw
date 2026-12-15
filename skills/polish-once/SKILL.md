@@ -14,6 +14,8 @@ and levels, `area-review.md` the area review, `round-comment.md` the record and 
 `verify.md` the verify phase and the review account. For a stack of pull requests, use
 `polish-stack`.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Safety rules
 
 `polish-loop`, `polish-stack` and `pr` use these rules too.

@@ -29,6 +29,8 @@ This skill writes one file. It has no CLI command and no config key.
 | `paths` | Globs from the repo root, with a comma between them | The globs that you propose from the code |
 | `starter` | The name of a starter, or `list` | None. The interview offers each starter that matches the repo. |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 ### 1. Read

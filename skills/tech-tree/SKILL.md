@@ -19,6 +19,8 @@ of all ideas in one interview. The `idea` skill fills the cell of one new idea.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Rules of this skill
 
 1. Change only the Needs cell and the changelog of an idea. Do not change its other text.

@@ -11,6 +11,8 @@ description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby
 
 Roles: **Plan**, **Code** and **Review** (section 6). All output is advice.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## 1. Interview
 
 Do the interview of `skillsaw-interviews.md` with `reference/interview.md`, before the work.

@@ -23,7 +23,7 @@ export const PHASES = [
     'start',
     'Start',
     'Configure the repo one time, then find each page in one place.',
-    ['configure', 'tree'],
+    ['configure', 'next', 'tree', 'publish'],
   ],
   [
     'plan',
@@ -77,6 +77,8 @@ const SKILLS = {
     'The livery, the folders, the tracker and the design system of the mock-ups.',
   ],
   tree: ['tree', 'One knowledge base of all the pages, with a tree and a breadcrumb.'],
+  next: ['next', 'The status of a feature or a bug, and the skill of its next step.'],
+  publish: ['publish', 'One page as a Notion page or a Linear document, with a link back.'],
   idea: ['idea', 'The idea in your words, with the blast radius and rough mock-ups.'],
   'tech-tree': ['tech-tree', 'The ideas in tiers: which idea must come before which.'],
   prd: ['prd', 'The requirements, the criteria, the diagrams and the work items.'],

@@ -1,7 +1,7 @@
 import { refreshLocal } from '../core/local'
 import { flag, parseArgs } from '../core/args'
 import { UsageError, type Command } from '../core/command'
-import { loadConfig, saveConfig } from '../core/config'
+import { DOC_TARGETS, loadConfig, saveConfig } from '../core/config'
 import { KINDS, type Kind } from '../core/kinds'
 
 const SOURCE_TEXT = {
@@ -18,9 +18,13 @@ const USAGE = `skillsaw docs <action>
                              kind with no key in a docs section), or the default.
   set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
       [--triage DIR] [--note DIR] [--qa-steps DIR] [--bug DIR] [--tree DIR]
+      [--target ${DOC_TARGETS.join('|')}] [--place URL]
                              Write the folders into .skillsaw/config.json. One flag or more is necessary.
                              --tree is the folder of the knowledge base page and tree.json; it is
                              not a kind. Default: the common parent of the kind folders.
+                             --target is the one place that receives the pages of the repo.
+                             Default: claude (claude.ai). --place is the https URL of the parent
+                             page, the project or the team of the target that gets a new page.
 
   DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`
 
@@ -40,18 +44,36 @@ export const command: Command = {
           return value === undefined ? [] : [[kind, value]]
         }),
       )
-      if (!Object.keys(docs).length) {
+      const publish = Object.fromEntries(
+        ['target', 'place'].flatMap(key => {
+          const value = flag(args, key)
+          return value === undefined ? [] : [[key, value]]
+        }),
+      )
+      const patch = {
+        ...(Object.keys(docs).length ? { docs } : {}),
+        ...(Object.keys(publish).length ? { publish } : {}),
+      }
+      if (!Object.keys(patch).length) {
         throw new UsageError('docs set needs one flag or more, for example --adr docs/decisions')
       }
-      saveConfig(io.cwd, { docs })
+      saveConfig(io.cwd, patch)
       refreshLocal(io.cwd)
     }
     const config = loadConfig(io.cwd)
-    io.out(JSON.stringify({ ...config.docs, tree: config.tree }, null, 2))
+    const place = config.place ? { place: config.place } : {}
+    io.out(
+      JSON.stringify(
+        { ...config.docs, tree: config.tree, target: config.target, ...place },
+        null,
+        2,
+      ),
+    )
     for (const [kind, dir] of Object.entries(config.docs)) {
       io.err(`${kind}: ${dir} (${SOURCE_TEXT[config.docsSource[kind as Kind]]})`)
     }
     io.err(`tree: ${config.tree} (${SOURCE_TEXT[config.treeSource]})`)
+    io.err(`target: ${config.target}${config.place ? ` at ${config.place}` : ''}`)
     return 0
   },
 }

@@ -675,6 +675,43 @@ code {
   margin-bottom: 0;
 }
 
+/* The steps of a feature, in one direction: each step has its number. */
+.direction {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.6rem;
+  margin: 0 0 var(--gap);
+  padding: 0;
+  list-style: none;
+  counter-reset: direction;
+}
+
+.direction li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  counter-increment: direction;
+}
+
+.direction b::before {
+  content: counter(direction) '. ';
+}
+
+.direction span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.cards + .review-actions {
+  margin-top: var(--gap);
+}
+
 /* The why: what is slow or skipped, and what skillsaw does. */
 .gaps {
   display: grid;
