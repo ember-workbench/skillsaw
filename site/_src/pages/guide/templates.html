@@ -1,0 +1,114 @@
+<!--
+title: Templates
+nav: Templates
+description: A team can keep a template for the idea, the PRD, the ADR, the release one-pager and the bug report in Notion, Linear or the repo. The template gives the sections of the page and, in agent blocks, the questions of the interview.
+-->
+<p class="eyebrow">Start</p>
+<h1>Templates</h1>
+<p class="lead">Your sections and your questions, in the tool where your team edits.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#form">The form</a></li>
+  <li><a href="#agent">Agent blocks</a></li>
+  <li><a href="#configure">Configure</a></li>
+  <li><a href="#interview">In the interview</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<h2 id="why">Why templates exist</h2>
+<p>
+  Each skill has its own sections and its own question bank. Many teams have a page form of
+  their own, and questions that they always ask. A template lets the team change the two with
+  no change to a skill. The team edits the template as a normal document.
+</p>
+
+<h2 id="form">The form of a template</h2>
+<p>
+  A template is a document with headings. Five kinds of page can have one: the idea, the PRD,
+  the ADR, the release one-pager and the bug report.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a template">
+  <table>
+    <thead><tr><th>In the template</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>A heading 2</td><td>One section of the page. Write "(optional)" in the heading to let the interview skip it.</td></tr>
+      <tr><td>An <code>&lt;agent&gt;</code> block</td><td>Instructions for the agent that does the interview. The page does not show it.</td></tr>
+      <tr><td>A <code>[…]</code> spot</td><td>Example text, in the form that you want for the answer.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="install" data-copy-block>
+  <pre><code>## Legal Review (optional)
+
+&lt;agent&gt;
+Read: docs/policies/contracts.md
+Ask: Who signs before the release?
+Options: Legal | The account owner | Nobody
+Follow-up: For Legal, ask for the date of the review.
+Skip when: The change has no contract terms.
+Write: One sentence with the name and the date.
+&lt;/agent&gt;
+
+[Ann signs before 12 January.]</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the example template">Copy</button>
+</div>
+
+<h2 id="agent">Agent blocks</h2>
+<p>
+  An agent block has one instruction on each line, and each line starts with a label. Put each
+  tag alone on its line. A block before the first heading 2 applies to all the interview.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The labels of an agent block">
+  <table>
+    <thead><tr><th>Label</th><th>What the agent does</th></tr></thead>
+    <tbody>
+      <tr><td><code>Read:</code></td><td>Reads these sources first, and does not ask what a source answers.</td></tr>
+      <tr><td><code>Ask:</code></td><td>Asks this question.</td></tr>
+      <tr><td><code>Options:</code></td><td>Gives these options for the question above, with <code>|</code> between them.</td></tr>
+      <tr><td><code>Skip when:</code></td><td>Skips the question above, or the section when the line comes before each question.</td></tr>
+      <tr><td><code>Follow-up:</code></td><td>Asks this after the answer of the question above.</td></tr>
+      <tr><td><code>Write:</code></td><td>Uses this form and these limits for the text of the section.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The CLI checks each label. <code>template save</code> refuses a block with a label that it does
+  not know, and it gives the line.
+</p>
+
+<h2 id="configure">Configure the templates</h2>
+<p>
+  The <a href="configure.html"><code>configure</code></a> skill asks which kinds get a template.
+  For each one, it puts the default template of skillsaw into your doc target and records its
+  link. Then your team edits it there.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Where the template is, for each doc target">
+  <table>
+    <thead><tr><th>Doc target</th><th>Where the team edits the template</th></tr></thead>
+    <tbody>
+      <tr><td>Notion</td><td>A normal page below the parent page of the target.</td></tr>
+      <tr><td>Linear</td><td>A document template of the workspace.</td></tr>
+      <tr><td>claude.ai, Lumberyard</td><td>The file <code>.skillsaw/templates/&lt;kind&gt;.md</code> in the repo.</td></tr>
+    </tbody>
+  </table>
+</div>
+<pre><code>npx @skillsaw/cli template default prd
+npx @skillsaw/cli docs set --template prd=https://linear.app/acme/document/prd-1a2b
+npx @skillsaw/cli template show prd</code></pre>
+
+<h2 id="interview">In the interview</h2>
+<ul>
+  <li><strong>Fresh.</strong> Each interview reads the template again and saves a copy in the repo. The agent tells you each section that is new or gone.</li>
+  <li><strong>Your order.</strong> The agent asks the questions in the order of the template.</li>
+  <li><strong>No block.</strong> A section with no agent block gets the question of the skill, or one free-text question for a new section.</li>
+  <li><strong>New sections.</strong> A section that the kind does not have goes on the page as a new section.</li>
+  <li><strong>Necessary sections stay.</strong> A section that the page needs stays in the interview, also when the template does not have it.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li>On the HTML page, the standard sections keep their order. The copy in Notion or Linear has the order of the template.</li>
+  <li>The cards of a PRD (requirements, work items, decisions) keep their form.</li>
+  <li>An edit of the copy in the repo does not go back to Notion or Linear.</li>
+  <li>Lumberyard has no templates of its own yet.</li>
+</ul>

@@ -249,7 +249,7 @@
 </ol>
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
-<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">14 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">15 steps · 8 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="next"><b>next</b><span>The status of a feature or a bug, and the skill of its next step.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tree"><b>tree</b><span>One knowledge base of all the pages, with a tree and a breadcrumb.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="publish"><b>publish</b><span>One page as a Notion page or a Linear document, with a link back.</span><span class="lc-count">4 steps</span></button></li>
@@ -300,7 +300,7 @@
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="configure" id="lc-configure" aria-label="Steps of configure">
-<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>14 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
+<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>15 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-configure-1">
@@ -339,92 +339,101 @@
 <p class="lc-rule">Required. Removed when <code>docs show</code> gives a <code>target</code> that is not <code>claude</code>, and the user did not ask about it.</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-configure-5">
+<li class="lc-step lc-multi" id="lc-configure-5">
 <span class="lc-num" aria-hidden="true">5</span>
 <div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which issue tracker does this repo use, and where do its tickets go?<a class="section-link" href="#lc-configure-5" aria-label="Link to step 5 of configure">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No tracker<em>found in the repo</em></li></ul>
-<p class="lc-rule">Required</p>
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Do you want templates that your team can edit, for the sections and the questions of each page?<a class="section-link" href="#lc-configure-5" aria-label="Link to step 5 of configure">#</a></p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Idea<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>PRD</li><li><span class="lc-mark" aria-hidden="true"></span>ADR</li><li><span class="lc-mark" aria-hidden="true"></span>Release one-pager</li><li><span class="lc-mark" aria-hidden="true"></span>Bug report</li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: <code>docs show</code> has <code>templates</code>, or the user did not ask about templates and the target is <code>claude</code>.</p>
 </div>
 </li>
 <li class="lc-step lc-choice lc-must" id="lc-configure-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">At which https URL are the pages of this repo served?<a class="section-link" href="#lc-configure-6" aria-label="Link to step 6 of configure">#</a></p>
+<p class="lc-q">Which issue tracker does this repo use, and where do its tickets go?<a class="section-link" href="#lc-configure-6" aria-label="Link to step 6 of configure">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No tracker<em>found in the repo</em></li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-configure-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">At which https URL are the pages of this repo served?<a class="section-link" href="#lc-configure-7" aria-label="Link to step 7 of configure">#</a></p>
 <p class="lc-note">The options of <code>skillsaw-interviews.md</code>, section 8, step 4.</p>
 <p class="lc-rule">Required. Removed when the user chose no tracker.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-configure-7">
-<span class="lc-num" aria-hidden="true">7</span>
+<li class="lc-step lc-choice" id="lc-configure-8">
+<span class="lc-num" aria-hidden="true">8</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">What is the URL of one issue, with <code>{id}</code> for the issue ID?<a class="section-link" href="#lc-configure-7" aria-label="Link to step 7 of configure">#</a></p>
+<p class="lc-q">What is the URL of one issue, with <code>{id}</code> for the issue ID?<a class="section-link" href="#lc-configure-8" aria-label="Link to step 8 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The form of the tracker<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
 <p class="lc-rule">Skipped when: The user chose no tracker, or the tracker is GitHub: a GitHub issue ID has its repo.</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-configure-8">
-<span class="lc-num" aria-hidden="true">8</span>
+<li class="lc-step lc-choice lc-must" id="lc-configure-9">
+<span class="lc-num" aria-hidden="true">9</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which design system and app chrome do the mock-ups use?<a class="section-link" href="#lc-configure-8" aria-label="Link to step 8 of configure">#</a></p>
+<p class="lc-q">Which design system and app chrome do the mock-ups use?<a class="section-link" href="#lc-configure-9" aria-label="Link to step 9 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The values that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A claude.ai design system</li><li><span class="lc-mark" aria-hidden="true"></span>Other values</li></ul>
 <p class="lc-rule">Required. Removed when the repo has no user interface.</p>
 </div>
 </li>
-<li class="lc-step lc-multi lc-must" id="lc-configure-9">
-<span class="lc-num" aria-hidden="true">9</span>
+<li class="lc-step lc-multi lc-must" id="lc-configure-10">
+<span class="lc-num" aria-hidden="true">10</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick any</span></p>
-<p class="lc-q">Which changes move up the change ladder?<a class="section-link" href="#lc-configure-9" aria-label="Link to step 9 of configure">#</a></p>
+<p class="lc-q">Which changes move up the change ladder?<a class="section-link" href="#lc-configure-10" aria-label="Link to step 10 of configure">#</a></p>
 <ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rules that you found<em>found in the repo</em></li></ul>
 <p class="lc-rule">Required. Removed when the user did not ask about the ladder and <code>ladder</code> is set.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-configure-10">
-<span class="lc-num" aria-hidden="true">10</span>
+<li class="lc-step lc-choice" id="lc-configure-11">
+<span class="lc-num" aria-hidden="true">11</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">How large can a change be before it is a Feature?<a class="section-link" href="#lc-configure-10" aria-label="Link to step 10 of configure">#</a></p>
+<p class="lc-q">How large can a change be before it is a Feature?<a class="section-link" href="#lc-configure-11" aria-label="Link to step 11 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>200 lines and 10 files<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other limits</li></ul>
 <p class="lc-rule">Skipped when: <code>ladder.limits</code> is set.</p>
 </div>
 </li>
-<li class="lc-step lc-multi lc-must" id="lc-configure-11">
-<span class="lc-num" aria-hidden="true">11</span>
+<li class="lc-step lc-multi lc-must" id="lc-configure-12">
+<span class="lc-num" aria-hidden="true">12</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick any</span></p>
-<p class="lc-q">Which targets deploy on their own?<a class="section-link" href="#lc-configure-11" aria-label="Link to step 11 of configure">#</a></p>
+<p class="lc-q">Which targets deploy on their own?<a class="section-link" href="#lc-configure-12" aria-label="Link to step 12 of configure">#</a></p>
 <ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The targets that you found<em>found in the repo</em></li></ul>
 <p class="lc-rule">Required. Removed when the user did not ask about the deploy and <code>deploy</code> is set.</p>
 </div>
 </li>
-<li class="lc-step lc-multi" id="lc-configure-12">
-<span class="lc-num" aria-hidden="true">12</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
-<p class="lc-q">Which items block the deploy of (target)?<a class="section-link" href="#lc-configure-12" aria-label="Link to step 12 of configure">#</a></p>
-<p class="lc-note">The items that you propose from the repo: CI, the migrations, a snapshot of the database, the settings, the flag. Recommend the items that protect data and users.</p>
-<p class="lc-rule">Skipped when: <code>deploy.targets.&lt;target&gt;.checklist</code> is set.</p>
-</div>
-</li>
-<li class="lc-step lc-choice" id="lc-configure-13">
+<li class="lc-step lc-multi" id="lc-configure-13">
 <span class="lc-num" aria-hidden="true">13</span>
 <div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of visual work go?<a class="section-link" href="#lc-configure-13" aria-label="Link to step 13 of configure">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No media store</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the repo has no user interface.</p>
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which items block the deploy of (target)?<a class="section-link" href="#lc-configure-13" aria-label="Link to step 13 of configure">#</a></p>
+<p class="lc-note">The items that you propose from the repo: CI, the migrations, a snapshot of the database, the settings, the flag. Recommend the items that protect data and users.</p>
+<p class="lc-rule">Skipped when: <code>deploy.targets.&lt;target&gt;.checklist</code> is set.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-configure-14">
 <span class="lc-num" aria-hidden="true">14</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-14" aria-label="Link to step 14 of configure">#</a></p>
+<p class="lc-q">Where do the pictures of visual work go?<a class="section-link" href="#lc-configure-14" aria-label="Link to step 14 of configure">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No media store</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the repo has no user interface.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-configure-15">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-15" aria-label="Link to step 15 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li></ul>
 <p class="lc-rule">Skipped when: <code>deploy.owner</code> is set.</p>
 </div>
@@ -5350,6 +5359,11 @@
         The HTML page in your repo is the source. You choose one doc target in the
         configuration, and each build sends the page there. A copy in Notion or Linear keeps
         the section emoji, the grids and the folds, and links back to the interactive page.
+      </p>
+      <p>
+        Your team can also keep a <a href="guide/templates.html">template</a> for each kind of
+        page in Notion or Linear. The template gives the sections of the page and the questions
+        of the interview.
       </p>
     </div>
     <ul class="cards">

@@ -72,6 +72,9 @@ target:
 - **Each picture and mock-up** that the target cannot load is one line with its name and the
   link back to its part.
 
+When `npx @skillsaw/cli template show <kind> --json` gives a template, put the sections of the
+copy in the order of the template (`skillsaw-interviews.md`, section 14).
+
 ### 4. Send
 
 - **The agent has a tool for the target** (a connector, or the API with a token of the user):
