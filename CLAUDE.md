@@ -266,13 +266,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   common parent of the kind folders), with `tree.json`: groups, places and the claude.ai links.
   `updateIndex` rebuilds it, so each `new` and `build` updates it. A page in a repo with no
   pages is not written.
-- `tree build` also writes `links.json` next to `tree.json` (`src/tree/links.ts`): version 2,
+- `tree build` also writes `links.json` next to `tree.json` (`src/tree/links.ts`): version 3,
   `tracker` (`kind`, `space` and `issueUrl` of the config), `issues` (each issue ID to its work
   item keys, such as `prd/<dir>#WI-8`), `items` (title, issue URL, reqs, decisions, ADRs,
   depends, `min`, `median`, `max`, `team` and `state` of each work item) and `pages` (title,
   kind, path, one-pager and tracker link of each PRD, ADR and one-pager). `min` and `max` come
-  from the optional `data-estimate-min` and `data-estimate-max` of the card, else null, and
-  `state` from its optional `data-state`, else null. `prd check` checks them when the card has
+  from the optional `data-estimate-min` and `data-estimate-max` of the card, else null. The three
+  estimates are calendar days from the start to Live (optimistic, likely, pessimistic), not
+  points: version 3 says so, and Kiln reads the estimates of version 2 as none. `state` comes
+  from the optional `data-state` of the card, else null. `prd check` checks them when the card has
   them. The story stick of Kiln reads them (Kiln Tracker PRD, FR-7). The issue ID is the first
   part of the `data-issue` path with the form ABC-123, or `owner/name#123` for GitHub. The decisions of an item are the cards that share a
   requirement with it, and its ADRs are their `p.adr` links. The keys are sorted and the file
