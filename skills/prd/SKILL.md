@@ -13,7 +13,7 @@ edit it) and `docs/prd/_assets/` (Mermaid).
 
 **Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish and status procedures of `skillsaw-interviews.md` (sections 9, 13).
 
 | File | Contents |
 |------|----------|

@@ -28,6 +28,8 @@ steps. A team can also keep the items of a target in its release checklist file
 | [reference/interview.md](reference/interview.md) | The question bank |
 | [reference/config.md](reference/config.md) | The `deploy` key: targets, items, steps and the record |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 ### 1. Read

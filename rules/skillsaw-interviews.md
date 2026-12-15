@@ -214,13 +214,13 @@ The skills `configure`, `ticket`, `tickets`, `bug-report` and `triage` do this p
 
    | Question | Options | Skip when | Changes |
    |----------|---------|-----------|---------|
-   | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
+   | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Kiln**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
    | At which https URL are the pages of this repo served? | **The URL of the publish step that you found** (recommended). **None**: a ticket links the file on the GitHub remote. **Other URL**: the user gives it. | The repo has no publish step and a GitHub remote, or the user said "no pages URL". | `tracker set --pages-url`. |
 
 5. Save the values:
 
    ```sh
-   npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…]
+   npx @skillsaw/cli tracker set --kind <linear|github|jira|kiln|other> --space "<space>" [--pages-url https://…]
    ```
 
 6. To link a page from a ticket, run `npx @skillsaw/cli tracker url <page folder>`. It gives the
@@ -261,6 +261,17 @@ bundle one time. Each reader who can open it can open each page in it, also a ne
    claude.ai menu. A new page needs no new share.
 
 Publish the bundle again after each build. Do not ask the user.
+
+**The doc target.** A repo has one doc target: the place where the team reads the pages. It is
+the `target` key of `npx @skillsaw/cli docs show`. The `configure` skill sets it.
+
+| Target | After the steps above |
+|--------|-----------------------|
+| `claude` (the default) | Nothing more. The team reads the pages on claude.ai. |
+| `notion`, `linear` | Do the `publish` skill for each page that changed. Ask no question: the config is the approval. |
+| `lumberyard` | Tell the user one time that skillsaw cannot send a page to Lumberyard yet. The pages are on claude.ai. |
+
+The tickets go to the task target: the tracker of section 8.
 
 **The scripts and styles.** With `bundle.assets` set to `cdn` (the default), the bundle loads
 the scripts and the styles of skillsaw and Mermaid from jsDelivr, at the version of the CLI.
@@ -421,3 +432,33 @@ follow-up, and the options of a follow-up come from the code. The user selects, 
 - **The polish.** The A side of each section shows the choices and the text of the user with no
   change. Then do the polish of section 11.
 
+## 13. Status: the idea page shows the process
+
+The idea page of a feature shows the status of the feature. A row at the top has one step for
+each part of the process: Idea, PRD, Decisions, Tickets, Build, Prove and Rollout. A bug report
+shows the steps of a bug: Report, Repro, Fix and Release. A quick win has no page: its pull
+request and the label of its rung show its status.
+
+No skill writes a step. The CLI finds each step from the facts of the repo, each time it builds
+a page. A skill moves the status only when it changes a fact:
+
+| Step | The fact that makes it done | Skill |
+|------|-----------------------------|-------|
+| Idea | The idea has the status Accepted, or it has a PRD. | `idea` |
+| PRD | The PRD has the status Approved, Building or Shipped. | `prd` |
+| Decisions | No ADR of the feature has the status Proposed. With no ADR, the step is not necessary. | `adr` |
+| Tickets | Each work item of the PRD has `data-issue`. | `tickets` |
+| Build | Each work item has a merged pull request in the polish ladders, or the PRD is Shipped. | `implement`, then `pr` |
+| Prove | The feature has a Q/A steps page or a walkthrough. | `qa-steps`, `walkthrough` |
+| Rollout | The PRD has the status Shipped. The release one-pager comes first. | `one-pager`, then `deploy` |
+| Report, Repro, Fix, Release | The status of the bug report: Reported, Reproduced, Fixed, Released. | `bug-report`, `repro`, `quick`, `deploy` |
+
+When a skill ends, do this procedure:
+
+1. Build each page that you changed. The build writes the step row again.
+2. Run `npx @skillsaw/cli next <page>`, with a page of the feature or the bug report.
+3. Put these lines last in the report to the user: the link of the idea page or the bug report,
+   the next step and its skill, and "Run `/skillsaw:next <page>` to continue."
+
+With exit code 2, the page is in no feature and no bug. Then tell the user that
+`npx @skillsaw/cli next` lists the open work. Do not start the next step: the `next` skill does that.

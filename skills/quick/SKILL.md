@@ -17,6 +17,8 @@ against it.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## The rungs
 
 | Rung | The change | Test | Polish | Release |

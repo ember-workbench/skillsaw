@@ -10,7 +10,10 @@ This skill writes `.skillsaw/config.json` for the host repo. It does four proced
 
 - The livery (section 6): the brand of the pages.
 - The folders (section 7): where each artifact type goes.
-- The tracker (section 8): where tickets go, and which URL opens a page from a ticket.
+- The doc target (section 9): the one place where the team reads the pages. It is claude.ai,
+  Lumberyard, Notion or Linear.
+- The tracker (section 8): the task target. It tells where tickets go, and which URL opens a
+  page from a ticket. It is Linear, GitHub Issues, Jira, Kiln or a different tracker.
 - The design system (section 10): the tokens, components, rules and chrome of the app, for
   the mock-ups. Ask about it only when the repo has a user interface.
 - The change ladder (`ladder`): the size limits and the rules that move a change up from Patch,
@@ -29,6 +32,8 @@ procedure when the repo has no livery. This skill does it first, and other skill
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank of the interview |
+
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
 
 ## Procedure
 
@@ -54,7 +59,7 @@ procedure when the repo has no livery. This skill does it first, and other skill
 
 Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
 Read first. Ask the required questions, then the gaps, in rounds. The gaps are a small task: 0 to
-5 questions.
+6 questions.
 
 When the user asks to change the livery of a repo that has one, sections 6, 7 and 8 say "ask
 nothing". Ignore that skip for the part that the user wants to change: ask its question, with
@@ -67,7 +72,8 @@ Run the commands of the four sections with the answers:
 ```sh
 npx @skillsaw/cli livery set --name "<name>" --accent '#rrggbb' [--logo <path>] [--accent-dark '#rrggbb'] [--font-sans "<fonts>"] [--fonts-url https://…]
 npx @skillsaw/cli docs set --adr <dir> --prd <dir> --one-pager <dir> --walkthrough <dir> --quality <dir> --design-review <dir>
-npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…] [--issue-url https://…/{id}]
+npx @skillsaw/cli docs set --target <claude|lumberyard|notion|linear> [--place https://…]
+npx @skillsaw/cli tracker set --kind <linear|github|jira|kiln|other> --space "<space>" [--pages-url https://…] [--issue-url https://…/{id}]
 npx @skillsaw/cli design set --system "<name>" --tokens <a.css> --components <path|URL> --rules <a.md> --chrome <file> [--fonts-url https://…] [--claude https://claude.ai/…]
 ```
 

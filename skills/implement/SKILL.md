@@ -18,6 +18,8 @@ request.
 | [reference/interview.md](reference/interview.md) | The sources and the question bank |
 | [reference/pictures.md](reference/pictures.md) | The pictures of visual work: the capture, the media store and the ticket comment |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Preconditions
 
 Stop and tell the user when one of these is not true.

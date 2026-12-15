@@ -811,6 +811,13 @@
     }
   },
   "pages": {
+    "adr/0001-publish-targets": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0001-publish-targets/index.html",
+      "title": "Publish Targets Are Renderers of One Source Page",
+      "tracker": null
+    },
     "one-pager/2026-12-03-artifact-files": {
       "kind": "one-pager",
       "onePager": null,

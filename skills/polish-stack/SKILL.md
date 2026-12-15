@@ -18,6 +18,8 @@ In `reference/`, `interview.md` has the questions, `ledger.md` the ledger with t
 map, the messages and the decisions, `wave.md` the phases of a round, the prompts of the
 reviewers and the report pass, and `stack-report.md` the stack report.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Safety rules
 
 The safety rules of `polish-once` apply, with these changes:

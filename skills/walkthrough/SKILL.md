@@ -26,6 +26,8 @@ as `npx @skillsaw/cli walkthrough <action>`.
 
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Secrets
 
 - Do not write a password, a token or a key into the config, the steps file, the page or a

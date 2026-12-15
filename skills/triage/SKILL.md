@@ -26,6 +26,8 @@ stop and continue in a later session.
 | [reference/verdicts.md](reference/verdicts.md) | Each verdict: when to use it, what it writes, and the interim description |
 | `../ticket/reference/trackers.md` | The words and the fields of each tracker |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Words
 
 - **Item**: one project or one epic. An epic is a parent ticket with child tickets.

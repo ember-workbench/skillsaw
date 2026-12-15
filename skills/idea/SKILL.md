@@ -21,9 +21,15 @@ The order of the pages of a feature is:
 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/`
 or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**The status of the feature.** The idea page is the place where the team reads the status of
+the feature. The build adds a row of steps at the top, with the next step. Do not write the row
+by hand (`skillsaw-interviews.md`, section 13).
+
 **Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
 
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
 
 ## Rules of this skill
 

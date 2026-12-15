@@ -16,6 +16,8 @@ rung Fix.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Procedure
 
 ### 1. Read

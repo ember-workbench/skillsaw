@@ -17,6 +17,8 @@ round.
 | `rounds`                                    | A number, 1 or more | `polish.rounds`, else 5 |
 | `level`, `comments`, `base`, `pr`, `report`, `reviewer` | As in `polish-once` | As in `polish-once`     |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Steps
 
 ### 1. Interview

@@ -21,6 +21,8 @@ chain is: feature one-pager, PRD, review, ADR. A review is one folder, `docs/des
 
 **Who reads the answers.** Tell people only the guarantee in [page.md](reference/page.md).
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## A. The owner
 
 ### 1. Read

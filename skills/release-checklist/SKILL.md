@@ -46,6 +46,8 @@ has a `deploy` key (the `deploy` skill), `npx @skillsaw/cli deploy` runs the che
 | `release` | A git ref, a range of tags, or the folder of a one-pager | The release that the agent finds |
 | `edit` | No value | Write or change a checklist, and check no release |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Safety
 
 - Do not deploy, change a flag, or change a system. The team does these steps.

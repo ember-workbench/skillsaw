@@ -23,6 +23,8 @@ edit it.
 A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
 `<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source; `build` fills them.
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Q/A steps are not a walkthrough
 
 | | Walkthrough (`walkthrough` skill) | Q/A steps (this skill) |

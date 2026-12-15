@@ -14,7 +14,7 @@ export interface TrackerTarget {
 }
 
 /** The trackers that `tracker set --kind` accepts. `other` is any tracker with web links. */
-export const TRACKERS = ['linear', 'github', 'jira', 'other'] as const
+export const TRACKERS = ['linear', 'github', 'jira', 'kiln', 'other'] as const
 
 const HTTP = /^https?:\/\/[^\s"<>]+$/
 

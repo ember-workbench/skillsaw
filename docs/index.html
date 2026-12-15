@@ -469,6 +469,15 @@ a.chip:hover{background:var(--line-strong)}
 .sk-feature-toggle:hover{background:var(--surface-2);color:var(--ink)}
 .sk-feature[data-collapsed="true"] .sk-feature-toggle{border:1px solid var(--line-strong);border-radius:99px;color:var(--ink);padding:7px 11px}
 @media print{.sk-feature{display:none}}
+.sk-steps{margin:var(--space-6) 0 0;max-width:var(--wide);font:500 13px/1.3 var(--font-sans)}
+.sk-steps ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.sk-steps li{display:flex;flex-direction:column;gap:3px;flex:1 1 96px;padding:8px 10px;border-radius:8px;border:1px solid var(--line-strong);border-top:3px solid var(--line-strong);background:var(--paper);color:var(--muted)}
+.sk-steps li[data-state="done"]{border-top-color:var(--ok);color:var(--ink)}
+.sk-steps li[data-state="current"]{border-color:var(--accent);background:var(--tile);color:var(--ink)}
+.sk-steps li[data-state="skipped"]{border-style:dashed}
+.sk-steps .sk-step{color:inherit;font-weight:600}
+.sk-steps .sk-step-state{font-size:11.5px;font-weight:400}
+.sk-steps-next{margin:8px 0 0;font:400 13px/1.4 var(--font-sans);color:var(--muted)}
 
 /* the density switch, in the shared top of each page (base.js) */
 .sk-modes{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
@@ -569,7 +578,7 @@ a.chip:hover{background:var(--line-strong)}
 .kb-tt-list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style><!-- /skillsaw:style -->
   </head>
-  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Design","projects":[{"title":"Polish review voice","href":"#p-design-review-2026-12-03-polish-review-voice","docs":[{"key":"design-review/2026-12-03-polish-review-voice","label":"Design review","title":"Polish review voice","href":"https://ember-workbench.dev/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html","status":"Closed","state":"closed"}]}]},{"title":"Pages for agents","projects":[{"title":"Publish each page with its Markdown, as one artifact with several files","href":"#p-one-pager-2026-12-03-artifact-files","docs":[{"key":"one-pager/2026-12-03-artifact-files","label":"One-pager","title":"Publish each page with its Markdown, as one artifact with several files","href":"https://ember-workbench.dev/skillsaw/docs/one-pagers/2026-12-03-artifact-files/index.html","status":"In review","state":"in-review"},{"key":"prd/2026-12-03-artifact-files","label":"PRD","title":"Pages as Artifact Files","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-03-artifact-files/index.html","status":"Draft","state":"draft"}]},{"title":"The Knowledge Base as One Artifact","href":"#p-prd-2026-12-04-kb-bundle","docs":[{"key":"prd/2026-12-04-kb-bundle","label":"PRD","title":"The Knowledge Base as One Artifact","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html","status":"Draft","state":"draft"}]}]},{"title":"Polish and quality","projects":[{"title":"Polish Ladder in the Knowledge Base","href":"#p-prd-2026-12-04-polish-ladder","docs":[{"key":"prd/2026-12-04-polish-ladder","label":"PRD","title":"Polish Ladder in the Knowledge Base","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-04-polish-ladder/index.html","status":"Draft","state":"draft"}]}]},{"title":"Not placed","projects":[{"title":"Live Mock-ups with the Components of the App","href":"#p-prd-2026-12-03-live-story-mockups","docs":[{"key":"prd/2026-12-03-live-story-mockups","label":"PRD","title":"Live Mock-ups with the Components of the App","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-03-live-story-mockups/index.html","status":"Draft","state":"draft"}]},{"title":"Kiln Links and Polish Reports","href":"#p-prd-2026-12-04-kiln-links-and-polish","docs":[{"key":"prd/2026-12-04-kiln-links-and-polish","label":"PRD","title":"Kiln Links and Polish Reports","href":"https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh","status":"Draft","state":"draft"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Skillsaw knowledge base","publicBase":"https://ember-workbench.dev/skillsaw","links":[{"kind":"public","url":"https://ember-workbench.dev/skillsaw/docs/index.html"}]}</script><!-- /skillsaw:crumbs -->
+  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Design","projects":[{"title":"Polish review voice","href":"#p-design-review-2026-12-03-polish-review-voice","docs":[{"key":"design-review/2026-12-03-polish-review-voice","label":"Design review","title":"Polish review voice","href":"https://ember-workbench.dev/skillsaw/docs/design-reviews/2026-12-03-polish-review-voice/index.html","status":"Closed","state":"closed"}]}]},{"title":"Pages for agents","projects":[{"title":"Publish each page with its Markdown, as one artifact with several files","href":"#p-one-pager-2026-12-03-artifact-files","docs":[{"key":"one-pager/2026-12-03-artifact-files","label":"One-pager","title":"Publish each page with its Markdown, as one artifact with several files","href":"https://ember-workbench.dev/skillsaw/docs/one-pagers/2026-12-03-artifact-files/index.html","status":"In review","state":"in-review"},{"key":"prd/2026-12-03-artifact-files","label":"PRD","title":"Pages as Artifact Files","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-03-artifact-files/index.html","status":"Draft","state":"draft"}]},{"title":"The Knowledge Base as One Artifact","href":"#p-prd-2026-12-04-kb-bundle","docs":[{"key":"prd/2026-12-04-kb-bundle","label":"PRD","title":"The Knowledge Base as One Artifact","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-04-kb-bundle/index.html","status":"Draft","state":"draft"}]}]},{"title":"Polish and quality","projects":[{"title":"Polish Ladder in the Knowledge Base","href":"#p-prd-2026-12-04-polish-ladder","docs":[{"key":"prd/2026-12-04-polish-ladder","label":"PRD","title":"Polish Ladder in the Knowledge Base","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-04-polish-ladder/index.html","status":"Draft","state":"draft"}]}]},{"title":"Not placed","projects":[{"title":"Live Mock-ups with the Components of the App","href":"#p-prd-2026-12-03-live-story-mockups","docs":[{"key":"prd/2026-12-03-live-story-mockups","label":"PRD","title":"Live Mock-ups with the Components of the App","href":"https://ember-workbench.dev/skillsaw/docs/prd/2026-12-03-live-story-mockups/index.html","status":"Draft","state":"draft"}]},{"title":"Kiln Links and Polish Reports","href":"#p-prd-2026-12-04-kiln-links-and-polish","docs":[{"key":"prd/2026-12-04-kiln-links-and-polish","label":"PRD","title":"Kiln Links and Polish Reports","href":"https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh","status":"Draft","state":"draft"}]},{"title":"Publish Targets Are Renderers of One Source Page","href":"#p-adr-0001-publish-targets","docs":[{"key":"adr/0001-publish-targets","label":"ADR","title":"Publish Targets Are Renderers of One Source Page","href":"https://ember-workbench.dev/skillsaw/docs/adr/0001-publish-targets/index.html","status":"Accepted","state":"accepted"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Skillsaw knowledge base","publicBase":"https://ember-workbench.dev/skillsaw","links":[{"kind":"public","url":"https://ember-workbench.dev/skillsaw/docs/index.html"}]}</script><!-- /skillsaw:crumbs -->
     <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
     <div class="shell">
       <nav class="toc" aria-label="Pages"></nav>
@@ -577,7 +586,7 @@ a.chip:hover{background:var(--line-strong)}
         <!-- For the readers of the index: the title, the summary and the meta of the page. -->
         <header hidden>
           <h1>Skillsaw knowledge base</h1>
-          <p class="lead">7 pages in 4 groups.</p>
+          <p class="lead">8 pages in 4 groups.</p>
           <dl class="meta">
             <div>
               <dt>Status</dt>
@@ -589,7 +598,7 @@ a.chip:hover{background:var(--line-strong)}
             </div>
             <div>
               <dt>Last change</dt>
-              <dd data-meta="date">2026-12-06</dd>
+              <dd data-meta="date">2026-12-15</dd>
             </div>
           </dl>
         </header>
@@ -654,6 +663,16 @@ a.chip:hover{background:var(--line-strong)}
 <div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><p class="kb-none">None yet</p></div>
 <div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
 </section>
+<section class="kb-pane" id="p-adr-0001-publish-targets" aria-labelledby="p-adr-0001-publish-targets-h">
+<p class="kb-path">Not placed</p>
+<h2 id="p-adr-0001-publish-targets-h">Publish Targets Are Renderers of One Source Page</h2>
+<p class="kb-tags"><span data-status="accepted"><span class="tag">Accepted</span></span><span>Joe Gaudet</span><span>Changed 2026-12-15</span></p>
+<p class="kb-lead">skillsaw publish gets a --target, and each target (claude.ai artifact, Notion, Linear) is a renderer of the one HTML page in the repo.</p>
+<div class="kb-row" data-kind="one-pager"><h3>Release one-pagers</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="prd"><h3>Product requirements</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><ul><li><a href="https://ember-workbench.dev/skillsaw/docs/adr/0001-publish-targets/index.html">Publish Targets Are Renderers of One Source Page</a> <span data-status="accepted"><span class="tag">Accepted</span></span><p>3 options · changed 2026-12-15.</p></li></ul></div>
+<div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
+</section>
         <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
           <h2 id="whats-new-h">What's new</h2>
           <p class="kb-note">The changes of the 30 days up to the newest change, newest first.</p>
@@ -668,7 +687,10 @@ a.chip:hover{background:var(--line-strong)}
                 </tr>
               </thead>
               <tbody>
-                <tr><td>2026-12-06</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The report pages of a ladder with no parent go in the Maintenance group, next to their ladder (FW-2). They are not in &quot;Not placed&quot;. The line &quot;The quality report:&quot; is in both modes: a page key and a published claude.ai report (FR-4).</td></tr>
+                <tr><td>2026-12-15</td><td><a href="https://ember-workbench.dev/skillsaw/docs/adr/0001-publish-targets/index.html">Publish Targets Are Renderers of One Source Page</a></td><td>Joe Gaudet (agent)</td><td>Changed the config to one doc target for a repo (publish.target) and one task target (the tracker). Added that the publish skill is the first renderer.</td></tr>
+<tr><td>2026-12-15</td><td><a href="https://ember-workbench.dev/skillsaw/docs/adr/0001-publish-targets/index.html">Publish Targets Are Renderers of One Source Page</a></td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr>
+<tr><td>2026-12-15</td><td><a href="https://ember-workbench.dev/skillsaw/docs/adr/0001-publish-targets/index.html">Publish Targets Are Renderers of One Source Page</a></td><td>Joe Gaudet (agent)</td><td>Accepted: the owner chose OPT-1 in the interview.</td></tr>
+<tr><td>2026-12-06</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Recorded the answers of the owner. The report pages of a ladder with no parent go in the Maintenance group, next to their ladder (FW-2). They are not in &quot;Not placed&quot;. The line &quot;The quality report:&quot; is in both modes: a page key and a published claude.ai report (FR-4).</td></tr>
 <tr><td>2026-12-06</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Changed WI-3 and WI-4 before the release, as the owner decided. The review body has a line with the report link after the header table, and the marker stays first. A round with report=repo adds a rung: polish ladder add accepts the page key and finds the parent as before. tree build places the report page under the page of the parent of its ladder, so a round commit also changes tree.json (NFR-3: 4 other files). A ladder in the Maintenance group places no report (FW-2).</td></tr>
 <tr><td>2026-12-06</td><td><a href="https://ember-workbench.dev/skillsaw/docs/prd/2026-12-04-polish-ladder/index.html">Polish Ladder in the Knowledge Base</a></td><td>Joe Gaudet (agent)</td><td>Record that a rung URL can also be the page key quality/&lt;folder&gt; of a report page in the quality folder, for report=repo of the Kiln links PRD. The tree puts that page under the parent of the ladder. A ladder with no parent puts its report pages in the Maintenance group, next to the ladder.</td></tr>
 <tr><td>2026-12-05</td><td><a href="https://claude.ai/artifact/LzPNqtW3k1ipHSWc6sZbdh">Kiln Links and Polish Reports</a></td><td>Joe Gaudet (agent)</td><td>Built WI-3 and WI-4 as the option report=repo of the polish skills (config polish.report). The default stays artifact, so the decisions of the ladder plan do not change. A round with report=repo commits its report page and adds no rung. The link goes into the Report cell and the AI line of the review body. The body gets no new line for it. The marker is the first line of the body. The team link needs a claude.ai link in published.tree.</td></tr>
@@ -703,7 +725,7 @@ a.chip:hover{background:var(--line-strong)}
             </table>
           </div>
         </section>
-        <p class="foot">Built by skillsaw from 7 pages and tree.json.</p>
+        <p class="foot">Built by skillsaw from 8 pages and tree.json.</p>
       </main>
     </div>
     <!-- skillsaw:script --><script>
@@ -1063,6 +1085,35 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
     sheet.addEventListener('toggle', () => { count(); later(); }, true);
     count();
     draw();
+  }
+
+  // The steps of the process of an idea or a bug report, and the step to do next. The CLI finds
+  // the state of each step from the pages, the tickets and the pull requests (src/tree/steps.ts).
+  function stepRow() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top || !navData || !navData.steps) return;
+    const WORD = { done: 'done', current: 'the next step', todo: 'not started', skipped: 'not necessary' };
+    const row = make('nav', 'sk-steps');
+    row.setAttribute('aria-label', 'The steps of this work');
+    row.dataset.md = 'skip';
+    const list = make('ol');
+    for (const s of navData.steps) {
+      const li = make('li');
+      li.dataset.state = s.state;
+      if (s.state === 'current') li.setAttribute('aria-current', 'step');
+      const name = make(s.href ? 'a' : 'span', 'sk-step', s.title);
+      if (s.href) name.href = s.href;
+      // The state is also in words, so the colour is not the only sign.
+      name.title = s.title + ': ' + WORD[s.state] + (s.note ? '. ' + s.note : '');
+      li.append(name, make('span', 'sk-step-state', WORD[s.state]));
+      list.append(li);
+    }
+    row.append(list);
+    const next = navData.steps.find((s) => s.id === navData.next);
+    row.append(make('p', 'sk-steps-next', next
+      ? 'Next: ' + next.title + (next.note ? ' (' + next.note + ')' : '') + '. Run /skillsaw:next on this page.'
+      : 'Each step is done.'));
+    top.append(row);
   }
 
   // The documents of the feature of this page, as a row of chips that a reader can collapse.
@@ -1506,6 +1557,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-mark\">\u003csvg xmlns=\"http
     if (embed) embedMode();
     else contents(search);
     tabs();
+    stepRow();
     featureBar();
     onPage();
     folds();

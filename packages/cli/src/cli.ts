@@ -15,6 +15,7 @@ import { command as install } from './commands/install'
 import { command as ladder } from './commands/ladder'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
+import { command as next } from './commands/next'
 import { command as livery } from './commands/livery'
 import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
@@ -55,6 +56,7 @@ export const COMMANDS: Command[] = [
   ladder,
   deploy,
   tree,
+  next,
   markdown,
   publish,
 ]

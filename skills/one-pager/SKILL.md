@@ -36,6 +36,8 @@ prints on 2 Letter pages or fewer, so keep the visible text short.
 
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## Rules of this skill
 
 1. Read the code. Do not change it. Write only `index.html`, the pages in `ui/` and the index.
