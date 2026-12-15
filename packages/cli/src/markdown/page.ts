@@ -41,12 +41,16 @@ function append(parent: Node, html: string): void {
 const idLinks = (ids: string[]): string =>
   ids.map(r => `<a href="#${esc(r)}"><code>${esc(r)}</code></a>`).join(' ')
 
-/** The estimate of a work item, with its range when it has one: "5 pts (range 3 to 8)". */
+/**
+ * The estimate of a work item in days, with its range when it has one: "5 days (range 3 to 8)",
+ * or "No estimate".
+ */
 function estimateText(a: Record<string, string>): string {
+  if (!a['data-estimate']) return 'No estimate'
   const min = a['data-estimate-min']
   const max = a['data-estimate-max']
   const range = min && max ? ` (range ${min} to ${max})` : ''
-  return `${a['data-estimate'] || '?'} pts${range}`
+  return `${a['data-estimate'] || '?'} days${range}`
 }
 
 /** The words of a state category of the Kiln tracker: "in-release" is "In release". */
@@ -98,7 +102,7 @@ function preparePrd(root: Node): void {
       )
       fig.attrs.class = `${fig.attrs.class ?? ''} uml`.trim()
       fig.attrs['data-title'] =
-        `${fig.attrs['data-title'] || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`
+        `${fig.attrs['data-title'] || 'Work items'} · ${items.length} items · ${points} days · bar length is days`
       const script = new Node('script', { type: 'text/x-mermaid' }, fig)
       script.children.push(code)
       fig.children.push(script)

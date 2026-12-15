@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Write or review the body of one ticket in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - which kind it is (build, decision or tracking), the format of the body, the size in points, the priority, its epic or project, and the links back to the one-pager, PRD and ADR pages. Use when the user asks to write, file, review or fix one ticket or issue, or to file a ticket from an investigation. To cut a feature, an epic, a work item or a PRD into a set of tickets, use the `tickets` skill. To report a bug, use the `bug-report` skill.
+description: Write or review the body of one ticket in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - which kind it is (build, decision or tracking), the format of the body, the estimate in days, the priority, its epic or project, and the links back to the one-pager, PRD and ADR pages. Use when the user asks to write, file, review or fix one ticket or issue, or to file a ticket from an investigation. To cut a feature, an epic, a work item or a PRD into a set of tickets, use the `tickets` skill. To report a bug, use the `bug-report` skill.
 ---
 
 # Ticket
@@ -86,7 +86,7 @@ reviewed them, and they become old while the ticket waits.
   wants them. A user often wants to keep a problem and decide it later.
 - **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker. Text in the body
   becomes wrong when a ticket changes.
-- **Estimate and priority are fields.** Set them on the ticket.
+- **Estimate and priority are fields.** Set them on the ticket, and the estimate in the body.
 - **Open questions** hold each thing that nobody decided.
 
 ## Structure
@@ -128,21 +128,19 @@ there only when it stops a real misreading.
 
 ## Size
 
-Each ticket gets an estimate in points: **1, 2, 3, 5, 8**. There is no 4 and no 6, so you must
-choose a side.
+Each ticket gets an estimate in time: three numbers of calendar days from the start of the work
+to Live (in production for all users).
 
-Points measure the full cost to land the ticket: the plan, the code, the debug and the review
-changes (by a person or an agent), and the time of the human review. Points do not measure
-lines of code. A backend change with hard invariants can be a 5 with few lines. A large
-mechanical change stays small. Most tickets are a 3.
+| Time | Meaning |
+|------|---------|
+| Optimistic | The time when all goes well: the 10th percentile. |
+| Likely | The most probable time. |
+| Pessimistic | The time when the known risks happen: the 90th percentile. |
 
-| Points | Meaning |
-|--------|---------|
-| 1 | Mechanical: a flag, a config value, a change of one line. |
-| 2 | Small: one clear change in one place. |
-| 3 | Real work that the team knows: the default for a ticket in one layer. |
-| 5 | Large, or it has real unknowns. |
-| 8 | Too large. Cut it before you file it. |
+Write `Estimate: 0.5 / 1 / 3 days (optimistic / likely / pessimistic)` in the body. The time
+is the full cost to land the ticket: the plan, the code, the debug, the review changes and the
+release. A likely time over 5 days is too large: cut the ticket. The real time to Live of each
+ticket corrects the next forecasts, so give the time that you expect.
 
 ## Priority
 
@@ -158,7 +156,7 @@ the other tickets do not get done.
 
 When you are not sure, use Medium. Do not leave the priority empty.
 
-A host repo can change the points or the priority scale in a rule file (for example
+A host repo can change the estimate rules or the priority scale in a rule file (for example
 `.claude/rules/tickets.md`). That rule wins over this section.
 
 ## Epic and project
@@ -180,6 +178,6 @@ Before you file one ticket:
 - [ ] Out of scope only where it stops a real misreading.
 - [ ] Dependencies are *blocked by* and *blocks* relations.
 - [ ] Open questions hold each thing that nobody decided.
-- [ ] An estimate (1, 2, 3, 5) and a priority (Medium when not sure).
+- [ ] An estimate in days (optimistic / likely / pessimistic) and a priority (Medium when not sure).
 - [ ] The correct epic or project.
 - [ ] Each page link opens from the tracker (`tracker url`).

@@ -1,6 +1,6 @@
 ---
 name: tickets
-description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - sliced by the type of work, in dependency order, sized in points, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
+description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - sliced by the type of work, in dependency order, estimated in days, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
 ---
 
 # Tickets
@@ -23,7 +23,7 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 
 | Input | What to read | One ticket is |
 |-------|--------------|---------------|
-| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item, or a part of one when it is larger than 5 points. |
+| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item, or a part of one when its likely time is over 5 days. |
 | An approved one-pager | Each step of `ol.steps` in `#release`. | One step, cut by the types of work. |
 | One work item, an epic or a feature in words | The request, the code and the linked documents. | One slice of the types of work. |
 
@@ -76,12 +76,12 @@ The path is the order in which the tickets can land. Each ticket that needs anot
    indents, for example:
 
    ```text
-   [Epic] Export jobs (5 tickets, 13 points)
-     1. Decide the job queue (decision, 1)
-       2. Add the export_jobs table (build, 3)          blocked by 1
-         3. Endpoints to start and read a job (build, 3) blocked by 2
-         4. Worker that renders the file (build, 5)     blocked by 2
-           5. Set the flag to on in production (build, 1)  blocked by 3, 4
+   [Epic] Export jobs (5 tickets, likely 8 days)
+     1. Decide the job queue (decision, 0.5 / 1 / 2 d)
+       2. Add the export_jobs table (build, 1 / 2 / 3 d)          blocked by 1
+         3. Endpoints to start and read a job (build, 1 / 2 / 4 d) blocked by 2
+         4. Worker that renders the file (build, 2 / 2.5 / 5 d)    blocked by 2
+           5. Set the flag to on in production (build, 0.5 / 0.5 / 1 d)  blocked by 3, 4
    Waits for: [Project] Storage buckets — ticket "Make the export bucket"
    ```
 
@@ -117,7 +117,7 @@ Before you file a set:
 
 - [ ] The set is cut by the types of `categories.md`, in their order.
 - [ ] No ticket has more than one task that can land alone, except a bundle that `categories.md` permits.
-- [ ] Each ticket has points (1, 2, 3, 5) and a priority. No 8, or the ticket says why.
+- [ ] Each ticket has an estimate in days (optimistic / likely / pessimistic) and a priority. No likely time over 5 days, or the ticket says why.
 - [ ] Each decision that stops a ticket has its own decision ticket.
 - [ ] Each dependency is a *blocked by* relation; no relation is only text in a body.
 - [ ] Each relation that crosses an epic or a project is set, and the user knows it.

@@ -41,15 +41,15 @@ describe('skillsaw markdown', () => {
     expect(r.out).toContain('### FR-1 An export runs as a job')
     // prd.js: the facts of each work item and the gantt, with no list that repeats the cards.
     expect(r.out).toContain(
-      '### WI-3 Export dialog with progress and download\n\nThe dialog behind the flag `export_jobs`, with the states waiting, rendering, ready and failed.\n\n- **Covers:** [`FR-2`](#FR-2)\n- **Depends on:** [`WI-2`](#WI-2)\n- **Estimate:** 5 pts (range 3 to 8)\n- **Team:** Frontend\n- **Issue:** No issue yet',
+      '### WI-3 Export dialog with progress and download\n\nThe dialog behind the flag `export_jobs`, with the states waiting, rendering, ready and failed.\n\n- **Covers:** [`FR-2`](#FR-2)\n- **Depends on:** [`WI-2`](#WI-2)\n- **Estimate:** 5 days (range 3 to 8)\n- **Team:** Frontend\n- **Issue:** No issue yet',
     )
     // The state of a work item shows only when the card has one (Kiln Tracker FR-7).
     expect(r.out).toMatch(
-      /### WI-1 [^]*?- \*\*Estimate:\*\* 5 pts\n- \*\*State:\*\* Done\n- \*\*Team:\*\* Backend/,
+      /### WI-1 [^]*?- \*\*Estimate:\*\* 5 days\n- \*\*State:\*\* Done\n- \*\*Team:\*\* Backend/,
     )
     expect(r.out.match(/- \*\*State:\*\*/g)).toHaveLength(1)
     expect(r.out).toContain(
-      '**Diagram: Work item dependencies · 5 items · 16 pts · bar length is points**',
+      '**Diagram: Work item dependencies · 5 items · 16 days · bar length is days**',
     )
     expect(r.out).toContain('  section Frontend\n  WI-3 :wi3, after wi2, 5d\n```')
     expect(r.out).not.toContain('- **Backend**: 4 items')

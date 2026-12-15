@@ -2617,13 +2617,13 @@ return { textOf, escapeText, dedent, toMarkdown };
     return out;
   }
 
-  // Work items as a Mermaid gantt: one section per team, each bar as long as its points, starting after
+  // Work items as a Mermaid gantt: one section per team, each bar as long as its days, starting after
   // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
   function workGantt(items) {
     const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
     const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
     const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
-    // Bars are as long as their points, too short for titles: label them by id; hover and the cards carry the rest.
+    // Bars are as long as their days, too short for titles: label them by id; hover and the cards carry the rest.
     const lines = [
       '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
       '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
@@ -3188,7 +3188,8 @@ return { textOf, escapeText, dedent, toMarkdown };
     // src/markdown/page.ts has the same two functions.
     const estimateText = (el) => {
       const { estimateMin: min, estimateMax: max } = el.dataset;
-      return `${el.dataset.estimate || '?'} pts${min && max ? ` (range ${min} to ${max})` : ''}`;
+      if (!el.dataset.estimate) return 'No estimate';
+      return `${el.dataset.estimate} days${min && max ? ` (range ${min} to ${max})` : ''}`;
     };
     const stateText = (state) => {
       const text = state.replace(/-/g, ' ');
@@ -3226,7 +3227,7 @@ return { textOf, escapeText, dedent, toMarkdown };
           const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
           details[team] = {
             title: `${team}`,
-            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} pts`,
+            summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} days`,
             body: own.map((d) => `${d.id} ${d.title}`).join('\n\n'),
           };
         }
@@ -3236,14 +3237,14 @@ return { textOf, escapeText, dedent, toMarkdown };
         const deps = words(el, 'depends');
         details[task[1]] = {
           title: `${el.id} · ${title(el)}`,
-          summary: `${el.dataset.estimate || '?'} pts · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
+          summary: `${el.dataset.estimate ? `${el.dataset.estimate} days` : 'No estimate'} · ${el.dataset.team || ''}${deps.length ? ` · after ${deps.join(', ')}` : ''}`,
           body: [...el.querySelectorAll(':scope > p')].map((p) => p.textContent.trim()).join('\n\n') +
             (reqs.length ? `\n\nCovers: ${reqs.map((r) => `${r} ${reqName(r)}`.trim()).join('; ')}` : ''),
           reqs,
         };
       });
       fig.classList.add('uml');
-      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} pts · bar length is points`;
+      fig.dataset.title = `${fig.dataset.title || 'Work items'} · ${items.length} items · ${points} days · bar length is days`;
       const src = document.createElement('script');
       src.type = 'text/x-mermaid';
       src.textContent = code;

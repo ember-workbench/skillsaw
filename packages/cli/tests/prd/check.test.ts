@@ -467,12 +467,28 @@ describe('prd check', () => {
     ).toBe(true)
   })
 
-  it('checks that the points of a work row match its data-estimate', () => {
-    expect(base).toContain('<span class="pts">3 points</span>')
+  it('takes a work item with no estimate, but refuses an estimate that is not a number of days', () => {
+    const none = base
+      .replace(' data-estimate="3"', '')
+      .replace('<span class="pts">3 days</span>', '')
+    expect(check(none)).toEqual([])
     expect(
-      check(base.replace('<span class="pts">3 points</span>', '<span class="pts">5 points</span>')),
-    ).toContain('WI-1 shows 5 points, but its data-estimate is 3')
-    expect(check(base.replace('<span class="pts">3 points</span>', ''))).toEqual([])
+      has(
+        check(
+          none.replace('data-reqs="FR-1 NFR-1"', 'data-estimate-min="1" data-reqs="FR-1 NFR-1"'),
+        ),
+        'WI-1',
+        'data-estimate-min',
+      ),
+    ).toBe(true)
+  })
+
+  it('checks that the days of a work row match its data-estimate', () => {
+    expect(base).toContain('<span class="pts">3 days</span>')
+    expect(
+      check(base.replace('<span class="pts">3 days</span>', '<span class="pts">5 days</span>')),
+    ).toContain('WI-1 shows 5 days, but its data-estimate is 3')
+    expect(check(base.replace('<span class="pts">3 days</span>', ''))).toEqual([])
   })
 
   it('checks the range and the state of a work item when it has them (Kiln Tracker FR-5)', () => {
@@ -486,7 +502,7 @@ describe('prd check', () => {
       'WI-1 data-estimate (3) must not be over data-estimate-max (2)',
     )
     expect(range('data-estimate="3" data-estimate-min="two" data-estimate-max="8"')).toContain(
-      'WI-1 data-estimate-min must be a number of points',
+      'WI-1 data-estimate-min must be a number of days',
     )
     expect(range('data-estimate="3" data-estimate-min="2"')).toContain(
       'WI-1 needs data-estimate-min and data-estimate-max together',
