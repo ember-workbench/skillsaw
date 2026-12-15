@@ -15,6 +15,15 @@ Write: Three sentences from the answers: the problem, the change and the result.
 
 [The problem, the change and the result, in three sentences.]
 
+## Glossary (optional)
+
+<agent>
+Read: the names of the models and the screens that the feature touches
+Write: One line for each term that a new reader does not know. Ask nothing.
+</agent>
+
+- [One term, and its meaning.]
+
 ## Problem and Context
 
 <agent>
@@ -101,6 +110,15 @@ Write: One card for each requirement, each with Given, When and Then criteria.
 
 - [One requirement, with one Given, When, Then criterion.]
 
+## Tests (optional)
+
+<agent>
+Read: the tests of the code that the feature touches
+Write: The type of test for each requirement, and the test files that change. Ask nothing.
+</agent>
+
+- [One requirement, and the test that proves it.]
+
 ## Data Model and API Changes
 
 <agent>
@@ -122,6 +140,25 @@ Skip when: The feature touches no personal or sensitive data.
 </agent>
 
 [Who can do what, and which data is sensitive.]
+
+## Privacy and Compliance (optional)
+
+<agent>
+Ask: For each compliance regime of the config: does it apply to this change?
+Options: No, with the reason | Yes, with the requirement that handles it | TBD
+Skip when: The config has no compliance regime.
+</agent>
+
+[Each regime, and if it applies.]
+
+## Observability and Success Metrics (optional)
+
+<agent>
+Read: the monitors and the dashboards of the code that the feature touches
+Write: The metric of each goal, and the log or the monitor that gives it. Ask nothing.
+</agent>
+
+- [One metric, and where the team reads it.]
 
 ## Rollout and Migration
 
@@ -150,6 +187,16 @@ Options: The spikes and stretch goals that you found | None | Add one
 </agent>
 
 - [One spike or one stretch goal, with a time limit.]
+
+## Alternatives Considered (optional)
+
+<agent>
+Ask: Two or more real options are open. Do you want a design review with the votes of the team?
+Skip when: The decision cards have one real option each.
+Write: One line for each option that the team did not choose, with the reason.
+</agent>
+
+- [One option, and why the team did not choose it.]
 
 ## Risks
 
