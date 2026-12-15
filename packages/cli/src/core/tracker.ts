@@ -61,15 +61,14 @@ export function githubRepo(url: string): string | undefined {
   return m ? `${m[1]}/${m[2]}` : undefined
 }
 
-/** The https URL of a GitHub remote `origin`, or undefined. */
-function originUrl(root: string): string | undefined {
+/** `owner/name` of a GitHub remote `origin`, or undefined. */
+export function originRepo(root: string): string | undefined {
   try {
     const remote = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     })
-    const repo = githubRepo(remote)
-    return repo && `https://github.com/${repo}`
+    return githubRepo(remote)
   } catch {
     return undefined
   }
@@ -84,10 +83,10 @@ export function pageUrl(root: string, path: string, pagesUrl: string | undefined
   if (rel.startsWith('..')) throw new UsageError(`${path} is not in the repo`)
   if (!rel.endsWith('.html')) rel = `${rel.replace(/\/$/, '')}/index.html`
   if (pagesUrl) return `${pagesUrl.replace(/\/$/, '')}/${rel}`
-  const repo = originUrl(root)
+  const repo = originRepo(root)
   if (!repo)
     throw new UsageError(
       'no pages URL: run `tracker set --pages-url https://…`, or add a GitHub remote origin',
     )
-  return `${repo}/blob/HEAD/${rel}`
+  return `https://github.com/${repo}/blob/HEAD/${rel}`
 }

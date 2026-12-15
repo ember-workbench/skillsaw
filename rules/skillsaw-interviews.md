@@ -269,7 +269,7 @@ the `target` key of `npx @skillsaw/cli docs show`. The `configure` skill sets it
 |--------|-----------------------|
 | `claude` (the default) | Nothing more. The team reads the pages on claude.ai. |
 | `notion`, `linear` | Do the `publish` skill for each page that changed. Ask no question: the config is the approval. |
-| `lumberyard` | Tell the user one time that skillsaw cannot send a page to Lumberyard yet. The pages are on claude.ai. |
+| `lumberyard` | Send nothing: Lumberyard reads the default branch of the repo after each push. Run `npx @skillsaw/cli publish check <page>`. With exit code 0, give the user the link that it prints. With exit code 1, give the user the problem that it prints; a page on a branch shows after the merge. |
 
 The tickets go to the task target: the tracker of section 8.
 
