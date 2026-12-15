@@ -1,7 +1,8 @@
 import { cardTitle, type Node } from '../core/html'
 import { GHERKIN, HTTPS, PRIMARY, REQ_ID, unknownReqErrors, words } from './check-base'
 
-const POINTS = /^\d+(\.\d+)?$/
+/** An estimate in calendar days to Live, for example 2 or 0.5 (no points). */
+const DAYS = /^\d+(\.\d+)?$/
 
 /**
  * The categories of a workflow state of the Kiln tracker (Kiln Tracker PRD FR-8). The optional
@@ -20,9 +21,9 @@ export const WORK_STATES = [
 ] as const
 
 /**
- * The optional range of a work item (Kiln Tracker PRD FR-5): `data-estimate-min` and
- * `data-estimate-max` come together, and the minimum, the median (`data-estimate`) and the maximum
- * are in order.
+ * The optional range of a work item (Kiln Tracker PRD FR-5), in days to Live: `data-estimate-min`
+ * (optimistic) and `data-estimate-max` (pessimistic) come together, and they are in order with
+ * the likely time (`data-estimate`).
  */
 function rangeErrors(w: Node, wid: string): string[] {
   const min = w.attrs['data-estimate-min']
@@ -35,9 +36,9 @@ function rangeErrors(w: Node, wid: string): string[] {
     ['data-estimate-min', min],
     ['data-estimate-max', max],
   ] as const)
-    if (!POINTS.test(value)) errors.push(`${wid} ${name} must be a number of points`)
+    if (!DAYS.test(value)) errors.push(`${wid} ${name} must be a number of days`)
   const median = w.attrs['data-estimate'] ?? ''
-  if (errors.length || !POINTS.test(median)) return errors
+  if (errors.length || !DAYS.test(median)) return errors
   if (Number(min) > Number(median))
     errors.push(`${wid} data-estimate-min (${min}) must not be over data-estimate (${median})`)
   if (Number(median) > Number(max))
@@ -45,11 +46,13 @@ function rangeErrors(w: Node, wid: string): string[] {
   return errors
 }
 
-/** The estimate, its range, the state, the team and the issue link of a work item. */
+/** The optional estimate, its range, the state, the team and the issue link of a work item. */
 export function workFieldErrors(w: Node, wid: string): string[] {
   const errors: string[] = []
-  if (!POINTS.test(w.attrs['data-estimate'] ?? ''))
-    errors.push(`${wid} needs a numeric data-estimate (points)`)
+  // A work item with no estimate is valid: it waits for an estimate in days (no points).
+  const estimate = w.attrs['data-estimate']
+  if (estimate !== undefined && !DAYS.test(estimate))
+    errors.push(`${wid} data-estimate must be a number of days`)
   errors.push(...rangeErrors(w, wid))
   const state = w.attrs['data-state']
   if (state !== undefined && !(WORK_STATES as readonly string[]).includes(state))
@@ -68,12 +71,12 @@ export function workItemErrors(w: Node, ids: string[], reqIds: string[]): string
   if (ids.filter(x => x === wid).length > 1) errors.push(`duplicate work item id ${wid}`)
   const h3 = w.findAll('h3')[0]
   if (!cardTitle(h3).replace(wid, '').trim()) errors.push(`${wid} has no title (h3)`)
-  // The points in the row are a copy of data-estimate, so the two must agree.
+  // The days in the row are a copy of data-estimate, so the two must agree.
   const pts = h3?.findAll('span', 'pts')[0]
   const shown = pts?.text().match(/\d+(\.\d+)?/)?.[0]
   const estimate = w.attrs['data-estimate'] ?? ''
-  if (pts && POINTS.test(estimate) && shown !== undefined && Number(shown) !== Number(estimate))
-    errors.push(`${wid} shows ${shown} points, but its data-estimate is ${estimate}`)
+  if (pts && DAYS.test(estimate) && shown !== undefined && Number(shown) !== Number(estimate))
+    errors.push(`${wid} shows ${shown} days, but its data-estimate is ${estimate}`)
   if (!words(w, 'data-reqs').length) errors.push(`${wid} covers no requirements (data-reqs)`)
   errors.push(...unknownReqErrors(w, wid, reqIds))
   errors.push(...workFieldErrors(w, wid))
