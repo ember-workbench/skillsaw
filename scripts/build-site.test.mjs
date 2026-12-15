@@ -490,6 +490,7 @@ describe('build', () => {
       'guide/polish-loop.html',
       'guide/polish-stack.html',
       'guide/pr.html',
+      'guide/remediate-comments.html',
       'guide/rules.html',
       'guide/switchyard.html',
       'sitemap.xml',
@@ -507,6 +508,39 @@ describe('build', () => {
     const url = 'https://ember-workbench.dev/skillsaw/guide/review-guide.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
+  })
+
+  it('puts remediate-comments in the Review group after pr, in the sitemap and in llms.txt', () => {
+    assert.match(
+      first.get('guide/index.html'),
+      /<li><a href="pr\.html">pr<\/a><\/li>\n<li><a href="remediate-comments\.html">remediate-comments<\/a><\/li>\n<\/ul><\/li>\n<li><p>Prove<\/p>/,
+    )
+    const url = 'https://ember-workbench.dev/skillsaw/guide/remediate-comments.html'
+    assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
+    assert.ok(first.get('llms.txt').includes(`- [remediate-comments](${url}): `))
+    assert.match(first.get('guide/remediate-comments.html'), /<p class="eyebrow">Review<\/p>/)
+  })
+
+  it('shows the queue and the replies of a real run on the remediate-comments page', () => {
+    const page = first.get('guide/remediate-comments.html')
+    const queue = JSON.parse(
+      readFileSync(join(root, 'site/examples/remediate-comments/queue.json'), 'utf8'),
+    )
+    assert.equal(queue.threads.length, 3)
+    for (const t of queue.threads) assert.ok(page.includes(`<code>${t.path}`), t.id)
+    assert.match(page, /<strong>Fixed<\/strong> in <code>[0-9a-f]{7}<\/code>/)
+    assert.match(page, /<strong>Declined<\/strong>/)
+    assert.match(page, /Authored by Claude Code \(anthropic\)/)
+    assert.doesNotMatch(page, /skillsaw:review/, 'the marker stays hidden, as on GitHub')
+  })
+
+  it('names remediate-comments on the marketing page: the Review links, the list and the CLI table', () => {
+    const home = first.get('index.html')
+    assert.match(
+      home,
+      /<a href="guide\/remediate-comments\.html"><code>remediate-comments<\/code><\/a>/,
+    )
+    assert.match(home, /<code>remediate threads<\/code>, <code>reply<\/code>/)
   })
 
   it('puts one-pager, deploy and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {

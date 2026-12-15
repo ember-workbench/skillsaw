@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>remediate-comments · skillsaw guide</title>
+<meta name="description" content="The remediate-comments skill reads the review comments of a pull request that have no answer: people, bots and the open findings of the polish rounds. Each thread gets a verdict, a fix in its own commit and a reply with the state. It asks before the push and before the replies. See a real run.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/remediate-comments.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="remediate-comments · skillsaw guide">
+<meta property="og:description" content="The remediate-comments skill reads the review comments of a pull request that have no answer: people, bots and the open findings of the polish rounds. Each thread gets a verdict, a fix in its own commit and a reply with the state. It asks before the push and before the replies. See a real run.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/remediate-comments.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="tree.html">tree</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html" aria-current="page">remediate-comments</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Review</p>
+<h1><code>remediate-comments</code></h1>
+<p class="lead">One verdict, one commit and one reply for each review comment on a pull request.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#triage">The verdicts</a></li>
+  <li><a href="#reply">The reply</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  A reviewer writes ten comments on a pull request. An agent that fixes them in one commit gives
+  the reviewer a second large diff, and the reviewer cannot see which change answers which comment.
+  A comment that the agent did not agree with gets no answer. This skill gives each thread a
+  verdict that you approve. It makes one commit for each fix. It replies in each thread with the
+  state, the change and the commit. The <a href="polish-once.html">polish skills</a> fix the
+  findings of the agent. This skill fixes the comments of other reviewers.
+</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<p>
+  Use it on a pull request that exists, after a person or a bot wrote review comments. Use
+  <a href="pr.html"><code>pr</code></a> to open a pull request. The skill changes code and posts
+  text that other people read, so start it yourself, for example
+  <code>/skillsaw:remediate-comments pr=42</code>.
+</p>
+<ol>
+  <li><strong>Interview.</strong> Which comments go in the queue, and if the skill resolves a thread. An argument or a config value skips the question.</li>
+  <li><strong>Check the scope.</strong> The branch is the head of the pull request, and the working tree is clean. For a branch of a stack, the skill stops and names <a href="polish-stack.html"><code>polish-stack</code></a>.</li>
+  <li><strong>Read the queue.</strong> <code>remediate threads</code> lists each thread, review body and top-level comment that needs an answer. The agent shows the queue with the verdict that it proposes for each thread, and waits for your yes.</li>
+  <li><strong>Fix each thread.</strong> A test first when the behaviour changes, the smallest change, the gates, then one commit for that thread. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab checks each fix.</li>
+  <li><strong>Gates.</strong> All the gates one time on the last commit.</li>
+  <li><strong>Review the whole branch.</strong> One <a href="polish-once.html"><code>polish-once</code></a> round against the base of the pull request. A fix for a comment can add a new defect, and the reviewer reads the full pull request again after the push.</li>
+  <li><strong>Push.</strong> The agent shows the commits and asks first.</li>
+  <li><strong>Reply.</strong> <code>remediate reply</code> posts one reply in each thread. The agent shows you the replies first.</li>
+  <li><strong>Read the queue again.</strong> New comments can come while the agent works. The skill does up to three rounds.</li>
+</ol>
+<h3 id="what-is-in-the-queue"><a class="anchor" href="#what-is-in-the-queue">What is in the queue</a></h3>
+<ul>
+  <li>The threads of people and of bots that are not resolved.</li>
+  <li>The findings of the polish rounds with the state Not fixed. A finding with the state Fixed or Accepted is closed.</li>
+  <li>The review bodies and the top-level comments of other people.</li>
+</ul>
+<p>
+  A thread has an answer when its last comment is a reply of this skill, or of the author of the
+  pull request. It is not in the queue. The command gives the count of the comments that it left
+  out, for each reason.
+</p>
+<h3 id="with-no-github"><a class="anchor" href="#with-no-github">With no GitHub</a></h3>
+<p>
+  If <code>gh</code> is absent, or the remote is not a GitHub host, you give the review comments in
+  one JSON file. <code>remediate threads --from-file</code> reads it as the same queue. The skill
+  writes the replies to <code>.skillsaw/remediate/&lt;branch&gt;/round-&lt;n&gt;.md</code>, and you
+  give them to the reviewer. With no file, the skill stops and tells you the format.
+</p>
+
+<h2 id="triage"><a class="anchor" href="#triage">The verdicts</a></h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The verdict of a thread">
+  <table>
+    <thead><tr><th>Verdict</th><th>When</th><th>What the agent does</th><th>The reply</th></tr></thead>
+    <tbody>
+      <tr><td>Fix</td><td>The comment asks for a change, and the change is correct.</td><td>A test first when the behaviour changes, the fix, the gates and one commit.</td><td>✅ Fixed, with the commit</td></tr>
+      <tr><td>Decline</td><td>The change is wrong or not necessary, and you agree.</td><td>No commit.</td><td>⏸️ Declined, with the reason</td></tr>
+      <tr><td>Ask</td><td>The comment is not clear, or the agent does not agree with it.</td><td>It asks you. Then the thread gets one of the other verdicts.</td><td>The reply of that verdict</td></tr>
+      <tr><td>Out of scope</td><td>The change is correct, but it is not a part of this pull request.</td><td>With your yes, the <a href="ticket.html"><code>ticket</code></a> skill files a ticket.</td><td>🛠️ Ticket, with the link</td></tr>
+      <tr><td>Answer</td><td>The comment is a question about the code.</td><td>It reads the code and answers with facts.</td><td>💬 Answered</td></tr>
+      <tr><td>No request</td><td>An approval, praise, or a bot report with no finding.</td><td>No commit and no reply. The result lists it.</td><td>None</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The agent does not decline a comment alone, and it does not skip a comment in silence. Each
+  thread of the queue is in the result, with its verdict.
+</p>
+
+<h2 id="reply"><a class="anchor" href="#reply">The reply in each thread</a></h2>
+<p>
+  A reply has the state, what changed in the words of the agent, the author line and a hidden
+  marker. The author line names the agent and its AI lab. <code>remediate threads</code> reads the
+  marker, so a thread with a reply is not in the next queue and gets no second reply. When the
+  reviewer writes after the reply, the thread comes back. The marker counts only from a bot, from
+  the author of the pull request or from a person with write access.
+</p>
+<ul>
+  <li>The <code>skillsaw-review</code> GitHub App posts the replies when you made it for <a href="pr.html#review"><code>pr</code></a>. With no app, the replies post as you, and the author line says who wrote them.</li>
+  <li><code>remediate reply</code> refuses a record whose text is not STE.</li>
+  <li>The skill resolves no thread: the reviewer does that after a look at the fix. With <code>resolve=yes</code>, it resolves the thread of each Fixed reply.</li>
+</ul>
+
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
+<p>
+  This run used pull request 11 of the skillsaw repo, which is merged. Its first polish round left
+  three findings with the state Not fixed. <strong>The run posted nothing.</strong> It read the
+  threads from GitHub, made the fixes on the branch of this skill, and wrote the replies to files.
+</p>
+<figure class="chat" data-chat aria-label="The interview of a real run of remediate-comments, as a chat">
+<figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:remediate-comments · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
+<ol class="chat-log" tabindex="0" aria-live="off">
+<li class="msg user"><p>Run remediate-comments on pull request 11 of skillsaw, with no check-ins. Read the threads only. Write the replies to files, and post nothing.</p></li>
+<li class="msg agent"><p>I read the repo first. I found 3 answers in the repo, so I do not ask those questions:</p>
+<ul class="chat-found">
+<li><b>Which comments do you want in the queue?</b> all: people, bots and the open findings of the polish rounds.</li>
+<li><b>Do you want the skill to resolve each thread that it fixed?</b> no. The run posted nothing, so it resolved nothing.</li>
+<li><b>The commits are ready. Do you want to push them?</b> Not to the pull request: it is merged. The commits are on the branch of the skill.</li>
+</ul></li>
+<li class="msg agent"><p>A skip rule removed 2 questions. For example: <b>Where is the comments file?</b> Skip when the case is (a). <code>gh</code> read the pull request, so the queue came from GitHub.</p></li>
+<li class="msg agent"><p>I asked nothing: the caller gave each answer.</p></li>
+<li class="msg agent"><p>I recorded 5 assumptions and wrote the page. The page keeps each question, answer and source.</p></li>
+</ol>
+</figure>
+<p class="iv-after">The full record of the same interview, by part:</p>
+<div class="iv">
+<div class="iv-request"><p class="iv-who">The request</p><p>Run remediate-comments on pull request 11 of skillsaw, with no check-ins. Read the threads only. Write the replies to files, and post nothing.</p></div>
+<p class="iv-note"><strong>Case.</strong> The pull request is merged, so this run posted no reply and pushed to no branch of it. <code>remediate threads</code> read the queue from GitHub. The two fixes are commits on the branch that added the skill, and the replies went to files with <code>--out</code>, as in case (b).</p>
+<div class="tabs" data-tabs>
+<div role="tablist" aria-label="The interview">
+<button type="button" role="tab" id="iv-remediate-comments-tab-0" aria-controls="iv-remediate-comments-panel-0" aria-selected="false">Found <span class="count">3</span></button>
+<button type="button" role="tab" id="iv-remediate-comments-tab-1" aria-controls="iv-remediate-comments-panel-1" aria-selected="false">Skipped <span class="count">2</span></button>
+<button type="button" role="tab" id="iv-remediate-comments-tab-2" aria-controls="iv-remediate-comments-panel-2" aria-selected="false">Asked <span class="count">0</span></button>
+<button type="button" role="tab" id="iv-remediate-comments-tab-3" aria-controls="iv-remediate-comments-panel-3" aria-selected="true">Assumptions <span class="count">5</span></button>
+</div>
+<div role="tabpanel" id="iv-remediate-comments-panel-0" aria-labelledby="iv-remediate-comments-tab-0" tabindex="0">
+<p class="iv-lead">The agent found these answers in the repo. It did not ask these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Which comments do you want in the queue?</p><p class="f-a">all: people, bots and the open findings of the polish rounds.</p><p class="f-src"><span>Source</span> The request of the owner.</p></li>
+<li><p class="f-q">Do you want the skill to resolve each thread that it fixed?</p><p class="f-a">no. The run posted nothing, so it resolved nothing.</p><p class="f-src"><span>Source</span> The request of the owner.</p></li>
+<li><p class="f-q">The commits are ready. Do you want to push them?</p><p class="f-a">Not to the pull request: it is merged. The commits are on the branch of the skill.</p><p class="f-src"><span>Source</span> The request of the owner.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-remediate-comments-panel-1" aria-labelledby="iv-remediate-comments-tab-1" tabindex="0">
+<p class="iv-lead">A skip rule of the question bank removed these questions.</p>
+<ul class="facts">
+<li><p class="f-q">Where is the comments file?</p><p class="f-why">Skip when the case is (a). <code>gh</code> read the pull request, so the queue came from GitHub.</p></li>
+<li><p class="f-q">This comment is not clear. What does the reviewer want?</p><p class="f-why">Each of the three comments has one meaning.</p></li>
+</ul>
+</div>
+<div role="tabpanel" id="iv-remediate-comments-panel-2" aria-labelledby="iv-remediate-comments-tab-2" tabindex="0">
+<p class="iv-lead">The agent asked no question.</p>
+
+</div>
+<div role="tabpanel" id="iv-remediate-comments-panel-3" aria-labelledby="iv-remediate-comments-tab-3" tabindex="0">
+<p class="iv-lead">The agent recorded these assumptions. Nobody answered them.</p>
+<ul class="assume">
+<li>The queue had three threads, all open findings of polish round 1 with the state Not fixed. Nine other findings of that round had the state Fixed, so they were not in the queue.</li>
+<li>GraphQL was not available in the session of the run. The command read the REST comments and gave a warning: the resolved state of each thread was not known. The three threads are not resolved on GitHub.</li>
+<li>The second thread got the verdict Decline with no yes from a user, because the run had no user. In a normal run the skill asks first. The reply gives the reason.</li>
+<li>A fix for the second thread is a change of its own. The run filed no ticket for it: it could post nothing.</li>
+<li>The branch review of step 6 was the polish round of the branch of the skill, at level medium, before its pull request.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
+<p>
+  The queue of <code>remediate threads</code>, with the state of the reply to each thread. Nine
+  other findings of the round were closed, and the command left them out.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>From</th><th>Place</th><th>Comment</th><th>Reply</th></tr></thead>
+<tbody>
+<tr><td>A polish round</td><td><code>packages/cli/src/commands/polish.ts</code> (outdated)</td><td>With <code>--post --out x.json</code>, the command posts and writes no file, and it does not tell the user that it ignored <code>--out</code>.</td><td>Fixed</td></tr>
+<tr><td>A polish round</td><td><code>packages/cli/src/polish/post.ts:169</code></td><td>The post is not idempotent: when a reply or a resolve fails after GitHub created the review, a second run posts a second review.</td><td>Declined</td></tr>
+<tr><td>A polish round</td><td><code>packages/cli/src/commands/polish.ts:130</code></td><td><code>--repo</code> is not validated, so a value such as <code>acme/widget/../../other/repo</code> changes the path of each <code>gh api</code> call. Only the operator gives this value.</td><td>Fixed</td></tr>
+</tbody>
+</table></div>
+<p>
+  The replies of the round, as <code>remediate reply --out</code> wrote them to
+  <code>round-1.md</code>. Each fix is one commit. On GitHub, each reply is a comment in its thread,
+  and the commit is a link.
+</p>
+<div class="review">
+<div class="review-body md">
+<h4>Replies of round 1</h4>
+<h5>polish round 1 · <code>packages/cli/src/commands/polish.ts</code></h5>
+<p>✅ <strong>Fixed</strong> in <code>57ac623</code></p>
+<p><code>polish review</code> now stops with a usage error when it gets <code>--post</code> and <code>--out</code> together. A new test shows the defect: the command posted and wrote no file.</p>
+<p>— Authored by Claude Code (anthropic) 🤖</p>
+<h5>polish round 1 · <code>packages/cli/src/polish/post.ts:169</code></h5>
+<p>⏸️ <strong>Declined</strong></p>
+<p>No change in this round. <code>polish review</code> can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. <code>remediate reply</code> has this check from the start: a thread whose last comment is a reply of the skill gets no second reply.</p>
+<p>— Authored by Claude Code (anthropic) 🤖</p>
+<h5>polish round 1 · <code>packages/cli/src/commands/polish.ts:130</code></h5>
+<p>✅ <strong>Fixed</strong> in <code>895442f</code></p>
+<p><code>checkRepo</code> now refuses a <code>--repo</code> value that is not <code>OWNER/NAME</code>, before a <code>gh api</code> call. <code>polish</code> and <code>remediate</code> use it. New tests show the defect with four bad values.</p>
+<p>— Authored by Claude Code (anthropic) 🤖</p>
+</div>
+</div>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
+<pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> remediate threads <span class="tok-flag">--pr</span> 11 <span class="tok-flag">--repo</span> ember-workbench/skillsaw <span class="tok-flag">--json</span><span class="c">   # 3 threads; not in the queue: 9 closed polish findings; 1 warning</span>
+<span class="c"># thread 4791622425: Fix</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/tests/polish/command.test.ts<span class="c">   # a test for --post with --out</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/polish/command.test.ts <span class="tok-flag">-t</span> <span class="tok-str">"post with --out"</span><span class="c">   # red: 1 failed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/src/commands/polish.ts
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/polish<span class="c">   # 209 passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> add <span class="tok-ph">&lt;2 paths by name&gt;</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> commit<span class="c">   # 57ac623</span>
+<span class="c"># thread 4791622447: Fix</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/tests/polish/command.test.ts, packages/cli/tests/remediate/command.test.ts<span class="c">   # tests for a bad --repo</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/polish/command.test.ts tests/remediate/command.test.ts <span class="tok-flag">-t</span> <span class="tok-str">"repo flag"</span><span class="c">   # red: 5 failed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">edit</span> packages/cli/src/polish/post.ts (checkRepo), src/commands/polish.ts, src/commands/remediate.ts
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">npx</span> vitest run tests/polish tests/remediate <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">pnpm</span> typecheck<span class="c">   # 263 passed; the typecheck passed</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> add <span class="tok-ph">&lt;5 paths by name&gt;</span> <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> commit<span class="c">   # 895442f</span>
+<span class="c"># thread 4791622438: Decline, with the reason in the reply</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> round-1.replies.json<span class="c">   # 3 replies</span>
+<span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> remediate reply <span class="tok-flag">--record</span> round-1.replies.json <span class="tok-flag">--out</span> <span class="tok-ph">&lt;out&gt;</span><span class="c">   # wrote round-1.json and round-1.md; no post</span></code></pre>
+<p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
+
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
+<ul class="learned">
+  <li>
+    <b>An old Nit can be a real defect.</b>
+    The two fixed findings were below the level of their round, and stayed open after the merge. Each
+    one needed a test of a few lines and a small change.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the queue needs no GraphQL.</b>
+    The session of the run could not use the GraphQL API of GitHub. The command now reads the REST
+    comments in that case. It gives a warning, because the resolved state is then not known.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the new command had the defect of the comment.</b>
+    <code>remediate</code> took <code>--repo</code> with no check, as <code>polish</code> did. The
+    fix for the comment is one function that the two commands use.
+  </li>
+  <li>
+    <b>One verdict had no user.</b>
+    The skill asks you before it declines a comment. This run had no user, so the record has the
+    Decline as an assumption, and the reply gives the reason.
+  </li>
+</ul>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code>, <code>remediate-comments</code></td></tr>
+<tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code>, <code>remediate-comments</code></td></tr>
+<tr><td><code>remediate.from</code></td><td><code>all</code></td><td>Which comments go in the queue: <code>people</code>, <code>bots</code> (with the open polish findings) or <code>all</code>.</td><td>Agent: <code>remediate-comments</code></td></tr>
+<tr><td><code>remediate.resolve</code></td><td><code>false</code></td><td><code>true</code>: the skill resolves the thread of each Fixed reply.</td><td>Agent: <code>remediate-comments</code></td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="pr.html" rel="prev"><span>Before</span>pr</a>
+<a class="pager-next" href="walkthrough.html" rel="next"><span>Next</span>walkthrough</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>

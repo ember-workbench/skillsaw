@@ -47,7 +47,15 @@ export const PHASES = [
     'review',
     'Review',
     'Measure the change, fix the findings, and show the record.',
-    ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr'],
+    [
+      'code-quality',
+      'review-guide',
+      'polish-once',
+      'polish-loop',
+      'polish-stack',
+      'pr',
+      'remediate-comments',
+    ],
   ],
   [
     'prove',
@@ -124,6 +132,10 @@ const SKILLS = {
   'polish-loop': ['polish-loop', 'The four passes again, until the diff is stable.'],
   'polish-stack': ['polish-stack', 'A stack of pull requests, polished as one change.'],
   pr: ['pr', 'The pull request, with one inline review for each polish round.'],
+  'remediate-comments': [
+    'remediate-comments',
+    'Each review comment gets a verdict, a fix in its own commit and a reply.',
+  ],
   walkthrough: [
     'walkthrough',
     'A test script and a help guide from real screenshots, and a video.',
@@ -427,6 +439,10 @@ const FLOWS = [
       ['pr', 'One pull request for each ticket, on the branch of the ticket before it.'],
       ['polish-loop', 'Rounds on each pull request, until its diff is stable.'],
       ['polish-stack', 'All the pull requests of the feature, polished as one change.'],
+      [
+        'remediate-comments',
+        'One commit and one reply for each review comment of the team. You approve the push.',
+      ],
       ['qa-steps', 'A check card for each requirement, for the tester.'],
       ['one-pager', 'The flag, the release steps and the rollback, in your words.'],
       ['deploy:check', 'The flag is there and off. Each database item blocks.'],

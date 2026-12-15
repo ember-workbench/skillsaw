@@ -5,12 +5,20 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
 import { today } from '../core/repo'
-import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
+import {
+  configToken,
+  installation,
+  noApp,
+  readApp,
+  readKey,
+  realAppDeps,
+  type AppDeps,
+} from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { ladderAdd, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
-import { postReview, resolveRepo, type PostInput } from '../polish/post'
+import { checkRepo, postReview, resolveRepo, type PostInput } from '../polish/post'
 import {
   NO_REPORT_PAGE,
   readRecord,
@@ -187,7 +195,7 @@ function diff(exec: Exec, s: DiffSource): string {
   return res.stdout
 }
 
-const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
+const NO_APP = noApp('polish', 'the review')
 const GUIDE_PROBLEM =
   'a review guide of the diff. Read it, check the diff against it, then add its path to "guides".'
 
@@ -222,14 +230,7 @@ function guides(exec: Exec, args: Args, io: IO): number {
 }
 
 /** The installation token of the app of the config, or undefined when there is no app. */
-async function token(deps: AppDeps, io: IO, repo: string): Promise<string | undefined> {
-  const app = readApp(loadConfig(io.cwd).raw, deps.env)
-  if (!app) {
-    io.err(NO_APP)
-    return undefined
-  }
-  return appToken(app, readKey(app, deps, io.cwd), repo, deps)
-}
+const token = (deps: AppDeps, io: IO, repo: string) => configToken(deps, io, repo, NO_APP)
 
 /** Posts the review. Returns the exit code: 1 when GitHub or gh fails. */
 async function post(
@@ -296,6 +297,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   const pr = flag(args, 'pr')
   checkPr(pr)
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
+  if (args.flags.post && flag(args, 'out') !== undefined)
+    throw new UsageError('--out has no effect with --post: give one of the two')
   const file = required(args, 'record')
   const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
   // People read this text on the pull request: it must be STE before the plan or the post.
@@ -530,6 +533,7 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish'] })
       const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
+      checkRepo(args)
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
         'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
