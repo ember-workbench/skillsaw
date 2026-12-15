@@ -26,7 +26,8 @@ related pages.
 - To publish to claude.ai, do the publish procedure of `skillsaw-interviews.md` (section 9).
   This skill is for the other targets.
 - To make Linear issues from the work items of a PRD, use the `tickets` skill. This skill makes
-  a Linear document, and links each work item to its issue.
+  a Linear document, or the description of the project for an idea, and links each work item
+  to its issue.
 
 **Status.** Last, do `skillsaw-interviews.md`, section 13.
 
@@ -80,13 +81,28 @@ target:
 - **The agent has no tool:** write the copy to `.skillsaw/publish/<key>/notion.md` or
   `linear.md`. Tell the user that the page is not sent, and give the path of the file.
 
+**Linear: the idea is the description of its project.** In Linear, a feature is one project.
+The idea of the feature is the description of that project. The PRD, the ADRs and the release
+one-pager are documents of the same project.
+
+1. Find the project of the idea, in this order: the record of the idea in
+   `.skillsaw/targets.json`, the project link in the header of the idea
+   (`dd[data-meta="tracker"]`), then the place of the config when it is a project.
+2. With no project, make one in the team of the place. Its name is the title of the idea.
+3. Write the copy of the idea into the long description of the project (the `content` field,
+   as Markdown). Write the lead sentence of the idea into the short description (the
+   `description` field, 255 characters or fewer).
+4. If the project has a long description that skillsaw did not write, do not replace it. Show
+   it to the user and ask. The first block of a copy names its source file, so you can tell.
+5. For each other page of the feature, make the document in the project of its idea.
+
 Do not send a secret, a token or a file that the page does not link.
 
 ### 5. Record and look
 
 1. Write the link into `.skillsaw/targets.json`, under the key of the page:
    `{"<key>": {"notion": "<link>", "linear": "<link>"}}`. Keep the other records. The team
-   commits this file.
+   commits this file. For an idea in Linear, the link is the link of its project.
 2. Open the copy with the tool, or ask the user to look at it. Make sure that each fold is a
    fold, and that each diagram shows as a diagram. `reference/targets.md` gives the fallback
    for each part that the target shows as plain text.
@@ -98,4 +114,5 @@ Do not send a secret, a token or a file that the page does not link.
 - [ ] The target is the doc target of the config, or the user said yes to the target and the place.
 - [ ] The copy has no navigation, and its first block links back to the source.
 - [ ] Each section heading has its emoji, and each fold of the page is a fold in the copy.
+- [ ] In Linear, the idea is the description of its project, and each other page is a document of it.
 - [ ] `.skillsaw/targets.json` has the link, or the user knows that the page is not sent.

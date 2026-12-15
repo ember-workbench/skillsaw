@@ -269,6 +269,9 @@ the `target` key of `npx @skillsaw/cli docs show`. The `configure` skill sets it
 |--------|-----------------------|
 | `claude` (the default) | Nothing more. The team reads the pages on claude.ai. |
 | `notion`, `linear` | Do the `publish` skill for each page that changed. Ask no question: the config is the approval. |
+
+In Linear, an idea goes to the description of its project. Each other page of the feature is a
+document of that project. The `publish` skill gives the procedure.
 | `lumberyard` | Tell the user one time that skillsaw cannot send a page to Lumberyard yet. The pages are on claude.ai. |
 
 The tickets go to the task target: the tracker of section 8.
