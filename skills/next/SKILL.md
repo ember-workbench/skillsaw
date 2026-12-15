@@ -25,6 +25,7 @@ The status has one home for each process:
 
 - The CLI finds the steps of a feature and a bug from the facts of the repo
   (`skillsaw-interviews.md`, section 13). Do not write a step, and do not guess one.
+- To start new work, use the `feature`, `quick-win` or `bug` skill. This skill continues work.
 - This skill does not replace the interview of the skill that it starts. That interview is the
   place where the user stops or changes the step.
 

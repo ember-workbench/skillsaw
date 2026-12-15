@@ -23,7 +23,7 @@ export const PHASES = [
     'start',
     'Start',
     'Configure the repo one time, then find each page in one place.',
-    ['configure', 'next', 'tree', 'publish'],
+    ['configure', 'feature', 'quick-win', 'bug', 'next', 'tree', 'publish'],
   ],
   [
     'plan',
@@ -77,6 +77,9 @@ const SKILLS = {
     'The livery, the folders, the tracker and the design system of the mock-ups.',
   ],
   tree: ['tree', 'One knowledge base of all the pages, with a tree and a breadcrumb.'],
+  feature: ['feature', 'Start a feature: the check that it is one, then the idea.'],
+  'quick-win': ['quick-win', 'Start a small change on the change ladder.'],
+  bug: ['bug', 'Start a bug: the report, then the test that fails.'],
   next: ['next', 'The status of a feature or a bug, and the skill of its next step.'],
   publish: ['publish', 'One page as a Notion page or a Linear document, with a link back.'],
   idea: ['idea', 'The idea in your words, with the blast radius and rough mock-ups.'],
@@ -417,6 +420,7 @@ const FLOWS = [
     'Feature',
     'The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.',
     [
+      ['feature', 'One command starts the feature. It looks for open work first.'],
       ['idea', 'The idea in your words. The change is too large for the ladder.'],
       ['prd', 'The requirements and the work items, from the idea.'],
       ['tickets', 'One ticket for each work item, in dependency order.'],
@@ -441,6 +445,10 @@ const FLOWS = [
     'Win',
     'A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.',
     [
+      [
+        'quick-win',
+        'One command starts the change. A bug or a large change goes to its own process.',
+      ],
       ['quick', 'The ladder says Win: 120 lines in 4 files, and no rule moves it up.'],
       ['pr', 'The pull request, with the label rung:win.'],
       ['polish-once', 'One round at medium.'],
@@ -455,6 +463,7 @@ const FLOWS = [
     'Fix',
     'From the words and the files of the reporter to a test that fails, the fix and the deploy.',
     [
+      ['bug', 'One command starts the bug. It looks for a report of the same bug first.'],
       [
         'bug-report',
         'Thirteen free-text questions. Each answer can be a screenshot, a video or a log.',
