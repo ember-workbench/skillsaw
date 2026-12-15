@@ -5,6 +5,7 @@ import { UsageError, type Command } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
 import { parse } from '../core/html'
 import { pageUrl, TRACKERS } from '../core/tracker'
+import { lumberyardUrl } from '../publish/lumberyard'
 import { pageLink, withPart } from '../share/links'
 import { TREE_KEY } from '../tree/core'
 import { kbPath, keyOf, readRepo, readTree } from '../tree/tree'
@@ -25,6 +26,7 @@ const USAGE = `skillsaw tracker <action>
                https://linear.app/team/issue/{id}. tree build copies it into links.json.
   --part       The id of a section or a card of the page, such as FR-2 or rollout. The page must have it.
   --team       Print the claude.ai link of the page (tree publish-record writes it), not the public link.
+               With the doc target lumberyard: the Lumberyard link of the page.
                A page in the published bundle gets the link of the bundle with its page link.
   <file>       A page or its folder, relative to the repo root.`
 
@@ -131,8 +133,10 @@ export const command: Command = {
       if (part !== undefined) checkPart(io.cwd, path, part)
       const team = args.flags.team === true
       const url =
-        bundleUrl(io.cwd, path, team, tracker?.pagesUrl) ??
-        (team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl))
+        team && config.target === 'lumberyard'
+          ? lumberyardUrl(io.cwd, path)
+          : (bundleUrl(io.cwd, path, team, tracker?.pagesUrl) ??
+            (team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl)))
       io.out(withPart(url, part ?? ''))
       return 0
     }
