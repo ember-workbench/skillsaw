@@ -84,8 +84,7 @@ reviewed them, and they become old while the ticket waits.
   wants them. A user often wants to keep a problem and decide it later.
 - **Dependencies are relations.** Set *blocked by* and *blocks* in the tracker. Text in the body
   becomes wrong when a ticket changes.
-- **Estimate and priority are fields.** Set them on the ticket. Put the three times of the
-  estimate in the body too (see Size).
+- **Estimate and priority are fields.** Set them on the ticket, and the estimate in the body.
 - **Open questions** hold each thing that nobody decided.
 
 ## Structure
@@ -136,15 +135,10 @@ to Live (in production for all users).
 | Likely | The most probable time. |
 | Pessimistic | The time when the known risks happen: the 90th percentile. |
 
-Write them as `Estimate: 0.5 / 1 / 3 days (optimistic / likely / pessimistic)` in the body.
-Use days, or `6h`, `2d` and `1w`. The time is the full cost to land the ticket: the plan, the
-code, the debug, the review changes (by a person or an agent), the human review and the
-release. Lines of code do not count. A ticket with a likely time over 5 days is too large: cut
-it before you file it.
-
-The real time to Live of each finished ticket corrects the next forecasts, so give the time
-that you expect. Kiln reads the three times
-(`data-estimate-min`, `data-estimate` and `data-estimate-max` of a PRD work item).
+Write `Estimate: 0.5 / 1 / 3 days (optimistic / likely / pessimistic)` in the body. The time
+is the full cost to land the ticket: the plan, the code, the debug, the review changes and the
+release. A likely time over 5 days is too large: cut the ticket. The real time to Live of each
+ticket corrects the next forecasts, so give the time that you expect.
 
 ## Priority
 
