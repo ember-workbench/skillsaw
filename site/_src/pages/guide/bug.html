@@ -1,0 +1,51 @@
+<!--
+title: bug
+nav: bug
+description: The bug skill starts the process of a bug. It looks for a report of the same bug, then it starts the bug-report skill. The repro, the fix and the release come after it.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>bug</code></h1>
+<p class="lead">One command to start a bug.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#steps">The steps</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#other">The other types of work</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A bug has its own process: the report, a test that fails, the fix and the release. A person must not start with the fix. This skill is the one entry: the agent looks for a report of the same bug, then writes the report in your words.
+</p>
+<pre><code>/skillsaw:bug &lt;what you want, in your words&gt;</code></pre>
+
+<h2 id="steps">The steps of the process</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The steps of the process">
+  <table>
+    <thead><tr><th>Step</th><th>Skill</th><th>What it makes</th></tr></thead>
+    <tbody>
+      <tr><td>Report</td><td><a href="bug-report.html"><code>bug-report</code></a></td><td>The bug report, with the screenshots, the video and the logs</td></tr>
+      <tr><td>Repro</td><td><a href="repro.html"><code>repro</code></a></td><td>One test that fails with the symptom</td></tr>
+      <tr><td>Fix</td><td><a href="quick.html"><code>quick</code></a></td><td>The fix on the change ladder, and its pull request</td></tr>
+      <tr><td>Release</td><td><a href="deploy.html"><code>deploy</code></a></td><td>The release, then the status Released on the report</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  This skill starts the first step. After that, <a href="next.html"><code>next</code></a>
+  continues the work, one step at a time.
+</p>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Sort.</strong> A request for a new behavior is not a bug. The agent asks if you want a quick win or a feature.</li>
+  <li><strong>Look.</strong> The agent looks for an open report with the same screen and the same symptom. If it finds one, it asks if you want to continue that one.</li>
+  <li><strong>Start.</strong> The agent starts the <code>bug-report</code> skill with your words, your files and your links, as they are.</li>
+  <li><strong>Stop.</strong> After the report, the agent gives you the link of the bug report and the next step. It does not start the repro.</li>
+</ol>
+
+<h2 id="other">The other types of work</h2>
+<ul>
+  <li>Work that needs a plan: <a href="feature.html"><code>feature</code></a>.</li>
+  <li>A small change: <a href="quick-win.html"><code>quick-win</code></a>.</li>
+</ul>

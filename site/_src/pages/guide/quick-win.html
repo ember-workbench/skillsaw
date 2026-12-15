@@ -1,0 +1,51 @@
+<!--
+title: quick-win
+nav: quick-win
+description: The quick-win skill starts a small change on the change ladder, with no idea page and no PRD. It makes sure that the work is small, then it starts the quick skill.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>quick-win</code></h1>
+<p class="lead">One command to start a small change.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#steps">The steps</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#other">The other types of work</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  Most changes are small, and they do not need a plan. But a person must know which skill starts a small change, and when a change is too large for it. This skill is the one entry: the agent sorts the work, then starts the change.
+</p>
+<pre><code>/skillsaw:quick-win &lt;what you want, in your words&gt;</code></pre>
+
+<h2 id="steps">The steps of the process</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The steps of the process">
+  <table>
+    <thead><tr><th>Step</th><th>Skill</th><th>What it makes</th></tr></thead>
+    <tbody>
+      <tr><td>Change</td><td><a href="quick.html"><code>quick</code></a></td><td>The rung of the change (Patch, Fix or Win), the test and the code</td></tr>
+      <tr><td>Pull request</td><td><a href="pr.html"><code>pr</code></a></td><td>The pull request, with the label of the rung</td></tr>
+      <tr><td>Polish</td><td><a href="polish-once.html"><code>polish-once</code></a></td><td>One review round, with each finding fixed</td></tr>
+      <tr><td>Deploy</td><td><a href="deploy.html"><code>deploy</code></a></td><td>The release, with its two checklists</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  This skill starts the first step. After that, <a href="next.html"><code>next</code></a>
+  continues the work, one step at a time.
+</p>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Sort.</strong> For a bug with no report, the agent asks if you want a bug report first. For a large change, it asks if you want a feature.</li>
+  <li><strong>Start.</strong> The agent starts the <code>quick</code> skill with your words. That skill measures the diff against the change ladder.</li>
+  <li><strong>Move up.</strong> If the ladder says Feature, the agent tells you the rule that raised the rung, and starts the <code>feature</code> skill. The branch stays.</li>
+  <li><strong>Stop.</strong> The agent gives you the pull request, its rung and the next step.</li>
+</ol>
+
+<h2 id="other">The other types of work</h2>
+<ul>
+  <li>Work that needs a plan: <a href="feature.html"><code>feature</code></a>.</li>
+  <li>Something is broken: <a href="bug.html"><code>bug</code></a>.</li>
+</ul>

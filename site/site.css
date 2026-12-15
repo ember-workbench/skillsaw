@@ -708,6 +708,11 @@ code {
   color: var(--muted);
 }
 
+/* Two card lists, one after the other, keep the gap of the grid between them. */
+.cards + .cards {
+  margin-top: var(--gap);
+}
+
 .cards + .review-actions {
   margin-top: var(--gap);
 }
@@ -1848,7 +1853,7 @@ pre .tok-ph {
 }
 
 .doc h4 {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
   font-size: 1rem;
 }
 
@@ -2398,7 +2403,7 @@ td:first-child code {
 }
 
 .iv-after {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
   color: var(--muted);
   font-size: 0.92rem;
 }
@@ -3145,7 +3150,7 @@ td:first-child code {
 
 .lc-skills ol + ol,
 .lc-detail section + section {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
 }
 
 .lc-pick {
