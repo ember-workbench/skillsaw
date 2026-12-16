@@ -2,6 +2,10 @@
 
 Skills for AI coding agents, with a CLI that builds their HTML artifacts. Part of Ember Workbench.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## Layout
 
 | Path                          | Contents                                                                                                   |
