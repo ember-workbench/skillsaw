@@ -18,6 +18,7 @@ description: Six rules ship with skillsaw: ASD-STE100 Simplified Technical Engli
   <li><a href="#interviews">Interviews</a></li>
   <li><a href="#tests">Tests</a></li>
   <li><a href="#cross-lab">Cross-lab review</a></li>
+  <li><a href="#workbench">Ember Workbench</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -176,6 +177,17 @@ description: Six rules ship with skillsaw: ASD-STE100 Simplified Technical Engli
   <a href="polish-loop.html"><code>polish-loop</code></a>, <a href="pr.html"><code>pr</code></a>
   and the <code>quality-reviewer</code> agent.
 </p>
+
+<h2 id="workbench">Ember Workbench</h2>
+<p><code>workbench-repos.md</code> and <code>workbench-tools.md</code></p>
+<p>
+  These two rules apply only to the <a href="https://ember-workbench.dev/">Ember Workbench</a>.
+  In all other repos, the agent ignores them.
+</p>
+<ul>
+  <li><strong><code>workbench-repos.md</code>.</strong> For a repo of the Workbench. It gives the gate and the tool versions. It gives the parts that each package ships. It tells the agent to use the other Workbench tools.</li>
+  <li><strong><code>workbench-tools.md</code>.</strong> For an app that has a Workbench package. A table gives the tool for each job. The agent uses a Joinery component, a Formwright form or a Lattice grid before it writes its own. It tests them through their harnesses. It fixes a bug in the repo of the tool.</li>
+</ul>
 
 <h2 id="config">Config keys</h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
