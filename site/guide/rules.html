@@ -250,6 +250,16 @@
   <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
 </ul>
 
+<h2 id="changed-behaviour"><a class="anchor" href="#changed-behaviour">Changed behaviour</a></h2>
+<p><code>changed-behaviour.md</code></p>
+<p>
+  A change can break code that it does not touch: a test calls a changed route, a check refuses
+  a new value, an environment has different data. A search for the callers of a symbol does not
+  find that code. At the level <code>high</code>, the code review of
+  <a href="polish-once.html">polish-once</a> lists what the change gives to code outside the
+  diff, finds the consumers of each item by the name that they use, and reads them.
+</p>
+
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
 <p><code>cross-lab-review.md</code></p>
 <p>

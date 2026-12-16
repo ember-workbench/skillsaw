@@ -111,7 +111,7 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 4. Put each printed path in `guides` of the round record: `polish review` refuses a record
    that leaves one out.
 5. Do the area review (`reference/area-review.md`), also after a built-in command.
-6. At `high`, do "Changed behaviour" of `reference/passes.md`, also after a built-in command.
+6. At `high`, do the rule `changed-behaviour.md`, also after a built-in command.
 
 ### 6. Security-review pass
 
