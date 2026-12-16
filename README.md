@@ -110,8 +110,10 @@ folder. The CLI writes the index again each time it builds a page.
 
 The rules that ship with the skills: `state-machines`, `enum-comparisons`,
 `simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
-`skillsaw-interviews`, `skillsaw-tests` (the tests of Q/A steps and walkthroughs) and
-`cross-lab-review` (a code review by the CLI of a different AI lab).
+`skillsaw-interviews`, `skillsaw-tests` (the tests of Q/A steps and walkthroughs),
+`cross-lab-review` (a code review by the CLI of a different AI lab), `workbench-repos` (only
+for a repo of the Ember Workbench) and `workbench-tools` (only for an app that uses a
+Workbench package).
 
 ## Install
 
