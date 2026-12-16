@@ -253,11 +253,13 @@
 <h2 id="changed-behaviour"><a class="anchor" href="#changed-behaviour">Changed behaviour</a></h2>
 <p><code>changed-behaviour.md</code></p>
 <p>
-  A change can break code that it does not touch: a test calls a changed route, a check refuses
-  a new value, an environment has different data. A search for the callers of a symbol does not
-  find that code. At the level <code>high</code>, the code review of
-  <a href="polish-once.html">polish-once</a> lists what the change gives to code outside the
-  diff, finds the consumers of each item by the name that they use, and reads them.
+  A change can break code that it does not touch. A test calls a changed route, or a check
+  refuses a new value. A search for the callers of a symbol does not find that code.
+</p>
+<p>
+  The code review of <a href="polish-once.html">polish-once</a> uses this rule at the level
+  <code>high</code>. It lists what the change gives to code outside the diff. Then it finds the
+  consumers of each item by the name that they use, and reads them.
 </p>
 
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
