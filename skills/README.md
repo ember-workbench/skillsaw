@@ -76,9 +76,10 @@ out of the main context of the agent. `review-guide/reference/guide-format.md` d
 format, the severity of its sections and the four folders where an agent looks for it. A
 `REVIEW.md` in a folder below the repo root is a review guide for that folder.
 
-skillsaw ships no active review guide. It ships six starters in `review-guide/starters/`:
-`django`, `django-migrations`, `rails`, `rails-migrations`, `ember` and `react`. A starter is a
-guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
+skillsaw ships no active review guide. It ships nine starters in `review-guide/starters/`.
+Three are for an app: `django`, `rails` and `ember`. Three are for a library that an app
+installs: `django-package`, `rails-engine` and `ember-addon`. The others are
+`django-migrations`, `rails-migrations` and `react`. A starter is a guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
 team owns its guide.
 
 ## Config keys

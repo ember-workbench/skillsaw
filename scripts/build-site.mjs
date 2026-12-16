@@ -400,7 +400,17 @@ export function guideView(source) {
 }
 
 // The starters of the review-guide skill, in the order of the page.
-const STARTERS = ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react']
+const STARTERS = [
+  'django',
+  'django-package',
+  'django-migrations',
+  'rails',
+  'rails-engine',
+  'rails-migrations',
+  'ember',
+  'ember-addon',
+  'react',
+]
 const STARTER_DIR = 'skills/review-guide/starters'
 
 /** Each starter: its name, its globs and its section headings, from its file. */
@@ -432,14 +442,20 @@ export function starterSection(root, name, heading) {
 const STARTER_COVERS = {
   django:
     'The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.',
+  'django-package':
+    'The Python code of a package that Django projects install: startup, settings, models, more than one database, and async.',
   'django-migrations':
     'The migration files of a Django app. A migration has its own risks, so it has its own guide and its own reviewer.',
   rails:
     'The Ruby code and the views of a Rails app: models, controllers, jobs, mailers, helpers, the routes and `lib/`.',
+  'rails-engine':
+    'The Ruby code of a gem or an engine that Rails apps install: load order, code reload, the namespace, threads and migrations.',
   'rails-migrations':
     'The migration files of a Rails app, in `db/migrate/`. The lines about locks are for PostgreSQL.',
   ember:
     'The components, routes, services and templates of an Ember app, in `.gts`, `.gjs`, TypeScript, JavaScript and `.hbs` files.',
+  'ember-addon':
+    'The components, modifiers, helpers and services of an addon that Ember apps install: the public API, cleanup, server rendering and accessibility.',
   react:
     'The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.',
 }
