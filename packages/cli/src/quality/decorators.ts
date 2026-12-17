@@ -32,13 +32,12 @@ function decoratorLines(above: string[], language: string): string[] {
   const out: string[] = []
   let open = 0
   for (const line of above) {
-    // The end of the function above.
-    if (open === 0 && BLOCK_END.test(line)) return out
+    const endsBlock = open === 0 && BLOCK_END.test(line) // the end of the function above
     // From the bottom to the top, a close bracket comes before its open bracket.
     open = Math.max(0, open + count(line, CLOSE) - count(line, OPEN))
-    if (open > 0) continue
-    if (isDecorator(line, language)) out.push(line)
-    else if (!isNote(line)) return out
+    const starts = isDecorator(line, language)
+    if (endsBlock || (open === 0 && !starts && !isNote(line))) return out
+    if (open === 0 && starts) out.push(line)
   }
   return out
 }
