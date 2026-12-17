@@ -35,7 +35,14 @@ Stop and tell the user when one of these is not true.
 
    With no acceptance criteria, do not guess them. Offer the `ticket` skill, or ask the user to
    give them.
-3. **The project instructions.** Read `CLAUDE.md` (or `AGENTS.md`) at the root, and the README
+3. **A design reference, for work that a user can see.** Each state machine of the screen has a
+   Switchyard design page (`machine.html`) with a screen for each leaf state, or `ui: false` and
+   a reason. A screen with no machine has a design screen in the `ui/` folder of its PRD or
+   one-pager. The tests compare each screen with this reference, so the reference comes first.
+   With none, stop. Offer the `switchyard-design` skill for a machine, or the `prd` skill for a
+   screen. Backend work with no screen needs no design reference: its scenarios are still
+   required, with no design check.
+4. **The project instructions.** Read `CLAUDE.md` (or `AGENTS.md`) at the root, and the README
    of each app that the change touches. They give the commands, the style and the attribution.
 
 ## Procedure
@@ -62,9 +69,12 @@ medium task: 0 to 4 gaps.
 
 Do each acceptance criterion in the order of the spec. For each one:
 
-1. **Red.** Write the test of the criterion. Run it, and see it fail for the right reason: the
-   behavior is not there. A test that fails on its setup, an import or a typo proves nothing.
-   Correct the test, and run it again.
+1. **Red.** Write the test of the criterion as a Playwright scenario that drives the app
+   through harnesses (the `e2e-tests` skill). For a screen, the scenario checks the state
+   (`the "<subject>" is in the state "<state>"`) and compares the screen with its design
+   (`the "<subject>" matches the design "<ref>"`). Add a unit test too when it helps. Run
+   the scenario, and see it fail for the right reason: the behavior is not there. A test that
+   fails on its setup, an import or a typo proves nothing. Correct the test, and run it again.
 2. **Green.** Make the smallest change that makes the test pass. Do not add a behavior that no
    test asks for.
 3. **Scoped tests.** Run only the tests of the files that you touched, with the commands of the
@@ -89,7 +99,25 @@ Each change that a user can see gets a GIF or screenshots of the working result.
 procedure of `reference/pictures.md`: the capture script, the media store of `pr.media`, and
 the comment on the ticket.
 
-### 7. The full gate
+### 7. Prove each state
+
+Run the end-to-end tests with the Playwright JSON reporter, then verify the run:
+
+```bash
+npx @skillsaw/cli e2e verify
+```
+
+`tests.report` and `tests.visual` of `.skillsaw/config.json` give the report, the design pages
+and the threshold (`skillsaw-tests.md`, section 6). Verify fails for a failed test, a screen
+that does not match its design, a test that loosens the threshold, and a state, a transition or
+a branch of a guard that no test ran.
+
+Close each gap with a scenario. A screen that does not match is a bug in the code. Fix the
+code. Do not loosen the threshold and do not mask a region that has the change. When the design
+must change, stop and show the person the design, the screen and the diff. Change the design
+reference only when the person approves the new design.
+
+### 8. The full gate
 
 Run the full gate before each push and before the pull request. A failure in the full gate is
 yours to fix, also in a file that you did not touch. Fix the cause. Do not skip a test, do not
@@ -97,10 +125,11 @@ add a comment that turns off a check, and do not weaken an assertion.
 
 Write the pass and fail counts of each gate command. The pull request body gets them.
 
-### 8. Push and hand off
+### 9. Push and hand off
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Run the `pr` skill. Give it the ticket, the gate counts and the picture links. The `pr`
+2. Run the `pr` skill. Give it the ticket, the gate counts, the `e2e verify` result and the
+   picture links. The `pr`
    skill opens the pull request, polishes it, and links the ticket.
 
 Tell the user each criterion with its test and its commit, the gate counts, the pictures, and
@@ -113,5 +142,9 @@ each assumption.
 - [ ] Each change is the smallest change that made its test pass.
 - [ ] Each commit stages named paths, has no `--no-verify`, and amends no pushed commit.
 - [ ] Each change that a user can see has pictures in the media store, with no secret in them.
+- [ ] Each screen has a design reference before its first test, or the work has no screen.
+- [ ] Each criterion has a Playwright scenario through harnesses.
+- [ ] `npx @skillsaw/cli e2e verify` passed, with no loosened threshold and no new mask.
+- [ ] The person approved each change to a design reference.
 - [ ] The full gate passed before each push and before the pull request.
-- [ ] The `pr` skill has the ticket, the gate counts and the picture links.
+- [ ] The `pr` skill has the ticket, the gate counts, the verify result and the picture links.

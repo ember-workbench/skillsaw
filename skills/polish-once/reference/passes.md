@@ -59,6 +59,12 @@ sentence that says what to do. Before you record a finding, make sure that it is
 - Do not record a problem in code that the diff does not change, unless the change causes it
   or makes it worse (`changed-behaviour.md`).
 
+## Exempt metrics
+
+Do not add a `skillsaw-exempt` comment to raise the health. Add one only for a parameter list
+that a framework or an SDK sets, and give that reason (`code-quality/reference/exempt.md`). Each
+comment that the round adds is a finding of the round record, so the reviewer sees it.
+
 ## Accepted findings
 
 Accept a finding of the code-quality pass to keep its code. Do not leave it open, and do

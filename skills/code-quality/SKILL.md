@@ -69,6 +69,9 @@ only.
 - Team thresholds go in `quality.thresholds` of `.skillsaw/config.json`, for example
   `{ "cc": 12, "go": { "floc": 80 } }`. The keys are `cc`, `floc`, `param`, `nest`, `loc`,
   `coupDelta` and `coupImporters`.
+- A parameter list that a framework sets is exempt from CQ-PARAM, and a `skillsaw-exempt`
+  comment exempts one metric of one function: `reference/exempt.md`. In a review, each such
+  comment that the change adds is a finding.
 
 ## 4. Tools
 

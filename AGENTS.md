@@ -58,6 +58,11 @@ Write the test first, see it fail, then write the code.
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- `e2e verify` (`src/e2e/`) proves a feature end to end. `read.ts` reads a Playwright JSON
+  report (the `design-match: <ref>` attachments of `@harnessed-ts/playwright/design` and the
+  `switchyard-trace` attachments of `@switchyard-ts/test`) and the `#sd-data` of a Switchyard
+  design page. `verify.ts` is pure: each leaf state, transition and guard branch, and each
+  screen at `tests.visual.threshold`. `implement` runs it, and `pr` refuses while it fails.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
   is the one definition of its format, of the severity of its sections, of the nested
@@ -376,6 +381,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   always give the same score before. The length of a file is not in the score.
 - The findings file can have an `accepted` list: the findings that the team keeps, each with a
   reason. `--accepted <file>` gives the list from a different file.
+- `src/quality/exempt.ts` corrects the function values of lizard before the health:
+  the parameter count of Python (no `self`, `cls` or star parameter), the `skillsaw-exempt`
+  comment, and the signatures of `src/quality/frameworks.ts`. `src/quality/signature.ts` reads
+  the parameter names from the source text. An exempt metric scores 100, breaks no limit, and
+  is in `exemptions` of the measurement, in the table and in the report. The same corrections
+  run at the base, so the two scores compare.
 - The interview record of the report uses the same source words as the other pages. Each
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.

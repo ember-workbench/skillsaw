@@ -23,7 +23,7 @@ changes in any order, a field that any value can follow. Do not make a machine f
 
 **Write the machine**
 
-The `switchyard` skill has the syntax. Guide: https://joegaudet.com/switchyard/guide/.
+The `switchyard` skill has the syntax. Guide: https://ember-workbench.dev/switchyard/guide/.
 
 - The states are a `State` class. The first member is the initial state.
 - Each event is a method with `@transition({ from, to })`. The body of the method is the

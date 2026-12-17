@@ -126,6 +126,8 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
+| `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
+| `quality.exempt.frameworks` | `true` | `false`: a signature that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
 | `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
 | `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
 | `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |
@@ -154,6 +156,8 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. `polish-stack` writes each review to a file, and posts it only after the user pushed. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of `polish-stack` goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
+| `tests.visual.designs` | `[]` | The Switchyard design pages (`machine.html`, or its folder) of the feature. `e2e verify` checks each state of each one. Empty: verify checks the tests only. | CLI: `src/commands/e2e.ts`. `--design`. |
+| `tests.visual.threshold` | `0.01` | The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify. | CLI: `src/commands/e2e.ts`. `--threshold`. |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |
 | `pr.titlePattern` | The style of the last commits | The pattern of the title, with `{summary}`, `{type}`, `{scope}`, `{ticket}`. | Agent: `pr` |

@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { loadConfig } from '../core/config'
+import { DEFAULT_EXEMPT, exemptConfig, tune, type ExemptConfig, type Exemption } from './exempt'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
 import { importGraph, OWN } from './imports'
@@ -117,7 +118,7 @@ function growthViolations(path: string, fn: Fn, baseFns: Fn[], all: Thresholds):
   const t = limitsOf(fn, all)
   return FN_KEYS.flatMap(key => {
     const was = max(baseFns.filter(b => b.name === fn.name).map(b => b[key]))
-    if (fn[key] <= t[key] || fn[key] <= was) return []
+    if (fn.exempt?.includes(key) || fn[key] <= t[key] || fn[key] <= was) return []
     return [
       {
         id: KEY_ID[key],
@@ -249,6 +250,22 @@ interface Input {
   thresholds: Record<string, Thresholds>
   baseSha: string
   baseDir: string | undefined
+  exempt?: ExemptConfig
+}
+
+/**
+ * The corrections of `exempt.ts` for one side. The head side also records each exempt metric
+ * and each warning; the base side has the same corrections, so the two scores compare.
+ */
+function tuner(env: Env, cfg: ExemptConfig, record?: Exemption[]) {
+  return (file: string, source: string, fns: Fn[]) => {
+    const out = tune({ file, language: languageOf(env.spec, file) ?? '', source, fns }, cfg)
+    if (record) {
+      record.push(...out.exemptions)
+      env.warnings.push(...out.warnings)
+    }
+    return out.fns
+  }
 }
 
 function missLizard(env: Env, langs: string[], bin: string | undefined) {
@@ -266,8 +283,16 @@ function measureBody(env: Env, input: Input) {
   const { files, langs, baseDir } = input
   const inBase = (f: string) => baseDir !== undefined && existsSync(join(baseDir, f))
   const liz = env.tool('lizard')
-  const head = liz && files.length ? lizard(env.run, liz, env.root, files) : undefined
-  const old = liz && baseDir ? lizard(env.run, liz, baseDir, files.filter(inBase)) : undefined
+  const cfg = input.exempt ?? DEFAULT_EXEMPT
+  const exemptions: Exemption[] = []
+  const head =
+    liz && files.length
+      ? lizard(env.run, liz, env.root, files, tuner(env, cfg, exemptions))
+      : undefined
+  const old =
+    liz && baseDir
+      ? lizard(env.run, liz, baseDir, files.filter(inBase), tuner(env, cfg))
+      : undefined
   if (!head) missLizard(env, langs, liz)
 
   // The linter of each language, at the head only: the ratchet looks at changed lines.
@@ -301,7 +326,7 @@ function measureBody(env: Env, input: Input) {
     violations: [],
   }
   const results = files.map(path => measureFile(body, path))
-  return { body, results }
+  return { body, results, exemptions }
 }
 
 /**
@@ -334,6 +359,7 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
       thresholds,
       baseSha: base.sha,
       baseDir: tree.dir,
+      exempt: exemptConfig(quality),
     })
     env.warnings.push(...treeWarning(root, all, changedFiles(root, run, base.sha)))
     return assemble({ run, root, base, spec, all, env, thresholds, ...measured })
@@ -392,6 +418,7 @@ function assemble(j: Joined): Measurement {
     },
     violations: body.violations.filter(v => here(v.file)),
     deductions: body.deductions.sort((a, b) => a.health - b.health).slice(0, 5),
+    exemptions: j.exemptions.filter(x => here(x.file)),
     notMeasured: env.notMeasured,
     warnings: env.warnings,
     skipped: all.filter(f => !languageOf(spec, f)),

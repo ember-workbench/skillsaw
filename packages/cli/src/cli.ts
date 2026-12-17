@@ -8,6 +8,7 @@ import { command as bug } from './commands/bug'
 import { command as deploy } from './commands/deploy'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
+import { command as e2e } from './commands/e2e'
 import { command as hints } from './commands/hints'
 import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
@@ -48,6 +49,7 @@ export const COMMANDS: Command[] = [
   hints,
   prose,
   walkthrough,
+  e2e,
   review,
   triage,
   note,
