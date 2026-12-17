@@ -27,13 +27,16 @@ One ticket is **one row** of this table. Build the rows in this order.
 
 **The data model and the endpoint are never in one unit**, also when the two are small. A small
 contract can go with its first operation, or with a create and read pair, when the ticket says so.
-When the ticket has two rows in all other cases, stop. Offer the `tickets` skill to cut it. A component or a screen is work
-of `build-component` or `build-integration`.
+When the ticket has two rows in all other cases, stop. Offer the `tickets` skill to cut it. A
+component or a screen is work of `build-component` or `build-integration`.
 
 ## Procedure
 
 The `implement` skill gives the steps, the commits and the gate. When it did not start this
 skill, start it with the ticket: it comes back here. Do its steps with these rules.
+
+Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. When `implement`
+gives the answers, ask nothing.
 
 ### 1. Name the unit
 

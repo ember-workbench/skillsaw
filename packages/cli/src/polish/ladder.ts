@@ -1,5 +1,6 @@
-// `polish ladder open`, `polish ladder add` and `polish ladder sync`: the rungs of the polish rounds in tree.json. The
-// pure logic is in tree/ladders.ts; this file reads the record, runs git and gh, and writes.
+// `polish ladder open`, `polish ladder add` and `polish ladder sync`: the pull requests and the
+// rungs of their polish rounds in tree.json. The pure logic is in tree/ladders.ts; this file reads
+// the record, runs git and gh, and writes.
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, posix } from 'node:path'
 import { flag, required, type Args } from '../core/args'
@@ -71,7 +72,7 @@ function parentLine(l: Ladder): string {
   return `parent: ${l.parent} (${FROM[l.parentFrom ?? 'flag'](pr)})`
 }
 
-/** The parent of a ladder: the one of `--parent`, else the parent that it has, else the one of the body. */
+/** The parent: the one of `--parent`, else the one that the ladder has, else the one of the body. */
 function parentOf(
   forced: string | undefined,
   ctx: ReturnType<typeof ladderContext>,
@@ -94,13 +95,21 @@ function parentOf(
 /** The facts of the pull request: from gh, else from `--pr`, else from the ladder that is there. */
 function pullFacts(view: PrView | undefined, pr: string | undefined, old: Ladder | undefined) {
   const number = view?.number ?? (pr ? Number(pr) : old?.pr)
-  const prUrl = view?.url || old?.prUrl
+  // The title and the link of the old ladder are of its own pull request only.
+  const same = old?.pr === undefined || old.pr === number ? old : undefined
+  const prUrl = view?.url || same?.prUrl
   return {
-    title: view?.title || old?.title,
+    title: view?.title || same?.title || undefined,
     ...(number === undefined ? {} : { pr: number }),
     ...(prUrl ? { prUrl } : {}),
   }
 }
+
+/** The state and the rounds that a ladder keeps. A new ladder is open and has no round. */
+const history = (old: Ladder | undefined): Pick<Ladder, 'state' | 'closed' | 'rungs'> =>
+  old
+    ? { state: old.state, ...(old.closed ? { closed: old.closed } : {}), rungs: old.rungs }
+    : { state: 'open', rungs: [] }
 
 /**
  * The ladder of the branch, with its key: the old one with the facts of the pull request now.
@@ -125,15 +134,13 @@ function branchLadder(exec: Exec, args: Args, io: IO, action: 'open' | 'add') {
     ...(view ? { body: view.body } : {}),
     ...(repo ? { repo } : {}),
   })
-  const { title, ...pull } = pullFacts(view, pr, old)
+  const { title = branch, ...pull } = pullFacts(view, pr, old)
   const ladder: Ladder = {
-    title: title || branch,
+    title,
     branch,
     ...pull,
-    state: old?.state ?? 'open',
-    ...(old?.closed ? { closed: old.closed } : {}),
     ...(found ? { parent: found.parent, parentFrom: found.from } : {}),
-    rungs: old?.rungs ?? [],
+    ...history(old),
   }
   return { key, ladder, old }
 }
@@ -195,6 +202,7 @@ function findingsLine(findings: { state: string }[]): string {
 function written(io: IO, paths: ReturnType<typeof writeLadders>) {
   io.out(`${paths.json}: written`)
   if (paths.kb) io.out(`${paths.kb}: built`)
+  for (const page of paths.pages) io.out(`${page}: built`)
 }
 
 /** The state of a pull request from `gh pr view --json state,mergedAt,closedAt`. */

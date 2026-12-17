@@ -32,6 +32,9 @@ export and download the file".
 The `implement` skill gives the steps, the commits and the gate. When it did not start this
 skill, start it with the ticket: it comes back here. Do its steps with these rules.
 
+Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. When `implement`
+gives the answers, ask nothing.
+
 ### 1. Find each part
 
 List each component, with its harness, and each operation that the flow uses. Read the real

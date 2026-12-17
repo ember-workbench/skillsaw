@@ -32,6 +32,9 @@ When the ticket has work of the second column, stop. Offer the `tickets` skill t
 The `implement` skill gives the steps, the commits and the gate. When it did not start this
 skill, start it with the ticket: it comes back here. Do its steps with these rules.
 
+Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. When `implement`
+gives the answers, ask nothing.
+
 ### 1. Look first
 
 Search the design system of the app (`npx @skillsaw/cli design show`) and the code for a
@@ -64,7 +67,8 @@ design screen.
 
 ### 5. Prove it
 
-Run `npx @skillsaw/cli e2e verify --base <base> --design <design page>`. A component with no
+Run all the Playwright tests with the JSON reporter: the `pr` skill reads the same report. Then
+run `npx @skillsaw/cli e2e verify --base <base> --design <design page>`. A component with no
 machine has no `--design`: its comparisons are the proof. Then go back to `implement`, at the
 full gate.
 

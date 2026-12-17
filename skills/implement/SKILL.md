@@ -50,7 +50,7 @@ Stop and tell the user when one of these is not true.
 Read the spec, then the code that each criterion touches and the tests nearest to it. Find the
 test runner, the helpers, the fakes and the recorded data that the tests use.
 
-Then find the layer of the ticket. Read the skill of the layer, and obey its rules in each step:
+Then find the layer of the ticket: its suggested skills name it. Read the skill of the layer, and obey its rules in each step:
 
 | Layer | Skill | The test of a criterion |
 |-------|-------|-------------------------|
@@ -80,9 +80,9 @@ Do each acceptance criterion in the order of the spec. For each one:
 1. **Red.** Write the test of the criterion at its layer (step 1). A test controls the UI only
    through harnesses (the `e2e-tests` skill). For a screen, the scenario checks the state
    (`the "<subject>" is in the state "<state>"`) and compares the screen with its design
-   (`the "<subject>" matches the design "<ref>"`). Run the test, and see it fail for the right reason: the
-   behavior is not there. A test that fails on its setup, an import or a typo proves nothing.
-   Correct the test, and run it again.
+   (`the "<subject>" matches the design "<ref>"`). Run the test, and see it fail for the right
+   reason: the behavior is not there. A test that fails on its setup, an import or a typo proves
+   nothing. Correct the test, and run it again.
 2. **Green.** Make the smallest change that makes the test pass. Do not add a behavior that no
    test asks for.
 3. **Scoped tests.** Run only the tests of the files that you touched, with the commands of the
