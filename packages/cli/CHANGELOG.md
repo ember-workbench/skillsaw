@@ -1,5 +1,26 @@
 # @skillsaw/cli
 
+## 0.24.0
+
+### Minor Changes
+
+- 6c78d31: A repo has one doc target and one task target. `docs set --target claude|lumberyard|notion|linear`
+  sets where the team reads the pages, and `tracker set --kind` accepts `kiln`. The new `publish`
+  skill sends a page to Notion or Linear with its section emoji, grids and folds.
+
+  The idea page and the bug report show the steps of their process as a row at the top. The CLI
+  finds each step from the pages, the tickets and the pull requests. `skillsaw next [<page>]`
+  prints the steps and the next step, and the new `next` skill starts the skill of that step.
+
+- 78ae5b1: `skillsaw e2e verify` proves a feature end to end. It reads a Playwright JSON report and the Switchyard design page of each machine. It fails for a failed test, or a screen that differs from its design by more than 1% of a region. It also fails for a test that loosens the threshold, and for a state, a transition or a guard branch that no test ran. With no design, it checks the tests only. `tests.visual.designs` and `tests.visual.threshold` of the config give the design pages and the threshold. The `implement` skill runs it before the gate, and the `pr` skill does not open a pull request while it fails.
+- a9246b7: The health no longer counts a parameter list that the author cannot change. In Python, `self`, `cls`, `*args` and `**kwargs` do not count. The signatures that Express, Django, a context manager and ASGI set are exempt from CQ-PARAM. A `skillsaw-exempt CQ-PARAM: <reason>` comment above a function exempts the metric for that function. `quality measure` and the report list each exempt metric, and `quality.exempt` of the config sets the permitted metrics and the framework switch.
+- 8029108: Three new skills start the three types of work: `feature`, `quick-win` and `bug`. Each one makes sure that the work has the correct process, looks for open work with the same subject, and starts the first skill of the process.
+
+### Patch Changes
+
+- 32c9b1e: With the doc target `linear`, the `publish` skill writes an idea into the description of its Linear project. The PRD, the ADRs and the release one-pager are documents of that project.
+- 7a81e16: The code review of `polish-once` at `high` now lists each behaviour that the change gives to code outside the diff, and checks the consumers of each one. A review then finds a test or a rule that the change breaks in a file that the diff does not change.
+
 ## 0.23.0
 
 ### Minor Changes
