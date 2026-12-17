@@ -438,7 +438,7 @@ follow-up, and the options of a follow-up come from the code. The user selects, 
 ## 13. Status: the idea page shows the process
 
 The idea page of a feature shows the status of the feature. A row at the top has one step for
-each part of the process: Idea, PRD, Decisions, Tickets, Build, Prove and Rollout. A bug report
+each part of the process: Idea, PRD, Decisions, Tickets, Build, Polish, Prove and Rollout. A bug report
 shows the steps of a bug: Report, Repro, Fix and Release. A quick win has no page: its pull
 request and the label of its rung show its status.
 
@@ -451,7 +451,8 @@ a page. A skill moves the status only when it changes a fact:
 | PRD | The PRD has the status Approved, Building or Shipped. | `prd` |
 | Decisions | No ADR of the feature has the status Proposed. With no ADR, the step is not necessary. | `adr` |
 | Tickets | Each work item of the PRD has `data-issue`. | `tickets` |
-| Build | Each work item has a merged pull request in the polish ladders, or the PRD is Shipped. | `implement`, then `pr` |
+| Build | Each work item has a pull request in the polish ladders, open or merged, or the PRD is Shipped. | `implement`, then `pr` (`polish ladder open`) |
+| Polish | The pull request of each work item is merged or has a polish round. | `polish-stack` |
 | Prove | The feature has a Q/A steps page or a walkthrough. | `qa-steps`, `walkthrough` |
 | Rollout | The PRD has the status Shipped. The release one-pager comes first. | `one-pager`, then `deploy` |
 | Report, Repro, Fix, Release | The status of the bug report: Reported, Reproduced, Fixed, Released. | `bug-report`, `repro`, `quick`, `deploy` |

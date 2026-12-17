@@ -24,6 +24,9 @@ Stop and tell the user when one of these is not true.
 1. **Not on the default branch.** Compare `git branch --show-current` with the default branch
    of the remote (`git symbolic-ref --short refs/remotes/origin/HEAD`). On the default branch,
    make a feature branch first, with the pattern of `ladder.branch` or the style of the repo.
+   **One PRD is one stack.** The first ticket of a PRD starts from the default branch. Each later
+   ticket starts from the branch of the ticket before it: `git switch -c <branch> <branch below>`.
+   That branch is the base of the pull request and of `e2e verify`.
 2. **An agreed spec with acceptance criteria.** Get it from one of these sources:
    - The ticket in the tracker that `configure` named (`npx @skillsaw/cli tracker show`). Read
      it with the tracker tool of the agent, if it has one. Else ask the user to paste it.
@@ -66,8 +69,7 @@ medium task: 0 to 4 gaps.
 ### 3. Find the commands
 
 - **The scoped tests:** the command of the project that runs one test file or one package, from
-  `CLAUDE.md`, the README or the package manifest. Use the commands of the project. Do not
-  write a test runner of your own.
+  `CLAUDE.md`, the README or the package manifest. Do not write a test runner.
 - **The full gate:** the gate commands of `CLAUDE.md`. Else `polish.gates` of
   `.skillsaw/config.json`. Else the commands of the CI workflow that runs on a pull request.
 
@@ -78,9 +80,9 @@ Do each acceptance criterion in the order of the spec. For each one:
 1. **Red.** Write the test of the criterion at its layer (step 1). A test controls the UI only
    through harnesses (the `e2e-tests` skill). For a screen, the scenario checks the state
    (`the "<subject>" is in the state "<state>"`) and compares the screen with its design
-   (`the "<subject>" matches the design "<ref>"`). Run the test, and see it fail for the right reason: the
-   behavior is not there. A test that fails on its setup, an import or a typo proves nothing.
-   Correct the test, and run it again.
+   (`the "<subject>" matches the design "<ref>"`). Run the test, and see it fail for the right
+   reason: the behavior is not there. A test that fails on its setup, an import or a typo proves
+   nothing. Correct the test, and run it again.
 2. **Green.** Make the smallest change that makes the test pass. Do not add a behavior that no
    test asks for.
 3. **Scoped tests.** Run only the tests of the files that you touched, with the commands of the
@@ -101,8 +103,7 @@ green. Do not run the full gate at each red-green step: it is slow.
 ### 6. Pictures of visual work
 
 Each change that a user can see gets a GIF or screenshots of the working result. Do the
-procedure of `reference/pictures.md`: the capture script, the media store of `pr.media`, and
-the comment on the ticket.
+procedure of `reference/pictures.md`.
 
 ### 7. Prove each state
 
@@ -110,7 +111,7 @@ A component and an integration do this step. Back-end work has no state to show,
 at step 8. Run the tests with the Playwright JSON reporter, then verify the run:
 
 ```bash
-npx @skillsaw/cli e2e verify
+npx @skillsaw/cli e2e verify --base <base>
 ```
 
 `tests.report` and `tests.visual` of `.skillsaw/config.json` give the report, the design pages
@@ -135,15 +136,14 @@ Write the pass and fail counts of each gate command. The pull request body gets 
 ### 9. Push and hand off
 
 1. Push the branch: `git push -u origin <branch>`.
-2. Run the `pr` skill. Give it the ticket, the gate counts, the `e2e verify` result and the
+2. Run the `pr` skill. Give it the base, the ticket, the gate counts, the `e2e verify` result and the
    picture links.
 
-Tell the user each criterion with its test and its commit, the gate counts, the pictures, and
-each assumption.
+Tell the user each criterion with its test and commit, the gate counts and each assumption.
 
 ## Checklist
 
-- [ ] The branch is not the default branch.
+- [ ] The branch is not the default branch. A later ticket of a PRD is on the branch before it.
 - [ ] Each acceptance criterion has a test, and each test failed for the right reason first.
 - [ ] Each change is the smallest change that made its test pass.
 - [ ] Each commit stages named paths, has no `--no-verify`, and amends no pushed commit.

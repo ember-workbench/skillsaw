@@ -13,7 +13,7 @@ The status has one home for each process:
 
 | Process | The page that shows the status | The steps |
 |---------|--------------------------------|-----------|
-| Feature | The idea page | Idea, PRD, Decisions, Tickets, Build, Prove, Rollout |
+| Feature | The idea page | Idea, PRD, Decisions, Tickets, Build, Polish, Prove, Rollout |
 | Bug | The bug report | Report, Repro, Fix, Release |
 | Quick win | The pull request, with the label of its rung | Change, Pull request, Polish, Deploy |
 
@@ -59,7 +59,8 @@ yes first.
 | Feature | PRD | `prd` | The idea page, or the PRD when it is a draft. |
 | Feature | Decisions | `adr` | The ADR that has the status Proposed (`next.path`). |
 | Feature | Tickets | `tickets` | The PRD. |
-| Feature | Build | `implement` | The first ticket with no merged pull request, in dependency order. Then `pr`. |
+| Feature | Build | `implement` | The first ticket with no pull request, in the order of the stack. Then `pr`. |
+| Feature | Polish | `polish-stack` | The branch of the top pull request. Then the user pushes, and merges from the bottom up. With one pull request, use `polish-loop`. |
 | Feature | Prove | `qa-steps` | The PRD. Use `walkthrough` when the user wants a tour or a video. |
 | Feature | Rollout | `one-pager`, then `deploy` | The PRD for `one-pager`. The target for `deploy`. |
 | Bug | Repro | `repro` | The bug report. |

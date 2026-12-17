@@ -111,6 +111,10 @@ Write the test first, see it fail, then write the code.
   marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
   never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
   to it.
+- One PRD is one stack. `pr` runs `polish ladder open` for each layer, which writes a ladder with
+  no rung, and polishes nothing while the Build step is open. When each work item has a pull
+  request, `next` gives the Polish step (`src/tree/steps.ts`), and `polish-stack` polishes all the
+  layers as one change.
 - The stack report of `polish-stack` is one page for the whole stack. `polish stack report`
   (`src/polish/stack-report-run.ts`) reads the ledger, the round records of each pull request
   and git. `src/polish/stack-report.ts` gives the text of the tokens of
@@ -326,8 +330,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   marker stays the first line.
 - The side tree of each page leaves out the quality reports, except the own entry of a report.
   Only the knowledge base lists them. So a round commit changes the report folder, the quality
-  index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
-  page.
+  index, the knowledge base page, the quality history and `tree.json` (the rung). It also changes
+  the idea page of the feature when the Polish step moves, and no other page. `polish ladder`
+  names each page that it changed.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the
