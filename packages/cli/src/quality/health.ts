@@ -1,5 +1,9 @@
 import type { Thresholds } from './spec'
 
+export type Direction = 'UP' | 'DOWN' | 'SAME' | 'NEW'
+export const FN_KEYS = ['cc', 'floc', 'param', 'nest'] as const
+export type FnKey = (typeof FN_KEYS)[number]
+
 /** One function, as lizard measures it. */
 export interface Fn {
   name: string
@@ -12,11 +16,9 @@ export interface Fn {
   nest: number
   /** True for a `<template>` of a `.gts` or `.gjs` file: its code lines have the limit `tfloc`. */
   template?: true
+  /** The metrics that are not in the health of the function and break no limit (`exempt.ts`). */
+  exempt?: FnKey[]
 }
-
-export type Direction = 'UP' | 'DOWN' | 'SAME' | 'NEW'
-export const FN_KEYS = ['cc', 'floc', 'param', 'nest'] as const
-export type FnKey = (typeof FN_KEYS)[number]
 
 /** The 0-100 score of one value: 100 at half of the limit, 50 at the limit, 0 at two times the limit. */
 export function score(value: number, limit: number): number {
@@ -30,10 +32,13 @@ export function score(value: number, limit: number): number {
 export const limitsOf = (fn: Fn, t: Thresholds): Thresholds =>
   fn.template ? { ...t, floc: t.tfloc } : t
 
-/** The score of the worst metric of a function, with that metric and its value. */
+/**
+ * The score of the worst metric of a function, with that metric and its value. An exempt
+ * metric has the score 100.
+ */
 export function fnHealth(fn: Fn, t: Thresholds): { health: number; key: FnKey; value: number } {
   return FN_KEYS.map(key => ({
-    health: score(fn[key], limitsOf(fn, t)[key]),
+    health: fn.exempt?.includes(key) ? 100 : score(fn[key], limitsOf(fn, t)[key]),
     key,
     value: fn[key],
   })).reduce((a, b) => (b.health < a.health ? b : a))
