@@ -5996,7 +5996,18 @@
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
       </p>
-      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a></p>
+      <h3>Build is done when each state is proved</h3>
+      <p>
+        Each screen has a design reference: the Switchyard design page of its machine. Each
+        scenario compares the screen with its design, with 1% of each region as the limit.
+        <code>e2e verify</code> names each state, transition and guard branch that no test ran.
+        <code>implement</code> closes each gap, and <code>pr</code> does not open a pull request
+        while verify fails.
+      </p>
+      <pre><code><span class="tok-cmd">✓</span> payment.authorized   design 0.4%
+<span class="tok-cmd">✗</span> payment.declined     design 3.1%  region <span class="tok-str">"retry"</span> moved 14 px left
+<span class="tok-cmd">States</span> 18/19  Transitions 24/26  Guards 3/4</code></pre>
+      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a> <a class="button ghost" href="guide/implement.html#verify">Read about verify</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
       <img src="images/qa-impl-light.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">

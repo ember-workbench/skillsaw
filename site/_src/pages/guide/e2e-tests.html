@@ -135,6 +135,27 @@ description: The e2e-tests skill writes the end-to-end tests of a feature from t
   pass.
 </p>
 
+<h2 id="design">Each screen against its design</h2>
+<p>
+  Playwright with playwright-bdd comes first for a screen: only Playwright compares a screen with
+  its design. The walkthroughs of a Switchyard design become scenarios. Each step checks the
+  state and compares the screen with the design page of that state.
+</p>
+<div class="install" data-copy-block>
+  <pre><code>npx switchyard design gherkin docs/machines/order --subject 'order card' --out e2e/features/order.feature
+pnpm playwright test --reporter=json &gt; test-results/report.json
+npx @skillsaw/cli e2e verify</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the design test commands">Copy</button>
+</div>
+<p>
+  The shared steps come from <code>@harnessed-ts/playwright/design</code>:
+  <code>the "order card" is in the state "payment.declined"</code> and
+  <code>the "order card" matches the design "screens/order.html#payment=declined"</code>.
+  <code>e2e verify</code> names each state, transition and guard branch that no scenario ran. The
+  skill writes a scenario for each one. Backend work has no screen, so its scenarios have no
+  design step.
+</p>
+
 <h2 id="links">The links</h2>
 <p>
   The ref of a scenario is the path of its feature file from the repo root, <code>#</code>, and

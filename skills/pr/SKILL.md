@@ -91,6 +91,10 @@ no pull request opens, and give the file path. Wait for the answer. Do not skip 
 
 ### 4. Commit and push the work
 
+When `.skillsaw/config.json` has `tests.visual`, run `npx @skillsaw/cli e2e verify` first. While
+it fails, do not open the pull request. Tell the user each gap that it prints, and go back to
+step 7 of the `implement` skill. Put the summary lines of a passing verify in the test plan.
+
 With `order=polish-first`, do step 6 first.
 
 1. Stage each uncommitted path by name and commit, in the message style of the repo.
