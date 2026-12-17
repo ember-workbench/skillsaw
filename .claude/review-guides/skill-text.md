@@ -8,7 +8,7 @@ paths:
 # Skill text
 
 This guide is for the reviewer of the skill text: each `SKILL.md` and each reference file.
-`CLAUDE.md` has the rules of the repo. This guide adds what a reviewer of a skill knows.
+`AGENTS.md` has the rules of the repo. This guide adds what a reviewer of a skill knows.
 A section with `(Important)` on its heading gives Important findings. A break of a `**Must:**`
 line is Important too. Each other finding is a Nit.
 

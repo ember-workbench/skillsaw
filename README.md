@@ -210,7 +210,7 @@ pnpm typecheck
 pnpm test
 ```
 
-`CLAUDE.md` gives the layout of the repo and the contract of an artifact. The Switchyard skills
+`AGENTS.md` gives the layout of the repo and the contract of an artifact. The Switchyard skills
 are a copy: change them in the switchyard repo, then run `pnpm sync:switchyard`.
 
 ## Licence
