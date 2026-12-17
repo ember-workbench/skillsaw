@@ -30,6 +30,12 @@ description: The polish-stack skill polishes a stack of pull requests as one cha
   code. Before a fix changes what a different pull request uses, the agent asks you. The stack
   never has branches from different rounds, and the skill never pushes.
 </p>
+<p>
+  One PRD is one stack: the components and the data model at the bottom, then the endpoints, then
+  the integrations. The polish runs one time, when the last layer has its pull request. The
+  contract map has what each layer uses from the layers below it, and the seam reviewer reads the
+  two sides.
+</p>
 
 <h2 id="when">When to use it</h2>
 <p>

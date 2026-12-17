@@ -41,7 +41,7 @@ description: The prd skill writes the low-level requirements of a feature from t
   <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
   <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review does not have the status Applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
-  <li><strong>Work items.</strong> After approval, the agent can make the issues in your tracker. It asks first.</li>
+  <li><strong>Work items.</strong> Each one is one small pull request in one layer: a component, a back-end unit or an integration. After approval, the agent can make the issues in your tracker. It asks first.</li>
   <li><strong>Link the walkthroughs.</strong> The <a href="walkthrough.html"><code>walkthrough</code></a> skill makes one page for each feature. The PRD gets one link for each of them. A PRD with a screen needs one link or more at the status Shipped.</li>
 </ol>
 

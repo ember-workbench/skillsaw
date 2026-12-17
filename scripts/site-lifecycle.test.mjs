@@ -189,27 +189,30 @@ describe('workflows', () => {
     )
   })
 
-  it('builds each ticket of a feature with implement, between tickets and pr', () => {
+  it('builds each ticket of a feature with implement and the skill of its layer, small parts first', () => {
     const n = names('feature')
-    assert.deepEqual(n.slice(n.indexOf('tickets'), n.indexOf('tickets') + 3), [
+    assert.deepEqual(n.slice(n.indexOf('tickets'), n.indexOf('tickets') + 6), [
       'tickets',
       'implement',
+      'build-component',
+      'build-backend',
+      'build-integration',
       'pr',
     ])
     const build = flow('feature').phases.find(p => p.id === 'build')
     assert.deepEqual(
       build.skills.map(s => s.name),
-      ['implement'],
+      ['implement', 'build-component', 'build-backend', 'build-integration'],
     )
     assert.match(build.skills[0].lead, /full gate/)
   })
 
-  it('polishes after pr: a loop on each pull request of a feature, then the stack; one round for a win or a fix', () => {
+  it('polishes after pr: the full stack of a feature, and one round for a win or a fix', () => {
     const review = id =>
       flow(id)
         .phases.find(p => p.id === 'review')
         .skills.map(s => s.name)
-    assert.deepEqual(review('feature'), ['pr', 'polish-loop', 'polish-stack'])
+    assert.deepEqual(review('feature'), ['pr', 'polish-stack'])
     assert.deepEqual(review('quick-win'), ['pr', 'polish-once'])
     assert.deepEqual(review('bug'), ['pr', 'polish-once'])
   })
