@@ -161,7 +161,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
 | `tests.visual.designs` | `[]` | The Switchyard design pages (`machine.html`, or its folder) of the feature. `e2e verify` checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design. | CLI: `src/commands/e2e.ts`. `--design`. |
 | `tests.visual.threshold` | `0.01` | The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify. | CLI: `src/commands/e2e.ts`. `--threshold`. |
-| `tests.visual.ui` | The common UI file types | The globs of the files of a screen. A branch that changes one fails `e2e verify` when no test compared a screen with a design. `--no-design "<reason>"` accepts a change that needs no design. | CLI: `src/e2e/screens.ts`. |
+| `tests.visual.ui` | The common UI file types | The globs of the files of a screen. Tests and stories never count. A branch that changes one fails `e2e verify` when no test compared a screen with a design. `--no-design "<reason>"` accepts a change that needs no design. | CLI: `src/e2e/screens.ts`. |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |
 | `pr.titlePattern` | The style of the last commits | The pattern of the title, with `{summary}`, `{type}`, `{scope}`, `{ticket}`. | Agent: `pr` |

@@ -1,6 +1,8 @@
 # Interview: implement
 
 The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Also ask the required question of the skill of the layer (`build-component`, `build-backend` or
+`build-integration`), and give it the answer.
 One ticket is a medium task: 0 to 4 questions.
 
 ## Sources to read first

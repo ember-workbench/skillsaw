@@ -50,7 +50,7 @@ Stop and tell the user when one of these is not true.
 Read the spec, then the code that each criterion touches and the tests nearest to it. Find the
 test runner, the helpers, the fakes and the recorded data that the tests use.
 
-Then find the layer of the ticket. Read the skill of the layer, and obey its rules in each step:
+Then find the layer of the ticket: its suggested skills name it. Read the skill of the layer, and obey its rules in each step:
 
 | Layer | Skill | The test of a criterion |
 |-------|-------|-------------------------|

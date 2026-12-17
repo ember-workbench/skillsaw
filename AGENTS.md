@@ -63,7 +63,8 @@ Write the test first, see it fail, then write the code.
   `switchyard-trace` attachments of `@switchyard-ts/test`) and the `#sd-data` of a Switchyard
   design page. `verify.ts` is pure: each leaf state, transition and guard branch, and each
   screen at `tests.visual.threshold`. `screens.ts` finds the changed files of a screen
-  (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr` refuses while it fails.
+  (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr`
+  refuses while it fails.
 - `build-component`, `build-backend` and `build-integration` give the rules of one layer.
   `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
   types and their order are only in `skills/tickets/reference/categories.md`.
