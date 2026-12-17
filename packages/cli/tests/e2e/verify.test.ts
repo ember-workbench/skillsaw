@@ -206,6 +206,18 @@ describe('a change to a screen', () => {
     expect(verify(run, [], 0.01, ['src/Pay.tsx']).gaps).toEqual([])
   })
 
+  it('is a gap when the design of the run is a machine with no screens', () => {
+    const screens = Object.fromEntries(
+      DATA.leaves.map(l => [l, { ui: false as const, why: 'The server holds this state.' }]),
+    )
+    const run = { ...fullRun(), matches: [] }
+    const server = [{ path: 'designs/sync', data: { ...DATA, screens } }]
+    expect(verify(run, server, 0.01).gaps).toEqual([])
+    expect(verify(run, server, 0.01, ['src/Pay.tsx']).gaps).toEqual([
+      'no test compared a changed screen with a design: src/Pay.tsx',
+    ])
+  })
+
   it('knows the files of a screen, and leaves out the tests and the stories', () => {
     const files = [
       'app/models/pay.rb',

@@ -240,7 +240,7 @@ export function verify(
   if (!run.tests.length) gaps.push('the report has no tests')
   if (failedTests.length) gaps.push(`${failedTests.length} test(s) failed`)
   gaps.push(...loose.map(l => `design ${l}`))
-  if (screens.length && !designs.length && !run.matches.length)
+  if (screens.length && !run.matches.length)
     gaps.push(`no test compared a changed screen with a design: ${firstOf(screens)}`)
   for (const v of verdicts) {
     const by = (r: StateResult) => v.rows.filter(row => row.result === r)
