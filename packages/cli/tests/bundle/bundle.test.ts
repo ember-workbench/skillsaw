@@ -549,7 +549,14 @@ describe('publish tree: the options and the checks', () => {
       .flatMap(g => g.projects)
       .find(p => p.docs.some(d => d.key === 'prd/2026-12-01-example'))!
     expect(project.prs).toEqual([
-      { key: 'polish/wi-2-docs', title: '#13 The docs', state: 'open', href: `#quality-${folder}` },
+      {
+        key: 'polish/wi-2-docs',
+        title: '#13 The docs',
+        state: 'open',
+        href: `#quality-${folder}`,
+        // The report pages of the rounds, so the viewer puts each one under its branch.
+        reports: [key],
+      },
     ])
     // The report page is under the PRD in the tree of the viewer.
     const prd = project.docs.find(d => d.key === 'prd/2026-12-01-example')!
@@ -592,7 +599,13 @@ describe('publish tree: the options and the checks', () => {
       project: 'Pull requests with no plan',
       pane: 'p-maintenance',
       prs: [
-        { key: 'polish/fix-typo', title: 'Fix a typo', state: 'open', href: `#quality-${folder}` },
+        {
+          key: 'polish/fix-typo',
+          title: 'Fix a typo',
+          state: 'open',
+          href: `#quality-${folder}`,
+          reports: [key],
+        },
       ],
     })
     // The report is in the group of the Maintenance pane, with the key of its ladder.

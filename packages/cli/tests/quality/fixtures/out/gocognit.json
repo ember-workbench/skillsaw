@@ -1,0 +1,13 @@
+[
+  {
+    "PkgName": "sample",
+    "FuncName": "Tangled",
+    "Complexity": 31,
+    "Pos": {
+      "Filename": "sample.go",
+      "Offset": 60,
+      "Line": 7,
+      "Column": 1
+    }
+  }
+]

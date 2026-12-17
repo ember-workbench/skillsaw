@@ -133,7 +133,7 @@ describe('the template', () => {
     }
   })
 
-  it('uses the headings of the release template, in lower case', async () => {
+  it('uses the headings of the release template, in Title Case', async () => {
     const { doc } = await page()
     expect(
       doc
@@ -141,14 +141,14 @@ describe('the template', () => {
         .map(h => h.text())
         .slice(0, 8),
     ).toEqual([
-      'the overall change + purpose',
-      'How it works',
-      'which parts of the codebase are involved',
-      'release logistics',
-      'interface components being changed',
-      'key risks',
-      'migrations',
-      'infrastructure changes',
+      'The Overall Change + Purpose',
+      'How It Works',
+      'Which Parts of the Codebase Are Involved',
+      'Release Logistics',
+      'Interface Components Being Changed',
+      'Key Risks',
+      'Migrations',
+      'Infrastructure Changes',
     ])
   })
 
@@ -295,6 +295,31 @@ describe('the free text of a one-pager', () => {
       '<section id="risks"><div class="authored"><p>x</p></div>',
     )
     expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
+  })
+
+  it('refuses an image in the free text with no alt text', () => {
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    expect(checkOnePager(page).some(e => e.includes('section#risks') && e.includes('alt'))).toBe(
+      true,
+    )
+  })
+
+  it('refuses an image in the free text whose file is missing', () => {
+    const { dir } = exampleRepo()
+    const page = example.replace(
+      '<section id="risks">',
+      '<section id="risks"><div class="authored" data-author="human"><figure><img src="images/risks-1.png" alt="The old screen"><figcaption>The old screen</figcaption></figure></div>',
+    )
+    const missing = (errors: string[]) =>
+      errors.some(e => e.includes('images/risks-1.png') && e.includes('missing'))
+    expect(missing(checkOnePager(page, dir))).toBe(true)
+    mkdirSync(join(dir, 'images'))
+    writeFileSync(join(dir, 'images/risks-1.png'), 'png')
+    expect(missing(checkOnePager(page, dir))).toBe(false)
+    expect(checkOnePager(page, dir).some(e => e.includes('section#risks'))).toBe(false)
   })
 })
 

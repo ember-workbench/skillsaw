@@ -1,0 +1,273 @@
+<!--
+title: review-guide
+nav: review-guide
+description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>review-guide</code></h1>
+<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#format">The format</a></li>
+  <li><a href="#sections">The sections</a></li>
+  <li><a href="#chain">The chain</a></li>
+  <li><a href="#nested">A nested REVIEW.md</a></li>
+  <li><a href="#starters">The starters</a></li>
+  <li><a href="#area-review">The area review</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The agent reads each <a href="rules.html">rule</a> for each task, so a rule must be short. The
+  people who review one part of the code know much more than a short rule can hold. They know
+  the conventions of that part, the traps, and the reasons. That knowledge is long, and it needs
+  judgment. If you put it in the rules, each task pays for it, also a task that never touches
+  that part.
+</p>
+<p>
+  A review guide keeps that knowledge in one file for one area of responsibility. The agent
+  reads only its first lines to see which files it is for. The full text goes only to the
+  reviewer of that area, and only when a change touches the area.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it when a part of the code has its own reviewers, and their comments repeat. Run
+  <code>/skillsaw:review-guide</code>. The skill also changes a guide and switches one off.
+</p>
+<ol>
+  <li><strong>Read.</strong> The guides that exist, the agent instructions, each <code>REVIEW.md</code>, <code>CODEOWNERS</code> and the code of the area.</li>
+  <li><strong>Interview.</strong> Four required questions: the name of the area, the globs of its files, the level, and the sections with their severity. When a <a href="#starters">starter</a> matches the framework of the repo, the agent first asks if you want to start from it. The agent proposes each answer from the code.</li>
+  <li><strong>Write.</strong> One file, with one section for each risk. A finding cites the section.</li>
+  <li><strong>Check.</strong> Each glob matches one file or more. No other guide of that level has the same name. The agent tells you which guide of a lower level the new guide replaces.</li>
+</ol>
+<p>The skill has no CLI command and no config key. A guide is a file that you read, change and commit.</p>
+
+<h2 id="format">The format</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
+      <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
+      <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>. Git reads the globs, so write one glob for each file type: a brace list matches nothing.</td></tr>
+      <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
+      <tr><td>The text</td><td>One <a href="#sections">section</a> for each risk or topic.</td></tr>
+      <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. A break of it is Important.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The <a href="#artifact">guide of this repo</a> shows each part.</p>
+
+<h2 id="sections">The sections and their severity</h2>
+<p>
+  A good guide has one section for each risk: a class of incident, such as "one user reads the
+  data of a different user". A section for each layer of the code tells the reviewer where to
+  look, but it does not tell the reviewer what goes wrong. Each section has the same form.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a section">
+  <table>
+    <thead><tr><th>Part</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>The heading</td><td>The name of the risk. It can end with a severity: <code>(Important)</code> or <code>(Nit)</code>. Each finding of the section has that severity.</td></tr>
+      <tr><td>The reason</td><td>One or two sentences: what goes wrong.</td></tr>
+      <tr><td>What to look for</td><td>The code that shows the problem. This part is optional.</td></tr>
+      <tr><td><code>Flag:</code></td><td>A list. Each line is one thing that a reviewer can check in the change. Where possible, a line asks for a proof, such as a test. A line can end with its own <code>(Important)</code> or <code>(Nit)</code>.</td></tr>
+      <tr><td><code>Do not flag:</code></td><td>A list of the cases that look the same and are correct. This part is optional. The reviewer records nothing for a line of this list.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>The severity of a finding is the first of these that the guide gives:</p>
+<ol>
+  <li>The <code>(Important)</code> or <code>(Nit)</code> at the end of its <code>Flag:</code> line.</li>
+  <li>Important, for a break of a <code>**Must:**</code> line.</li>
+  <li>The <code>(Important)</code> or <code>(Nit)</code> at the end of the heading of its section.</li>
+  <li>Nit.</li>
+</ol>
+<p>
+  A polish round at the level <code>medium</code> fixes the Important findings. Only a round at
+  <code>high</code> fixes a Nit. This example is one section of the <code>django</code>
+  <a href="#starters">starter</a>.
+</p>
+<!--@starter django Object access by id (Important)-->
+
+<h2 id="chain">The chain</h2>
+<p>The agent looks for guides in four folders, in this order. The first folder is the nearest.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The four folders of the chain">
+  <table>
+    <thead><tr><th>Order</th><th>Folder</th><th>Level</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>.claude/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>2</td><td><code>.agents/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
+      <tr><td>3</td><td><code>~/.claude/review-guides/</code> in your home folder</td><td><code>user</code></td></tr>
+      <tr><td>4</td><td><code>review-guides/</code> of the plugin</td><td><code>plugin</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The agent collects the guides of all four folders by name.</li>
+  <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
+  <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
+  <li>skillsaw ships no active guide. The folder of the plugin is empty, and a <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>A rule of the repo wins over a guide.</li>
+</ul>
+
+<h2 id="nested">A nested <code>REVIEW.md</code></h2>
+<p>
+  A <code>REVIEW.md</code> in a folder below the repo root is a review guide for that folder.
+  It needs no frontmatter. The area review reads it when a changed file is below its folder.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="A nested REVIEW.md as a review guide">
+  <table>
+    <thead><tr><th>Part</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>The name</td><td>The path of its folder, for example <code>packages/cli</code>. The review shows the pass as <code>Guide: packages/cli (repo)</code>.</td></tr>
+      <tr><td>The files</td><td><code>&lt;folder&gt;/**</code></td></tr>
+      <tr><td>The level</td><td><code>repo</code></td></tr>
+      <tr><td>The text</td><td>The full file. Its sections and their severity are as in each other guide.</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul>
+  <li>The <code>REVIEW.md</code> of the repo root is not a review guide. The general code review reads it, for each change.</li>
+  <li><code>polish guides</code> prints each <code>REVIEW.md</code> of a diff, and the round record lists all of them.</li>
+  <li>To switch one off, write a guide in <code>.claude/review-guides/</code> with the folder path as its <code>name</code> and with <code>paths: []</code>. The file name has <code>-</code> for each <code>/</code>: <code>packages-cli.md</code>.</li>
+</ul>
+<h3 id="nested-example">An example</h3>
+<p>
+  This is an invented example. Shelfmark, a library app, has the code of its late fees in
+  <code>services/billing/</code>. The team of that folder keeps what its reviewers know in one
+  file there.
+</p>
+<ol class="threads">
+<li class="thread">
+<p class="thread-file"><code>services/billing/REVIEW.md</code></p>
+<div class="thread-msg md">
+<h4>Review: billing</h4>
+<h5>Money (Important)</h5>
+<p>An amount is an integer count of cents. A float loses a cent in a sum.</p>
+<p>Flag:</p>
+<ul>
+<li>An amount in a float.</li>
+<li>A division of an amount with no rule for the remainder.</li>
+<li>A new amount field with no currency (Nit).</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A float in a report that shows only a percentage.</li>
+</ul>
+<h5>Names</h5>
+<ul>
+<li>The name of a job starts with <code>Billing</code>.</li>
+</ul>
+</div>
+</li>
+</ol>
+<ul>
+  <li>A change to <code>services/billing/fees.py</code> gets an area review against this file. A change to <code>services/loans/</code> does not.</li>
+  <li>The review shows the pass as <code>Guide: services/billing (repo)</code>.</li>
+  <li>An amount in a float is an Important finding, from the heading. An amount field with no currency is a Nit, from its line. A job with a different name is a Nit, because the Names section gives no severity.</li>
+</ul>
+
+<h2 id="starters">The starters</h2>
+<p>
+  A starter is a review guide for one framework. It ships with the skill, in
+  <code>skills/review-guide/starters/</code>, but it is not active. It becomes a guide only
+  when you tell the skill to copy it into your repo. There are three reasons:
+</p>
+<ul>
+  <li>A team owns its guide. A guide is the knowledge of the team, and the starter is only the first version.</li>
+  <li>An active guide of the plugin gives findings that no person asked for.</li>
+  <li>The versions of a framework are different. A line that is correct for one version is wrong for a different one.</li>
+</ul>
+<p>
+  The sections of a starter are risks. Each main starter ends with a short Ethos section for
+  the philosophy of the framework. The Tests section has no severity on its heading: each of
+  its lines has its own.
+</p>
+<p>
+  Each starter has one tab below: what it covers, the globs of its files, its sections with
+  their severity, an example, and its full text. The build of this page reads the globs, the
+  sections and the text from the starter file.
+</p>
+<p>
+  Each example is a real run. The change is small and is for Shelfmark, an invented library
+  app. It breaks some sections of the starter, and it has one case of a
+  <code>Do not flag:</code> list. A subagent got the prompt of the
+  <a href="#area-review">area review</a> with the starter text and the change. The page shows
+  the findings that it gave. In the change, a yellow mark shows the line of a finding, and a
+  green mark shows the line that the reviewer did not flag.
+</p>
+<!--@starters-->
+<h3 id="copy">How to copy a starter</h3>
+<p>To copy a starter, give its name. To see the list in the agent, give <code>list</code>.</p>
+<div class="install">
+  <pre><code>/skillsaw:review-guide starter=django
+/skillsaw:review-guide starter=list</code></pre>
+</div>
+<ol>
+  <li><strong>Offer.</strong> With no argument, the skill reads the manifests of the repo: <code>Gemfile</code>, <code>pyproject.toml</code> or <code>requirements*.txt</code>, and <code>package.json</code>. Its interview offers each starter that matches.</li>
+  <li><strong>Copy.</strong> The skill copies the file to <code>.claude/review-guides/</code> of the repo, and to <code>.agents/review-guides/</code> when the repo has an <code>.agents/</code> folder.</li>
+  <li><strong>Check.</strong> It runs <code>git ls-files</code> for each glob. It tells you each glob that matches nothing, then removes it.</li>
+  <li><strong>Edit.</strong> It tells you to edit the text: remove a section that does not apply, and add the traps of your repo.</li>
+</ol>
+<p>
+  This is the interview of a real run of <code>starter=django</code>, in the repo of the
+  <code>django</code> example. The starter gave the name, the globs and the sections. The run
+  had no person at the console, so the Asked tab is empty. The Assumptions tab shows the
+  option that the agent used for each question, and the other options.
+</p>
+<!--@interview review-guide-starter 0-->
+<p>The commands of that run:</p>
+<!--@commands review-guide-starter-->
+
+<h2 id="area-review">The area review</h2>
+<p>
+  <a href="polish-once.html"><code>polish-once</code></a> uses the guides. Its code-review pass
+  first does the general review of all the changed files, which finds defects. Then it matches
+  the globs of each guide against the changed files. Each guide that matches gets one area
+  review.
+</p>
+<ul>
+  <li>The area reviewer gets only its guide, the changed files of its area and the base. It is a prompt of the skill, so each agent can use it.</li>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot follows the same prompt, one guide at a time.</li>
+  <li>The reviewer records a finding only when the change breaks the guide, and it cites the section. It does not look for general defects, and it changes no file.</li>
+  <li>The <a href="#sections">severity</a> of a finding comes from its <code>Flag:</code> line, else from the heading of its section. A break of a <code>**Must:**</code> line is Important. With no severity, a guide finding is a Nit.</li>
+  <li>The reviewer records nothing for a line of a <code>Do not flag:</code> list.</li>
+  <li>A <a href="#nested">nested <code>REVIEW.md</code></a> gets an area review too.</li>
+  <li>In a stack of pull requests, <a href="polish-stack.html"><code>polish-stack</code></a> does the area review for each pull request: one reviewer for each guide that matches its changed files.</li>
+  <li>The <a href="polish-once.html#reviewer"><code>reviewer</code></a> argument applies. With <code>/skillsaw:polish-loop reviewer=auto</code>, the CLI of a different AI lab does each area review, and the agent makes sure that each finding is real. If that CLI is missing or fails, the agent does the area review.</li>
+  <li>The round record names the pass of the finding as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>, for example <code>Guide: components (user)</code>. So a reader sees when a guide from outside the repo gave a finding.</li>
+  <li>With no guide that matches, the round does nothing more, and its result says so in one line.</li>
+</ul>
+<p>
+  The review below is from the polish round of the change that added this skill. The round ran
+  with <code>comments=no</code>, so it posted no review: <code>polish review --out</code> wrote
+  the same text to a file. The Passes table has one row for the guide of this repo, and finding
+  4 is from that guide.
+</p>
+<!--@review review-guide/round-1.review.json-->
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  This is the run that wrote the guide of this repo. It was a scheduled run with no person at
+  the console, so the Asked tab is empty and each answer is an assumption. The run was before
+  the sections had a severity, so it has a question about the Must lines.
+</p>
+<!--@interview review-guide 3-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The artifact is the file <code>.claude/review-guides/skill-text.md</code> of the skillsaw
+  repo. It is for the reviewer of the skill text. The frontmatter is first, then the text as a
+  reader sees it.
+</p>
+<!--@guide skill-text-->
+
+<h2 id="commands">The commands</h2>
+<p>The skill uses git and the prose check. It has no command of its own.</p>
+<!--@commands review-guide-->

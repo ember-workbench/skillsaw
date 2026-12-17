@@ -5,6 +5,8 @@
 // Sources:  site/_src/pages/**/*.html   the text of each page, with `<!--@name args-->` directives
 //           site/examples/interviews/   the interview record of each example run
 //           site/examples/pr/           the pull request text and the round comments
+//           site/examples/review-guide/ a review, and the example run of each starter
+//           skills/review-guide/starters/   the text of each starter
 //           skills/README.md            the table of the config keys
 // Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt,
 //           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
@@ -12,24 +14,30 @@
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes. The build
 // highlights each code block (scripts/highlight.mjs), so a page loads no highlighter.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { highlight, highlightBlocks } from './highlight.mjs'
+import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
-const GITHUB = 'https://github.com/joegaudet/skillsaw'
+const GITHUB = 'https://github.com/ember-workbench/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
-  ['Start', ['index', 'configure', 'tree']],
-  ['Plan', ['idea', 'prd', 'adr', 'design-review', 'one-pager']],
-  ['Track', ['ticket', 'tickets', 'triage']],
-  ['Review', ['code-quality', 'polish-once', 'polish-loop', 'pr']],
+  ['Start', ['index', 'configure', 'feature', 'quick-win', 'bug', 'next', 'tree', 'publish']],
+  ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
+  ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
+  [
+    'Build',
+    ['quick', 'repro', 'implement', 'build-component', 'build-backend', 'build-integration'],
+  ],
+  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
+  ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
 ]
 const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)
@@ -57,6 +65,32 @@ export function inline(text) {
     .replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')
     .replace(/&lt;br&gt;/g, '<br>')
     .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
+}
+
+/**
+ * Each h2 and h3 of a guide page gets an id and a link to itself (BRAND.md section 12). The link
+ * holds the heading text, so the search index and a screen reader get the text with no "#".
+ */
+export function anchorHeadings(html) {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))
+  const unique = base => {
+    let id = base
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+    ids.add(id)
+    return id
+  }
+  return html.replace(
+    /<h([23])((?: id="([^"]+)")?)>([\s\S]*?)<\/h\1>/g,
+    (all, level, attr, id, text) => {
+      const slug = text
+        .replace(/<[^>]+>/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      id ??= unique(slug || 'section')
+      return `<h${level} id="${id}"><a class="anchor" href="#${id}">${text}</a></h${level}>`
+    },
+  )
 }
 
 // The cells of one Markdown table row. A `|` in backticks is not a cell border.
@@ -202,7 +236,8 @@ ${extra.join('\n')}
 
 /** The interactive view of one interview record. */
 export function interviewView(run, firstTab = 0) {
-  const id = `iv-${run.skill}`
+  // Two runs of one skill on one page: the second one has its own `id`.
+  const id = `iv-${run.id ?? run.skill}`
   const found = run.found.map(
     f =>
       `<li><p class="f-q">${inline(f.question)}</p><p class="f-a">${inline(f.answer)}</p><p class="f-src"><span>Source</span> ${inline(f.source)}</p></li>`,
@@ -232,7 +267,7 @@ ${tabs(
     ],
     [
       label('Asked', asked.length),
-      `<p class="iv-lead">${run.asked.every(q => q.options) ? 'The maintainer saw these questions. The first option is the recommended one.' : 'The owner answered these questions. The run did not record their options.'}</p>\n${asked.join('\n')}`,
+      `<p class="iv-lead">${!run.asked.length ? 'The agent asked no question.' : run.asked.every(q => q.options) ? 'The maintainer saw these questions. The first option is the recommended one.' : 'The owner answered these questions. The run did not record their options.'}</p>\n${asked.join('\n')}`,
     ],
     [
       label('Assumptions', run.assumptions.length),
@@ -355,6 +390,246 @@ function historyView(history) {
 
 // The site address of the example pages. A review links its quality report with it.
 const SITE = 'https://ember-workbench.dev/skillsaw/'
+
+/** A review guide file: the frontmatter as it is in the file, then the guide text as a page. */
+export function guideView(source) {
+  const [, front, text] = /^(---\n[\s\S]*?\n---)\n([\s\S]*)$/.exec(source)
+  return `<div class="install">
+  <pre><code>${esc(front)}</code></pre>
+</div>
+<div class="review">
+<div class="review-body md">\n${markdown(text)}\n</div>
+</div>`
+}
+
+// The starters of the review-guide skill, in the order of the page.
+const STARTERS = ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react']
+const STARTER_DIR = 'skills/review-guide/starters'
+
+/** Each starter: its name, its globs and its section headings, from its file. */
+export function starterRows(root) {
+  const files = readdirSync(join(root, STARTER_DIR)).filter(f => f.endsWith('.md'))
+  const unknown = files.filter(f => !STARTERS.includes(f.slice(0, -3)))
+  if (unknown.length) throw new Error(`a starter is not in STARTERS: ${unknown.join(', ')}`)
+  return STARTERS.map(name => {
+    const source = readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+    const [, front, text] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source)
+    return {
+      name,
+      paths: [...front.matchAll(/^ {2}- '(.+)'$/gm)].map(m => m[1]),
+      sections: [...text.matchAll(/^## (.+)$/gm)].map(m => m[1]),
+    }
+  })
+}
+
+/** The Markdown of one section of a starter: its heading and the text below it. */
+export function starterSection(root, name, heading) {
+  const source = readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+  const start = source.indexOf(`\n## ${heading}\n`)
+  if (start === -1) throw new Error(`starter ${name}: no section "${heading}"`)
+  const end = source.indexOf('\n## ', start + 1)
+  return source.slice(start + 1, end === -1 ? undefined : end).trim()
+}
+
+// What each starter covers, in one sentence.
+const STARTER_COVERS = {
+  django:
+    'The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.',
+  'django-migrations':
+    'The migration files of a Django app. A migration has its own risks, so it has its own guide and its own reviewer.',
+  rails:
+    'The Ruby code and the views of a Rails app: models, controllers, jobs, mailers, helpers, the routes and `lib/`.',
+  'rails-migrations':
+    'The migration files of a Rails app, in `db/migrate/`. The lines about locks are for PostgreSQL.',
+  ember:
+    'The components, routes, services and templates of an Ember app, in `.gts`, `.gjs`, TypeScript, JavaScript and `.hbs` files.',
+  react:
+    'The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.',
+}
+
+const EXAMPLE_DIR = 'site/examples/review-guide/starters'
+
+const DIFF_TYPE = { '+': 'add', '-': 'del', ' ': 'ctx' }
+
+/**
+ * The files of a unified diff. Each file has its path and its lines. A line has a type (`hunk`,
+ * `ctx`, `add` or `del`) and its text. A line of the new file also has its number, `n`.
+ */
+export function diffFiles(text) {
+  const files = []
+  let n = 0
+  for (const line of text.replace(/\n$/, '').split('\n')) {
+    const file = /^diff --git a\/.+ b\/(.+)$/.exec(line)
+    if (file) {
+      files.push({ path: file[1], lines: [] })
+      continue
+    }
+    const lines = files[files.length - 1]?.lines
+    const hunk = /^@@ -\d+(?:,\d+)? \+(\d+)/.exec(line)
+    if (hunk) {
+      if (!lines) throw new Error('a diff has a hunk before the first file')
+      n = Number(hunk[1])
+      lines.push({ type: 'hunk', text: line })
+      continue
+    }
+    // The header lines of a file (`---`, `+++`) are before its first hunk.
+    // An editor can remove the space of a context line that has no text.
+    const type = DIFF_TYPE[line[0] ?? ' ']
+    if (!type || !lines?.length) continue
+    lines.push(
+      type === 'del' ? { type, text: line.slice(1) } : { type, text: line.slice(1), n: n++ },
+    )
+  }
+  return files
+}
+
+/**
+ * The example of one starter: the files of its change, and the record of the area review
+ * (`findings.json`). A starter with no example gives `undefined`.
+ */
+export function starterExample(root, name) {
+  const dir = join(root, EXAMPLE_DIR, name)
+  if (!existsSync(join(dir, 'findings.json'))) return undefined
+  const review = JSON.parse(readFileSync(join(dir, 'findings.json'), 'utf8'))
+  if (!Array.isArray(review.notFlagged)) throw new Error(`starter ${name}: no notFlagged list`)
+  // The severity goes into a class name, so it is one of the two that a guide gives.
+  const wrong = review.findings.find(f => !['Important', 'Nit'].includes(f.severity))
+  if (wrong)
+    throw new Error(`starter ${name}: the severity "${wrong.severity}" is not one of a guide`)
+  return { files: diffFiles(readFileSync(join(dir, 'change.diff'), 'utf8')), review }
+}
+
+const DIFF_MARK = { add: '+', del: '-', ctx: ' ' }
+
+const MARK_WORD = { hit: 'Finding. ', clear: 'Not flagged. ' }
+
+// One file of a change. `marks` gives the lines that the review names, each with a list:
+// `hit` for a finding, `clear` for a "Do not flag" item. A mark is a colour and a word for a
+// screen reader. Not a `pre`: the build highlights each `pre` as a command.
+function diffView(file, marks, lines = file.lines) {
+  const rows = lines.map(l => {
+    if (l.type === 'hunk') return `<span class="dl hunk">${esc(l.text)}</span>`
+    const on = (l.n !== undefined && marks.get(`${file.path}:${l.n}`)) || []
+    const words = on.map(m => `<span class="sr-only">${MARK_WORD[m]}</span>`).join('')
+    return `<span class="dl ${[l.type, ...on.map(m => `is-${m}`)].join(' ')}"><span class="dn">${l.n ?? ''}</span>${words}<span class="dm">${DIFF_MARK[l.type]}</span>${esc(l.text)}</span>`
+  })
+  return `<figure class="diff">
+<figcaption><code>${esc(file.path)}</code></figcaption>
+<div class="diff-code" tabindex="0" role="group" aria-label="The change to ${esc(file.path)}">${rows.join('')}</div>
+</figure>`
+}
+
+const severity = (name, text = name) => `<span class="sev ${name.toLowerCase()}">${text}</span>`
+
+// One finding of an area review, or one "Do not flag" item that the reviewer left.
+function findingView(f) {
+  const head = f.severity ? severity(f.severity) : severity('clear', 'No finding')
+  const body = f.severity
+    ? `<p>${inline(f.finding)}</p>\n<p class="finding-do"><strong>What to do.</strong> ${inline(f.remediation)}</p>`
+    : `<p>${inline(f.text)}</p>`
+  return `<li class="finding${f.severity ? '' : ' is-clear'}">
+<p class="finding-head">${head} <span class="finding-sec">${esc(f.section)}</span> <code>${esc(f.path)}:${f.line}</code></p>
+${body}
+</li>`
+}
+
+// The marks of each line that a review names. One line can have the two marks.
+function marksOf(review) {
+  const marks = new Map()
+  const add = (f, mark) => {
+    const key = `${f.path}:${f.line}`
+    const on = marks.get(key) ?? []
+    if (!on.includes(mark)) marks.set(key, [...on, mark])
+  }
+  for (const f of review.findings) add(f, 'hit')
+  for (const f of review.notFlagged) add(f, 'clear')
+  return marks
+}
+
+/** The example of a starter: the change, then each finding of the area review. */
+export function exampleView({ files, review }) {
+  const marks = marksOf(review)
+  const n = review.findings.length
+  return `<div class="xr">
+<p class="xr-head"><span class="chip">A real run</span> <strong>${inline(review.title)}.</strong> ${inline(review.summary)} The product is ${inline(review.product)}.</p>
+<div class="xr-cols">
+<div class="xr-change">
+<h4>The change</h4>
+${files.map(f => diffView(f, marks)).join('\n')}
+</div>
+<div class="xr-found">
+<h4>The area review: ${plural(n, 'finding')}, and ${plural(review.notFlagged.length, 'item')} that it did not flag</h4>
+<ol class="findings">
+${[...review.findings, ...review.notFlagged].map(findingView).join('\n')}
+</ol>
+<p class="small">${inline(review.reviewer)} The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
+</div>
+</div>
+</div>`
+}
+
+/** Finding `i` of the example of a starter, with the lines of the change around it. */
+export function findingExampleView({ files, review }, i) {
+  const f = review.findings[i]
+  if (!f) throw new Error(`the example of ${review.starter} has no finding ${i}`)
+  const file = files.find(x => x.path === f.path)
+  const at = file?.lines.findIndex(l => l.n === f.line) ?? -1
+  if (at === -1) throw new Error(`${review.starter}: ${f.path}:${f.line} is not in the change`)
+  const lines = file.lines.slice(Math.max(at - 3, 0), at + 5).filter(l => l.type !== 'hunk')
+  return `<div class="xr xr-one">
+${diffView(file, new Map([[`${f.path}:${f.line}`, ['hit']]]), lines)}
+<ol class="findings">
+${findingView(f)}
+</ol>
+</div>`
+}
+
+/**
+ * The sections of a guide, each with its severity. `sections` has the heading and the text of
+ * each one. A heading with no severity gives a Nit ("Severity" in guide-format.md), unless
+ * each line of its list has its own severity.
+ */
+export function sectionList(sections) {
+  const items = sections.map(([heading, text]) => {
+    const [, title, sev] = /^(.*?)(?: \((Important|Nit)\))?$/.exec(heading)
+    // One list item can have two lines of text: join them before the test.
+    const lines = text
+      .replace(/\n {2,}/g, ' ')
+      .split('\n')
+      .filter(l => l.startsWith('- '))
+    const each = lines.length > 0 && lines.every(l => /\((Important|Nit)\)\.?$/.test(l))
+    const badge = sev ? severity(sev) : each ? severity('lines', 'On each line') : severity('Nit')
+    return `<li>${esc(title)} ${badge}</li>`
+  })
+  return `<ul class="starter-sections">\n${items.join('\n')}\n</ul>`
+}
+
+/**
+ * The starters: one tab for each starter, with what it covers, its globs, its sections, its
+ * example run and its full text.
+ */
+function startersView(root) {
+  const rows = starterRows(root)
+  const read = name => readFileSync(join(root, STARTER_DIR, `${name}.md`), 'utf8')
+  const panels = rows.map(r => {
+    const example = starterExample(root, r.name)
+    return [
+      r.name,
+      [
+        `<p class="starter-covers">${inline(STARTER_COVERS[r.name])}</p>`,
+        `<p class="starter-files"><strong>Files.</strong> ${r.paths.map(p => `<code>${esc(p)}</code>`).join(' ')}</p>`,
+        sectionList(
+          r.sections.map(h => [h, starterSection(root, r.name, h).split('\n').slice(1).join('\n')]),
+        ),
+        example
+          ? exampleView(example)
+          : '<p class="small">This starter has no example run on this page.</p>',
+        `<details class="starter-text">\n<summary>The full text of <code>${r.name}.md</code></summary>\n${guideView(read(r.name))}\n</details>`,
+      ].join('\n'),
+    ]
+  })
+  return tabs('starters', 'The starters', panels)
+}
 
 /** Inline comment `i` of a review plan, with its reply, as one item of a list of threads. */
 export function reviewThread(plan, i) {
@@ -482,6 +757,8 @@ function head(page, up) {
 <link rel="stylesheet" href="${up}site.css">
 <link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
+<link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css">
+<script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
 </head>`
 }
 
@@ -491,8 +768,10 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <ul>
 <li class="wide-only"><a href="${up}index.html#why">Why</a></li>
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="${up}index.html#workflows">Workflows</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
-<li><a href="${GITHUB}">GitHub</a></li>
+<li class="narrow-hide"><a href="${GITHUB}">GitHub</a></li>
+<li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -540,14 +819,13 @@ function parse(source) {
   return page
 }
 
-/** All output files of the site build: a map from the path in site/ to the text. */
-export function build(root) {
+/** The directives of a page source: `<!--@name arg…-->`, each one a function that gives HTML. */
+function directivesOf(root) {
   const read = path => readFileSync(join(root, path), 'utf8')
   const interview = skill => JSON.parse(read(`site/examples/interviews/${skill}.json`))
   const readme = read('skills/README.md')
   const history = () => JSON.parse(read('site/examples/quality-history.json'))
-
-  const directives = {
+  return {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
     chat: skill => chatView(interview(skill)),
     count: (skill, part) => String(interview(skill)[part].length),
@@ -575,10 +853,64 @@ export function build(root) {
         JSON.parse(read(`site/examples/pr/round-${round}.review.json`)),
         Number(i),
       )}\n</ol>`,
+    guide: name => guideView(read(`.claude/review-guides/${name}.md`)),
+    starters: () => startersView(root),
+    'starter-finding': (name, i) => findingExampleView(starterExample(root, name), Number(i)),
+    starter: (name, ...heading) =>
+      `<div class="review">\n<div class="review-body md">\n${markdown(
+        starterSection(root, name, heading.join(' ')),
+      )}\n</div>\n</div>`,
+    review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
+    lifecycle: form => lifecycleView(root, form),
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
   }
+}
+
+/** The sitemap and llms.txt: one entry for the marketing page and for each guide page. */
+function siteMaps(home, pages) {
+  const out = new Map()
+  const all = [home, ...pages]
+  out.set(
+    'sitemap.xml',
+    `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${all.map(p => `  <url><loc>${ORIGIN}${p.url}</loc></url>`).join('\n')}
+</urlset>
+`,
+  )
+  out.set(
+    'llms.txt',
+    `# skillsaw
+
+> ${home.description}
+
+skillsaw is a set of skills for AI coding agents, and a CLI, \`@skillsaw/cli\`, that builds
+their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
+does not answer. It is a part of Ember Workbench and has the MIT licence.
+
+Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
+\`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
+
+## Guide
+
+${pages.map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.description}`).join('\n')}
+
+## Links
+
+- [Source](${GITHUB})
+- [npm package](${NPM})
+- [Ember Workbench](${FAMILY.workbench.url})
+`,
+  )
+  return out
+}
+
+/** All output files of the site build: a map from the path in site/ to the text. */
+export function build(root) {
+  const read = path => readFileSync(join(root, path), 'utf8')
+  const directives = directivesOf(root)
   const expand = body =>
     highlightBlocks(
       body.replace(/<!--@([\w-]+)((?: [^ >]+)*)-->/g, (all, name, args) => {
@@ -624,7 +956,7 @@ ${nav('../')}
 <div class="container guide-shell">
 ${guideMenu(pages, name)}
 <main id="main" class="doc">
-${expand(page.body).trim()}
+${anchorHeadings(expand(page.body).trim())}
 ${pager(pages, name)}
 </main>
 </div>
@@ -636,39 +968,7 @@ ${footer('../', `guide/${name}.html`)}
 
   out.set('workbench-footer.css', FOOTER_CSS)
 
-  const all = [home, ...pages.values()]
-  out.set(
-    'sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${all.map(p => `  <url><loc>${ORIGIN}${p.url}</loc></url>`).join('\n')}
-</urlset>
-`,
-  )
-  out.set(
-    'llms.txt',
-    `# skillsaw
-
-> ${home.description}
-
-skillsaw is a set of skills for AI coding agents, and a CLI, \`@skillsaw/cli\`, that builds
-their HTML pages. Each skill reads the repo first, then asks only the questions that the repo
-does not answer. It is a part of Ember Workbench and has the MIT licence.
-
-Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
-\`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
-
-## Guide
-
-${[...pages.values()].map(p => `- [${p.title}](${ORIGIN}${p.url}): ${p.description}`).join('\n')}
-
-## Links
-
-- [Source](${GITHUB})
-- [npm package](${NPM})
-- [Ember Workbench](${FAMILY.workbench.url})
-`,
-  )
+  for (const [name, text] of siteMaps(home, [...pages.values()])) out.set(name, text)
   return out
 }
 

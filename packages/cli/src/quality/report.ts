@@ -78,8 +78,11 @@ const branchSlug = (m: Measurement) =>
  * reports of that day and branch. On a detached HEAD it is `<date>-<sha7>`. A report thus never writes on the page of an earlier one, and
  * the names sort in the order of the runs.
  */
-function reportId(dir: string, date: string, m: Measurement): string {
-  const first = `${date}-${branchSlug(m)}`
+const reportId = (dir: string, date: string, m: Measurement) =>
+  runFolder(dir, `${date}-${branchSlug(m)}`)
+
+/** The first free folder name of a run in `dir`: `first`, then `first-02`, `first-03`. */
+export function runFolder(dir: string, first: string): string {
   const numbers = (existsSync(dir) ? readdirSync(dir) : []).flatMap(name => {
     if (name === first) return [1]
     return name.startsWith(`${first}-`) && /^\d\d$/.test(name.slice(first.length + 1))

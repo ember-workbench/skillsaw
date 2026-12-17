@@ -20,6 +20,7 @@
     <div><dt>Owner</dt><dd data-meta="owner">__OWNER__</dd></div>
     <div><dt>Updated</dt><dd data-meta="date">__DATE__</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
+    <div><dt>Needs</dt><dd data-meta="needs">None</dd></div>
   </dl>
 </header>
 
@@ -27,32 +28,32 @@
      the polish. data-author="agent" marks a section that the user asked the agent to write.
      A fact that the agent added goes in <span class="added" data-source="Code: path">…</span>. -->
 <section id="idea">
-  <h2>the idea</h2>
+  <h2>The Idea</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>What is the idea, in the words of the user?</p></div>
 </section>
 
 <section id="problem">
-  <h2>who has the problem</h2>
+  <h2>Who Has the Problem</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Who has the problem, and how do they work around it today?</p></div>
 </section>
 
 <section id="blast-radius">
-  <h2>blast radius</h2>
+  <h2>Blast Radius</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Who and what does it touch: users, firms or tenants, data, other teams?</p></div>
 </section>
 
 <section id="worst-case">
-  <h2>worst case</h2>
+  <h2>Worst Case</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>What is the worst thing that can happen if we get it wrong?</p></div>
 </section>
 
 <section id="success">
-  <h2>how we know it worked</h2>
+  <h2>How We Know It Worked</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>A number, a ticket that stops, or a quote from a user.</p></div>
 </section>
 
 <section id="scope">
-  <h2>not part of this idea</h2>
+  <h2>Not Part of This Idea</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>The things that people will ask for next.</p></div>
 </section>
 
@@ -60,18 +61,18 @@
      `npx @skillsaw/cli idea ui <dir> <name> --title …`. With no screen, delete the articles and
      put data-ui="none" on the section. -->
 <section id="mockups">
-  <h2>rough mock-ups</h2>
+  <h2>Rough Mock-ups</h2>
   <p class="todo">One sentence: the count of screens that the user described.</p>
-  <article class="mockup todo" data-mockup="screen-one"><p class="viewer-say">What the screen shows, from the description of the user.</p><p><a href="ui/screen-one.html">Open the rough mock-up</a></p></article>
+  <article class="mockup todo" data-mockup="screen-one"><div class="viewer"><div class="viewer-bar"><p class="viewer-say">What the screen shows, from the description of the user.</p><a href="ui/screen-one.html">Open the rough mock-up</a></div><iframe src="ui/screen-one.html" title="Rough mock-up: screen one" loading="lazy"></iframe></div></article>
 </section>
 
 <section id="open-questions">
-  <h2>open questions</h2>
+  <h2>Open Questions</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>What do we not know yet? The PRD answers each question, or makes it an ADR.</p></div>
 </section>
 
 <section id="interview">
-  <h2>Interview record</h2>
+  <h2>Interview Record</h2>
   <p class="todo">N questions made this idea.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>

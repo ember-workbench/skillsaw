@@ -1,6 +1,6 @@
 ---
 name: tickets
-description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - sliced by the type of work, in dependency order, sized in points, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
+description: Cut a feature, a work item, an approved one-pager or a PRD into a set of tickets in the issue tracker of the team (Linear, GitHub Issues, Jira or other) - sliced into components, back-end units and integrations, small units first, in dependency order, estimated in days, under one epic or project, with the blocked-by relations of the path in the epic or project and between epics or projects, and with links back to the pages. Use when the user asks to plan a project or an epic, to "turn this into tickets", to "slice this", to file the work items of a PRD, or to change the dependency path of an epic or a project. For the body of one ticket, the `ticket` skill gives the rules.
 ---
 
 # Tickets
@@ -17,11 +17,13 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 | [reference/categories.md](reference/categories.md) | The types of work, their order, their default size and their split rules |
 | `../ticket/reference/trackers.md` | The words and the fields of each tracker |
 
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
+
 ## The inputs
 
 | Input | What to read | One ticket is |
 |-------|--------------|---------------|
-| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item, or a part of one when it is larger than 5 points. |
+| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item. When its likely time is over 5 days, cut the work item in the PRD first. |
 | An approved one-pager | Each step of `ol.steps` in `#release`. | One step, cut by the types of work. |
 | One work item, an epic or a feature in words | The request, the code and the linked documents. | One slice of the types of work. |
 
@@ -49,13 +51,15 @@ A set of tickets is a medium task: 4 to 10 questions.
 
 1. Map each part of the work to a type in [reference/categories.md](reference/categories.md).
    A feature uses only some types. Keep their order.
-2. Make one ticket for each type, or a small bundle that `categories.md` permits.
+2. Make one ticket for each unit. A component, a back-end unit and an integration are never in
+   one ticket, and the data model is never with an endpoint. When a work item of a PRD has two
+   layers, cut the work item in the PRD first: one work item has one ticket.
 3. Give each ticket its kind (build, decision or tracking), its size and its priority, with
    the rules of the `ticket` skill.
 4. Cut each 8 into smaller tickets. Keep an 8 only when the work cannot be cut, and say why in
    the ticket.
 5. When the work needs a decision before you can scope a ticket, make a decision ticket first
-   (category 7).
+   (category 8).
 
 ### 4. Make the dependency path
 
@@ -70,16 +74,21 @@ The path is the order in which the tickets can land. Each ticket that needs anot
    epic or project, also set the relation between the two parents, if the tracker has one
    (`trackers.md`). Tell the user each relation that crosses a target.
 3. **No cycle.** If two tickets block each other, the cut is wrong: cut again.
-4. **Show the path.** Before you file, give the user the tickets in order, as a list with
+4. **The stack order.** The build tickets of a PRD become one stack of pull requests, in the order
+   of the list. Put two tickets that do not block each other in the order of `categories.md`. The
+   rollout and the teardown are after the merge, so they are not in the stack.
+5. **Show the path.** Before you file, give the user the tickets in order, as a list with
    indents, for example:
 
    ```text
-   [Epic] Export jobs (5 tickets, 13 points)
-     1. Decide the job queue (decision, 1)
-       2. Add the export_jobs table (build, 3)          blocked by 1
-         3. Endpoints to start and read a job (build, 3) blocked by 2
-         4. Worker that renders the file (build, 5)     blocked by 2
-           5. Set the flag to on in production (build, 1)  blocked by 3, 4
+   [Epic] Export jobs (7 tickets, likely 10 days)
+     1. Progress bar with four states (component, 0.5 / 1 / 2 d)
+     2. Decide the job queue (decision, 0.5 / 1 / 2 d)
+       3. Add the export_jobs table (back end, 1 / 2 / 3 d)            blocked by 2
+         4. Endpoints to start and read a job (back end, 1 / 1.5 / 4 d) blocked by 3
+         5. Worker that renders the file (back end, 1 / 2 / 5 d)        blocked by 3
+           6. Start an export and download it (integration, 1 / 2 / 3 d) blocked by 1, 4, 5
+             7. Set the flag to on in production (rollout, 0.5 / 0.5 / 1 d) blocked by 6
    Waits for: [Project] Storage buckets — ticket "Make the export bucket"
    ```
 
@@ -113,12 +122,12 @@ add a ticket into the path:
 
 Before you file a set:
 
-- [ ] The set is cut by the types of `categories.md`, in their order.
+- [ ] The set is cut by the types of `categories.md`, in their order. No ticket has two layers.
 - [ ] No ticket has more than one task that can land alone, except a bundle that `categories.md` permits.
-- [ ] Each ticket has points (1, 2, 3, 5) and a priority. No 8, or the ticket says why.
+- [ ] Each ticket has an estimate in days (optimistic / likely / pessimistic) and a priority. No likely time over 5 days, or the ticket says why.
 - [ ] Each decision that stops a ticket has its own decision ticket.
 - [ ] Each dependency is a *blocked by* relation; no relation is only text in a body.
 - [ ] Each relation that crosses an epic or a project is set, and the user knows it.
-- [ ] The path has no cycle.
+- [ ] The path has no cycle, and the order of the list is the order of the stack.
 - [ ] Each ticket is in the target, and links back to its pages with `tracker url`.
 - [ ] Each body passes the checklist of the `ticket` skill.

@@ -1,0 +1,70 @@
+diff --git a/app/components/loan-row.gts b/app/components/loan-row.gts
+index 33f301d..6a865d5 100644
+--- a/app/components/loan-row.gts
++++ b/app/components/loan-row.gts
+@@ -1,4 +1,6 @@
+ import Component from '@glimmer/component';
++import { tracked } from '@glimmer/tracking';
++import { on } from '@ember/modifier';
+ import type Loan from 'shelfmark/models/loan';
+ 
+ interface Signature {
+@@ -6,11 +8,34 @@ interface Signature {
+   Element: HTMLLIElement;
+ }
+ 
++const DAY = 24 * 60 * 60 * 1000;
++
+ export default class LoanRow extends Component<Signature> {
++  @tracked now = Date.now();
++
++  constructor(owner: unknown, args: Signature['Args']) {
++    super(owner, args);
++    setInterval(() => (this.now = Date.now()), 60_000);
++  }
++
++  get daysLeft() {
++    return Math.ceil((Date.parse(this.args.loan.dueOn) - this.now) / DAY);
++  }
++
++  renew = () => {
++    this.args.loan.dueOn = new Date(Date.parse(this.args.loan.dueOn) + 14 * DAY)
++      .toISOString()
++      .slice(0, 10);
++    this.args.loan.renewals += 1;
++  };
++
+   <template>
+     <li class="loan-row" ...attributes>
++      <img src="/assets/spine.svg" alt="" />
+       <span data-test-title>{{@loan.title}}</span>
+       <time data-test-due datetime={{@loan.dueOn}}>{{@loan.dueOn}}</time>
++      <span data-test-days-left>{{this.daysLeft}} days</span>
++      <div class="loan-row__renew" data-test-renew {{on "click" this.renew}}>Renew</div>
+     </li>
+   </template>
+ }
+diff --git a/tests/integration/components/loan-row-test.gts b/tests/integration/components/loan-row-test.gts
+index bf59e02..3dbdd36 100644
+--- a/tests/integration/components/loan-row-test.gts
++++ b/tests/integration/components/loan-row-test.gts
+@@ -1,6 +1,6 @@
+ import { module, test } from 'qunit';
+ import { setupRenderingTest } from 'shelfmark/tests/helpers';
+-import { render } from '@ember/test-helpers';
++import { click, render } from '@ember/test-helpers';
+ import LoanRow from 'shelfmark/components/loan-row';
+ 
+ module('Integration | Component | loan-row', function (hooks) {
+@@ -12,4 +12,11 @@ module('Integration | Component | loan-row', function (hooks) {
+     assert.dom('[data-test-title]').hasText('The Dispossessed');
+     assert.dom('[data-test-due]').hasText('2026-12-20');
+   });
++
++  test('a click on Renew moves the due date by 14 days', async function (assert) {
++    const loan = { title: 'The Dispossessed', dueOn: '2026-12-20', renewals: 0 };
++    await render(<template><LoanRow @loan={{loan}} /></template>);
++    await click('[data-test-renew]');
++    assert.strictEqual(loan.dueOn, '2027-01-03');
++  });
+ });

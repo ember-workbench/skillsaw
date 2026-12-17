@@ -30,3 +30,6 @@ site/docs/
 # workflow that it writes from release-kit.json (node scripts/release-kit/release-kit.mjs).
 scripts/release-kit/
 .github/workflows/release.yml
+# The Scribe palette: a copy of the Scribe bundle and of buildIndex (scripts/scribe-palette/sync.mjs).
+site/vendor/
+scripts/scribe-palette/build-index.mjs

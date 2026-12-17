@@ -132,13 +132,13 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
       const { page, text } = await open(prdUrl, '#fig-flow svg')
       expect(text.startsWith('# Hold shelf\n\nProduct requirements\n')).toBe(true)
       expect(text).toContain('- **Status:** Draft')
-      expect(text).toContain('## [To-be] Proposed state')
+      expect(text).toContain('## [To-be] Proposed State')
       expect(text).toContain('**Diagram: filled**\n\n*Current:*\n\n```mermaid\nflowchart LR\n')
       expect(text).toContain('*Proposed:*\n\n```mermaid\nerDiagram\n')
       expect(text).toContain('Elements of the diagram:')
       // The work items chart: prd.js makes its Mermaid source from the cards.
       expect(text).toContain('\ngantt\n  dateFormat YYYY-MM-DD\n')
-      expect(text).toContain('- **Estimate:** 3 pts')
+      expect(text).toContain('- **Estimate:** 3 days')
       expect(text).toMatch(/\| filled \[Chosen\] \| filled \|/)
       expect(text).toContain('### FR-1 filled')
       // Not the controls, the contents rail, the drawn SVG or the view itself.

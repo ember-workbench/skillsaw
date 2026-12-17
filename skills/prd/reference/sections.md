@@ -19,7 +19,7 @@ The page uses the house style of `base.css`. Keep this markup:
 | Section | `section[id]` > `h2` as a direct child, then a `p` with a one-line summary, then the detail in a fold. Do not type an emoji in an `h2`: the CSS adds it from the section id. |
 | Fold | `<details class="more"><summary>Show …</summary><div class="more-body">…</div></details>`. The summary names the content: "Show the terms", "Show the 6 decisions". |
 | Row | `article[id]` > `h3`, then one `details.more` with the summary "Show more". A decision card uses "Show the options". The runtime shows a chevron, and a click on the title opens the row. |
-| Status pill | `<span data-status="planned"><span class="tag">Planned</span></span>`. A work row has one in its `h3`, after the title, then `<span class="pts">N points</span>`. N is the `data-estimate` of the card: `prd check` refuses a different number. |
+| Status pill | `<span data-status="planned"><span class="tag">Planned</span></span>`. A work row has one in its `h3`, after the title, then `<span class="pts">N days</span>` with an estimate. N is the `data-estimate` of the card: `prd check` refuses a different number. |
 | Callout | `div.callout`, or `.callout.warn`, `.callout.bad`, `.callout.ok` |
 | Table | In `div.table-wrap` |
 
@@ -104,10 +104,10 @@ Then one `tr[data-regime]` row for each regime: name, `span.tag`, reason. `data-
 
 ## Work items (`#work-items`)
 
-Each `article.work` row is one pull request that a person can review. Its `h3` has the
-`span.work-id` and the title only: `links.json` and the tracker read the `h3` text as the
-title. The scope goes in the fold ("Show more"), and the runtime adds the facts of the item
-there. The cards follow the release steps of the one-pager. Put `figure.work-graph` in a fold
+Each `article.work` row is one pull request in one layer: a component, a back-end unit (the
+data model is separate from the endpoints) or an integration. Use the types and the order of
+`tickets/reference/categories.md`. The rollout and the teardown go in `#rollout`. Its `h3` has the `span.work-id` and the title only:
+the tracker reads it. The scope goes in the fold ("Show more"). Put `figure.work-graph` in a fold
 after the rows ("Show the dependencies"): the runtime draws a Gantt chart of the cards in it.
 
 | Attribute | Rule |
@@ -115,8 +115,8 @@ after the rows ("Show the dependencies"): the runtime draws a Gantt chart of the
 | `id` | `WI-n` |
 | `data-reqs` | One requirement or more. With the future work, the cards cover each requirement. |
 | `data-depends` | Ids of other work items, or empty. No cycle. |
-| `data-estimate` | A number (points): the median of the difficulty |
-| `data-estimate-min`, `data-estimate-max` | Optional, together: the 10th and the 90th percentile of the difficulty, in points. Minimum ≤ median ≤ maximum. |
+| `data-estimate` | Optional: the likely calendar days from the start to Live |
+| `data-estimate-min`, `data-estimate-max` | Optional, together: the optimistic (10th percentile) and pessimistic (90th percentile) days. In order. |
 | `data-state` | Optional: `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` or `canceled` |
 | `data-team` | The team that does the work |
 | `data-issue` | Empty, or the https URL of the issue |

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -84,7 +109,7 @@
 <h1>The Switchyard skills</h1>
 <p class="lead">Two skills for state machines in TypeScript. They are copies from the Switchyard project.</p>
 
-<h2 id="why">Why they are here</h2>
+<h2 id="why"><a class="anchor" href="#why">Why they are here</a></h2>
 <p>
   The rule <a href="rules.html#state-machines"><code>state-machines.md</code></a> tells the
   agent to write each state machine as one explicit definition. For TypeScript and JavaScript,
@@ -93,7 +118,7 @@
   skills tell it.
 </p>
 
-<h2 id="skills">The two skills</h2>
+<h2 id="skills"><a class="anchor" href="#skills">The two skills</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The Switchyard skills">
   <table>
     <thead><tr><th>Skill</th><th>Use it to</th><th>Result</th></tr></thead>
@@ -118,14 +143,14 @@
   colours and fonts. They load no web font, so <code>fontsUrl</code> has no effect.
 </p>
 
-<h2 id="source">Where they come from</h2>
+<h2 id="source"><a class="anchor" href="#source">Where they come from</a></h2>
 <p>
   The source is the package <code>@switchyard-ts/skills</code> of the Switchyard repo. skillsaw
   has a copy of version 0.6.0. A lock file records the version and the hash of each file. To change a Switchyard skill, change it in the Switchyard repo.
 </p>
 <ul>
   <li><a href="https://ember-workbench.dev/switchyard/guide/">The Switchyard guide</a></li>
-  <li><a href="https://github.com/joegaudet/switchyard">Switchyard on GitHub</a></li>
+  <li><a href="https://github.com/ember-workbench/switchyard">Switchyard on GitHub</a></li>
 </ul>
 <p class="callout">
   The example runs of this guide used the two skillsaw review skills on a branch of
@@ -146,31 +171,46 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

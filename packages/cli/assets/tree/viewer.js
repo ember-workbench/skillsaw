@@ -45,7 +45,7 @@
   const indexes = data.indexes.map(i => Object.assign({ index: true, sections: [] }, i))
   const pages = docs.concat(indexes)
   // The anchors of the overview: the old links of the knowledge base page.
-  const anchors = new Set(['whats-new'])
+  const anchors = new Set(['whats-new', 'tech-tree'])
   for (const g of data.groups) {
     anchors.add('group-' + (g.id || 'not-placed'))
     for (const p of g.projects) anchors.add(p.pane)
@@ -136,26 +136,42 @@
     })
     folds.push({ btn, ul })
   }
-  // The emoji of each kind, as in the tree of base.js. The name stays for a screen reader.
-  const KIND_EMOJI = {
-    'one-pager': '\u{1F4C4}',
-    prd: '\u{1F4CB}',
-    adr: '\u2696\uFE0F',
-    walkthrough: '\u{1F3AC}',
-    'qa-steps': '\u2705',
-    note: '\u{1F5D2}\uFE0F',
-    'design-review': '\u{1F5F3}\uFE0F',
-    quality: '\u{1F9EA}',
-    triage: '\u{1F9F9}',
+  // The line icon of each kind: the path of a 24 x 24 outline, drawn with the text colour.
+  const DOC = 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6'
+  const KIND_ICON = {
+    idea: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.5 1 2.5h6c0-1 .4-1.9 1-2.5A6 6 0 0 0 12 3z',
+    'one-pager': DOC,
+    prd: 'M9 3h6v3H9z M9 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-3 M9 12h6 M9 16h6',
+    adr: 'M12 4v16 M8 20h8 M5 8h14 M5 8l-3 6a3 3 0 0 0 6 0z M19 8l-3 6a3 3 0 0 0 6 0z',
+    walkthrough: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8.5v7l6-3.5z',
+    'qa-steps': 'M4 6l1.5 1.5L8 5 M4 12l1.5 1.5L8 11 M4 18l1.5 1.5L8 17 M11 6h9 M11 12h9 M11 18h9',
+    note: 'M5 4h14v11l-5 5H5z M14 20v-5h5',
+    'design-review': 'M4 11h16v9H4z M8 11V4h8v7 M10 7.5l1.5 1.5L14 6',
+    quality: 'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7 15h10',
+    triage: 'M4 5h16l-6 7v6l-4 2v-8z',
+    branch:
+      'M6 3a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M6 17a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M18 5a2 2 0 1 0 0 4a2 2 0 0 0 0-4z M6 7v10 M18 9c0 4-6 4-12 8',
+  }
+  // The icon of a kind, with the name of the kind for a screen reader.
+  function kindIcon(kind, name) {
+    const span = make('span', 'sk-kind')
+    span.setAttribute('role', 'img')
+    span.setAttribute('aria-label', name)
+    const NS = 'http://www.w3.org/2000/svg'
+    const svg = document.createElementNS(NS, 'svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('aria-hidden', 'true')
+    const path = document.createElementNS(NS, 'path')
+    path.setAttribute('d', KIND_ICON[kind] || DOC)
+    svg.append(path)
+    span.append(svg)
+    return span
   }
   const link = (page, cls) => {
     const a = make('a', cls)
     a.href = hashOf(page, '') || '#'
     if (page.kind) {
-      const kind = make('span', 'sk-kind', KIND_EMOJI[page.kind] || '\u{1F4C4}')
-      kind.setAttribute('role', 'img')
-      kind.setAttribute('aria-label', page.label || page.kind)
-      a.append(kind)
+      a.append(kindIcon(page.kind, page.label || page.kind))
     }
     a.append(document.createTextNode(page.title))
     links.set(page.key, a)
@@ -173,7 +189,7 @@
         a.rel = 'noopener'
       }
       a.title = 'The quality report of the last polish round (' + pr.state + ')'
-      a.append(make('b', '', 'PR'), document.createTextNode(pr.title))
+      a.append(kindIcon('branch', 'Pull request'), document.createTextNode(pr.title))
       li.append(a)
       return li
     })
@@ -189,13 +205,18 @@
         di.append(link(d, ''))
         return di
       })
-  // The sections of a plan: the kinds of each section, in order. A kind in no section goes last.
+  // The sections of a plan, in order: the idea, the decisions, the build (each branch with the
+  // records of its polish rounds), the release one-pager, the walkthroughs. A section with no name
+  // shows its rows with no head. A kind in no section goes into Other, last.
   const SECTIONS = [
-    ['plan', '\u{1F9ED}', 'Planning & decisions', ['one-pager', 'prd', 'adr', 'note']],
-    ['walk', '\u{1F3AC}', 'Walkthroughs', ['walkthrough', 'qa-steps']],
-    ['other', '\u{1F5C2}\uFE0F', 'Other', null],
+    ['idea', '', ['idea']],
+    ['decide', 'Decisions', ['prd', 'adr', 'design-review', 'note']],
+    ['build', 'Build', ['quality']],
+    ['release', '', ['one-pager']],
+    ['walk', 'Walkthroughs', ['walkthrough', 'qa-steps']],
+    ['other', 'Other', null],
   ]
-  const known = SECTIONS.flatMap(s => s[3] || [])
+  const known = SECTIONS.flatMap(s => s[2] || [])
   // A closed fold of pages: a kind with many pages, or the superseded pages of a section.
   function shutFold(cls, text, count, items) {
     const li = make('li', cls)
@@ -210,46 +231,74 @@
     li.append(btn, ul)
     return li
   }
-  function sections(rest) {
+  const docRow = d => {
+    const di = make('li', 'sk-doc')
+    const a = link(d, '')
+    // The project row already has the title of its idea, so the idea row says only "Idea".
+    if (d.kind === 'idea' && d.first) {
+      a.lastChild.textContent = d.label || 'Idea'
+      a.title = d.title
+    }
+    di.append(a)
+    return di
+  }
+  // The build: each branch, with the records of its rounds under it, then the records of no branch.
+  function buildRows(prs, of) {
+    const rows = []
+    const used = new Set()
+    for (const li of prItems(prs)) {
+      const pr = prs[rows.length]
+      const records = of.filter(d => (pr.reports || []).includes(d.key))
+      records.forEach(d => used.add(d.key))
+      if (records.length) {
+        const ul = make('ul')
+        ul.append(...records.map(docRow))
+        li.append(ul)
+      }
+      rows.push(li)
+    }
+    return rows.concat(of.filter(d => !used.has(d.key)).map(docRow))
+  }
+  // The pages keep the order of the tree, so a page comes right after its parent page.
+  function sections(rest, prs) {
     const out = []
-    for (const [id, emoji, name, kinds] of SECTIONS) {
+    for (const [id, name, kinds] of SECTIONS) {
       const of = rest.filter(d => (kinds ? kinds.includes(d.kind) : !known.includes(d.kind)))
-      if (!of.length) continue
-      of.sort((x, y) => known.indexOf(x.kind) - known.indexOf(y.kind))
+      const branches = id === 'build' ? prs || [] : []
+      if (!of.length && !branches.length) continue
       const sec = make('li', 'kbv-sec')
       sec.dataset.sec = id
-      const head = make('p', 'kbv-sec-head')
-      const mark = make('span', '', emoji)
-      mark.setAttribute('aria-hidden', 'true')
-      head.append(mark)
-      head.append(make('span', 'kbv-sec-name', name))
       const ul = make('ul')
       const now = of.filter(d => d.status !== 'Superseded')
       const old = of.filter(d => d.status === 'Superseded')
-      // A kind with more than four pages folds into one row, so 27 ADRs take one line.
-      const count = {}
-      for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
-      const byKind = {}
-      for (const d of now) {
-        const di = make('li', 'sk-doc')
-        di.append(link(d, ''))
-        if (count[d.kind] <= 4) ul.append(di)
-        else if (byKind[d.kind]) byKind[d.kind].append(di)
-        else {
-          const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
-          byKind[d.kind] = li.querySelector('ul')
-          ul.append(li)
+      if (id === 'build') ul.append(...buildRows(branches, now))
+      else {
+        // A kind with more than four pages folds into one row, so 27 ADRs take one line.
+        const count = {}
+        for (const d of now) count[d.kind] = (count[d.kind] || 0) + 1
+        const byKind = {}
+        // A page under another page of the section (an ADR of a PRD) gets an indent for each level.
+        const top = Math.min(...now.map(d => d.depth || 0))
+        for (const d of now) {
+          const di = docRow(d)
+          if ((d.depth || 0) > top) di.style.setProperty('--kbv-depth', String(d.depth - top))
+          if (count[d.kind] <= 4) ul.append(di)
+          else if (byKind[d.kind]) byKind[d.kind].append(di)
+          else {
+            const li = shutFold('kbv-kind', d.label + 's', count[d.kind], [di])
+            byKind[d.kind] = li.querySelector('ul')
+            ul.append(li)
+          }
         }
       }
-      if (old.length) {
-        const items = old.map(d => {
-          const di = make('li', 'sk-doc')
-          di.append(link(d, ''))
-          return di
-        })
-        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, items))
+      if (old.length)
+        ul.append(shutFold('kbv-old', '\u{1F5C4}\uFE0F Superseded · ', old.length, old.map(docRow)))
+      if (name) {
+        const head = make('p', 'kbv-sec-head')
+        head.append(make('span', 'kbv-sec-name', name))
+        sec.append(head)
       }
-      sec.append(head, ul)
+      sec.append(ul)
       out.push(sec)
     }
     return out
@@ -264,6 +313,13 @@
     a.href = '#whats-new'
     news.append(a)
     top.append(li, news)
+    if (data.techTree) {
+      const tech = make('li')
+      const t = make('a', 'sk-project-link', 'Tech tree')
+      t.href = '#tech-tree'
+      tech.append(t)
+      top.append(tech)
+    }
     fixed.append(top)
     list.append(fixed)
     for (const g of data.groups) {
@@ -275,10 +331,17 @@
       for (const p of g.projects) {
         const first = docs.find(d => d.key === p.docs[0].key)
         const pi = make('li', 'sk-project')
-        pi.append(link(first, 'sk-project-link'))
+        // The project row opens the pane of the plan; each page of the plan is a row under it.
+        const head = make('a', 'sk-project-link', p.title || first.title)
+        head.href = '#' + p.pane
+        pi.append(head)
         const under = make('ul')
-        under.append(...sections(docs.filter(d => d.project === p && !d.first)))
-        under.append(...prItems(p.prs))
+        under.append(
+          ...sections(
+            docs.filter(d => d.project === p),
+            p.prs,
+          ),
+        )
         if (under.children.length) {
           const twist = make('button', 'kbv-twist')
           twist.setAttribute('aria-label', 'Pages of ' + first.title)

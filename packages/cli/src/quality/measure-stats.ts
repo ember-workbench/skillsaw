@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { copies, copyExt, templateFns } from './embedded'
 import { type Range } from './git'
 import { type Fn, type FnKey } from './health'
 import { parseLizard, type Graph } from './parse'
@@ -25,7 +28,52 @@ export const round2 = (n: number) => Math.round(n * 100) / 100
 export const whole = (n: number | undefined) => (n === undefined ? null : Math.round(n))
 
 /** Runs lizard on the files, in `cwd`. `undefined` when lizard gives no output. */
-export function lizard(run: Run, bin: string, cwd: string, files: string[]) {
+/** Corrects the functions of one file from its source text. `exempt.ts` gives the corrections. */
+export type Tune = (file: string, source: string, fns: Fn[]) => Fn[]
+
+function sourceOf(cwd: string, file: string): string | undefined {
+  try {
+    return readFileSync(join(cwd, file), 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
+/** The functions of each file, after `tune`. A file that is not readable keeps its functions. */
+function tuned(cwd: string, fns: Record<string, Fn[]>, tune: Tune | undefined): void {
+  if (!tune) return
+  for (const [file, list] of Object.entries(fns)) {
+    const source = sourceOf(cwd, file)
+    if (source !== undefined) fns[file] = tune(file, source, list)
+  }
+}
+
+export function lizard(run: Run, bin: string, cwd: string, files: string[], tune?: Tune) {
+  const embedded = files.filter(copyExt)
+  const out = lizardRun(run, bin, cwd, embedded.length ? files.filter(f => !copyExt(f)) : files)
+  if (out) tuned(cwd, out.fns, tune)
+  if (!out || !embedded.length) return out
+  // lizard reads a copy of each file with no template. The templates are counted here.
+  const c = copies(cwd, embedded)
+  const part = lizardRun(
+    run,
+    bin,
+    c.dir,
+    Object.keys(c.sources).map(f => f + copyExt(f)),
+  )
+  c.done()
+  if (!part) return undefined
+  for (const [file, source] of Object.entries(c.sources)) {
+    const copy = file + copyExt(file)
+    const templates = templateFns(source)
+    const own = part.fns[copy] ?? []
+    out.fns[file] = [...(tune ? tune(file, source, own) : own), ...templates]
+    out.loc[file] = (part.loc[copy] ?? 0) + templates.reduce((sum, t) => sum + t.floc, 0)
+  }
+  return out
+}
+
+function lizardRun(run: Run, bin: string, cwd: string, files: string[]) {
   const out = { fns: {} as Record<string, Fn[]>, loc: {} as Record<string, number> }
   for (let i = 0; i < files.length; i += 200) {
     const r = run(bin, ['-ENS', ...files.slice(i, i + 200)], { cwd })

@@ -7,7 +7,9 @@ import {
   PASSES,
   SEVERITIES,
   STATES,
+  isGuidePass,
   reportKey,
+  type Pass,
   type RoundFinding,
   type RoundRecord,
 } from './record'
@@ -56,6 +58,7 @@ export interface ReviewFacts {
 /** The emoji of each pass, severity and state. The review uses no other emoji. */
 export const EMOJI = {
   pass: { Simplify: '🧹', 'Code quality': '📏', 'Code review': '🔍', 'Security review': '🛡️' },
+  guide: '📘',
   severity: { Critical: '🔴', Important: '🟠', Nit: '🟡' },
   state: { fixed: '✅', accepted: '🤝', 'not-fixed': '⏸️' },
   fixable: '🛠️',
@@ -229,8 +232,17 @@ function healthSection(r: RoundRecord): string[] {
   return ['#### Health', [score, loop].filter(Boolean).join(' '), ...fixableLine(r)]
 }
 
+/** A pass with its emoji. Each review guide has the same one. */
+const passLabel = (p: Pass) => `${isGuidePass(p) ? EMOJI.guide : EMOJI.pass[p]} ${p}`
+
+/** The four passes, then the pass of each review guide of the record, in the order of the record. */
+function passesOf(r: RoundRecord): Pass[] {
+  const named = [...(r.passes ?? []), ...r.findings].map(x => x.pass).filter(isGuidePass)
+  return [...PASSES, ...new Set(named)]
+}
+
 /** The result of each pass: "No finding", or "2 findings: 1 🤝 1 ⏸️". */
-function passResult(r: RoundRecord, p: (typeof PASSES)[number]): string {
+function passResult(r: RoundRecord, p: Pass): string {
   const found = r.findings.filter(f => f.pass === p)
   if (!found.length) return 'No finding'
   const states = STATES.map(s => [s, found.filter(f => f.state === s).length] as const)
@@ -243,8 +255,8 @@ function passResult(r: RoundRecord, p: (typeof PASSES)[number]): string {
 function passSection(r: RoundRecord): string[] {
   const checked = (p: string) => cell(r.passes?.find(c => c.pass === p)?.checked ?? '')
   const head = r.passes ? ['Pass', 'Result', 'Checked'] : ['Pass', 'Result']
-  const rows = PASSES.map(p => {
-    const row = [`${EMOJI.pass[p]} ${p}`, passResult(r, p)]
+  const rows = passesOf(r).map(p => {
+    const row = [passLabel(p), passResult(r, p)]
     return r.passes ? [...row, checked(p)] : row
   })
   return ['#### Passes', mdTable(head, rows)]
@@ -252,7 +264,7 @@ function passSection(r: RoundRecord): string[] {
 
 /** The count of each pass and of each state, as the report shows them. */
 function passLines(r: RoundRecord): string[] {
-  return PASSES.map(p => {
+  return passesOf(r).map(p => {
     const found = r.findings.filter(f => f.pass === p)
     const states = STATES.map(s => [s, found.filter(f => f.state === s).length] as const)
       .filter(([, n]) => n)
@@ -282,7 +294,7 @@ function findingSection(r: RoundRecord, l: Links, inline: Set<number>): string[]
     return [
       String(n + 1),
       `${EMOJI.severity[f.severity]} ${f.severity}`,
-      `${EMOJI.pass[f.pass]} ${f.pass}`,
+      passLabel(f.pass),
       `${l.location(f)}${here ? ' 💬' : ''}`,
       text,
       `${st}${level ? ` · ${EMOJI.fixable} level ${level}` : ''}`,
@@ -400,7 +412,12 @@ function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts)
  * review app finds the polish rounds of a pull request with it, and GitHub does not show it. Each
  * `<` and `>` of the JSON is an escape, so the comment cannot close early.
  */
-export function polishMarker(data: { round: number; report?: string }): string {
+export function polishMarker(data: {
+  round: number
+  report?: string
+  reviewer?: string
+  authors?: string[]
+}): string {
   const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
   return `<!-- skillsaw:polish ${json} -->`
 }
@@ -413,17 +430,22 @@ function commentHead(f: RoundFinding, n: number, r: RoundRecord): string {
   return [
     `${EMOJI.severity[f.severity]} **${f.severity}**`,
     ...(f.id ? [`\`${f.id}\``] : []),
-    `${EMOJI.pass[f.pass]} ${f.pass}`,
+    passLabel(f.pass),
     `finding ${n} of ${r.findings.length}`,
     `round ${r.round}`,
     `level ${r.level}`,
   ].join(' · ')
 }
 
-/** The marker of a round: the page key of its report, when `report` is one. */
+/** The marker of a round: the page key of its report, when `report` is one, and its reviewer and author labs. */
 function marker(r: RoundRecord): string {
   const key = reportKey(r)
-  return polishMarker({ round: r.round, ...(key ? { report: key } : {}) })
+  return polishMarker({
+    round: r.round,
+    ...(key ? { report: key } : {}),
+    ...(r.reviewer ? { reviewer: r.reviewer } : {}),
+    ...(r.authors?.length ? { authors: r.authors } : {}),
+  })
 }
 
 /** The review of a round: its body, its inline comments and the reply to each one. */

@@ -424,4 +424,40 @@ describe('the build', () => {
         readFileSync(join(copy, f), 'utf8'),
       )
   })
+
+  it('builds an older rung with no findings list as today, next to a rung with one (FR-1)', async () => {
+    // The rung strip of pull request 219: the label, the title and the link of each rung.
+    const strip219 = (root: string) => {
+      const pr = kb(root)
+        .byId(PANE)!
+        .findAll('li', 'kb-pr')
+        .find(p => p.findAll('a')[0]?.attrs.href === LADDERS['polish/wi-3-export-dialog'].prUrl)
+      return pr
+        ?.findAll('ol', 'kb-rungs')[0]
+        ?.findAll('li')
+        .map(li => [flat(li), li.findAll('a')[0]?.attrs.title, li.findAll('a')[0]?.attrs.href])
+    }
+    const today = await ladderRepo()
+    await seedLadders(today)
+    const root = await ladderRepo()
+    const WI3 = LADDERS['polish/wi-3-export-dialog']
+    const old = WI3.rungs[0]!
+    expect(old).not.toHaveProperty('findings')
+    const rungs = [old, { ...WI3.rungs[1]!, findings: [] }]
+    await seedLadders(root, { ...LADDERS, 'polish/wi-3-export-dialog': { ...WI3, rungs } })
+    const r = await run(root, 'tree', 'build')
+    expect(r.code).toBe(0)
+    expect(strip219(root)!.map(([text]) => text)).toEqual(['R1 71 ▲', 'R2 74 ▲'])
+    expect(strip219(root)).toEqual(strip219(today))
+  })
+
+  it('refuses a rung whose findings are not a list (FR-1)', async () => {
+    const root = await ladderRepo()
+    const WI3 = LADDERS['polish/wi-3-export-dialog']
+    const rungs = [{ ...WI3.rungs[0]!, findings: 'none' }]
+    await seedLadders(root, { 'polish/wi-3-export-dialog': { ...WI3, rungs } })
+    const r = await run(root, 'tree', 'build')
+    expect(r.code).not.toBe(0)
+    expect(r.out).toMatch(/artifacts must be an object of ladders/)
+  })
 })

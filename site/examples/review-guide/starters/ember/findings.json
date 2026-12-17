@@ -1,0 +1,50 @@
+{
+  "starter": "ember",
+  "product": "Shelfmark, an invented library app",
+  "title": "Show the days that are left, and renew a loan from its row",
+  "summary": "The row of a loan shows the days that are left and gets a Renew control.",
+  "date": "2026-12-10",
+  "reviewer": "A subagent got the prompt of the area review (`skills/polish-once/reference/area-review.md`) with the starter text, the base and the changed files of the area. It got no other text.",
+  "findings": [
+    {
+      "path": "app/components/loan-row.gts",
+      "line": 26,
+      "section": "Args and copied state",
+      "severity": "Important",
+      "finding": "`renew` mutates the object that came in as the arg `@loan`: it assigns `this.args.loan.dueOn` and increments `this.args.loan.renewals` (line 29). The parent owns the loan, and the component must call an action.",
+      "remediation": "Add an arg such as `@onRenew` to the signature and call it with the loan from `renew`. Let the parent (the route or the model) change `dueOn` and `renewals` and save."
+    },
+    {
+      "path": "app/components/loan-row.gts",
+      "line": 18,
+      "section": "Cleanup",
+      "severity": "Important",
+      "finding": "The constructor starts `setInterval` and nothing removes it. Each row leaves one timer that runs after the component is destroyed, and the timer sets `this.now` on a destroyed owner.",
+      "remediation": "Keep the id of the timer and clear it on destroy: `registerDestructor(this, () => clearInterval(id))` from `@ember/destroyable`, or `willDestroy`. A better structure is one clock for the list (a service or a parent) that gives `now` to each row."
+    },
+    {
+      "path": "app/components/loan-row.gts",
+      "line": 38,
+      "section": "Accessibility",
+      "severity": "Important",
+      "finding": "A click handler is on a `div`, which is not interactive. It has no role and no keyboard handler, so a keyboard user cannot renew a loan.",
+      "remediation": "Use `<button type=\"button\" data-test-renew {{on \"click\" this.renew}}>Renew</button>`."
+    },
+    {
+      "path": "app/components/loan-row.gts",
+      "line": 37,
+      "section": "Tests",
+      "severity": "Important",
+      "finding": "The days-left text (`daysLeft`, `[data-test-days-left]`) is new behaviour of the component, and no rendering test checks it. The changed test file checks only the Renew click.",
+      "remediation": "Add a rendering test that renders a loan with a known `dueOn` and a fixed time, and asserts the text of `[data-test-days-left]`."
+    }
+  ],
+  "notFlagged": [
+    {
+      "path": "app/components/loan-row.gts",
+      "line": 34,
+      "section": "Accessibility",
+      "text": "`<img src=\"/assets/spine.svg\" alt=\"\" />` is an image with `alt=\"\"` that is only decoration. This is the `Do not flag` item of the section."
+    }
+  ]
+}

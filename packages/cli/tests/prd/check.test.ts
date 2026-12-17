@@ -370,7 +370,7 @@ describe('prd check', () => {
     const current = first(base, /<section id="current-state">.*?<\/section>/s)
     const vague = base.replace(
       current,
-      '<section id="current-state"><h2>Current state</h2><p>Vague.</p></section>',
+      '<section id="current-state"><h2>Current State</h2><p>Vague.</p></section>',
     )
     expect(has(check(vague), 'current-state', 'path')).toBe(true)
   })
@@ -412,8 +412,8 @@ describe('prd check', () => {
       '{"A": {"title": "A", "summary": "a", "body": "a"}, "B": {"title": "B", "summary": "b", "body": "b"}}' +
       '</script></figure>'
     const text = base.replace(
-      '<h2>Data model and API changes</h2>',
-      '<h2>Data model and API changes</h2>' + figure,
+      '<h2>Data Model and API Changes</h2>',
+      '<h2>Data Model and API Changes</h2>' + figure,
     )
     expect(has(check(text), 'fig-x', 'current')).toBe(true)
     // A diagram of a part that is all new has no current source: data-new says so.
@@ -467,12 +467,28 @@ describe('prd check', () => {
     ).toBe(true)
   })
 
-  it('checks that the points of a work row match its data-estimate', () => {
-    expect(base).toContain('<span class="pts">3 points</span>')
+  it('takes a work item with no estimate, but refuses an estimate that is not a number of days', () => {
+    const none = base
+      .replace(' data-estimate="3"', '')
+      .replace('<span class="pts">3 days</span>', '')
+    expect(check(none)).toEqual([])
     expect(
-      check(base.replace('<span class="pts">3 points</span>', '<span class="pts">5 points</span>')),
-    ).toContain('WI-1 shows 5 points, but its data-estimate is 3')
-    expect(check(base.replace('<span class="pts">3 points</span>', ''))).toEqual([])
+      has(
+        check(
+          none.replace('data-reqs="FR-1 NFR-1"', 'data-estimate-min="1" data-reqs="FR-1 NFR-1"'),
+        ),
+        'WI-1',
+        'data-estimate-min',
+      ),
+    ).toBe(true)
+  })
+
+  it('checks that the days of a work row match its data-estimate', () => {
+    expect(base).toContain('<span class="pts">3 days</span>')
+    expect(
+      check(base.replace('<span class="pts">3 days</span>', '<span class="pts">5 days</span>')),
+    ).toContain('WI-1 shows 5 days, but its data-estimate is 3')
+    expect(check(base.replace('<span class="pts">3 days</span>', ''))).toEqual([])
   })
 
   it('checks the range and the state of a work item when it has them (Kiln Tracker FR-5)', () => {
@@ -486,7 +502,7 @@ describe('prd check', () => {
       'WI-1 data-estimate (3) must not be over data-estimate-max (2)',
     )
     expect(range('data-estimate="3" data-estimate-min="two" data-estimate-max="8"')).toContain(
-      'WI-1 data-estimate-min must be a number of points',
+      'WI-1 data-estimate-min must be a number of days',
     )
     expect(range('data-estimate="3" data-estimate-min="2"')).toContain(
       'WI-1 needs data-estimate-min and data-estimate-max together',
@@ -568,8 +584,8 @@ describe('prd check', () => {
     const noScreen = base.replace(/<figure class="screen".*?<\/figure>/gs, '')
     expect(has(check(noScreen), '#ui', 'screen')).toBe(true)
     const backend = noScreen.replace(
-      '<h2>User interface and prior art</h2>',
-      '<h2>User interface and prior art</h2><p class="no-ui">Backend only.</p>',
+      '<h2>User Interface and Prior Art</h2>',
+      '<h2>User Interface and Prior Art</h2><p class="no-ui">Backend only.</p>',
     )
     expect(check(backend)).toEqual([])
     // A page with p.no-ui does not need the walkthrough link, also when it is shipped.

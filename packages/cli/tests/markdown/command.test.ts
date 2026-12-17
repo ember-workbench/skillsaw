@@ -35,23 +35,23 @@ describe('skillsaw markdown', () => {
       pageMarkdown(readFileSync(join(root, FOLDER, 'index.html'), 'utf8')).trimEnd(),
     )
     // CSS: the state of a section, the chosen option, the kind of a decision, a badge with a margin.
-    expect(r.out).toContain('## [As-is] Current state')
+    expect(r.out).toContain('## [As-is] Current State')
     expect(r.out).toMatch(/\| A job on the existing queue \[Chosen\] \|/)
     expect(r.out).toContain('[technical]')
     expect(r.out).toContain('### FR-1 An export runs as a job')
     // prd.js: the facts of each work item and the gantt, with no list that repeats the cards.
     expect(r.out).toContain(
-      '### WI-3 Export dialog with progress and download\n\nThe dialog behind the flag `export_jobs`, with the states waiting, rendering, ready and failed.\n\n- **Covers:** [`FR-2`](#FR-2)\n- **Depends on:** [`WI-2`](#WI-2)\n- **Estimate:** 5 pts (range 3 to 8)\n- **Team:** Frontend\n- **Issue:** No issue yet',
+      '### WI-6 Start an export and download the file\n\nIntegration. The dialog behind the flag `export_jobs`, with a scenario for each state through the harness.\n\n- **Covers:** [`FR-2`](#FR-2)\n- **Depends on:** [`WI-1`](#WI-1) [`WI-3`](#WI-3) [`WI-4`](#WI-4)\n- **Estimate:** 3 days (range 2 to 5)\n- **Team:** Frontend\n- **Issue:** No issue yet',
     )
     // The state of a work item shows only when the card has one (Kiln Tracker FR-7).
     expect(r.out).toMatch(
-      /### WI-1 [^]*?- \*\*Estimate:\*\* 5 pts\n- \*\*State:\*\* Done\n- \*\*Team:\*\* Backend/,
+      /### WI-1 [^]*?- \*\*Estimate:\*\* 2 days\n- \*\*State:\*\* Done\n- \*\*Team:\*\* Frontend/,
     )
     expect(r.out.match(/- \*\*State:\*\*/g)).toHaveLength(1)
     expect(r.out).toContain(
-      '**Diagram: Work item dependencies · 5 items · 16 pts · bar length is points**',
+      '**Diagram: Work item dependencies · 6 items · 15 days · bar length is days**',
     )
-    expect(r.out).toContain('  section Frontend\n  WI-3 :wi3, after wi2, 5d\n```')
+    expect(r.out).toContain('  WI-6 :wi6, after wi1 wi3 wi4, 3d\n')
     expect(r.out).not.toContain('- **Backend**: 4 items')
     expect(r.out).toContain('- **Kind:** Spike\n- **Time box:** 3d')
     // Much less than the HTML, which has the styles and the scripts.
@@ -65,7 +65,7 @@ describe('skillsaw markdown', () => {
   })
 
   it('gives the context of one work item: the item, what it needs, and no other part', async () => {
-    const r = await run(root, FOLDER, '--item', 'WI-3')
+    const r = await run(root, FOLDER, '--item', 'WI-6')
     expect(r.code).toBe(0)
     const at = (text: string) => {
       const i = r.out.indexOf(text)
@@ -74,27 +74,28 @@ describe('skillsaw markdown', () => {
     }
     const order = [
       '# Notebook Export Jobs (Example)',
-      '> The context of WI-3: the item, the items that it waits for, the requirements that it covers and each part of the PRD that cites them, the endpoints, the data and the diagrams of the items that it waits for, and the rollout. The last section tells what is not in this text.',
+      '> The context of WI-6: the item, the items that it waits for, the requirements that it covers and each part of the PRD that cites them, the endpoints, the data and the diagrams of the items that it waits for, and the rollout. The last section tells what is not in this text.',
       '## Summary',
       '## Glossary',
-      '## Work item\n\n### WI-3 Export dialog with progress and download',
-      '## Depends on\n\n### WI-2 Endpoints to start and read an export job',
-      // WI-2 covers FR-1: the diagram of where the export runs explains the worker with FR-1.
+      '## Work item\n\n### WI-6 Start an export and download the file',
+      '## Depends on\n\n### WI-1 Export dialog with four states',
+      '### WI-3 Endpoints to start and read an export job',
+      // WI-3 covers FR-1: the diagram of where the export runs explains the worker with FR-1.
       '**Diagram: Where the export runs**',
       'writes the progress after each 10 pages',
       // The diagram of the job states explains Rendering and Ready with FR-2.
       '**Diagram: States of an export job**',
-      '## User interface and prior art',
+      '## User Interface and Prior Art',
       '## Requirements\n\n### FR-2 The member sees the progress and gets the file',
-      // The endpoints of WI-2, which the dialog calls, and the endpoint that they replace.
+      // The endpoints of WI-3, which the dialog calls, and the endpoint that they replace.
       '**POST `/api/notebooks/{id}/exports/` Start an export job [Added]**',
       '**GET `/api/exports/{id}/` Read the state of a job [Added]**',
       '**GET `/api/notebooks/{id}/export/` Render in the request [Removed]**',
       'returns 410',
-      '## Rollout and migration',
+      '## Rollout and Migration',
       '### DEC-1 How does the member get the file?',
       '## Risks',
-      '## Open questions',
+      '## Open Questions',
       '## Not in this text',
     ].map(at)
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -102,9 +103,9 @@ describe('skillsaw markdown', () => {
     expect(tail).toContain(
       '- **Requirements:** FR-1 An export runs as a job; NFR-1 A 200-page notebook exports in 60 seconds; NFR-2 Export files are deleted after 7 days',
     )
-    expect(tail).toContain('- **Items:** WI-1, WI-4, WI-5, FW-1, FW-2')
+    expect(tail).toContain('- **Items:** WI-2, WI-5, FW-1, FW-2')
     expect(tail).toMatch(
-      /- \*\*Sections:\*\* Problem and context; Goals and non-goals; .*Changelog/,
+      /- \*\*Sections:\*\* Problem and Context; Goals and Non-goals; .*Changelog/,
     )
     expect(tail).toContain('- **Decisions:** DEC-2 Where does the render run?')
     expect(tail.trimEnd().endsWith(`The full PRD: \`skillsaw markdown ${FOLDER}\`.`)).toBe(true)
@@ -113,7 +114,7 @@ describe('skillsaw markdown', () => {
     for (const not of [
       '### FR-1 ',
       'DEC-2',
-      '### WI-1 ',
+      '### WI-2 ',
       '### WI-5 ',
       '### FW-1 ',
       '## Interview record',
@@ -128,7 +129,7 @@ describe('skillsaw markdown', () => {
     const r = await run(root, FOLDER, '--item', 'WI-9')
     expect(r.code).toBe(2)
     expect(r.err).toBe(
-      'error: the PRD has no item WI-9. Its items: WI-1, WI-2, WI-3, WI-4, WI-5, FW-1, FW-2',
+      'error: the PRD has no item WI-9. Its items: WI-1, WI-2, WI-3, WI-4, WI-5, WI-6, FW-1, FW-2',
     )
     const adr = example('adr', 'docs/adr/0001-x/index.html').root
     const a = await run(adr, 'docs/adr/0001-x', '--item', 'WI-1')

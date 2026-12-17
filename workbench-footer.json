@@ -5,7 +5,7 @@
   "indexFile": "index.html",
   "links": [
     ["Guide", "guide/"],
-    ["GitHub", "https://github.com/joegaudet/skillsaw"],
+    ["GitHub", "https://github.com/ember-workbench/skillsaw"],
     ["npm", "https://www.npmjs.com/package/@skillsaw/cli"],
     ["llms.txt", "llms.txt"]
   ],

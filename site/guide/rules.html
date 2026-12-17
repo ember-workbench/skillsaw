@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The rules · skillsaw guide</title>
-<meta name="description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario.">
+<meta name="description" content="Six rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario. The sixth sends the code review to a different AI lab.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="The rules · skillsaw guide">
-<meta property="og:description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario.">
+<meta property="og:description" content="Six rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario. The sixth sends the code review to a different AI lab.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html" aria-current="page">The rules</a></li>
@@ -94,10 +119,11 @@
   <li><a href="#enums">Enum comparisons</a></li>
   <li><a href="#interviews">Interviews</a></li>
   <li><a href="#tests">Tests</a></li>
+  <li><a href="#cross-lab">Cross-lab review</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why rules ship with the skills</h2>
+<h2 id="why"><a class="anchor" href="#why">Why rules ship with the skills</a></h2>
 <p>
   A metric finds a long function. It does not find a design problem, such as a status field
   that five functions assign. A person finds such a problem in a review, if the person has
@@ -106,15 +132,20 @@
   agree, the rule wins.
 </p>
 
-<h2 id="where">Where the files are</h2>
+<h2 id="where"><a class="anchor" href="#where">Where the files are</a></h2>
 <ul>
   <li><code>.claude/rules/</code> after <code>npx @skillsaw/cli install</code>, for Claude Code.</li>
   <li><code>.agents/rules/</code> after the same command, for other agents.</li>
   <li><code>rules/</code> of the skillsaw plugin, when you use the Claude Code plugin.</li>
 </ul>
 <p>The files in your repo are yours. You can change each rule, and the skills then use your text.</p>
+<p>
+  A <a href="review-guide.html">review guide</a> is different from a rule. The agent reads a
+  rule for each task. Only the reviewer of one area reads a review guide, so the guide can be
+  long. It is in <code>.claude/review-guides/</code>.
+</p>
 
-<h2 id="ste">Simplified Technical English</h2>
+<h2 id="ste"><a class="anchor" href="#ste">Simplified Technical English</a></h2>
 <p><code>simplified-technical-english.md</code></p>
 <p>
   The agent writes all text for people in ASD-STE100. The text includes comments, commit
@@ -146,7 +177,7 @@
 </tbody>
 </table></div>
 <p>Code, commands, error messages and the UI text of a product are not in scope. This guide obeys the rule too.</p>
-<h3>Why the skills are short</h3>
+<h3 id="why-the-skills-are-short"><a class="anchor" href="#why-the-skills-are-short">Why the skills are short</a></h3>
 <p>
   An agent reads the whole skill each time that it runs. Each word that does not change what the
   agent does costs time and tokens. It also hides the words that do. So each skill has a budget:
@@ -155,7 +186,7 @@
   full STE grammar. They are short because they say each fact one time.
 </p>
 
-<h2 id="state-machines">State machines</h2>
+<h2 id="state-machines"><a class="anchor" href="#state-machines">State machines</a></h2>
 <p><code>state-machines.md</code></p>
 <p>
   An implicit state machine is code that has states and permitted changes. It has no single
@@ -174,7 +205,7 @@
   from the <a href="switchyard.html">Switchyard</a> project.
 </p>
 
-<h2 id="enums">Enum comparisons</h2>
+<h2 id="enums"><a class="anchor" href="#enums">Enum comparisons</a></h2>
 <p><code>enum-comparisons.md</code></p>
 <p>
   A comparison with a string literal, such as <code>status == "failed"</code>, is an enum that
@@ -189,7 +220,7 @@
   cost: the list of values was in two places. You can change the rule in your repo.
 </p>
 
-<h2 id="interviews">Interviews</h2>
+<h2 id="interviews"><a class="anchor" href="#interviews">Interviews</a></h2>
 <p><code>skillsaw-interviews.md</code></p>
 <p>
   This rule is the method that each skill uses for its interview: the required questions
@@ -204,7 +235,7 @@
 </ul>
 <p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
 
-<h2 id="tests">Tests</h2>
+<h2 id="tests"><a class="anchor" href="#tests">Tests</a></h2>
 <p><code>skillsaw-tests.md</code></p>
 <p>
   This rule connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
@@ -222,7 +253,50 @@
   <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="changed-behaviour"><a class="anchor" href="#changed-behaviour">Changed behaviour</a></h2>
+<p><code>changed-behaviour.md</code></p>
+<p>
+  A change can break code that it does not touch. A test calls a changed route, or a check
+  refuses a new value. A search for the callers of a symbol does not find that code.
+</p>
+<p>
+  The code review of <a href="polish-once.html">polish-once</a> uses this rule at the level
+  <code>high</code>. It lists what the change gives to code outside the diff. Then it finds the
+  consumers of each item by the name that they use, and reads them.
+</p>
+
+<h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
+<p><code>cross-lab-review.md</code></p>
+<p>
+  This rule applies only when you give <code>reviewer</code> to a review skill. The code
+  review, the security review and each
+  <a href="review-guide.html#area-review">area review</a> of a review guide then run on the CLI
+  of a different AI lab. The rule gives the read-only command for each lab:
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The CLI of each lab">
+  <table>
+    <thead><tr><th>Lab</th><th>CLI</th></tr></thead>
+    <tbody>
+      <tr><td><code>anthropic</code></td><td><code>claude -p --permission-mode plan</code></td></tr>
+      <tr><td><code>openai</code></td><td><code>codex exec --sandbox read-only</code></td></tr>
+      <tr><td><code>google</code></td><td><code>gemini -p</code></td></tr>
+      <tr><td>Each other lab: <code>xai</code>, <code>mistral</code>, <code>deepseek</code>, <code>alibaba</code>, <code>meta</code>, <code>moonshot</code> and more</td><td><code>opencode run --agent plan --model &lt;provider&gt;/&lt;model&gt;</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The rule also says how to find the labs that wrote the code. It says what to do when a
+  reviewer changes a file or its CLI fails. Each finding of the reviewer is a claim. The agent makes
+  sure that it is real before it fixes the code. The rule ends with the attribution: the
+  <code>Reviewed-by</code> trailer and the markers that a review app reads.
+</p>
+<p>
+  The skills that use it: <a href="polish-once.html#reviewer"><code>polish-once</code></a>,
+  <a href="polish-loop.html"><code>polish-loop</code></a>, <a href="pr.html"><code>pr</code></a>
+  and the <code>quality-reviewer</code> agent.
+</p>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -232,7 +306,7 @@
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="e2e-tests.html" rel="prev"><span>Before</span>e2e-tests</a>
+<a class="pager-prev" href="release-checklist.html" rel="prev"><span>Before</span>release-checklist</a>
 <a class="pager-next" href="switchyard.html" rel="next"><span>Next</span>Switchyard skills</a>
 </nav>
 </main>
@@ -244,31 +318,46 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

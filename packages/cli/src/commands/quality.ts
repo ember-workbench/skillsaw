@@ -4,6 +4,7 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { measure } from '../quality/measure'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
+import { OWN } from '../quality/imports'
 import { findTool, installHint, realRun, type Run } from '../quality/run'
 import { languageOf, loadSpec } from '../quality/spec'
 import { table } from '../quality/table'
@@ -48,14 +49,16 @@ function doctor(io: IO, run: Run): number {
   }
   const state = new Map<string, boolean>()
   const row = (id: string, metrics: string) => {
-    if (!state.has(id)) state.set(id, findTool(spec, id, io.cwd, run) !== undefined)
+    if (!state.has(id)) state.set(id, id === OWN || findTool(spec, id, io.cwd, run) !== undefined)
     return `  ${id.padEnd(12)} ${state.get(id) ? 'present' : 'missing'}  ${metrics}${state.get(id) ? '' : `  Install: ${installHint(spec.tools[id]!, run, io.cwd)}`}`
   }
   for (const id of langs) {
     const lang = spec.languages[id]!
     io.out(`${lang.name}`)
     io.out(row('lizard', 'CQ-HEALTH, CQ-CC, CQ-FLOC, CQ-PARAM, CQ-NEST, CQ-LOC'))
-    io.out(row(lang.linter.tool, Object.keys(lang.linter.rules).join(', ')))
+    for (const l of lang.linters) io.out(row(l.tool, Object.keys(l.rules).join(', ')))
+    if (lang.linterNote)
+      io.out(`  ${'(no tool)'.padEnd(12)} not measured  CQ-BRANCH, CQ-SIMP. ${lang.linterNote}.`)
     io.out(
       lang.coupling
         ? row(lang.coupling.tool, 'CQ-COUP')

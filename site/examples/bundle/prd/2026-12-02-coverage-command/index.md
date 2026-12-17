@@ -956,7 +956,7 @@ Step 4. The template is in `packages/cli/assets/coverage/`. A test with jsdom bu
 
 One spike comes before work item 3. Two stretch goals are not a part of this PRD.
 
-### FW-1 How does a page give data to testem in `testem ci`?
+### FW-1 How does a page give data to testem in `testem ci` ?
 
 The spike tries two ways in `test-app`: an event from the testem client on the page to a listener in the testem config, and an HTTP request to a middleware that the config adds. The measure is one report file on disk after `pnpm test:ember`, in headless Chrome, with no change to the test output.
 

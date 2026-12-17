@@ -151,6 +151,9 @@ type Joined = Finding & {
   by?: string
 }
 
+const TEMPLATE_FIX =
+  'Move a part of the template into a new component, or move a condition into a getter of the class.'
+
 /**
  * The broken limits that the review did not report, as findings. Only an Important or Nit finding
  * of the review replaces a measured limit: a Good finding never hides one.
@@ -177,7 +180,9 @@ function toolFindings(spec: Spec, m: Measurement, review: Finding[]): Joined[] {
         ? `${v.detail} ${OWN_RULE[0]!.toUpperCase()}${OWN_RULE.slice(1)}.`
         : v.detail,
       measured: v.measured,
-      fix: spec.metrics.find(x => x.id === v.id)?.fix ?? 'Make the code simpler.',
+      fix: v.template
+        ? TEMPLATE_FIX
+        : (spec.metrics.find(x => x.id === v.id)?.fix ?? 'Make the code simpler.'),
       source: 'tool',
     }))
 }

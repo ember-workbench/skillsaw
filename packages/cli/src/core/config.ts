@@ -78,11 +78,19 @@ export interface Config {
    */
   tree: string
   treeSource: DocsSource
+  /** Where the pages of the repo go (`publish.target`). Default: `claude`. */
+  target: DocTarget
+  /** The parent page, the project or the team of the target that gets a new page (`publish.place`), or ''. */
+  place: string
   /** The file as it is, for the sections that one command owns (`quality`, `walkthrough`, `polish`). */
   raw: Record<string, unknown>
 }
 
 export type DocsSource = 'config' | 'parent' | 'default'
+
+/** The places that can receive the pages of a repo. A repo has one. `claude` is claude.ai. */
+export const DOC_TARGETS = ['claude', 'lumberyard', 'notion', 'linear'] as const
+export type DocTarget = (typeof DOC_TARGETS)[number]
 
 export const CONFIG_PATH = '.skillsaw/config.json'
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -216,6 +224,15 @@ function docsFolders(
   }
 }
 
+/** Checks the doc target of the `publish` section. Its other keys belong to other commands. */
+function docTarget(value: unknown): Pick<Config, 'target' | 'place'> {
+  const { target = 'claude', place = '' } = strings(value)
+  if (!(DOC_TARGETS as readonly string[]).includes(target))
+    fail('publish.target', `must be one of: ${DOC_TARGETS.join(', ')}`)
+  if (place && !HTTPS_URL.test(place)) fail('publish.place', 'must be an https URL')
+  return { target: target as DocTarget, place }
+}
+
 /** Reads `.skillsaw/config.json` of the repo at `root`, with a default for each key that is absent. */
 export function loadConfig(root: string): Config {
   const raw = readRaw(root)
@@ -225,6 +242,7 @@ export function loadConfig(root: string): Config {
     livery,
     design: checkDesign(raw?.design),
     ...docsFolders(strings(raw?.docs)),
+    ...docTarget(raw?.publish),
     raw: raw ?? {},
   }
 }

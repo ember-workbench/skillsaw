@@ -1,7 +1,7 @@
 // The idea one-pager: the first page of a feature. The user writes each section in free text in
 // the interview, and the agent proposes a polished version. The PRD comes after it.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -11,6 +11,7 @@ import { buildText } from '../core/runtime'
 import { authoredErrors, buildUiText, pageFile } from '../one-pager/one-pager'
 import { IDEA_END, linkErrors, PRD_IDEA_END } from '../prd/links'
 import { proseErrors } from '../prose/prose'
+import { linkedKey } from '../tree/tree'
 
 /** The life of an idea. A PRD starts from an accepted idea. */
 export const STATUSES = ['draft', 'in-review', 'accepted', 'rejected', 'superseded']
@@ -126,7 +127,7 @@ function sectionErrors(doc: Node): string[] {
   return out
 }
 
-/** One article.mockup for each screen: what it shows, and a picture or a link to its `ui/` page. */
+/** One article.mockup for each screen: what it shows, and its `ui/` page in an iframe, or a picture. */
 function mockupErrors(doc: Node, dir: string | undefined): string[] {
   const section = doc.byId('mockups')
   if (!section) return []
@@ -143,12 +144,20 @@ function mockupErrors(doc: Node, dir: string | undefined): string[] {
     const out: string[] = []
     if (!text0(a.findAll(undefined, 'viewer-say')[0]))
       out.push(`the mock-up "${name}" has no .viewer-say that says what the screen shows`)
-    const links = a
-      .findAll('a')
-      .map(l => l.attrs.href ?? '')
+    const frames = a
+      .findAll('iframe')
+      .map(f => f.attrs.src ?? '')
       .filter(h => h.startsWith('ui/'))
-    if (!links.length && !a.findAll('img', 'shot').length && !a.findAll('iframe').length)
-      out.push(`the mock-up "${name}" has no picture and no link to a page in ui/`)
+    const links = [
+      ...frames,
+      ...a
+        .findAll('a')
+        .map(l => l.attrs.href ?? '')
+        .filter(h => h.startsWith('ui/')),
+    ]
+    // The page shows the mock-up itself: a link alone makes the reader leave the page.
+    if (!frames.length && !a.findAll('img', 'shot').length)
+      out.push(`the mock-up "${name}" has no iframe of its ui/ page and no img.shot`)
     for (const href of links)
       if (dir && !existsSync(join(dir, href)))
         out.push(`the mock-up "${name}" links ${href}, but that file is missing`)
@@ -181,7 +190,7 @@ export function checkIdea(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
-    ...authoredErrors(doc, AUTHORED, true),
+    ...authoredErrors(doc, AUTHORED, true, dir),
     ...mockupErrors(doc, dir),
     ...tableErrors(doc),
     ...proseErrors(doc),
@@ -196,8 +205,24 @@ export function checkFile(root: string, path: string): string[] {
     .findAll('dd')
     .filter(dd => dd.attrs['data-meta'] === 'prd')
     .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
+  // The Needs cell is optional: an idea from before 2026-12 has none. It uses the rule of the tree.
+  const ideas = join(root, docsDir(loadConfig(root), 'idea'))
+  const repoPath = (f: string) => relative(root, f).split(sep).join('/')
+  const byPath = new Map(
+    (existsSync(ideas) ? readdirSync(ideas) : [])
+      .map(n => join(ideas, n, 'index.html'))
+      .filter(f => existsSync(f) && f !== file)
+      .map(f => [repoPath(f), f] as const),
+  )
+  const needs = parse(text)
+    .findAll('dd')
+    .filter(dd => dd.attrs['data-meta'] === 'needs')
+    .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
+    .filter(href => !linkedKey(repoPath(file), href, byPath))
+    .map(href => `dd[data-meta="needs"] links ${href}, but that is not an idea page`)
   return [
     ...checkIdea(text, dirname(file)),
+    ...needs,
     ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END),
   ]
 }

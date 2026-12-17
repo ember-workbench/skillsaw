@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html" aria-current="page">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -94,7 +119,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A plan often has two good options, and one person chooses. Engineers, designers and product
   owners each see a different cost, but a chat thread loses their reasons. This skill puts each
@@ -103,7 +128,7 @@
   owner then sees the counts and the notes by role, and decides each split.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   The <a href="prd.html"><code>prd</code></a> skill offers a review when a decision card has two
   or more real options. The <a href="one-pager.html"><code>one-pager</code></a>
@@ -122,7 +147,7 @@
   <li><strong>Apply.</strong> With the approval of the owner, the agent moves the chosen option on each PRD card. The PRD stays a Draft until the review has the status Applied.</li>
 </ol>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The owner asked for a real review of the switchyard coverage plan. Most answers came from the
   PRD, the one-pager and earlier answers of the owner. The owner answered 2 questions in this
@@ -206,7 +231,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The review has 6 steps and takes about 10 minutes. First come the text report, the layout of
   the coverage page and the mark of a missing part. The last three are the decision DEC-4 with
@@ -223,25 +248,25 @@
   <figcaption><span>The design review, live copy</span><span><a href="../examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html">Open the full page</a> · <a href="../examples/skillsaw/design-reviews/index.html">The index of the design reviews</a></span></figcaption>
   <iframe src="../examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html" title="The design review of the switchyard coverage choices" loading="lazy"></iframe>
 </figure>
-<h3>The intro</h3>
+<h3 id="the-intro"><a class="anchor" href="#the-intro">The intro</a></h3>
 <div class="shots">
   <figure><img src="../images/review-intro-light.png" alt="The intro of the review in the light theme at 1280 px: the purpose, the time, how to answer and who sees the answers" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/review-intro-dark.png" alt="The intro of the review in the dark theme at 1280 px" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/review-intro-phone.png" alt="The intro of the review on a phone at 390 px" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
-<h3>A compare step with two mock-ups</h3>
+<h3 id="a-compare-step-with-two-mock-ups"><a class="anchor" href="#a-compare-step-with-two-mock-ups">A compare step with two mock-ups</a></h3>
 <div class="shots">
   <figure><img src="../images/review-compare-light.png" alt="The step The coverage page: what comes first, with variant A in a frame and the A and B buttons" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/review-compare-dark.png" alt="The same compare step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/review-compare-phone.png" alt="The same compare step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
-<h3>The options of decision DEC-4</h3>
+<h3 id="the-options-of-decision-dec-4"><a class="anchor" href="#the-options-of-decision-dec-4">The options of decision DEC-4</a></h3>
 <div class="shots">
   <figure><img src="../images/review-options-light.png" alt="The step How many report files does a test run write, with options A, B and C and the cost of each" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/review-options-dark.png" alt="The DEC-4 step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
   <figure><img src="../images/review-options-phone.png" alt="The DEC-4 step on a phone" width="390" height="844" loading="lazy"><figcaption>Phone, 390 px</figcaption></figure>
 </div>
-<h3>The scale step</h3>
+<h3 id="the-scale-step"><a class="anchor" href="#the-scale-step">The scale step</a></h3>
 <div class="shots">
   <figure><img src="../images/review-scale-light.png" alt="The step How useful is the command, with a scale from Not useful to Very useful" width="1280" height="800" loading="lazy"><figcaption>Light, 1280 px</figcaption></figure>
   <figure><img src="../images/review-scale-dark.png" alt="The scale step in the dark theme" width="1280" height="800" loading="lazy"><figcaption>Dark, 1280 px</figcaption></figure>
@@ -249,7 +274,7 @@
 </div>
 <p class="small">The screenshots come from the copy on this site. The page asks for a name before the steps, so the screenshot script typed "Guide reader". The screenshots give no answer.</p>
 
-<h2 id="results">Results: the review is open</h2>
+<h2 id="results"><a class="anchor" href="#results">Results: the review is open</a></h2>
 <p>
   The review is open on claude.ai for the colleagues of the owner. This page shows no counts and
   no notes, because there are none to show yet. When the owner closes the review:
@@ -261,7 +286,7 @@
 </ol>
 <p>This guide will show the results after the close.</p>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c">(reconstructed from the notes of the run; the review is in the clone of switchyard)</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> docs set …<span class="c">   (all six folders as skillsaw/&lt;kind&gt;; the config had no design-review folder)</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review new coverage-choices <span class="tok-flag">--title</span> <span class="tok-str">"…"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"…"</span> <span class="tok-flag">--purpose</span> <span class="tok-str">"…"</span> <span class="tok-flag">--from-prd</span> skillsaw/prd/2026-12-02-coverage-command <span class="tok-flag">--decisions</span> DEC-4,DEC-5 <span class="tok-flag">--from-one-pager</span> skillsaw/one-pagers/2026-12-02-coverage-command
@@ -273,7 +298,7 @@
 <span class="c">(Artifact tool: published index.html and stages/ with the db, user and downloads capabilities)</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> review invite skillsaw/design-reviews/2026-12-02-coverage-choices <span class="tok-flag">--link</span> <span class="tok-ph">&lt;artifact link&gt;</span></code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <p>A security review of the page ran before any reviewer saw it. It changed how the page saves answers.</p>
 <ul class="learned">
   <li class="fixed">
@@ -314,7 +339,7 @@
 </ul>
 <p class="small">The live page on claude.ai is older than some of these fixes. For example, it still says that a note is necessary for "Needs change" and "Reject". A rebuild changes the page that the reviewers see. So the page stays as it is until the close.</p>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -324,7 +349,7 @@
 </table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="adr.html" rel="prev"><span>Before</span>adr</a>
-<a class="pager-next" href="one-pager.html" rel="next"><span>Next</span>one-pager</a>
+<a class="pager-next" href="bug-report.html" rel="next"><span>Next</span>bug-report</a>
 </nav>
 </main>
 </div>
@@ -335,31 +360,46 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

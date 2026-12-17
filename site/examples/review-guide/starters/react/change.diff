@@ -1,0 +1,92 @@
+diff --git a/src/components/LoanList.test.tsx b/src/components/LoanList.test.tsx
+index c2d654c..2906fa0 100644
+--- a/src/components/LoanList.test.tsx
++++ b/src/components/LoanList.test.tsx
+@@ -9,6 +9,11 @@ const loans = [
+ ]
+ 
+ test('shows the title of each loan', () => {
+-  render(<LoanList loans={loans} />)
++  render(<LoanList loans={loans} onReturn={() => {}} />)
+   expect(screen.getByText('Solaris')).toBeDefined()
+ })
++
++test('shows the count of the overdue loans', () => {
++  render(<LoanList loans={loans} onReturn={() => {}} />)
++  expect(screen.getByRole('status').textContent).toBe('1 overdue')
++})
+diff --git a/src/components/LoanList.tsx b/src/components/LoanList.tsx
+index 1654b97..7189c62 100644
+--- a/src/components/LoanList.tsx
++++ b/src/components/LoanList.tsx
+@@ -1,18 +1,43 @@
++import { useEffect, useState } from 'react'
++
++import { useToday } from '../hooks/useToday'
+ import type { Loan } from '../types'
+ 
+ interface Props {
+   loans: Loan[]
++  onReturn: (id: string) => void
+ }
+ 
+-export function LoanList({ loans }: Props) {
++const LEGEND = ['Due later', 'Due this week', 'Overdue']
++
++export function LoanList({ loans, onReturn }: Props) {
++  const today = useToday()
++  const [overdue, setOverdue] = useState<Loan[]>([])
++
++  useEffect(() => {
++    setOverdue(loans.filter(loan => loan.dueOn < today))
++  }, [loans, today])
++
+   return (
+-    <ul className="loans">
+-      {loans.map(loan => (
+-        <li key={loan.id}>
+-          <span>{loan.title}</span>
+-          <time dateTime={loan.dueOn}>{loan.dueOn}</time>
+-        </li>
+-      ))}
+-    </ul>
++    <section>
++      <p role="status">{overdue.length} overdue</p>
++      <ol className="legend">
++        {LEGEND.map((label, i) => (
++          <li key={i}>{label}</li>
++        ))}
++      </ol>
++      <ul className="loans">
++        {loans.map((loan, i) => (
++          <li key={i}>
++            <span>{loan.title}</span>
++            <time dateTime={loan.dueOn}>{loan.dueOn}</time>
++            <input placeholder="Note for the desk" />
++            <div className="return" onClick={() => onReturn(loan.id)}>
++              Return
++            </div>
++          </li>
++        ))}
++      </ul>
++    </section>
+   )
+ }
+diff --git a/src/hooks/useToday.ts b/src/hooks/useToday.ts
+new file mode 100644
+index 0000000..b8c923e
+--- /dev/null
++++ b/src/hooks/useToday.ts
+@@ -0,0 +1,12 @@
++import { useEffect, useState } from 'react'
++
++const today = () => new Date().toISOString().slice(0, 10)
++
++/** The date of today. It changes at midnight, so an open page stays correct. */
++export function useToday() {
++  const [date, setDate] = useState(today)
++  useEffect(() => {
++    setInterval(() => setDate(today()), 60_000)
++  }, [])
++  return date
++}

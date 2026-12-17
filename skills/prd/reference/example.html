@@ -38,13 +38,13 @@
 </section>
 
 <section id="problem">
-  <h2>Problem and context</h2>
+  <h2>Problem and Context</h2>
   <p>The export request has a 30-second limit. In October 2026, 212 of 1,940 export requests (11%) ended in a timeout. All 212 were for notebooks with more than 80 pages. Support got 37 requests about this in the same month.</p>
   <p>The one-pager gives the business case. This PRD gives the behaviour and the plan.</p>
 </section>
 
 <section id="goals">
-  <h2>Goals and non-goals</h2>
+  <h2>Goals and Non-goals</h2>
   <h3 id="goals-in">Goals</h3>
   <ul>
     <li>No export fails because of the request time limit.</li>
@@ -66,12 +66,12 @@
 </section>
 
 <section id="stakeholders">
-  <h2>Internal stakeholders</h2>
+  <h2>Internal Stakeholders</h2>
   <p>Support lead (macro text for export questions). Operations (queue capacity).</p>
 </section>
 
 <section id="users">
-  <h2>Users and scenarios</h2>
+  <h2>Users and Scenarios</h2>
   <ul>
     <li>A member exports a 200-page notebook before a review meeting and waits for the file.</li>
     <li>A member starts an export, closes the dialog, and gets the file from the notification later.</li>
@@ -80,7 +80,7 @@
 </section>
 
 <section id="current-state">
-  <h2 data-state="current">Current state</h2>
+  <h2 data-state="current">Current State</h2>
   <p><code>ExportHandler.get</code> renders all pages in the request and sends the bytes (<code class="path">src/export/handler.ts:4</code>). The renderer makes one page at a time (<code class="path">src/export/render.ts:2</code>). The job queue exists and other features use it (<code class="path">src/jobs/queue.ts:3</code>).</p>
   <figure class="uml" id="fig-current-export" data-title="Export in the request">
     <script type="text/x-mermaid">
@@ -106,7 +106,7 @@
 </section>
 
 <section id="proposed">
-  <h2 data-state="proposed">Proposed state</h2>
+  <h2 data-state="proposed">Proposed State</h2>
   <p>The handler makes an <code>ExportJob</code> and puts it on the queue. A worker renders the pages, writes the progress, and stores the file. The dialog polls the job.</p>
   <figure class="uml" id="fig-flow" data-title="Where the export runs" data-default="proposed">
     <script type="text/x-mermaid" data-state="current">
@@ -150,7 +150,7 @@
 </section>
 
 <section id="ui">
-  <h2>User interface and prior art</h2>
+  <h2>User Interface and Prior Art</h2>
   <p>One screen changes: the notebook menu opens an export dialog. The before state is a sketch of the screen today. The after state is the mock-up page of the one-pager.</p>
   <a class="walkthrough" href="">Walkthrough <span>Start an export, close the dialog, download from the notification.</span></a>
   <figure class="screen" id="ui-export" data-title="Export dialog" data-reqs="FR-1 FR-2" data-where="Notebook page, menu ⋯ › Export as PDF. Each member who can read the notebook.">
@@ -216,7 +216,7 @@
 </section>
 
 <section id="data-api">
-  <h2>Data model and API changes</h2>
+  <h2>Data Model and API Changes</h2>
   <div class="data-model">
     <h3 id="data-model">Data model</h3>
     <p>One new table, <code>export_job</code>.</p>
@@ -353,12 +353,12 @@
 </section>
 
 <section id="security">
-  <h2>Security and permissions</h2>
+  <h2>Security and Permissions</h2>
   <p>Only a member who can read the notebook can start an export. Only the member who made a job can read it or download its file. The download link is signed and is good for 10 minutes.</p>
 </section>
 
 <section id="compliance">
-  <h2>Privacy and compliance</h2>
+  <h2>Privacy and Compliance</h2>
   <p>An export file is a copy of the notebook content, which can contain personal data. The file store is in the same region as the database. No new party gets the data.</p>
   <div class="table-wrap"><table class="regimes">
     <thead><tr><th>Regime</th><th>Applies</th><th>Why, and what this PRD does about it</th></tr></thead>
@@ -371,7 +371,7 @@
 </section>
 
 <section id="observability">
-  <h2>Observability and success metrics</h2>
+  <h2>Observability and Success Metrics</h2>
   <ul>
     <li>Log one line when a job changes state, with the job id, the notebook id and the duration.</li>
     <li>Monitor: more than 5% of jobs in the state failed in 1 hour.</li>
@@ -380,52 +380,56 @@
 </section>
 
 <section id="rollout">
-  <h2>Rollout and migration</h2>
-  <p>Deploy the backend first. Turn on the flag <code>export_jobs</code> for staff, then for 10% of teams, then for all teams. To go back, turn off the flag: the button uses the endpoint of today until WI-5 removes it.</p>
+  <h2>Rollout and Migration</h2>
+  <p>Deploy the backend first. Turn on the flag <code>export_jobs</code> for staff, then for 10% of teams, then for all teams. To go back, turn off the flag: the button uses the endpoint of today until a teardown ticket removes it.</p>
 </section>
 
 <section id="work-items">
-  <h2>Work items</h2>
+  <h2>Work Items</h2>
   <p>Proposed issues for the tracker. One item or more covers each requirement.</p>
   <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
-  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="5" data-state="done" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-1</span>ExportJob model and ExportWorker</h3>
-    <p>The migration, the state machine and the worker. Tests cover each transition and the 200-page fixture.</p>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-2" data-estimate="2" data-state="done" data-team="Frontend" data-issue="">
+    <h3><span class="work-id">WI-1</span>Export dialog with four states</h3>
+    <p>Component. The states waiting, rendering, ready and failed, each with its harness and its design. It calls no server.</p>
   </article>
-  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-1 FR-2" data-estimate="3" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-2</span>Endpoints to start and read an export job</h3>
-    <p>POST and GET, with permission tests for a member, a different member and a user with no access.</p>
+  <article class="work" id="WI-2" data-depends="" data-reqs="FR-1" data-estimate="2" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-2</span>ExportJob model and its migration</h3>
+    <p>Back end, data model. The table, the state machine and a test for each transition.</p>
   </article>
-  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-2" data-estimate="5" data-estimate-min="3" data-estimate-max="8" data-team="Frontend" data-issue="">
-    <h3><span class="work-id">WI-3</span>Export dialog with progress and download</h3>
-    <p>The dialog behind the flag <code>export_jobs</code>, with the states waiting, rendering, ready and failed.</p>
+  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-1 FR-2" data-estimate="3" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-3</span>Endpoints to start and read an export job</h3>
+    <p>Back end, operation. The create and read pair with its small contract: POST and GET, with permission tests for a member, a different member and a user with no access.</p>
   </article>
-  <article class="work" id="WI-4" data-depends="WI-1" data-reqs="NFR-2" data-estimate="2" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-4</span>Cleanup job for export files</h3>
-    <p>Runs each hour. Deletes files of jobs that became ready more than 7 days ago.</p>
+  <article class="work" id="WI-4" data-depends="WI-2" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-4</span>ExportWorker that renders the file</h3>
+    <p>Back end, operation. Tests cover the 200-page fixture.</p>
   </article>
-  <article class="work" id="WI-5" data-depends="WI-3" data-reqs="FR-1" data-estimate="1" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-5</span>Remove the export endpoint of today</h3>
-    <p>After the flag is on for all teams for one release.</p>
+  <article class="work" id="WI-5" data-depends="WI-2" data-reqs="NFR-2" data-estimate="2" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-5</span>Cleanup job for export files</h3>
+    <p>Back end, operation. Runs each hour. Deletes files of jobs that became ready more than 7 days ago.</p>
+  </article>
+  <article class="work" id="WI-6" data-depends="WI-1 WI-3 WI-4" data-reqs="FR-2" data-estimate="3" data-estimate-min="2" data-estimate-max="5" data-team="Frontend" data-issue="">
+    <h3><span class="work-id">WI-6</span>Start an export and download the file</h3>
+    <p>Integration. The dialog behind the flag <code>export_jobs</code>, with a scenario for each state through the harness.</p>
   </article>
 </section>
 
 <section id="future-work">
-  <h2>Future work and research</h2>
+  <h2>Future Work and Research</h2>
   <p>One spike and one stretch goal.</p>
   <article class="future" id="FW-1" data-kind="spike" data-timebox="3d" data-reqs="NFR-1">
     <h3><span class="future-id">FW-1</span>Can two workers render one notebook in parallel?</h3>
     <p>Render the 200-page and the 1,000-page fixture with 1, 2 and 4 workers and measure the time and the memory.</p>
     <p class="decides"><b>Decides:</b> If the worker splits a notebook into chunks. The backend lead decides.</p>
   </article>
-  <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
+  <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-6">
     <h3><span class="future-id">FW-2</span>A list of past exports in the notebook menu</h3>
     <p>Members can download a file again in its 7 days with no new render.</p>
   </article>
 </section>
 
 <section id="alternatives">
-  <h2>Alternatives considered</h2>
+  <h2>Alternatives Considered</h2>
   <p>Two decisions had real alternatives.</p>
   <h3>Product decisions</h3>
   <article class="decision" id="DEC-1" data-kind="product" data-reqs="FR-2">
@@ -434,9 +438,9 @@
     <div class="table-wrap"><table class="options">
       <thead><tr><th>Option</th><th>Cost</th><th>Verdict</th></tr></thead>
       <tbody>
-        <tr class="chosen"><td>Dialog with progress, and a notification if the dialog is closed</td><td>5 points of frontend work</td><td>Good for short and long exports. <a href="#FR-2">FR-2</a></td></tr>
+        <tr class="chosen"><td>Dialog with progress, and a notification if the dialog is closed</td><td>5 days of frontend work</td><td>Good for short and long exports. <a href="#FR-2">FR-2</a></td></tr>
         <tr class="do-nothing"><td>Do nothing: browser download from the request</td><td>11% of exports fail</td><td>The problem stays.</td></tr>
-        <tr><td>Email with the file</td><td>2 points, and attachments of 50 MB</td><td>Mail servers refuse large attachments.</td></tr>
+        <tr><td>Email with the file</td><td>2 days, and attachments of 50 MB</td><td>Mail servers refuse large attachments.</td></tr>
       </tbody>
     </table></div>
     <p class="revisit"><b>Revisit if:</b> More than half of the members close the dialog before the job is ready.</p>
@@ -469,12 +473,12 @@
 </section>
 
 <section id="open-questions">
-  <h2>Open questions</h2>
+  <h2>Open Questions</h2>
   <ul><li>Does the notification also go by email? The product owner answers before the status is Approved.</li></ul>
 </section>
 
 <section id="interview">
-  <h2>Interview record</h2>
+  <h2>Interview Record</h2>
   <p>Each question of the interview with its answer and its source. A fact from the code or a document, a question that the author did not ask, and an assumption are rows too.</p>
   <div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>

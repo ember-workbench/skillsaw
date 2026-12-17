@@ -176,7 +176,14 @@ describe(`the viewer of the bundle${reason}`, () => {
     const json = /(<script type="application\/json" id="sk-viewer">)([\s\S]*?)(<\/script>)/
     const viewer = JSON.parse(html.match(json)![2]!)
     const projects = viewer.groups.flatMap((g: { projects: unknown[] }) => g.projects) as {
-      docs: { key: string; kind: string; link: string; title: string; status: string }[]
+      docs: {
+        key: string
+        kind: string
+        link: string
+        title: string
+        status: string
+        depth?: number
+      }[]
     }[]
     const plan = projects.find(p => p.docs[0]!.kind === 'prd')!
     const take = (kind: string) => {
@@ -184,11 +191,40 @@ describe(`the viewer of the bundle${reason}`, () => {
       const [d] = p.docs.splice(0, p.docs.length)
       return d!
     }
-    const adrDoc = take('adr')
+    // The ADR records a decision of the PRD, so the tree places it under the PRD.
+    const adrDoc = { ...take('adr'), depth: (plan.docs[0]!.depth ?? 0) + 1 }
+    // A note of the ADR is under the ADR, in the same section.
+    const note = {
+      ...adrDoc,
+      kind: 'note',
+      key: 'note/adr-notes',
+      link: 'note-adr-notes',
+      title: 'ADR notes',
+      depth: adrDoc.depth + 1,
+    }
     const walk = take('walkthrough')
     const old = { ...adrDoc, key: 'adr/0000-old', link: 'adr-0000-old', title: 'Old ADR' }
     old.status = 'Superseded'
-    plan.docs.push(adrDoc, walk, old)
+    plan.docs.push(adrDoc, note, walk, old)
+    // A project that starts with an idea: the project row has the title of the idea, so the idea
+    // row shows only "Idea".
+    viewer.groups[0].projects.push({
+      key: 'idea/2026-12-01-camera',
+      title: 'Camera upload',
+      pane: 'p-idea-2026-12-01-camera',
+      docs: [
+        {
+          ...adrDoc,
+          key: 'idea/2026-12-01-camera',
+          kind: 'idea',
+          label: 'Idea',
+          link: 'idea-2026-12-01-camera',
+          title: 'Camera upload',
+          status: 'Accepted',
+          depth: 0,
+        },
+      ],
+    })
     for (const g of viewer.groups)
       g.projects = g.projects.filter((p: { docs: unknown[] }) => p.docs.length)
     writeFileSync(
@@ -357,15 +393,15 @@ describe(`the viewer of the bundle${reason}`, () => {
         'https://claude.ai/r/3',
         `#${MAINT}`,
       ])
-      // The kind is an emoji with its name for a screen reader.
-      expect(items[2]!.text.startsWith('\u{1F9EA}')).toBe(true)
+      // The kind is a line icon with its name for a screen reader, and no text.
+      expect(items[2]!.text.startsWith('Code')).toBe(true)
       await page.click(`.kbv-tree a[href="#${MAINT}"]`)
       await showsPage(page, `/${MAINT.replace('-', '/')}/index.html`)
       expect(
         await page.evaluate<string[]>(
           `[...document.querySelectorAll('.sk-crumbs li')].map(l => l.textContent)`,
         ),
-      ).toEqual(['Overview', 'Maintenance', items[2]!.text.slice('\u{1F9EA}'.length)])
+      ).toEqual(['Overview', 'Maintenance', items[2]!.text])
       await page.close()
     },
   )
@@ -397,9 +433,9 @@ describe(`the viewer of the bundle${reason}`, () => {
         `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].map(a => ({ text: a.textContent, href: a.href, target: a.target }))`,
       )
       expect(prs).toEqual([
-        { text: 'PR#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
-        { text: 'PR#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
-        { text: 'PRFix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
+        { text: '#12 The API', href: 'https://claude.ai/r/2', target: '_blank' },
+        { text: '#13 The docs', href: `${base}/index.html#${REPORT}`, target: '' },
+        { text: 'Fix a typo', href: 'https://claude.ai/r/3', target: '_blank' },
       ])
       // A report page in the bundle opens in the viewer, in the same tab.
       await page.click(`.kbv-tree a.kbv-pr[href="#${REPORT}"]`)
@@ -407,12 +443,12 @@ describe(`the viewer of the bundle${reason}`, () => {
       expect(await page.evaluate<string>('location.hash')).toBe(`#${REPORT}`)
       await page.evaluate(`location.hash = ''`)
       await showsPage(page, '/overview.html')
-      // The pull request of the PRD is under the project of the PRD.
+      // The pull request of the PRD is under the project of the PRD, whose row opens its pane.
       expect(
         await page.evaluate<string>(
           `document.querySelector('a.kbv-pr').closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
         ),
-      ).toBe('#prd-2026-12-01-example')
+      ).toBe('#p-prd-2026-12-01-example')
       // Maintenance comes after the groups and before the indexes. Its project shows its pane.
       expect(
         await page.evaluate<string>(
@@ -670,7 +706,7 @@ describe(`the viewer of the bundle${reason}`, () => {
   )
 
   it.skipIf(!found)(
-    'shows the pages of a plan in sections with the emoji of their kind, and folds the old pages',
+    'shows the pages of a plan in stage cards with the line icon of their kind, and folds the old pages',
     async () => {
       const page = await browser!.newPage({ viewport: { width: 1280, height: 800 } })
       await page.goto(`${base}/plan.html`)
@@ -679,21 +715,92 @@ describe(`the viewer of the bundle${reason}`, () => {
       const walk = `document.querySelector('.kbv-tree .sk-doc a[href^="#walkthrough-"]')`
       const old = `document.querySelector('.kbv-tree a[href="#adr-0000-old"]')`
       const gone = (a: string) => page.evaluate<boolean>(`${a}.offsetParent === null`)
-      // The sections under the plan of the PRD start with these two, in this order.
+      // The sections under the plan of the PRD, in this order: the decisions, the build (the
+      // branches and their records), then the walkthroughs.
       expect(
         await page.evaluate<string[]>(
-          `[...${adr}.closest('.sk-project').querySelectorAll('.kbv-sec-name')].map(s => s.textContent).slice(0, 2)`,
+          `[...${adr}.closest('.sk-project').querySelectorAll('.kbv-sec-name')].map(s => s.textContent)`,
         ),
-      ).toEqual(['Planning & decisions', 'Walkthroughs'])
-      expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('plan')
+      ).toEqual(['Decisions', 'Build', 'Walkthroughs'])
+      expect(await page.evaluate<string>(`${adr}.closest('.kbv-sec').dataset.sec`)).toBe('decide')
       expect(await page.evaluate<string>(`${walk}.closest('.kbv-sec').dataset.sec`)).toBe('walk')
-      // Each page has the emoji of its kind, with the name of the kind for a screen reader, and no
+      // The project row opens the pane of the plan, and the PRD is the first row of Decisions.
+      // A page under another page of its section has an indent: the ADR under the PRD, the note
+      // under the ADR.
+      const prd = `${adr}.closest('.kbv-sec').querySelector('a[href="#prd-2026-12-01-example"]')`
+      expect(
+        await page.evaluate<string>(
+          `${adr}.closest('.sk-project').querySelector('.sk-project-link').getAttribute('href')`,
+        ),
+      ).toBe('#p-prd-2026-12-01-example')
+      expect(
+        await page.evaluate<boolean>(
+          `${adr}.closest('.kbv-sec').querySelector('.sk-doc a') === ${prd}`,
+        ),
+      ).toBe(true)
+      const note = `document.querySelector('.kbv-tree a[href="#note-adr-notes"]')`
+      const inset = (a: string) =>
+        page.evaluate<number>(
+          `${a}.getBoundingClientRect().left + parseFloat(getComputedStyle(${a}).paddingLeft)`,
+        )
+      expect(await inset(adr)).toBeGreaterThan(await inset(prd))
+      // Each stage is a card: a box with a border and round corners. The rows in it have no line
+      // of their own at the left.
+      const card = await page.evaluate<string[]>(
+        `(s => [s.borderTopWidth, s.borderTopLeftRadius])(getComputedStyle(${adr}.closest('.kbv-sec')))`,
+      )
+      expect(card[0]).not.toBe('0px')
+      expect(card[1]).not.toBe('0px')
+      expect(await page.evaluate<string>(`getComputedStyle(${adr}).borderLeftWidth`)).toBe('0px')
+      // The idea row of a project that the idea names says "Idea", with its icon, and keeps the
+      // title for a pointer.
+      const idea = `document.querySelector('.kbv-tree .kbv-sec a[href="#idea-2026-12-01-camera"]')`
+      expect(await page.evaluate<string>(`${idea}.textContent`)).toBe('Idea')
+      expect(await page.evaluate<string>(`${idea}.getAttribute('title')`)).toBe('Camera upload')
+      // In each row, the icon and the first line of the text are on one line: the icon ends below
+      // the top of the text. The Indexes rows are not flex rows, so they need this too.
+      const rows = await page.evaluate<{ text: string; inline: boolean }[]>(
+        `[...document.querySelectorAll('.kbv-tree a')].filter(a => a.querySelector('.sk-kind') && a.getClientRects().length).map(a => {
+          const r = document.createRange()
+          r.selectNodeContents(a.lastChild)
+          return { text: a.textContent, inline: a.querySelector('.sk-kind').getBoundingClientRect().bottom > r.getClientRects()[0].top }
+        })`,
+      )
+      expect(rows.length).toBeGreaterThan(3)
+      expect(rows.filter(r => !r.inline)).toEqual([])
+      expect(await inset(note)).toBeGreaterThan(await inset(adr))
+      // Build: each branch, with the records of its polish rounds under it.
+      const branch = `[...document.querySelectorAll('.kbv-tree .kbv-pr')].find(a => a.textContent.includes('The docs'))`
+      expect(await page.evaluate<string>(`${branch}.closest('.kbv-sec').dataset.sec`)).toBe('build')
+      expect(
+        await page.evaluate<boolean>(
+          `!!${branch}.closest('li').querySelector(':scope > ul a[href="#${REPORT}"]')`,
+        ),
+      ).toBe(true)
+      // Each page has the line icon of its kind, with the name of the kind for a screen reader, and no
       // text tag.
       expect(
         await page.evaluate<string[]>(
-          `(k => [k.textContent, k.getAttribute('role'), k.getAttribute('aria-label')])(${adr}.querySelector('.sk-kind'))`,
+          `(k => [k.textContent, k.getAttribute('role'), k.getAttribute('aria-label'), !!k.querySelector('svg')])(${adr}.querySelector('.sk-kind'))`,
         ),
-      ).toEqual(['⚖️', 'img', 'ADR'])
+      ).toEqual(['', 'img', 'ADR', true])
+      // A branch row has the line icon of a branch, and the stage headings have no icon.
+      expect(
+        await page.evaluate<boolean>(
+          `[...document.querySelectorAll('.kbv-tree a.kbv-pr')].every(a => !!a.querySelector('.sk-kind svg'))`,
+        ),
+      ).toBe(true)
+      expect(
+        await page.evaluate<string>(
+          `${adr}.closest('.kbv-sec').querySelector('.kbv-sec-head').textContent`,
+        ),
+      ).toBe('Decisions')
+      // The cards line up with the title of the project: no indent under it.
+      expect(
+        await page.evaluate<boolean>(
+          `${adr}.closest('.kbv-sec').getBoundingClientRect().left <= ${adr}.closest('.sk-project').querySelector('.sk-project-link').getBoundingClientRect().left + 4`,
+        ),
+      ).toBe(true)
       expect(
         await page.evaluate<number>(
           `document.querySelectorAll('.kbv-tree .sk-doc a:not(.kbv-pr) b, .kbv-tree .sk-project-link b').length`,

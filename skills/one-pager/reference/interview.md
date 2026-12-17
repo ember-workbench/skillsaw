@@ -2,7 +2,7 @@
 
 ## Free-text questions
 
-Ask these first, in plain text, as `skillsaw-interviews.md` (section 11) says. Each answer is
+Ask these first, with the question tool and free text as the answer, as `skillsaw-interviews.md` (section 11) says. Each answer is
 necessary. Section 7 is optional in the template, but the question is not: "none" and the
 reason is an answer.
 

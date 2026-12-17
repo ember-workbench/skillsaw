@@ -1,13 +1,13 @@
 ---
 name: idea
-description: Capture a feature idea as an idea one-pager in the words of the user, with a free-text interview that finds the blast radius, and rough mock-ups drawn from the screens that the user describes. It is the first page of a feature; the PRD and the ADRs come after it, then the release one-pager. Use when the user has an idea, asks to capture or pitch an idea, or runs /skillsaw:idea.
+description: Capture a feature idea as an idea one-pager in the words of the user, with a choice interview that finds the blast radius, and rough mock-ups drawn from the screens that the user chooses. It is the first page of a feature; the PRD and the ADRs come after it, then the release one-pager. Use when the user has an idea, asks to capture or pitch an idea, or runs /skillsaw:idea.
 ---
 
 # Idea one-pager
 
 An idea one-pager catches an idea before anyone plans it: one HTML page,
 `docs/ideas/<date>-<slug>/index.html`, with rough mock-ups in `ui/`. The user writes it, in a
-free-text interview. The agent proposes a polish and adds facts from the code, each with its
+choice interview. The agent proposes a polish and adds facts from the code, each with its
 source.
 
 The order of the pages of a feature is:
@@ -21,9 +21,15 @@ The order of the pages of a feature is:
 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/`
 or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
+**The status of the feature.** The idea page is the place where the team reads the status of
+the feature. The build adds a row of steps at the top, with the next step. Do not write the row
+by hand (`skillsaw-interviews.md`, section 13).
+
 **Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
 
 **Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
 
 ## Rules of this skill
 
@@ -37,9 +43,9 @@ or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 ### 1. Interview
 
-Do the free-text interview of `skillsaw-interviews.md` (section 11) with
-[reference/interview.md](reference/interview.md). Ask all eight questions. Then read the code
-that the answers name, to find the blast radius and the facts for the polish.
+Do the choice interview of `skillsaw-interviews.md` (section 12) with
+[reference/interview.md](reference/interview.md). Take the idea from the argument of the command,
+or ask it first. Then ask the rounds of the bank, and read the code between the rounds.
 
 ### 2. Make the page
 
@@ -59,26 +65,32 @@ that the user chooses into the `div.authored` of the section. Remove each `todo`
 |---|---|
 | Header `p.lead` | One sentence that you write from the answer to question 1. |
 | `#idea` | 1. The idea. |
-| `#problem` | 2. Who has the problem and the workaround today. |
-| `#blast-radius` | 3. Who and what it touches. Add the facts that you found in the code: tables, jobs, other screens, other teams. |
+| `#problem` | 2. Who has the problem, and 12. how they solve it now. |
+| `#blast-radius` | 3. What it touches, and the follow-ups 6 to 9. Add the facts that you found in the code: tables, jobs, other screens, other teams. |
 | `#worst-case` | 4. The worst case. |
-| `#success` | 5. How we know it worked. |
-| `#scope` | 6. What is not part of it. |
-| `#mockups` | 7. The screens. |
-| `#open-questions` | 8. What we do not know yet. |
+| `#success` | 5. How we know it worked, and 10. the number. |
+| `#scope` | 13. What is not part of it. |
+| `#mockups` | 11. The screens, and 15. what is on each one. |
+| `#open-questions` | 14. What we do not know yet. |
+| Header `dd[data-meta="needs"]` | 17. One relative link to each idea that must come first, or "None". |
+
+The knowledge base draws the Needs cells as a tech tree (`tree` skill): each idea comes after the
+ideas that it needs. An idea is locked until each of those ideas is accepted.
 
 ### 4. Draw the rough mock-ups
 
-For each screen that the user describes in question 7, make one rough mock-up:
+For each screen that the user chose in question 11, make one rough mock-up:
 
 ```sh
 npx @skillsaw/cli idea ui docs/ideas/<date>-<slug> <name> --title "<what the screen shows>"
 ```
 
-Draw only what the user said, in the design system of the repo. A rough mock-up shows the
+Draw only the parts that the user chose in question 15, in the design system of the repo. A rough mock-up shows the
 layout and the main action, with one or two states. It is not a design. Then add one
-`article.mockup[data-mockup="<name>"]` to `#mockups`, with a `p.viewer-say` that says what the
-screen shows in the words of the user, and a link to `ui/<name>.html`. If the user sent a sketch,
+`article.mockup[data-mockup="<name>"]` to `#mockups`. It holds a `div.viewer` with a
+`div.viewer-bar` (a `p.viewer-say` that says what the screen shows in the words of the user, and a
+link to `ui/<name>.html`), then an `iframe` of `ui/<name>.html`. The page shows the mock-up
+itself: `check` fails for a mock-up that is only a link. If the user sent a sketch,
 put it in the article as an `img.shot`.
 
 With no screen, delete the articles and put `data-ui="none"` on `section#mockups`.

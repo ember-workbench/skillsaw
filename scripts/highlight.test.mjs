@@ -136,6 +136,16 @@ describe('highlight: a ticket path', () => {
   })
 })
 
+describe('highlight: plain text', () => {
+  it('gives no token, and escapes the HTML of the text', () => {
+    const text = '---\napp: web\n---\n\n# Release checklist\n\n- [ ] Deploy <sha> & check.'
+    assert.equal(
+      highlight(text, 'text'),
+      text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+    )
+  })
+})
+
 describe('highlightBlocks', () => {
   it('highlights each pre and code block of a page, and keeps the attributes of the code', () => {
     const page = [

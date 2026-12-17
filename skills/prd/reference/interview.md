@@ -1,18 +1,21 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md`. Ask the six free-text questions first (section 11),
-then the gaps of the choice questions.
+The method is in `skillsaw-interviews.md` (section 12). The options come from the idea and the
+code. The PRD asks no free-text question. Read the sources first.
 
-## Free-text questions
-
-| # | Question | Section |
-|---|----------|---------|
-| 1 | What is the problem, in your own words? | `#problem` |
-| 2 | Who are the users, and what must each one do? | `#users` |
-| 3 | What must be true when it is done? Write each one as a plain sentence; the agent writes the Given/When/Then. | The requirements and their acceptance criteria |
-| 4 | What is in scope, and what is not? | `#goals` and the non-goals |
-| 5 | What must it never do? | The NFRs, `#security` |
-| 6 | Which decisions are still open? | A decision card and an ADR for each one |
+1. **Round 1.** Ask the first three rows of the bank: the idea, the variant and the owner.
+2. **Round 2.** Ask four multi-select questions in one call:
+   - "What must be true when it is done?" Give sentences from the idea: each screen, each
+     chosen part, the worst case turned around (`FR-n`).
+   - "What must it never do?" Give the worst case and the rules of the code that it touches
+     (scope, file parsing, limits, personal data), each with its path (`NFR-n`, `#security`).
+   - "What is not in scope?" Give `#scope` of the idea, and the near features that the user did
+     not choose (the non-goals).
+   - "Who must do what?" Give each group of `#problem` of the idea, with its job (`#users`).
+3. **Round 3.** For each open question and new decision, ask "<The question>. How do we close
+   it?" Give two or three real answers with their cost, then **An ADR** and **An open question**.
+4. Then ask the rows of the bank that the idea, the code and the rounds do not answer. Ask "Is
+   there anything else to add?" last (section 11).
 
 ## Sources to read first
 
@@ -27,11 +30,11 @@ then the gaps of the choice questions.
 
 ## Question bank
 
-Make each question specific to what you found. The first option is the recommended one.
+Make each question specific to what you found. In this bank, the first option is the recommended one: it is the fact that you found.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which idea is the source of this PRD? | **The accepted idea that you found** (recommended): name it and its path. No accepted idea: **Write it first** (`idea` skill). **Continue with none**. **Use one at another path**. Draft or In review: **Wait for its acceptance** (stop). **Continue with a Draft PRD** (Draft until the idea is accepted). | **Required.** | A stop, `--idea`, the budget. |
+| Which idea is the source of this PRD? | **The accepted idea that you found**, with its path. With none: **Write it first** (`idea` skill) or **Continue with none**. Not accepted: **Wait** (stop) or **Continue as Draft**. | **Required.** | A stop, `--idea`, the budget. |
 | Is this a change to a thing that exists, or a new thing? | **Standard** (the code has it). **Greenfield**. | The code or the request answers it. | `--greenfield`, section 5, the screen states. |
 | Who owns the PRD and approves it? | **The owner of the one-pager**. **A different person**. | **Required.** | `--owner`, the *Owner* cell. |
 | Which customers is this for? | **The groups of the one-pager**. **All**. **Some groups** (from `prd.audiences`). | `#change` of the one-pager says who uses the feature. | `#customers`, `data-customers`. |
@@ -47,7 +50,7 @@ Make each question specific to what you found. The first option is the recommend
 | Which product or UX standard is the best example for this job? | **The prior art that you found**. **Another, with its link**. | The change has no UI. | The `article.prior` cards. |
 | Is there a walkthrough of the flow? | **Not yet** (empty until Shipped). **A page in `docs/walkthroughs/`**. **An https URL**. | No UI, or not built and no walkthrough. | `a.walkthrough`. |
 | How does the feature go to users, and how do we go back? | **The release steps of the one-pager**. **A flag with stages**. **One release, no flag**, with the way back. | **Required.** | `#rollout`, the work item order. |
-| Which teams do the work, and what is the unit of the estimates? | **The code owners teams, in points**. **Other teams or unit**. | The repo has one team. | `data-team`, `data-estimate`. |
+| Which teams do the work? | **The code owners teams**. **Other teams**. | The repo has one team. | `data-team`, `data-estimate`. |
 | What needs research, and what do we want but not commit to? | **The spikes and stretch goals that you found, with time limits**. **None** (delete `#future-work`). **Add one**. | The request lists them. | The `FW-n` cards. |
 | Two or more real options are open: (name the cards and screens). Do you want a design review with the votes of the team? | **Yes, of the ones that you name** (the team must agree; the PRD stays Draft until applied). **No**: the owner chooses now. | No such card or screen, or the user said no review. | `review new --from-prd … --decisions …`, `p.review`, the PRD status. |
 | Which risk is the largest, and what decreases it? | **The risk that you found, with its mitigation**. **Another risk**. | `#risks` of the one-pager has the risks. | `#risks`. |

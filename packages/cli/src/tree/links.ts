@@ -4,14 +4,15 @@
 // plan of an issue with one read, and the CLI never calls a tracker.
 //
 // Version 2 (FR-7 of the Kiln Tracker PRD) adds the three estimates, the team and the state of
-// each work item, so the story stick of Kiln draws a plan with no server.
+// each work item, so the story stick of Kiln draws a plan with no server. Version 3 (2026-12-14)
+// has the estimates in calendar days to Live, not in points: optimistic, likely and pessimistic.
 //
 // The file has sorted keys and no time, so a build with no change to a plan page writes nothing.
 import { cardTitle, type Node } from '../core/html'
 import type { Page } from './core'
 
 export const LINKS_FILE = 'links.json'
-export const LINKS_VERSION = 2
+export const LINKS_VERSION = 3
 
 /** The kinds of the plan. A quality report or a walkthrough does not change the file. */
 const PLAN_KINDS = new Set(['prd', 'adr', 'one-pager'])
@@ -32,11 +33,11 @@ export interface LinkedItem {
   /** The page keys of the p.adr links of those decision cards. */
   adrs: string[]
   depends: string[]
-  /** The 10th percentile of the difficulty (data-estimate-min), or null. */
+  /** The optimistic days to Live, the 10th percentile (data-estimate-min), or null. */
   min: number | null
-  /** The median of the difficulty (data-estimate). */
+  /** The likely days to Live (data-estimate). */
   median: number
-  /** The 90th percentile of the difficulty (data-estimate-max), or null. */
+  /** The pessimistic days to Live, the 90th percentile (data-estimate-max), or null. */
   max: number | null
   /** The data-team of the card. */
   team: string
@@ -90,8 +91,8 @@ export function issueId(value: string): string {
 }
 
 const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
-/** The number of an attribute of points, or null when the card has none. */
-const points = (value: string | undefined) =>
+/** The days of an estimate attribute, or null when the card has none. */
+const days = (value: string | undefined) =>
   value === undefined || value.trim() === '' ? null : Number(value)
 const words = (value: string | undefined) => (value ?? '').split(/\s+/).filter(Boolean)
 
@@ -171,9 +172,9 @@ export function linksOf(
         decisions: shared.map(d => d.id),
         adrs: [...new Set(shared.flatMap(d => d.adrs))],
         depends: words(card.attrs['data-depends']),
-        min: points(card.attrs['data-estimate-min']),
-        median: points(card.attrs['data-estimate']) ?? 0,
-        max: points(card.attrs['data-estimate-max']),
+        min: days(card.attrs['data-estimate-min']),
+        median: days(card.attrs['data-estimate']) ?? 0,
+        max: days(card.attrs['data-estimate-max']),
         team: flat(card.attrs['data-team'] ?? ''),
         state: flat(card.attrs['data-state'] ?? '') || null,
       }

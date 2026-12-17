@@ -32,6 +32,8 @@ export interface ViewerPr {
   state: string
   /** The claude.ai link of the report, or `#` and the page link of a report page in the bundle. */
   href: string
+  /** The page keys of the report pages of the rounds in the bundle. The viewer shows them under the branch. */
+  reports?: string[]
 }
 
 export interface ViewerIndex {
@@ -81,6 +83,8 @@ export interface ViewerData {
    * report pages are in the group of `groups` with the id `pane`.
    */
   maintenance?: { title: string; project: string; pane: string; prs: ViewerPr[] }
+  /** The overview has a tech tree pane (`#tech-tree`). */
+  techTree?: true
   indexes: ViewerIndex[]
 }
 

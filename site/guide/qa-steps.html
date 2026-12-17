@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html" aria-current="page">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -92,7 +117,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A PRD gives each requirement an acceptance criterion. A tester needs the same criteria as
   steps to do and results to see, with a place for the result. This skill writes one card for
@@ -104,7 +129,7 @@
   result of the last run. So the tester sees which checks a machine already did.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it after the PRD, when a person must test a feature by hand. Ask for Q/A steps, a test
   plan, manual test steps or acceptance checks.
@@ -129,7 +154,7 @@
   <li><strong>Build and check.</strong> <code>build</code> fills the page. <code>check</code> finds each problem in the cards, the links and the text.</li>
 </ol>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli qa-steps new hold-queue <span class="tok-flag">--title</span> <span class="tok-str">"Q/A steps: Hold queue"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Ada Lovelace"</span> <span class="tok-cont">\</span>
   <span class="tok-flag">--one-pager</span> docs/one-pagers/2026-03-01-hold-queue <span class="tok-flag">--prd</span> docs/prd/2026-03-06-hold-queue
@@ -148,7 +173,7 @@
   </table>
 </div>
 
-<h2 id="page">The parts of the page</h2>
+<h2 id="page"><a class="anchor" href="#page">The parts of the page</a></h2>
 <p>
   The example is "Shelfmark", an invented public library app. Its feature lets a reader put a
   hold on a book that is on loan. The pictures come from a real build of its Q/A steps page,
@@ -176,7 +201,7 @@
   </table>
 </div>
 
-<h2 id="tests">Tests</h2>
+<h2 id="tests"><a class="anchor" href="#tests">Tests</a></h2>
 <p>
   A check can name the Gherkin scenario (Given, When, Then) that does the same check. The rule
   <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the procedure. The
@@ -184,7 +209,7 @@
   <a href="prd.html#tests">PRD</a> and the <a href="walkthrough.html#tests">walkthrough</a> use
   the same rule.
 </p>
-<h3>Name the test</h3>
+<h3 id="name-the-test"><a class="anchor" href="#name-the-test">Name the test</a></h3>
 <p>
   Put <code>data-test</code> on the card. The value is the path of the feature file from the repo
   root, <code>#</code>, and the name of the scenario. A plain test is permitted too, with the
@@ -215,7 +240,7 @@
 <span class="tok-cmd">})</span></code></pre>
 </div>
 
-<h3>A failed, planned or partial test</h3>
+<h3 id="a-failed-planned-or-partial-test"><a class="anchor" href="#a-failed-planned-or-partial-test">A failed, planned or partial test</a></h3>
 <ul>
   <li><strong>Failed.</strong> The fold shows the error of the run under the scenario.</li>
   <li><strong>Planned.</strong> A scenario with the tag <code>@planned</code> shows as Planned. Its code is not there yet. The skill also tags it <code>@fixme</code>, so playwright-bdd skips it.</li>
@@ -230,7 +255,7 @@
   <figure><img src="../images/qa-no-steps-dark.png" alt="The same check QA-9 in the dark theme" width="720" height="566" loading="lazy"><figcaption>No step definition, dark</figcaption></figure>
 </div>
 
-<h3>Suggested tests</h3>
+<h3 id="suggested-tests"><a class="anchor" href="#suggested-tests">Suggested tests</a></h3>
 <p>
   The interview asks if the agent writes the tests that are not in the repo. With yes, the agent
   does the procedure of <a href="e2e-tests.html"><code>e2e-tests</code></a>: the scenarios, the
@@ -239,7 +264,7 @@
   shows a suggested test with the status Suggested and a dashed border.
 </p>
 
-<h3>Run the tests and cut a GIF</h3>
+<h3 id="run-the-tests-and-cut-a-gif"><a class="anchor" href="#run-the-tests-and-cut-a-gif">Run the tests and cut a GIF</a></h3>
 <p>
   <code>build --run</code> runs the test command of the config and reads its report. It writes
   <code>run.json</code> beside the page. From the video of each Playwright test, it cuts a GIF
@@ -263,7 +288,7 @@
   <figure><img src="../images/qa-tests-dark.png" alt="The same Tests section in the dark theme" width="784" height="1435" loading="lazy"><figcaption>The Tests section, dark</figcaption></figure>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> apply to each page.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The config keys of the tests">
   <table>
@@ -292,31 +317,46 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

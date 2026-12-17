@@ -18,22 +18,25 @@ body.kbv{display:flex;flex-direction:column;overflow:hidden}
 .kbv-results a span{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .kbv-results mark{background:var(--accent-soft);color:var(--accent-ink)}
 .kbv-fixed{list-style:none;margin:0 0 var(--space-4);padding:0}
-.kbv-kind>button,.kbv-old>button{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:5px var(--space-2) 5px 10px;font-size:13px;color:var(--muted);cursor:pointer;border-left:2px solid var(--line)}
+.kbv-kind>button,.kbv-old>button{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;width:100%;padding:4px var(--space-2) 4px 10px;font-size:13px;color:var(--muted);cursor:pointer}
 .kbv-kind>button:hover,.kbv-old>button:hover{background:var(--surface-2);color:var(--ink)}
 .kbv-kind>button:focus-visible,.kbv-old>button:focus-visible{box-shadow:var(--focus-ring)}
 .kbv-kind>button::before,.kbv-old>button::before{content:"";flex:none;width:5px;height:5px;margin:0 3px 0 1px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
 .kbv-kind>button[aria-expanded="true"]::before,.kbv-old>button[aria-expanded="true"]::before{transform:rotate(45deg)}
 .kbv-kind>button span,.kbv-old>button span{font-size:12px}
 .kbv-kind>button span{margin-left:auto}
-/* The pages of a plan: a section for each kind group, on the line of "On this page". */
-.kbv-tree .sk-project>ul{margin:2px 0 var(--space-2) 22px;padding:0;border:0}
-.kbv-sec,.kbv-sec ul{list-style:none;margin:0;padding:0}
-.kbv-sec-head{display:flex;gap:6px;margin:0;padding:9px var(--space-2) 3px 12px;border-left:2px solid var(--line);font:500 12px/1.4 var(--font-sans);color:var(--muted)}
-.kbv-sec .sk-doc>a{display:flex;gap:8px;align-items:baseline;padding:5px var(--space-2) 5px 10px;border-left:2px solid var(--line);border-radius:0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+/* The pages of a plan: one card for each stage (idea, decisions, build, release, walkthroughs). */
+.kbv-tree .sk-project>ul{margin:4px 0 var(--space-2);padding:0;border:0}
+.kbv-tree .sk-kind svg{display:inline-block;vertical-align:-2px;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.kbv-tree .sk-kind{display:inline-block;align-self:center;line-height:0}
+.kbv-sec ul{list-style:none;margin:0;padding:0}
+.kbv-sec{list-style:none;margin:0 0 6px;padding:3px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.kbv-sec-head{display:flex;gap:6px;margin:0;padding:4px var(--space-2) 2px 8px;font:500 12px/1.4 var(--font-sans);color:var(--muted)}
+.kbv-sec .sk-doc>a{display:flex;gap:8px;align-items:baseline;padding:4px var(--space-2) 4px calc(8px + var(--kbv-depth, 0) * 16px);border-radius:6px;font-size:13.5px;line-height:1.4;color:var(--muted)}
 .kbv-kind .sk-doc>a,.kbv-old .sk-doc>a{padding-left:28px}
 .kbv-sec .sk-doc>a:hover{background:var(--surface-2);color:var(--ink)}
-.toc .sk-tree .kbv-sec a[aria-current]{border-left:4px solid var(--accent);padding-left:8px;background:none;color:var(--ink);font-weight:600}
-.kbv-kind .sk-doc>a[aria-current],.kbv-old .sk-doc>a[aria-current]{padding-left:26px}
+.toc .sk-tree .kbv-sec a[aria-current]{border-left:0;padding-left:calc(8px + var(--kbv-depth, 0) * 16px);background:var(--surface-2);color:var(--ink);font-weight:600}
+.kbv-kind .sk-doc>a[aria-current],.kbv-old .sk-doc>a[aria-current]{padding-left:28px}
 .kbv-tree .sk-kind{flex:none;margin-right:0}
 .kbv-tree a .sk-kind{margin-right:7px}
 .kbv-sec .sk-doc>a .sk-kind{margin-right:0}

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html" aria-current="page">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -90,24 +115,24 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A large ticket gives a large pull request, and a reviewer cannot read it well. This skill cuts
-  the work by its type. The types are the data model, the contract, the implementation, the flag
-  rollout, the UI and the teardown. Each ticket has a blocked-by relation to the work that it
+  the work into small units in three layers: components, the back end and integrations. The data
+  model is always separate from the endpoints. Each ticket has a blocked-by relation to the work that it
   needs. So the team can see what can start now.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <ol>
   <li><strong>Read.</strong> The work items of a PRD, the release steps of an approved one-pager, or a feature in words. Also, the open tickets of the target.</li>
   <li><strong>Interview.</strong> Required each time: the target, each bundle, the path, and the titles, sizes and priorities before you file. Then the gaps: a medium task, 4 to 10 questions, for example the dependencies on other epics or projects.</li>
-  <li><strong>Cut.</strong> One ticket for each type of work, with the rules of <a href="ticket.html"><code>ticket</code></a>.</li>
+  <li><strong>Cut.</strong> One ticket for each unit, small units first. Two layers are never in one ticket. It uses the rules of <a href="ticket.html"><code>ticket</code></a>.</li>
   <li><strong>Show the path.</strong> The agent shows the tickets in order before it files them.</li>
   <li><strong>File.</strong> After your yes, in the order of the path. For a PRD, the URL of each ticket goes into its work item.</li>
 </ol>
 
-<h2 id="path">The dependency path</h2>
+<h2 id="path"><a class="anchor" href="#path">The dependency path</a></h2>
 <p>
   Each dependency is a blocked-by relation in the tracker. When a ticket needs work in a
   different epic or project, the relation crosses the two targets. The agent tells you. You can
@@ -115,16 +140,23 @@
   only the relations that the change needs.
 </p>
 <div class="install" data-copy-block>
-  <pre><code data-lang="tree"><span class="tok-cmd">[Epic]</span> Export jobs <span class="tok-com">(5 tickets, 13 points)</span>
-  <span class="tok-num">1.</span> Decide the job queue <span class="tok-com">(decision, 1)</span>
-    <span class="tok-num">2.</span> Add the export_jobs table <span class="tok-com">(build, 3)</span>          <span class="tok-op">blocked by</span> <span class="tok-num">1</span>
-      <span class="tok-num">3.</span> Endpoints to start and read a job <span class="tok-com">(build, 3)</span> <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
-      <span class="tok-num">4.</span> Worker that renders the file <span class="tok-com">(build, 5)</span>     <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
-        <span class="tok-num">5.</span> Set the flag to on in production <span class="tok-com">(build, 1)</span>  <span class="tok-op">blocked by</span> <span class="tok-num">3</span>, <span class="tok-num">4</span></code></pre>
+  <pre><code data-lang="tree"><span class="tok-cmd">[Epic]</span> Export jobs <span class="tok-com">(7 tickets, likely 10 days)</span>
+  <span class="tok-num">1.</span> Progress bar with four states <span class="tok-com">(component)</span>
+  <span class="tok-num">2.</span> Decide the job queue <span class="tok-com">(decision)</span>
+    <span class="tok-num">3.</span> Add the export_jobs table <span class="tok-com">(back end)</span>              <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
+      <span class="tok-num">4.</span> Endpoints to start and read a job <span class="tok-com">(back end)</span>    <span class="tok-op">blocked by</span> <span class="tok-num">3</span>
+      <span class="tok-num">5.</span> Worker that renders the file <span class="tok-com">(back end)</span>         <span class="tok-op">blocked by</span> <span class="tok-num">3</span>
+        <span class="tok-num">6.</span> Start an export and download it <span class="tok-com">(integration)</span> <span class="tok-op">blocked by</span> <span class="tok-num">1</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>
+          <span class="tok-num">7.</span> Set the flag to on in production <span class="tok-com">(rollout)</span>  <span class="tok-op">blocked by</span> <span class="tok-num">6</span></code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the example path">Copy</button>
 </div>
 
-<h2 id="config">Config keys</h2>
+<p>
+  The order of the list is also the order of the stack of pull requests. The flag rollout and the
+  teardown come after the merge, so they are not in the stack.
+</p>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -148,31 +180,46 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

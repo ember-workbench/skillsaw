@@ -3,22 +3,39 @@
   <url><loc>https://ember-workbench.dev/skillsaw/</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/configure.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/feature.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/quick-win.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/bug.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/next.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/tree.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/publish.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/idea.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/tech-tree.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/prd.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/adr.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/design-review.html</loc></url>
-  <url><loc>https://ember-workbench.dev/skillsaw/guide/one-pager.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/bug-report.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/ticket.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/tickets.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/triage.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/quick.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/repro.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/implement.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/build-component.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/build-backend.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/build-integration.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/code-quality.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/review-guide.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/polish-once.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/polish-loop.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/polish-stack.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/pr.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/walkthrough.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/qa-steps.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/e2e-tests.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/one-pager.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/deploy.html</loc></url>
+  <url><loc>https://ember-workbench.dev/skillsaw/guide/release-checklist.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/rules.html</loc></url>
   <url><loc>https://ember-workbench.dev/skillsaw/guide/switchyard.html</loc></url>
 </urlset>

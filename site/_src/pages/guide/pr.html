@@ -38,7 +38,7 @@ description: The pr skill opens a pull request. Then it polishes the pull reques
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack. A layer of a PRD waits: the polish starts when each work item of the PRD has a pull request.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
 <h3>With no GitHub</h3>

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,30 +52,51 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
-<li><a href="one-pager.html">one-pager</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
 </ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
 <li><a href="polish-once.html" aria-current="page">polish-once</a></li>
 <li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -86,14 +111,16 @@
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
+  <li><a href="#area-review">The area review</a></li>
   <li><a href="#interview">The interview</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#reviewer">A reviewer from a different lab</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#learned">What we learned</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A review that only lists findings gives the work back to you. An agent that "cleans" code
   with no method changes things that nobody asked for. You cannot see what it did. This skill
@@ -102,18 +129,19 @@
   not change, and why.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it for one quick pass before or after a pull request. Use
   <a href="polish-loop.html"><code>polish-loop</code></a> to repeat the round until the diff is
-  stable. The round works only on the current diff.
+  stable. The round works only on the current diff. For a stack of pull requests, use
+  <a href="polish-stack.html"><code>polish-stack</code></a>.
 </p>
 <ol>
   <li><strong>Interview.</strong> The review level, and if you want a commit and a comment. Each question is required, with the guess from the diff first. A caller that gives the arguments gets no questions: the caller asks them.</li>
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>
-  <li><strong>Code-review pass.</strong> Defects, and the rules of each <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish guides</code> lists them. <code>polish review</code> refuses a round record that does not include all of them. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
+  <li><strong>Code-review pass.</strong> Defects, and the rules of the root <code>REVIEW.md</code>. <code>polish guides</code> lists the <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish review</code> refuses a round record that does not include all of them. Then the <a href="#area-review">area review</a>: one review for each <a href="review-guide.html">review guide</a> that matches the changed files, and for each <a href="review-guide.html#nested">nested <code>REVIEW.md</code></a>. A fix that changes behaviour gets a test first, and the test must fail before the fix.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. Then a second measurement.</li>
   <li><strong>Round record.</strong> The agent writes the record of each finding, then verifies the record against the code.</li>
@@ -126,7 +154,7 @@
     <tbody>
       <tr><td><code>low</code></td><td>The changed lines</td><td>Critical</td></tr>
       <tr><td><code>medium</code></td><td>Each changed file in full</td><td>Critical and Important</td></tr>
-      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, and their tests</td><td>Critical, Important and Nit</td></tr>
+      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, their tests, and the consumers of each changed behaviour</td><td>Critical, Important and Nit</td></tr>
     </tbody>
   </table>
 </div>
@@ -136,7 +164,26 @@
   that tells the tool to ignore the line.
 </p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="area-review"><a class="anchor" href="#area-review">The area review</a></h2>
+<p>
+  The general code review reads all the changed files and finds defects. The area review comes
+  after it, in the same pass. A <a href="review-guide.html">review guide</a> has what the
+  reviewers of one area know, and the globs of the files of that area. The agent matches the
+  globs against the changed files. Each guide that matches gets one reviewer, with only that
+  guide and those files. A <code>REVIEW.md</code> in a folder above a changed file, below the
+  repo root, is a guide for that folder.
+</p>
+<ul>
+  <li>An agent that can start subagents starts one for each guide, at the same time. An agent that cannot does the reviews itself, one guide at a time.</li>
+  <li>An area reviewer records a finding only when the change breaks its guide, and it changes no file. The round fixes the findings.</li>
+  <li>A section heading or a <code>Flag:</code> line of a guide can give the <a href="review-guide.html#sections">severity</a>: Important or Nit. A break of a <code>**Must:**</code> line is Important. With no severity, a guide finding is a Nit. A rule of the repo wins over a guide.</li>
+  <li>The review shows the pass as <code>Guide: &lt;name&gt; (&lt;level&gt;)</code>. The level is <code>repo</code>, <code>user</code> or <code>plugin</code>.</li>
+  <li>With no guide that matches, the round does nothing more.</li>
+  <li>With <a href="#reviewer"><code>reviewer</code></a>, the CLI of a different AI lab does each area review. Your agent then makes sure that each finding is real.</li>
+</ul>
+<p>The <a href="review-guide.html#area-review"><code>review-guide</code></a> page has a review of a real round with a guide.</p>
+
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   In this run the <a href="polish-loop.html"><code>polish-loop</code></a> skill called
   <code>polish-once</code> two times, so the skill itself asked nothing. The agent asked the
@@ -214,7 +261,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The artifact of a round is its record. <code>polish review</code> makes a pull request
   review from it. The review body has the order and the words of the quality report: the
@@ -1000,7 +1047,54 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 </div>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="reviewer"><a class="anchor" href="#reviewer">A reviewer from a different lab</a></h2>
+<p>
+  A model that reviews its own code has the same blind spots as the model that wrote it. With
+  <code>reviewer</code>, the code-review pass and the security-review pass run on the CLI of a
+  different AI lab. Your agent then checks each claim of that reviewer before it fixes the code.
+  The simplify pass and the code-quality pass stay with your agent.
+</p>
+<p>
+  The <a href="#area-review">area review</a> obeys <code>reviewer</code> too. The reviewer lab
+  gets one prompt for each review guide that matches, with only that guide and its files. The
+  general code review still reads all the changed files. If the CLI is missing or fails, your
+  agent does the area review, and the round notes give the reason.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The values of reviewer">
+  <table>
+    <thead><tr><th>Value</th><th>Who does the two review passes</th></tr></thead>
+    <tbody>
+      <tr><td><code>self</code></td><td>Your agent. This is the default.</td></tr>
+      <tr><td><code>auto</code></td><td>The first lab with an installed CLI that did not write the code. The agent finds the author labs from the <code>Co-Authored-By</code> trailers of the branch.</td></tr>
+      <tr><td><code>openai</code>, <code>google/gemini-3-pro</code></td><td>That lab, with its default model or with that model.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  For example, <code>polish-once level=medium reviewer=openai</code>, or
+  <code>pr reviewer=auto</code>.
+</p>
+<p>
+  The diff goes to the service of that lab, so the agent never selects a lab itself. You give
+  the value as an argument or in <code>polish.reviewer</code>. Each reviewer CLI runs read-only.
+  If a file changes in the run, the round stops. The round record, the review and the commit
+  name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
+  it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
+</p>
+<h3 id="reviewer-config"><a class="anchor" href="#reviewer-config">How to configure it</a></h3>
+<ol>
+  <li>Install the CLI of one other lab: <code>codex</code>, <code>gemini</code> or <code>claude</code>. For each other lab, install <code>opencode</code>.</li>
+  <li>Sign in to that CLI one time, so that it can run with no question.</li>
+  <li>Give the <code>reviewer</code> argument, or put <code>polish.reviewer</code> in <code>.skillsaw/config.json</code>.</li>
+</ol>
+<div class="install">
+  <pre><code><span class="tok-cmd">/skillsaw:polish-once</span> reviewer=auto</code></pre>
+</div>
+<div class="install">
+  <pre><code><span class="tok-cmd">{</span> <span class="tok-str">"polish"</span>: { <span class="tok-str">"reviewer"</span>: <span class="tok-str">"auto"</span> } }</code></pre>
+</div>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>The record of the two rounds has the tests that failed before each fix. It also has the errors of the agent that the gates found.</p>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># round 1</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> rev-parse HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # 328b483, clean but for .skillsaw/polish/</span>
@@ -1038,7 +1132,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">write</span> .skillsaw/polish/feat-design-skill/round-2.md<span class="c">   # with the stop line of the loop</span></code></pre>
 <p class="small"><code>&lt;S&gt;</code> and <code>&lt;out&gt;</code> are the scratch folders of the run.</p>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <ul class="learned">
   <li>
     <b>The gates found errors that the agent made.</b>
@@ -1065,20 +1159,21 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
 <tr><td><code>pr.base</code></td><td>The default branch of the remote</td><td>The base branch of the pull request and of the polish diff.</td><td>Agent: <code>pr</code>, <code>polish-once</code>, <code>polish-loop</code></td></tr>
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="code-quality.html" rel="prev"><span>Before</span>code-quality</a>
+<a class="pager-prev" href="review-guide.html" rel="prev"><span>Before</span>review-guide</a>
 <a class="pager-next" href="polish-loop.html" rel="next"><span>Next</span>polish-loop</a>
 </nav>
 </main>
@@ -1090,31 +1185,46 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
 <a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://ember-workbench.dev/ember-joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://ember-workbench.dev/ember-formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://ember-workbench.dev/ember-lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
-<li><a href="https://ember-workbench.dev/ember-marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
 <li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

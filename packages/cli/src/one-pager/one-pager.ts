@@ -154,9 +154,15 @@ export const AUTHORS = ['human', 'agent']
 /**
  * The free-text blocks of the sections: `div.authored`, with `data-author="human"` for the words of
  * the user and `"agent"` for a section that the user asked the agent to write. With `required`,
- * each section must have one.
+ * each section must have one. Each image in a block needs alt text. When `dir` is the folder of
+ * the page, the file of each image with a relative path must exist.
  */
-export function authoredErrors(doc: Node, ids: string[], required: boolean): string[] {
+export function authoredErrors(
+  doc: Node,
+  ids: string[],
+  required: boolean,
+  dir?: string,
+): string[] {
   const out: string[] = []
   for (const id of ids) {
     const section = doc.byId(id)
@@ -171,7 +177,21 @@ export function authoredErrors(doc: Node, ids: string[], required: boolean): str
         out.push(
           `section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`,
         )
+      out.push(...imageErrors(id, block, dir))
     }
+  }
+  return out
+}
+
+/** The images of one free-text block: each needs alt text, and its file when it is in the repo. */
+function imageErrors(id: string, block: Node, dir: string | undefined): string[] {
+  const out: string[] = []
+  for (const img of block.findAll('img')) {
+    const src = img.attrs.src ?? ''
+    if (!(img.attrs.alt ?? '').trim())
+      out.push(`section#${id}: the image ${src} has no alt text; say what the image shows`)
+    if (dir && src && !/^(data:|https?:)/.test(src) && !existsSync(join(dir, src)))
+      out.push(`section#${id}: the image ${src} is missing; put the file in the folder of the page`)
   }
   return out
 }
@@ -381,7 +401,7 @@ export function checkOnePager(text: string, dir?: string): string[] {
       .findAll(undefined, 'todo')
       .map(n => `a placeholder (class "todo") is left: "${flat(n.text()).slice(0, 60)}"`),
     ...sectionErrors(doc),
-    ...authoredErrors(doc, SECTIONS, false),
+    ...authoredErrors(doc, SECTIONS, false, dir),
     ...(codebase && !codebase.findAll('code').length
       ? ['section#codebase names no path; put each path in a <code> element']
       : []),

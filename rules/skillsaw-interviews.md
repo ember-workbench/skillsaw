@@ -4,6 +4,11 @@ Each skillsaw skill starts with an interview. It always asks its required questi
 with the facts that it found as the recommended answers. It asks the other questions only for
 the facts that the repo does not give.
 
+The interview always occurs, and it is always interactive (section 4). The agent asks each
+question in the console and waits for the answer. The work starts only after the user
+answers. Arguments, config values and "no questions" do not
+skip the interview: they only choose the recommended options.
+
 ## 1. Read before you ask
 
 1. Read the request, then the sources that `reference/interview.md` of the skill names: the
@@ -81,12 +86,18 @@ Stop when the answers are sufficient. If the user says "no questions" or gives a
 arguments, use the recommended option for each gap and list the assumptions in the result. Ask
 the required questions all the same.
 
-## 4. How to ask
+## 4. How to ask: always in the console
 
-- **With a question tool** (for example `AskUserQuestion`): 4 questions or fewer in each call.
-  Make more calls until you asked all of them.
-- **With no question tool:** write numbered questions with lettered options in one message,
-  then stop and wait:
+- Ask with the question tool of the agent (`AskUserQuestion` in Claude Code): 4 questions or
+  fewer in each call. Make more calls until you asked all of them.
+- If the question tool is deferred, load it first (in Claude Code, with `ToolSearch`).
+- Do not write the questions as text in place of the tool. Do not print the questions and then
+  continue with the recommended answers.
+- If a call comes back with no usable answer, ask again with the tool. Do not move the questions
+  into a chat message.
+- Wait for each answer before the next round, and before the work starts.
+- **Only an agent that has no question tool at all:** write numbered questions with lettered
+  options in one message. Then stop and wait for the answer. Do no other work in that turn:
 
   ```text
   1. Who reads this document?
@@ -186,7 +197,7 @@ at the repo root.
 ## 8. Tracker: before the first ticket or target in a repo
 
 The tracker config tells the skills where tickets go, and which URL opens a page from a ticket.
-The skills `configure`, `ticket`, `tickets` and `triage` do this procedure. The skills `adr` and
+The skills `configure`, `ticket`, `tickets`, `bug-report` and `triage` do this procedure. The skills `adr` and
 `one-pager` do it only when the user gives an epic or a project.
 
 1. Run `npx @skillsaw/cli tracker show`. With exit code 0, the repo has a tracker config: stop
@@ -203,13 +214,13 @@ The skills `configure`, `ticket`, `tickets` and `triage` do this procedure. The 
 
    | Question | Options | Skip when | Changes |
    |----------|---------|-----------|---------|
-   | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
+   | Which issue tracker does this repo use, and where do its tickets go? | **The tracker and the space that you found** (recommended). **Linear**, **GitHub Issues**, **Jira**, **Kiln**, **Other**: the user gives the team, the repo or the project key. | `tracker show` has exit code 0, or the repo gives the tracker and the space. | `tracker set --kind --space`. |
    | At which https URL are the pages of this repo served? | **The URL of the publish step that you found** (recommended). **None**: a ticket links the file on the GitHub remote. **Other URL**: the user gives it. | The repo has no publish step and a GitHub remote, or the user said "no pages URL". | `tracker set --pages-url`. |
 
 5. Save the values:
 
    ```sh
-   npx @skillsaw/cli tracker set --kind <linear|github|jira|other> --space "<space>" [--pages-url https://…]
+   npx @skillsaw/cli tracker set --kind <linear|github|jira|kiln|other> --space "<space>" [--pages-url https://…]
    ```
 
 6. To link a page from a ticket, run `npx @skillsaw/cli tracker url <page folder>`. It gives the
@@ -250,6 +261,20 @@ bundle one time. Each reader who can open it can open each page in it, also a ne
    claude.ai menu. A new page needs no new share.
 
 Publish the bundle again after each build. Do not ask the user.
+
+**The doc target.** A repo has one doc target: the place where the team reads the pages. It is
+the `target` key of `npx @skillsaw/cli docs show`. The `configure` skill sets it.
+
+| Target | After the steps above |
+|--------|-----------------------|
+| `claude` (the default) | Nothing more. The team reads the pages on claude.ai. |
+| `notion`, `linear` | Do the `publish` skill for each page that changed. Ask no question: the config is the approval. |
+
+In Linear, an idea goes to the description of its project. Each other page of the feature is a
+document of that project. The `publish` skill gives the procedure.
+| `lumberyard` | Tell the user one time that skillsaw cannot send a page to Lumberyard yet. The pages are on claude.ai. |
+
+The tickets go to the task target: the tracker of section 8.
 
 **The scripts and styles.** With `bundle.assets` set to `cdn` (the default), the bundle loads
 the scripts and the styles of skillsaw and Mermaid from jsDelivr, at the version of the CLI.
@@ -304,18 +329,33 @@ of the skillsaw page: do not use it in a mock-up.
 
 ## 11. Free-text interview: the idea, the PRD and the release one-pager
 
-The `idea`, `prd` and `one-pager` skills start with a free-text interview. The user writes each
-section in their own words, so that the page sounds like the team and not like the agent.
+The `one-pager` skill starts with a free-text interview. The user writes each section in their
+own words, so that the page sounds like the team and not like the agent. The `idea` and `prd`
+skills ask with the choice interview of section 12, then do the polish of this section.
 
-**Ask.** Ask each question of the skill in plain text. Each answer is necessary:
+**Ask.** Ask each question of the skill with the question tool, one question in each call. The
+user writes the answer as free text. Each answer is necessary:
 
-- Give no options and no recommended answer. Do not write a draft answer for the user.
-- If a section does not apply, the user writes "none" and the reason. "none" with no reason is
-  not an answer: ask again.
-- With a form tool (for example a widget with text areas), put each question in one text area.
-  With a question tool, ask one question in each call, with free text as the answer. With no
-  tool, write the numbered questions in one message, then stop and wait.
+- Give no draft answer and no recommended answer. The options of the call are not answers.
+- The answer goes in the free-text field of the tool ("Other" in Claude Code). Write that in the
+  question text, for example: "Write your answer in the free-text field."
+- A question tool can need 2 to 4 options. Give these two, and no others:
+  - **Does not apply**: "Write the reason in the free-text field."
+  - **Ask me later**: "Ask this question after the other questions."
+- If the user chooses **Does not apply** with no reason, ask for the reason with the tool.
+  "none" with no reason is not an answer.
+- If the user chooses **Ask me later**, ask the question again after the last question. Each
+  answer is still necessary.
+- If a call comes back with no answer text, ask the same question again with the tool. Do not
+  move the interview into a chat message.
+- Do not use a form or a widget in place of the question tool. Only an agent with no question
+  tool writes the numbered questions in one message, then stops and waits.
 - Ask the questions before you read the code in detail. The answers tell you where to read.
+- **Anything else, last.** After the last question of the bank, ask "Is there anything else to
+  add?" with the options **Nothing else** and **A link or a file**. Put each part of the answer
+  in the section that it is about.
+- An answer can be an image, alone or with text: a pasted screenshot or a file path. See
+  "Images" below.
 
 **Propose a polish.** After the interview, propose a polished text for each section:
 
@@ -325,13 +365,104 @@ section in their own words, so that the page sounds like the team and not like t
    PRD, or a fact of the idea. Mark each fact that you add:
    `<span class="added" data-source="Code: path/to/file.py">…</span>`. The source is
    "Code: path", "Idea", "PRD: FR-n" or "ADR-n".
-3. Show the user each section three times: the words of the user, your polish, and the list of
-   facts that you added with their sources.
-4. For each section, the user chooses one: **Accept** (your polish), **Edit** (the user changes
-   your polish), or **Keep my text** (the words of the user with no change).
+3. Show each section in this order, above its choice:
+   - The number and the name of the section, for example "2. Change".
+   - **A, your words** and **B, polish**, side by side, each in full. Do not cut the text.
+   - "Added:", with each fact that you added and its source.
+   - A warning line for each conflict that the user must know before the choice. For example,
+     an answer that stops in the middle, or a PRD that gives two values.
+4. Below that, the user chooses one: **Accept** (your polish), **Edit** (the user changes B in
+   a text field), or **Keep my text** (the words of the user with no change).
+   - **Use the form tool first.** If the agent has a form tool (`show_widget` in Claude Code),
+     show the polish as one form, "Polish details". Do not use the question tool for the
+     polish when the agent has a form tool.
+   - **The layout of the form.** One group for each section, in the order of step 3. The
+     question of the group is "n. <Section>: which text goes on the page?", with the warning
+     line after it. Under the question, show A and B in full, and "Added:" with each fact and
+     its source. Then the three buttons: **Accept**, **Edit** and **Keep my text**. **Edit**
+     opens a text field with B in it. The last group of the form is "Anything else to add?",
+     with a text field. The footer has **Skip** and **Continue**.
+   - **Show no button without A and B above it.** A section that the user already chose in
+     this interview is not in the form.
+   - **Anything else.** Put each part of the answer in the section that it is about, and show
+     the changed sections in a new form.
+   - **With only a question tool:** ask one call for each section. Start the question with
+     "Section n of N: <name>" and the interview question. Then write A, B and "Added:" in the
+     question text, above the options. Also put the text of each option in its `preview`.
 5. Put the result in the `div.authored` of the section with `data-author="human"` and
    `data-ste="off"`. The prose check does not read it, because a person wrote it. If the user
    asks you to write a section, use `data-author="agent"`, and remove `data-ste="off"`.
 
+**Images.** An image can be in an answer, in a question and on the page:
+
+- **In an answer:** copy the image to `images/<section>-<n>.<ext>` in the folder of the page.
+- **In a question:** show the image before you ask, for example the current screen. In Claude
+  Code, use `SendUserFile` with `render`. Name the image in the question.
+- **In the polish:** show the image in A and in B, in its place in the text. In a form, embed
+  the image as a data URI, because a form cannot read a file of the repo. Write a caption and
+  alt text for B. The user can change them with Edit.
+- **On the page:** put the image in the `div.authored` of its section, as
+  `<figure><img src="images/…" alt="…"><figcaption>…</figcaption></figure>`. `check` fails for
+  an image with no alt text, or with no file. `publish` sends the file with the page.
+
 **Record.** Each question is a row of the interview record, with the source "User". A fact that
-you added is also a row, with its source.
+you added is also a row, with its source. An image of the user is a row with the source "User
+(image)" and its path.
+
+## 12. Choice interview: the idea and the PRD
+
+The `idea` skill asks one free-text question, then rounds of real choices. The `prd` skill asks
+no free-text question: the idea has the words of the user. A choice gets a
+follow-up, and the options of a follow-up come from the code. The user selects, and writes in
+"Other" only what the options do not give. The question bank of the skill gives each round.
+
+- **Free text one time.** The idea is the only free-text answer. Take it from the argument of
+  the command. With no argument, ask it as the first question.
+- **Real options.** Each option is a possible answer, with a description of one line. In the
+  rounds, mark no option as recommended: the user chooses the words of the page. Use multi-select when more than one answer can be true.
+- **No placeholder options.** Do not give options such as "Ask me later", "Does not apply" or
+  "I will type it". A user can choose one by accident, and the first option is selected at the
+  start. An answer that can be "none" has a real option for it, for example "No screen" or
+  "Only an annoyance".
+- **Read between the rounds.** The answers of one round tell you where to read. The next round
+  has options from what you found, each with its path in the description.
+- **A follow-up for each choice.** Start the question with "You chose <choice>." Ask only the
+  follow-ups of the choices that the user made.
+- **New questions go into the bank.** Ask only the questions of the bank. If a new question is
+  necessary, add it to `reference/interview.md` of the skill first, then ask it.
+- **Anything else, last.** The last question of the bank is "Is there anything else to add?",
+  with the options **Nothing else** and **A link or a file**.
+- **The polish.** The A side of each section shows the choices and the text of the user with no
+  change. Then do the polish of section 11.
+
+## 13. Status: the idea page shows the process
+
+The idea page of a feature shows the status of the feature. A row at the top has one step for
+each part of the process: Idea, PRD, Decisions, Tickets, Build, Polish, Prove and Rollout. A bug report
+shows the steps of a bug: Report, Repro, Fix and Release. A quick win has no page: its pull
+request and the label of its rung show its status.
+
+No skill writes a step. The CLI finds each step from the facts of the repo, each time it builds
+a page. A skill moves the status only when it changes a fact:
+
+| Step | The fact that makes it done | Skill |
+|------|-----------------------------|-------|
+| Idea | The idea has the status Accepted, or it has a PRD. | `idea` |
+| PRD | The PRD has the status Approved, Building or Shipped. | `prd` |
+| Decisions | No ADR of the feature has the status Proposed. With no ADR, the step is not necessary. | `adr` |
+| Tickets | Each work item of the PRD has `data-issue`. | `tickets` |
+| Build | Each work item has a pull request in the polish ladders, open or merged, or the PRD is Shipped. | `implement`, then `pr` (`polish ladder open`) |
+| Polish | The pull request of each work item is merged or has a polish round. | `polish-stack` |
+| Prove | The feature has a Q/A steps page or a walkthrough. | `qa-steps`, `walkthrough` |
+| Rollout | The PRD has the status Shipped. The release one-pager comes first. | `one-pager`, then `deploy` |
+| Report, Repro, Fix, Release | The status of the bug report: Reported, Reproduced, Fixed, Released. | `bug-report`, `repro`, `quick`, `deploy` |
+
+When a skill ends, do this procedure:
+
+1. Build each page that you changed. The build writes the step row again.
+2. Run `npx @skillsaw/cli next <page>`, with a page of the feature or the bug report.
+3. Put these lines last in the report to the user: the link of the idea page or the bug report,
+   the next step and its skill, and "Run `/skillsaw:next <page>` to continue."
+
+With exit code 2, the page is in no feature and no bug. Then tell the user that
+`npx @skillsaw/cli next` lists the open work. Do not start the next step: the `next` skill does that.

@@ -144,6 +144,14 @@ describe('checkIdea', () => {
     )
   })
 
+  it('wants alt text on an image in the words of the user', () => {
+    const page = swap(
+      /(<section id="success">[\s\S]*?<div class="authored" data-author="human" data-ste="off">)/,
+      '$1<figure><img src="images/success-1.png"><figcaption>The goal</figcaption></figure>',
+    )
+    expect(problems(page).some(e => e.includes('section#success') && e.includes('alt'))).toBe(true)
+  })
+
   it('wants a mock-up for each screen, or data-ui="none" on the mock-up section', () => {
     const none = swap(/<article class="mockup"[\s\S]*?<\/article>/g, '')
     expect(problems(none)).toContain(
@@ -151,6 +159,14 @@ describe('checkIdea', () => {
     )
     const noUi = none.replace('<section id="mockups">', '<section id="mockups" data-ui="none">')
     expect(problems(noUi)).toEqual([])
+  })
+
+  it('shows each mock-up on the page in an iframe, not only as a link', () => {
+    expect(problems(example)).toEqual([])
+    const linkOnly = swap(/<iframe[^>]*><\/iframe>/g, '')
+    expect(problems(linkOnly)).toContain(
+      'the mock-up "tag-picker" has no iframe of its ui/ page and no img.shot',
+    )
   })
 
   it('wants the header contract and a status of the kind', () => {

@@ -1,6 +1,7 @@
 // The pure logic of the ladders of polish rounds: the rung of a round record, the key of a branch
 // and the parent of a ladder. Like core.ts, it reads no file and runs no program.
 import { UsageError } from '../core/command'
+import type { RoundFinding } from '../polish/record'
 import {
   splitParent,
   workItemRange,
@@ -9,6 +10,7 @@ import {
   type Page,
   type ParentFrom,
   type Rung,
+  type RungFinding,
   type TreeFile,
   type WorkItem,
 } from './core'
@@ -20,7 +22,7 @@ export interface RoundLike {
   head: string
   report?: string
   score?: { before: number | null; after: number | null }
-  findings: { severity: string; state: string }[]
+  findings: RoundFinding[]
 }
 
 /** What the parent finder needs from one page: its key, its repo path and its work items. */
@@ -43,6 +45,30 @@ export const ladderKey = (branch: string) =>
       .replace(/^-+|-+$/g, '') || 'head'
   }`
 
+/** The most characters of the finding text in a rung (NFR-4). */
+export const FINDING_CHARS = 160
+
+/** The text with one space for each run of white space, cut at `FINDING_CHARS` code points. */
+function cut(text: string): string {
+  const chars = [...text.replace(/\s+/g, ' ').trim()]
+  return chars.length <= FINDING_CHARS
+    ? chars.join('')
+    : `${chars.slice(0, FINDING_CHARS - 1).join('')}…`
+}
+
+/** A short copy of each finding of a record, in record order: the evidence of an insight refers to it. */
+export function rungFindings(r: Pick<RoundLike, 'findings'>): RungFinding[] {
+  return r.findings.map(f => ({
+    pass: f.pass,
+    severity: f.severity,
+    ...(f.id === undefined ? {} : { id: f.id }),
+    file: f.file,
+    ...(f.line === undefined ? {} : { line: f.line }),
+    state: f.state,
+    finding: cut(f.finding),
+  }))
+}
+
 /** The rung of one round record, on a date and by an author. */
 export function rungOf(r: RoundLike, at: { date: string; author: string }): Rung {
   const counts = new Map<string, number>()
@@ -62,6 +88,7 @@ export function rungOf(r: RoundLike, at: { date: string; author: string }): Rung
     head: r.head.slice(0, 7),
     health: [r.score?.before ?? null, r.score?.after ?? null],
     open,
+    findings: rungFindings(r),
   }
 }
 

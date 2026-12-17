@@ -29,7 +29,7 @@
      the polish: keep all of them at 500 words or fewer. A fact that the agent added goes in
      <span class="added" data-source="Code: path">…</span>. -->
 <section id="change">
-  <h2>the overall change + purpose</h2>
+  <h2>The Overall Change + Purpose</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>The overall change and its purpose, in 1 to 3 sentences.</p></div>
   <p class="todo">Who uses the feature, the problem of today, and what the change gives them, in two or three sentences.</p>
   <ul class="concepts-list todo"><li><b>The key idea.</b> One sentence about it. Write 2 to 6 items.</li></ul>
@@ -40,19 +40,19 @@
      release steps. Make each mock-up with `npx @skillsaw/cli one-pager ui <dir> <name> --title …`.
      If no screen changes, delete this section and put data-ui="none" on section#interface. -->
 <section id="examples">
-  <h2>How it works</h2>
+  <h2>How It Works</h2>
   <p class="todo">One sentence: how many slices change a screen. The numbers on each screen match the steps under it.</p>
   <article class="slice spot todo" data-slice="slice-one"><p class="caption viewer-say">The name of the slice <span data-status="planned"><span class="tag">Step 1</span></span></p><div class="spot-pic"><img class="shot" src="screens/slice-one.png" alt="What the screen shows" width="1600" height="700" loading="lazy"><span class="pin" style="left:30%;top:40%" aria-hidden="true">1</span></div><ol><li><span><b>What the user does.</b> What the screen shows then.</span></li></ol><!-- After `one-pager ui`, add the links: <p class="slice-links"><a href="ui/slice-one.html">Open the mock-up</a><span class="chips">In the PRD: <a class="chip" href="../../prd/<dir>/index.html#FR-1">FR-1</a></span></p> --></article>
 </section>
 
 <section id="codebase">
-  <h2>which parts of the codebase are involved</h2>
+  <h2>Which Parts of the Codebase Are Involved</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>The parts of the codebase, listed by app or package.</p></div>
   <p class="todo">One sentence with the main folder in <code>path/to/folder/</code>. The PRD lists each path.</p>
 </section>
 
 <section id="release">
-  <h2>release logistics</h2>
+  <h2>Release Logistics</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Does it have to release in stages?</p></div>
   <p class="todo">One sentence: the count of steps, and the flag. Each step ships alone. Select a step to see what ships and how to roll it back.</p>
   <ol class="steps stepper">
@@ -64,13 +64,13 @@
 </section>
 
 <section id="interface">
-  <h2>interface components being changed</h2>
+  <h2>Interface Components Being Changed</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>What will feel unfamiliar to longtime users? What is totally new?</p></div>
   <p class="todo">One sentence: the count of screens, components, endpoints or commands that change. If none changes, put data-ui="none" on this section and write "Nothing changes for end users."</p>
 </section>
 
 <section id="risks">
-  <h2>key risks</h2>
+  <h2>Key Risks</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>What could go wrong, from security risks to angry users?</p></div>
   <p class="todo">One sentence: the risk that can hurt the release most. Show the top three, and put the others in the fold.</p>
   <div class="table-wrap"><table><thead><tr><th>Risk</th><th>What decreases it</th></tr></thead><tbody>
@@ -82,19 +82,19 @@
 </section>
 
 <section id="migrations">
-  <h2>migrations</h2>
+  <h2>Migrations</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Which apps have migrations? Data migrations? Other schema changes? An impact on search indices?</p></div>
   <p class="todo">One sentence: the count of migrations and the one that cannot go back. Or "This feature has no migration."</p>
 </section>
 
 <section id="infrastructure">
-  <h2>infrastructure changes</h2>
+  <h2>Infrastructure Changes</h2>
   <div class="authored todo" data-author="human" data-ste="off"><p>Does any infrastructure change? Does it go first, and can it ship apart?</p></div>
   <p class="todo">One sentence: new jobs, flags, alarms, services or costs. Or "This feature changes no infrastructure."</p>
 </section>
 
 <section id="interview">
-  <h2>Interview record</h2>
+  <h2>Interview Record</h2>
   <p class="todo">N questions made this plan.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>

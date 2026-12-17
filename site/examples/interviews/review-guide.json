@@ -1,0 +1,41 @@
+{
+  "skill": "review-guide",
+  "request": "Write one review guide for this repo itself, for the skill text: the SKILL.md and interview conventions of CLAUDE.md. Commit it in .claude/review-guides/. Work with no check-ins.",
+  "note": "This run was a scheduled task, with no person at the console. So the agent asked nothing. It used its recommended option for each required question and recorded each one as an assumption. A run with a person asks the four required questions.",
+  "found": [
+    {
+      "question": "Who gets this guide: each person who works in the repo, or only you?",
+      "answer": "`repo`. The file is `.claude/review-guides/skill-text.md`. The repo has no `.agents/` folder, so there is no second copy.",
+      "source": "The request: \"Commit it in .claude/review-guides/\"."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "A rule or a `REVIEW.md` of the repo has this topic. Where do you want it?",
+      "why": "The repo has no `REVIEW.md` and no `.claude/rules/` folder. `CLAUDE.md` has the rules of the repo, and the first lines of the guide name it."
+    }
+  ],
+  "asked": [],
+  "assumptions": [
+    "The name of the area is `skill-text`. The request names the area as the SKILL.md and interview conventions. The chain found no guide at any level, so the guide replaces nothing.",
+    "The globs are `skills/*/SKILL.md` (20 files) and `skills/*/reference/*.md` (42 files). The request gave `skills/**/*.md` as an example. That glob also matches `skills/README.md`, which is a list for people.",
+    "The globs also match the Switchyard copies, because a glob cannot leave a folder out. The guide tells the reviewer not to review their text, and has one Must line that stops a change by hand.",
+    "The guide has four Must lines, each one from `CLAUDE.md`: no change by hand to the Switchyard copies, a second path for a tool of one agent, the CLI as `npx @skillsaw/cli <command>`, and one question bank table in each skill. A fifth Must line keeps private names out of the examples.",
+    "The guide does not review the prose or the word budget: `tests/prose/repo.test.ts` and `scripts/skill-budget.test.mjs` check them."
+  ],
+  "commands": [
+    "# 1. read",
+    "ls .claude/review-guides .agents ~/.claude/review-guides   # no such folder: the chain has no guide",
+    "git ls-files | grep -i 'REVIEW.md\\|CODEOWNERS\\|AGENTS.md\\|CONTRIBUTING'   # nothing: CLAUDE.md has the rules",
+    "git ls-files -- ':(glob)skills/**/*.md' | wc -l   # 60, with skills/README.md",
+    "ls skills/*/reference   # each skill has interview.md",
+    "# 2. interview: no person at the console, so each required question is an assumption",
+    "# 3. write",
+    "write .claude/review-guides/skill-text.md",
+    "# 4. check",
+    "git ls-files -- ':(glob)skills/*/SKILL.md' | wc -l   # 20, with the new skill",
+    "git ls-files -- ':(glob)skills/*/reference/*.md' | wc -l   # 42",
+    "npx prettier --check .claude/review-guides/skill-text.md   # the format check of the repo passes",
+    "skillsaw prose check .claude/review-guides/skill-text.md   # ok"
+  ]
+}

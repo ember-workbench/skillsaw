@@ -12,3 +12,5 @@ packages/cli/assets/payload/
 docs/**/index.inline.html
 # The knowledge base bundle of a local preview of the site (pages.yml writes it).
 site/docs/
+# The search index of the Scribe palette (scripts/scribe-palette/index.mjs; pages.yml writes it).
+site/search-index.json

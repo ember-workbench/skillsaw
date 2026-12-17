@@ -3,15 +3,20 @@ import { UsageError } from '../../src/core/command'
 import { isTest, languageOf, loadSpec, metricText, thresholdsFor } from '../../src/quality/spec'
 
 const spec = loadSpec()
-const LANGS = ['typescript', 'python', 'ruby', 'go', 'java', 'kotlin', 'csharp', 'rust']
+const LANGS = ['typescript', 'python', 'ruby', 'go', 'java', 'kotlin', 'csharp', 'rust', 'solidity']
 
 describe('the metrics file', () => {
-  it('has the 8 languages, each with a linter that maps rules to metric IDs', () => {
+  it('has the 9 languages, each with linters that map rules to metric IDs, or a note', () => {
     expect(Object.keys(spec.languages)).toEqual(LANGS)
     const ids = new Set(spec.metrics.map(m => m.id))
     for (const lang of Object.values(spec.languages)) {
-      expect(spec.tools[lang.linter.tool]).toBeDefined()
-      for (const id of Object.keys(lang.linter.rules)) expect(ids.has(id)).toBe(true)
+      expect(lang.linters.length > 0 || Boolean(lang.linterNote)).toBe(true)
+      for (const l of lang.linters) {
+        expect(spec.tools[l.tool]).toBeDefined()
+        for (const id of Object.keys(l.rules)) expect(ids.has(id)).toBe(true)
+      }
+      // skillsaw reads the imports of some languages itself: that is not a tool of the list.
+      if (lang.coupling?.tool === 'skillsaw') continue
       if (lang.coupling) expect(spec.tools[lang.coupling.tool]).toBeDefined()
       else expect(lang.couplingNote).toBeTruthy()
     }
@@ -76,6 +81,7 @@ describe('isTest', () => {
       'pkg/a_test.go',
       'src/test/java/A.java',
       'app/test_a.py',
+      'contracts/Vault.t.sol',
     ]) {
       expect(isTest(p), p).toBe(true)
     }

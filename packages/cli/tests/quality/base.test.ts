@@ -90,33 +90,33 @@ describe('quality measure with nothing to measure', () => {
 
 describe('a changed source file that no tool reads', () => {
   const root = pyRepo()
-  write(root, 'app/card.gts', '<template>x</template>\n')
+  write(root, 'app/card.svelte', '<template>x</template>\n')
   write(root, 'app/view.vue', '<template>x</template>\n')
   write(root, 'notes.txt', 'x\n')
   const m = measure(root, { base: 'main', run: fakeRun(root) })
 
   it('is in the measurement, and a file that is not source code is not', () => {
-    expect(m.noTool).toEqual(['app/card.gts', 'app/view.vue'])
-    expect(m.skipped).toEqual(['README.md', 'app/card.gts', 'app/view.vue', 'notes.txt'])
-    expect(JSON.parse(JSON.stringify(m)).noTool).toEqual(['app/card.gts', 'app/view.vue'])
+    expect(m.noTool).toEqual(['app/card.svelte', 'app/view.vue'])
+    expect(m.skipped).toEqual(['README.md', 'app/card.svelte', 'app/view.vue', 'notes.txt'])
+    expect(JSON.parse(JSON.stringify(m)).noTool).toEqual(['app/card.svelte', 'app/view.vue'])
   })
 
   it('is in the table, under a note that says why', () => {
     const lines = table(m)
     const at = lines.indexOf('Not measured: no tool reads this file type (2 files):')
     expect(at).toBeGreaterThan(0)
-    expect(lines.slice(at + 1, at + 3)).toEqual(['  app/card.gts', '  app/view.vue'])
+    expect(lines.slice(at + 1, at + 3)).toEqual(['  app/card.svelte', '  app/view.vue'])
     expect(lines.join('\n')).not.toContain('notes.txt')
   })
 
   it('is in the report page and in the summary', () => {
     const { path, summary } = writeReport(root, m, undefined, { owner: 'Dev' })
     expect(summary).toContain(
-      'Not measured: no tool reads this file type: app/card.gts, app/view.vue',
+      'Not measured: no tool reads this file type: app/card.svelte, app/view.vue',
     )
     const page = execFileSync('cat', [path], { encoding: 'utf8' })
     expect(page).toContain(
-      'No tool reads this file type:</strong> <code>app/card.gts</code>, <code>app/view.vue</code>',
+      'No tool reads this file type:</strong> <code>app/card.svelte</code>, <code>app/view.vue</code>',
     )
   })
 

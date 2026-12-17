@@ -33,9 +33,13 @@ at that part. Each page has a **Share** button that copies its links.
 - Each `new` and `build` of each kind rebuilds the tree. This skill is for the parts that the
   CLI cannot know: the groups, the order, and the parents of pages with no link.
 - The page is in the folder of `docs.tree` (`npx @skillsaw/cli docs show`), with `tree.json`.
+- The Tech tree pane shows the ideas in tiers: each idea comes after the ideas that its Needs
+  cell links (`idea` skill). It shows only when one idea or more needs an idea.
 - The Polish row of a project shows the polish ladders: one for each pull request, with one
   rung for each round of `polish-once`. Each rung links the quality report of its round.
   `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
+
+**Status.** Last, do `skillsaw-interviews.md`, section 13.
 
 ## Procedure
 
