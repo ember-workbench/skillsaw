@@ -74,7 +74,10 @@ The path is the order in which the tickets can land. Each ticket that needs anot
    epic or project, also set the relation between the two parents, if the tracker has one
    (`trackers.md`). Tell the user each relation that crosses a target.
 3. **No cycle.** If two tickets block each other, the cut is wrong: cut again.
-4. **Show the path.** Before you file, give the user the tickets in order, as a list with
+4. **The stack order.** The build tickets of a PRD become one stack of pull requests, in the order
+   of the list. Put two tickets that do not block each other in the order of `categories.md`. The
+   rollout and the teardown are after the merge, so they are not in the stack.
+5. **Show the path.** Before you file, give the user the tickets in order, as a list with
    indents, for example:
 
    ```text
@@ -125,6 +128,6 @@ Before you file a set:
 - [ ] Each decision that stops a ticket has its own decision ticket.
 - [ ] Each dependency is a *blocked by* relation; no relation is only text in a body.
 - [ ] Each relation that crosses an epic or a project is set, and the user knows it.
-- [ ] The path has no cycle.
+- [ ] The path has no cycle, and the order of the list is the order of the stack.
 - [ ] Each ticket is in the target, and links back to its pages with `tracker url`.
 - [ ] Each body passes the checklist of the `ticket` skill.

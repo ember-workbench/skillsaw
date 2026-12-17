@@ -1,4 +1,4 @@
-// `polish ladder add` and `polish ladder sync`: the rungs of the polish rounds in tree.json. The
+// `polish ladder open`, `polish ladder add` and `polish ladder sync`: the rungs of the polish rounds in tree.json. The
 // pure logic is in tree/ladders.ts; this file reads the record, runs git and gh, and writes.
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, posix } from 'node:path'
@@ -71,6 +71,90 @@ function parentLine(l: Ladder): string {
   return `parent: ${l.parent} (${FROM[l.parentFrom ?? 'flag'](pr)})`
 }
 
+/** The parent of a ladder: the one of `--parent`, else the parent that it has, else the one of the body. */
+function parentOf(
+  forced: string | undefined,
+  ctx: ReturnType<typeof ladderContext>,
+  old: Ladder | undefined,
+  pull: { branch: string; body?: string; repo?: string },
+): { parent: string; from: ParentFrom } | undefined {
+  if (forced !== undefined) return { parent: forced, from: 'flag' }
+  if (old)
+    return old.parent === undefined
+      ? undefined
+      : { parent: old.parent, from: old.parentFrom ?? 'flag' }
+  return findParent({
+    ...pull,
+    pages: ctx.pages,
+    ...(ctx.pagesUrl ? { pagesUrl: ctx.pagesUrl } : {}),
+    published: ctx.tree.published,
+  })
+}
+
+/** The facts of the pull request: from gh, else from `--pr`, else from the ladder that is there. */
+function pullFacts(view: PrView | undefined, pr: string | undefined, old: Ladder | undefined) {
+  const number = view?.number ?? (pr ? Number(pr) : old?.pr)
+  const prUrl = view?.url || old?.prUrl
+  return {
+    title: view?.title || old?.title,
+    ...(number === undefined ? {} : { pr: number }),
+    ...(prUrl ? { prUrl } : {}),
+  }
+}
+
+/**
+ * The ladder of the branch, with its key: the old one with the facts of the pull request now.
+ * `open` reads the pull request that the branch has now. `add` reads the one of the ladder.
+ */
+function branchLadder(exec: Exec, args: Args, io: IO, action: 'open' | 'add') {
+  const pr = flag(args, 'pr')
+  checkPr(pr)
+  const branch = git(exec, io.cwd, ['branch', '--show-current'])
+  if (!branch) throw new UsageError(`polish ladder ${action} needs a branch: HEAD is detached`)
+  const ctx = ladderContext(io.cwd)
+  const given = flag(args, 'parent')
+  // A bad --parent stops here, before the first call of gh.
+  const forced = given === undefined ? undefined : resolveParent(given, ctx.pages)
+  const key = ladderKey(branch)
+  const old = ctx.tree.artifacts?.[key]
+  const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+  const known = action === 'add' && old?.pr ? String(old.pr) : branch
+  const view = prView(exec, pr ?? known, repo)
+  const found = parentOf(forced, ctx, old, {
+    branch,
+    ...(view ? { body: view.body } : {}),
+    ...(repo ? { repo } : {}),
+  })
+  const { title, ...pull } = pullFacts(view, pr, old)
+  const ladder: Ladder = {
+    title: title || branch,
+    branch,
+    ...pull,
+    state: old?.state ?? 'open',
+    ...(old?.closed ? { closed: old.closed } : {}),
+    ...(found ? { parent: found.parent, parentFrom: found.from } : {}),
+    rungs: old?.rungs ?? [],
+  }
+  return { key, ladder, old }
+}
+
+/**
+ * Records the pull request of the branch as a ladder with no rung, before its first polish round.
+ * So the steps of a feature know each layer of its stack. A ladder that is there keeps its rungs.
+ * A new pull request on the branch of a closed one opens the ladder again.
+ */
+export function ladderOpen(exec: Exec, args: Args, io: IO): number {
+  const { key, ladder, old } = branchLadder(exec, args, io, 'open')
+  const again = old !== undefined && old.pr !== ladder.pr
+  const { closed, ...rest } = ladder
+  const next: Ladder = again ? { ...rest, state: 'open' } : ladder
+  const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: orderLadder(next) }))
+  io.out(`${key}: ${next.pr === undefined ? 'no pull request' : `#${next.pr}`}`)
+  io.out(parentLine(next))
+  written(io, paths)
+  return 0
+}
+
 /**
  * Records the round of `--record` as a rung of the ladder of the branch. At the first rung, or with
  * `--parent`, it sets the parent; a later rung keeps it. The rung has the claude.ai URL of the
@@ -88,43 +172,7 @@ export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): nu
   const page = report ? reportPage(io.cwd, report) : undefined
   if (page && !existsSync(join(io.cwd, page.path)))
     throw new UsageError(`${file}: ${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`)
-  const pr = flag(args, 'pr')
-  checkPr(pr)
-  const branch = git(exec, io.cwd, ['branch', '--show-current'])
-  if (!branch) throw new UsageError('polish ladder add needs a branch: HEAD is detached')
-  const ctx = ladderContext(io.cwd)
-  const given = flag(args, 'parent')
-  const forced = given === undefined ? undefined : resolveParent(given, ctx.pages)
-  const key = ladderKey(branch)
-  const old = ctx.tree.artifacts?.[key]
-  const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
-  const view = prView(exec, pr ?? (old?.pr ? String(old.pr) : branch), repo)
-  const found: { parent: string; from: ParentFrom } | undefined = forced
-    ? { parent: forced, from: 'flag' }
-    : old
-      ? old.parent === undefined
-        ? undefined
-        : { parent: old.parent, from: old.parentFrom ?? 'flag' }
-      : findParent({
-          body: view?.body,
-          branch,
-          pages: ctx.pages,
-          ...(ctx.pagesUrl ? { pagesUrl: ctx.pagesUrl } : {}),
-          published: ctx.tree.published,
-          ...(repo ? { repo } : {}),
-        })
-  const number = view?.number ?? (pr ? Number(pr) : old?.pr)
-  const prUrl = view?.url || old?.prUrl
-  const ladder: Ladder = {
-    title: view?.title || old?.title || branch,
-    branch,
-    ...(number === undefined ? {} : { pr: number }),
-    ...(prUrl ? { prUrl } : {}),
-    state: old?.state ?? 'open',
-    ...(old?.closed ? { closed: old.closed } : {}),
-    ...(found ? { parent: found.parent, parentFrom: found.from } : {}),
-    rungs: old?.rungs ?? [],
-  }
+  const { key, ladder } = branchLadder(exec, args, io, 'add')
   const author = `${git(exec, io.cwd, ['config', 'user.name']) || 'unknown'} (agent)`
   const rung = rungOf(record, { date: today(new Date(now())), author })
   const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: putRung(ladder, rung) }))

@@ -25,6 +25,31 @@ const flatten = (n: TreeNode): Page[] => [n.page, ...n.children.flatMap(flatten)
 const live = (p: Page) => !OLD_STATES.includes(p.state)
 const PRD_DONE = ['approved', 'building', 'shipped']
 
+/** How far the pull requests of the work items are, with the notes of Build, Polish and Rollout. */
+function stackOf(items: { id: string; prd: string }[], ladders: Ladder[], shipped: boolean) {
+  const withPull = (is: (l: Ladder) => boolean) =>
+    items.filter(w => ladders.some(l => l.parent === `${w.prd}#${w.id}` && is(l))).length
+  const total = items.length
+  const merged = withPull(l => l.state === 'merged')
+  const pulls = withPull(l => l.state !== 'closed')
+  // A merged pull request is past its polish. An open one has a rung for each round.
+  const polished = withPull(l => l.state === 'merged' || (l.state === 'open' && l.rungs.length > 0))
+  const each = (n: number) => shipped || (total > 0 && n === total)
+  return {
+    built: each(pulls),
+    buildNote: total ? `${pulls} of ${total} work items have a pull request` : 'No work items yet',
+    polished: each(polished),
+    polishNote: pulls
+      ? `${polished} of ${pulls} pull requests are polished`
+      : 'No pull request yet',
+    /** The stack is polished and waits for its merge. */
+    mergeNote:
+      each(polished) && !each(merged)
+        ? `${merged} of ${total} work items are merged: merge the stack from the bottom up`
+        : undefined,
+  }
+}
+
 function featureSteps(node: TreeNode, ladders: Ladder[], all: Page[]): Draft[] {
   const pages = flatten(node).filter(live)
   const keys = new Set(pages.map(p => p.key))
@@ -34,10 +59,8 @@ function featureSteps(node: TreeNode, ladders: Ladder[], all: Page[]): Draft[] {
   const items = of('prd').flatMap(p => (p.workItems ?? []).map(w => ({ ...w, prd: p.key })))
   const ticketed = items.filter(w => w.issue).length
   const mine = ladders.filter(l => l.parent !== undefined && keys.has(splitParent(l.parent)[0]))
-  const merged = items.filter(w =>
-    mine.some(l => l.state === 'merged' && l.parent === `${w.prd}#${w.id}`),
-  ).length
   const shipped = prd?.state === 'shipped'
+  const stack = stackOf(items, mine, shipped)
   const proof = [...of('qa-steps'), ...of('walkthrough')][0]
   // A release one-pager has the rank of an idea, so it is not below the idea in the tree.
   const onePager = all.find(
@@ -48,6 +71,9 @@ function featureSteps(node: TreeNode, ladders: Ladder[], all: Page[]): Draft[] {
         p.cites.some(k => keys.has(k)) ||
         pages.some(q => q.cites.includes(p.key))),
   )
+  const rolloutNote = shipped
+    ? 'Shipped'
+    : (stack.mergeNote ?? (onePager ? 'The one-pager is there' : 'No release one-pager yet'))
   const idea = node.page
   return [
     {
@@ -89,10 +115,15 @@ function featureSteps(node: TreeNode, ladders: Ladder[], all: Page[]): Draft[] {
       id: 'build',
       title: 'Build',
       skill: 'implement',
-      done: shipped || (items.length > 0 && merged === items.length),
-      note: items.length
-        ? `${merged} of ${items.length} work items are merged`
-        : 'No work items yet',
+      done: stack.built,
+      note: stack.buildNote,
+    },
+    {
+      id: 'polish',
+      title: 'Polish',
+      skill: 'polish-stack',
+      done: stack.polished,
+      note: stack.polishNote,
     },
     {
       id: 'prove',
@@ -108,7 +139,7 @@ function featureSteps(node: TreeNode, ladders: Ladder[], all: Page[]): Draft[] {
       skill: onePager ? 'deploy' : 'one-pager',
       key: onePager?.key,
       done: shipped,
-      note: shipped ? 'Shipped' : onePager ? 'The one-pager is there' : 'No release one-pager yet',
+      note: rolloutNote,
     },
   ]
 }

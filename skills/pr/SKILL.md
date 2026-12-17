@@ -117,7 +117,16 @@ With `order=polish-first`, do step 6 first.
   below it. Print the two in code blocks. Tell the user the path, and the remote URL if the
   branch is on a remote.
 
+- For a work item of a PRD, link it in the description (`<PRD folder>/index.html#WI-n`). Then run
+  `npx @skillsaw/cli polish ladder open`, commit the files that it names, and push.
+
 ### 6. Polish
+
+**A layer of a PRD waits for its stack.** Run `npx @skillsaw/cli next <PRD folder>`. While the next
+step is Build, do no polish: tell the user how many layers are left. With exit code 2 (the PRD has no idea), compare its work
+items with the pull requests. When it is Polish, the stack
+is complete: run `polish-stack` (below). The table is for each other pull request, and for a PRD
+with one pull request.
 
 The polish skills ask no questions when this skill calls them.
 
@@ -131,7 +140,7 @@ The polish skills ask no questions when this skill calls them.
   one review (`polish-once/reference/round-comment.md`).
 - `pr-first` with `comments=no`: the changes stay in the working tree. Ask the user before you
   commit and push them.
-- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): run
+- A complete stack (`npx @skillsaw/cli polish stack` lists two or more pull requests): run
   `polish-stack` with `branch`, `level`, `reviewer`, `rounds` and `comments`, in place of
   `polish-once` and `polish-loop`. With `polish=once`, give `rounds=1`. It does not push:
   give the user its push command.

@@ -6,7 +6,16 @@ import { polishCommand } from '../../src/commands/polish'
 import type { AppDeps } from '../../src/polish/app'
 import type { Exec } from '../../src/polish/exec'
 import { fakeExec, fakeFetch, record, type Call } from './helpers'
-import { PRD, PRD_DIR, TICKET, ladderRepo, reportPage, treeJson } from './ladder-fixture'
+import {
+  PRD,
+  PRD_DIR,
+  TICKET,
+  cli,
+  ladderRepo,
+  reportPage,
+  seedLadders,
+  treeJson,
+} from './ladder-fixture'
 
 const REPORT = 'https://claude.ai/artifact/0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRS'
 const BRANCH = 'wi-3-export-dialog'
@@ -63,6 +72,56 @@ async function run(root: string, argv: string[], exec: Exec, d = deps()) {
 }
 
 const LINK = `Builds [WI-3](${PRD_DIR}/index.html#WI-3).`
+
+describe('polish ladder open', () => {
+  it('records the pull request with no round, under the work item of the PR body', async () => {
+    const root = await ladderRepo()
+    const r = await run(root, ['ladder', 'open'], git(LINK).exec)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n').slice(0, 2)).toEqual([
+      'polish/wi-3-export-dialog: #219',
+      `parent: ${PRD}#WI-3 (from the PR body of #219)`,
+    ])
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']).toMatchObject({
+      pr: 219,
+      state: 'open',
+      parent: `${PRD}#WI-3`,
+      rungs: [],
+    })
+    expect(await cli(root, 'tree', 'check')).toBe(0)
+    expect(await cli(root, 'publish', 'tree')).toBe(0)
+  })
+
+  it('is the ladder that the first round goes on, and it keeps the rounds that are there', async () => {
+    const root = await ladderRepo()
+    await run(root, ['ladder', 'open'], git(LINK).exec)
+    const add = ['ladder', 'add', '--record', writeRecord(root)]
+    expect((await run(root, add, git('').exec)).out).toContain(`parent: ${PRD}#WI-3`)
+    await run(root, ['ladder', 'open'], git(LINK).exec)
+    expect(treeJson(root).artifacts!['polish/wi-3-export-dialog']!.rungs).toHaveLength(1)
+  })
+
+  it('opens the ladder again for a new pull request on the branch of a closed one', async () => {
+    const root = await ladderRepo()
+    const key = 'polish/wi-3-export-dialog'
+    const old = { title: 'Old', branch: BRANCH, pr: 200, state: 'closed', closed: '2026-11-30' }
+    await seedLadders(root, { [key]: { ...old, parent: `${PRD}#WI-3`, rungs: [] } })
+    await run(root, ['ladder', 'open'], git(LINK).exec)
+    const ladder = treeJson(root).artifacts![key]!
+    expect(ladder).toMatchObject({ pr: 219, state: 'open', parent: `${PRD}#WI-3` })
+    expect(ladder).not.toHaveProperty('closed')
+  })
+
+  it('needs a branch', async () => {
+    const root = await ladderRepo()
+    const detached = git(LINK, c =>
+      c.args.includes('--show-current') ? { stdout: '' } : undefined,
+    )
+    await expect(run(root, ['ladder', 'open'], detached.exec)).rejects.toThrow(
+      'polish ladder open needs a branch',
+    )
+  })
+})
 
 describe('polish ladder add', () => {
   it('records the round as a rung of the ladder of the branch, under the work item of the PR body (FR-1, FR-3)', async () => {

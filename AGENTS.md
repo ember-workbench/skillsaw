@@ -110,6 +110,10 @@ Write the test first, see it fail, then write the code.
   marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
   never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
   to it.
+- One PRD is one stack. `pr` runs `polish ladder open` for each layer, which writes a ladder with
+  no rung, and polishes nothing while the Build step is open. When each work item has a pull
+  request, `next` gives the Polish step (`src/tree/steps.ts`), and `polish-stack` polishes all the
+  layers as one change.
 - The stack report of `polish-stack` is one page for the whole stack. `polish stack report`
   (`src/polish/stack-report-run.ts`) reads the ledger, the round records of each pull request
   and git. `src/polish/stack-report.ts` gives the text of the tokens of
