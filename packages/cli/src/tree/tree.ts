@@ -293,12 +293,13 @@ export function ladderContext(root: string): {
 
 /**
  * Writes the ladders that `change` gives into `artifacts` of tree.json, in key order, then builds
- * the tree again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
+ * the tree again. The other keys of tree.json stay as they are. Returns the repo paths of the files
+ * that changed: tree.json, the knowledge base, and each page whose row of steps or frame changed.
  */
 export function writeLadders(
   root: string,
   change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
-): { json: string; kb?: string } {
+): { json: string; kb?: string; pages: string[] } {
   const dir = loadConfig(root).tree
   const json = join(root, dir, TREE_FILE)
   const tree = readTree(root, dir)
@@ -310,9 +311,17 @@ export function writeLadders(
   raw.artifacts = Object.fromEntries(Object.entries(ladders).sort(([a], [b]) => a.localeCompare(b)))
   mkdirSync(join(root, dir), { recursive: true })
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
+  const read = (path: string) => readFileSync(join(root, path), 'utf8')
+  const before = [...readRepo(root).files.values()].map(path => [path, read(path)] as const)
   refreshTree(root)
   const kb = kbPath(dir)
-  return { json: posix.join(dir, TREE_FILE), ...(existsSync(join(root, kb)) ? { kb } : {}) }
+  return {
+    json: posix.join(dir, TREE_FILE),
+    ...(existsSync(join(root, kb)) ? { kb } : {}),
+    pages: before
+      .filter(([path, text]) => path !== kb && read(path) !== text)
+      .map(([path]) => path),
+  }
 }
 
 // ---- links ----

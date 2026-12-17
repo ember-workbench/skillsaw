@@ -330,8 +330,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   marker stays the first line.
 - The side tree of each page leaves out the quality reports, except the own entry of a report.
   Only the knowledge base lists them. So a round commit changes the report folder, the quality
-  index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
-  page.
+  index, the knowledge base page, the quality history and `tree.json` (the rung). It also changes
+  the idea page of the feature when the Polish step moves, and no other page. `polish ladder`
+  names each page that it changed.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the

@@ -112,6 +112,35 @@ describe('polish ladder open', () => {
     expect(ladder).not.toHaveProperty('closed')
   })
 
+  it('gives a new pull request no link and no title of the old one', async () => {
+    const root = await ladderRepo()
+    const key = 'polish/wi-3-export-dialog'
+    const old = { title: 'Old', branch: BRANCH, pr: 200, prUrl: PR_URL, state: 'closed' }
+    await seedLadders(root, { [key]: { ...old, parent: `${PRD}#WI-3`, rungs: [] } })
+    await run(root, ['ladder', 'open', '--pr', '219'], noGh(git(LINK).exec))
+    const ladder = treeJson(root).artifacts![key]!
+    expect(ladder).toMatchObject({ pr: 219, title: BRANCH, state: 'open' })
+    expect(ladder).not.toHaveProperty('prUrl')
+  })
+
+  it('names the idea page, because its row of steps changes', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'skillsaw-ladder-idea-'))
+    const meta = ['--title', 'Export', '--owner', 'Ann']
+    await cli(root, 'idea', 'new', 'export', ...meta, '--date', '2026-11-02')
+    const idea = 'docs/ideas/2026-11-02-export'
+    const prd = 'docs/prd/2026-11-03-export'
+    await cli(root, 'prd', 'new', 'export', ...meta, '--idea', idea, '--date', '2026-11-03')
+    const open = ['ladder', 'open', '--parent', `${prd}#WI-1`]
+    const r = await run(root, open, git('').exec)
+    expect(r.out.split('\n').slice(2)).toEqual([
+      'docs/tree.json: written',
+      'docs/index.html: built',
+      `${idea}/index.html: built`,
+    ])
+    // The second run changes nothing, so it names no page.
+    expect((await run(root, open, git('').exec)).out).not.toContain(idea)
+  })
+
   it('needs a branch', async () => {
     const root = await ladderRepo()
     const detached = git(LINK, c =>
@@ -312,6 +341,7 @@ describe('polish ladder add', () => {
       'findings: 3 (1 fixed, 1 accepted, 1 not-fixed)',
       'docs/tree.json: written',
       'docs/index.html: built',
+      'docs/quality/2026-12-02-wi-3-export-dialog/index.html: built',
     ])
     const l = treeJson(root).artifacts!['polish/wi-3-export-dialog']!
     expect([l.parent, l.parentFrom]).toEqual([`${PRD}#WI-3`, 'pr-body'])
