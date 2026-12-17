@@ -23,7 +23,7 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 
 | Input | What to read | One ticket is |
 |-------|--------------|---------------|
-| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item, or a part of one when its likely time is over 5 days. |
+| A PRD | `npx @skillsaw/cli markdown <PRD folder>`, or `index.md` of the PRD artifact: each work item (`### WI-n`) with its Covers, Depends on, Estimate, Team and Issue. | One work item. When its likely time is over 5 days, cut the work item in the PRD first. |
 | An approved one-pager | Each step of `ol.steps` in `#release`. | One step, cut by the types of work. |
 | One work item, an epic or a feature in words | The request, the code and the linked documents. | One slice of the types of work. |
 
