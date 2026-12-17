@@ -92,8 +92,9 @@ no pull request opens, and give the file path. Wait for the answer. Do not skip 
 ### 4. Commit and push the work
 
 When `.skillsaw/config.json` has `tests.visual`, or a `tests.report` that is a `.json` file, run
-`npx @skillsaw/cli e2e verify --base <base>` first. With no report of this code, run the
-end-to-end tests before it (`tests.run`). While it fails, do not open the pull request. Tell the user each gap that it prints, and go back to
+`npx @skillsaw/cli e2e verify --base <base>` first. A ticket of the back-end layer skips it. With
+no report of this code, run the end-to-end tests before it (`tests.run`). While it fails, do not
+open the pull request. Tell the user each gap that it prints, and go back to
 step 7 of the `implement` skill. For a copy change with no design, add `--no-design "<reason>"`.
 Put the summary lines of a passing verify in the test plan.
 
