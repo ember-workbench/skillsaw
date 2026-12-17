@@ -195,7 +195,7 @@
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
-<tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests only.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
+<tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
 <tr><td><code>tests.visual.threshold</code></td><td><code>0.01</code></td><td>The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--threshold</code>.</td></tr>
 <tr><td><code>pr.media</code></td><td>empty</td><td>The PR media store of the pictures of visual work: <code>repo</code> (<code>owner/name</code>), <code>branch</code> (default <code>main</code>) and <code>folder</code> (default <code>{repo}/{branch}/</code>). The pictures do not go into the repo of the work.</td><td>Agent: <code>implement</code>, <code>configure</code></td></tr>
 </tbody>

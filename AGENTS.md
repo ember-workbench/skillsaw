@@ -62,7 +62,9 @@ Write the test first, see it fail, then write the code.
   report (the `design-match: <ref>` attachments of `@harnessed-ts/playwright/design` and the
   `switchyard-trace` attachments of `@switchyard-ts/test`) and the `#sd-data` of a Switchyard
   design page. `verify.ts` is pure: each leaf state, transition and guard branch, and each
-  screen at `tests.visual.threshold`. `implement` runs it, and `pr` refuses while it fails.
+  screen at `tests.visual.threshold`. `screens.ts` finds the changed files of a screen
+  (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr`
+  refuses while it fails.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
   is the one definition of its format, of the severity of its sections, of the nested

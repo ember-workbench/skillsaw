@@ -109,8 +109,9 @@ npx @skillsaw/cli e2e verify
 
 `tests.report` and `tests.visual` of `.skillsaw/config.json` give the report, the design pages
 and the threshold (`skillsaw-tests.md`, section 6). Verify fails for a failed test, a screen
-that does not match its design, a test that loosens the threshold, and a state, a transition or
-a branch of a guard that no test ran.
+that does not match its design, a test that loosens the threshold, a state, a transition or
+a branch of a guard that no test ran, and a changed screen when no test compared a screen with
+a design.
 
 Close each gap with a scenario. A screen that does not match is a bug in the code. Fix the
 code. Do not loosen the threshold and do not mask a region that has the change. When the design
