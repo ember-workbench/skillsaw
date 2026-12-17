@@ -1,8 +1,10 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { screenFiles } from '../../src/e2e/screens'
 import { coverageOf, verify, type DesignData, type RunFacts } from '../../src/e2e/verify'
 import { io } from '../prd/helpers'
 
@@ -181,6 +183,50 @@ describe('verify', () => {
   })
 })
 
+describe('a change to a screen', () => {
+  const api: RunFacts = { tests: [{ title: 'api', status: 'pass' }], matches: [], traces: [] }
+
+  it('is a gap when no design and no comparison proves it', () => {
+    expect(verify(api, [], 0.01, ['src/Pay.tsx', 'src/pay.css']).gaps).toEqual([
+      'no test compared a changed screen with a design: src/Pay.tsx, src/pay.css',
+    ])
+  })
+
+  it('names three files, and the count of the others', () => {
+    expect(verify(api, [], 0.01, ['a.tsx', 'b.tsx', 'c.tsx', 'd.tsx', 'e.tsx']).gaps[0]).toMatch(
+      /: a\.tsx, b\.tsx, c\.tsx and 2 more$/,
+    )
+  })
+
+  it('is proved by a design page, or by one comparison with a design screen', () => {
+    const run = fullRun()
+    expect(verify(run, [{ path: 'designs/pay', data: DATA }], 0.01, ['src/Pay.tsx']).gaps).toEqual(
+      [],
+    )
+    expect(verify(run, [], 0.01, ['src/Pay.tsx']).gaps).toEqual([])
+  })
+
+  it('knows the files of a screen, and leaves out the tests and the stories', () => {
+    const files = [
+      'app/models/pay.rb',
+      'app/views/pay/show.html.erb',
+      'e2e/pay.spec.tsx',
+      'shop/templates/pay.html',
+      'docs/prd/x/index.html',
+      'src/Pay.stories.tsx',
+      'src/Pay.test.tsx',
+      'src/Pay.tsx',
+      'src/pay.ts',
+    ]
+    expect(screenFiles(files)).toEqual([
+      'app/views/pay/show.html.erb',
+      'shop/templates/pay.html',
+      'src/Pay.tsx',
+    ])
+    expect(screenFiles(files, ['src/*.ts'])).toEqual(['src/pay.ts'])
+  })
+})
+
 /** A repo with a design page and a Playwright JSON report of `run`. */
 function repo(run: RunFacts, config: Record<string, unknown> = {}): string {
   const root = mkdtempSync(join(tmpdir(), 'skillsaw-e2e-'))
@@ -266,5 +312,72 @@ describe('skillsaw e2e verify', () => {
     expect(
       await main(['e2e', 'verify', '--report', 'report.json', '--design', 'nothing'], io(root)),
     ).toBe(2)
+  })
+
+  describe('with a screen that the branch changes', () => {
+    const api: RunFacts = { tests: [{ title: 'api', status: 'pass' }], matches: [], traces: [] }
+    const git = (root: string, ...args: string[]) =>
+      execFileSync('git', ['-C', root, '-c', 'user.name=Ann', '-c', 'user.email=a@b.co', ...args])
+
+    /** A repo on a branch that adds `file`, with a report that has no design. */
+    function changed(file: string, config: Record<string, unknown> = {}): string {
+      const root = repo(api, { tests: { report: 'report.json' }, ...config })
+      git(root, 'init', '-q', '-b', 'main')
+      git(root, 'add', '-A')
+      git(root, 'commit', '-qm', 'start')
+      git(root, 'checkout', '-qb', 'feat/pay')
+      mkdirSync(join(root, 'src'))
+      writeFileSync(join(root, file), 'export {}\n')
+      return root
+    }
+
+    it('exits 1 with no design, and 0 for backend work', async () => {
+      const out = io(changed('src/Pay.tsx'))
+      expect(await main(['e2e', 'verify'], out)).toBe(1)
+      expect(out.lines.join('\n')).toContain(
+        'no test compared a changed screen with a design: src/Pay.tsx',
+      )
+      expect(await main(['e2e', 'verify'], io(changed('src/pay.ts')))).toBe(0)
+    })
+
+    it('wants no design for a screen that the branch removes', async () => {
+      const root = changed('src/Pay.tsx')
+      git(root, 'add', '-A')
+      git(root, 'commit', '-qm', 'screen')
+      git(root, 'checkout', '-qb', 'feat/remove')
+      rmSync(join(root, 'src/Pay.tsx'))
+      expect(await main(['e2e', 'verify', '--base', 'feat/pay'], io(root))).toBe(0)
+    })
+
+    it('reads the screen files from tests.visual.ui', async () => {
+      const config = { tests: { report: 'report.json', visual: { ui: ['src/*.ts'] } } }
+      expect(await main(['e2e', 'verify'], io(changed('src/pay.ts', config)))).toBe(1)
+    })
+
+    it('accepts --no-design with a reason, and prints the reason', async () => {
+      const root = changed('src/Pay.tsx')
+      const out = io(root)
+      expect(await main(['e2e', 'verify', '--no-design', 'Copy only'], out)).toBe(0)
+      expect(out.lines.join('\n')).toContain('Screens    1 changed, no design: Copy only')
+      expect(await main(['e2e', 'verify', '--no-design'], io(root))).toBe(2)
+    })
+
+    it('compares with --base, so a layer of a stack has only its own screens', async () => {
+      const root = changed('src/Pay.tsx')
+      git(root, 'add', '-A')
+      git(root, 'commit', '-qm', 'screen')
+      git(root, 'checkout', '-qb', 'feat/pay-api')
+      writeFileSync(join(root, 'src/api.ts'), 'export {}\n')
+      expect(await main(['e2e', 'verify', '--base', 'feat/pay'], io(root))).toBe(0)
+      expect(await main(['e2e', 'verify'], io(root))).toBe(1)
+    })
+
+    it('says that it did not look when git has no base, and refuses a bad --base', async () => {
+      const root = repo(api, { tests: { report: 'report.json' } })
+      const out = io(root)
+      expect(await main(['e2e', 'verify'], out)).toBe(0)
+      expect(out.lines.join('\n')).toContain('Screens    not checked:')
+      expect(await main(['e2e', 'verify', '--base', 'nothing'], io(root))).toBe(2)
+    })
   })
 })
