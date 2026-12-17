@@ -5769,7 +5769,7 @@
         <h3><a href="guide/build-backend.html">The back end</a></h3>
         <p>
           One table, one contract or one operation. The data model is always separate from the
-          endpoints, so the reviewer of a migration reads only the migration.
+          endpoints, so the reviewer of a migration reads no endpoint.
         </p>
       </li>
       <li class="card">
@@ -6275,8 +6275,8 @@
       <p>
         Each screen has a design reference: the Switchyard design page of its machine. Each
         scenario compares the screen with its design, with 1% of each region as the limit.
-        <code>e2e verify</code> names each state, transition and guard branch that no test ran,
-        and each changed screen that has no design.
+        <code>e2e verify</code> names each state, transition and guard branch that no test ran.
+        It also fails when a screen changed and no test compared a screen with a design.
         <code>implement</code> closes each gap, and <code>pr</code> does not open a pull request
         while verify fails.
       </p>

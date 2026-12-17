@@ -67,8 +67,8 @@ description: The implement skill builds one ticket on a feature branch with a te
   For a component and an integration, before the full gate, the skill runs the end-to-end tests with the JSON reporter, then
   <code>e2e verify</code>. Verify reads the report and the design page of each machine. It fails
   for a failed test and for a screen that differs from its design by more than 1% of a region. It
-  also fails for each state, transition or guard branch that no test ran. A changed screen that no
-  test compared with a design fails too.
+  also fails for each state, transition or guard branch that no test ran. It also
+  fails when a screen changed and no test compared a screen with a design.
 </p>
 <div class="install" data-copy-block>
   <pre><code>$ npx @skillsaw/cli e2e verify
