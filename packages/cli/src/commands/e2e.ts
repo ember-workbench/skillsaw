@@ -26,7 +26,7 @@ the Switchyard design page (machine.html) of each machine of the feature.
                Default: the merge base with origin/HEAD, origin/main or main. The files of a screen
                are the globs of "tests.visual.ui" of the config, else the common UI file types.
   --no-design  The branch changes a screen that needs no design, with the reason, for example a
-               copy change. The output shows the reason.
+               copy change. The output shows the reason. Tests and stories are never a screen.
   --json       Print the verdict as JSON.
 
 Exit code 1 when a test failed, a screen does not match its design, a test loosened the threshold,
