@@ -56,7 +56,9 @@ function doctor(io: IO, run: Run): number {
     const lang = spec.languages[id]!
     io.out(`${lang.name}`)
     io.out(row('lizard', 'CQ-HEALTH, CQ-CC, CQ-FLOC, CQ-PARAM, CQ-NEST, CQ-LOC'))
-    io.out(row(lang.linter.tool, Object.keys(lang.linter.rules).join(', ')))
+    for (const l of lang.linters) io.out(row(l.tool, Object.keys(l.rules).join(', ')))
+    if (lang.linterNote)
+      io.out(`  ${'(no tool)'.padEnd(12)} not measured  CQ-BRANCH, CQ-SIMP. ${lang.linterNote}.`)
     io.out(
       lang.coupling
         ? row(lang.coupling.tool, 'CQ-COUP')

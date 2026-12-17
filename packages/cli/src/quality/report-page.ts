@@ -82,12 +82,21 @@ function glossaryBody(metrics: string, limits: string): string {
   )
 }
 
+const EXEMPT_BY = {
+  comment: 'A comment',
+  framework: 'A framework signature',
+  config: 'The config of the repo',
+}
+
 function notMeasured(spec: Spec, m: Measurement): string {
   const notes = [...new Set(m.files.map(f => f.language))].flatMap(id => {
     const lang = spec.languages[id]!
-    return lang.couplingNote
-      ? [`<li><strong>${e(lang.name)}:</strong> CQ-COUP. ${e(lang.couplingNote)}</li>`]
-      : []
+    const note = (ids: string, text: string) =>
+      `<li><strong>${e(lang.name)}:</strong> ${ids}. ${e(text)}</li>`
+    return [
+      ...(lang.linterNote ? [note('CQ-BRANCH, CQ-SIMP', `${lang.linterNote}.`)] : []),
+      ...(lang.couplingNote ? [note('CQ-COUP', lang.couplingNote)] : []),
+    ]
   })
   const rows = m.notMeasured.map(
     n =>
@@ -164,7 +173,7 @@ export function exemptSection(m: Measurement): string {
   const rows = m.exemptions.map(
     x =>
       `<tr><td><code>${e(x.file)}:${x.line}</code></td><td><code>${e(x.name)}</code></td><td>${e(x.id)}</td>` +
-      `<td>${x.by === 'comment' ? 'A comment' : 'A framework signature'}</td><td>${e(x.reason)}</td></tr>`,
+      `<td>${EXEMPT_BY[x.by]}</td><td>${e(x.reason)}</td></tr>`,
   )
   return (
     `<h3>Exempt metrics</h3>` +

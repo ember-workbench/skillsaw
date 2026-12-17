@@ -4,11 +4,11 @@ import { join, relative } from 'node:path'
 import type { Range } from './git'
 import { parseLint, parseLintConfig, type Hit } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
-import { isTest, languageOf, type Spec } from './spec'
+import { foldersAbove } from './sources'
+import { isTest, languageOf, type Linter, type Spec } from './spec'
 import type { Measurement, Violation } from './measure-types'
 import { touches } from './measure-stats'
 
-type Linter = Spec['languages'][string]['linter']
 export type Ranges = Map<string, { base: Range[]; head: Range[] | null }>
 
 /** What each step of a measurement needs: the repo, the runner, the tool finder and the miss log. */
@@ -130,7 +130,7 @@ function recordHits({ l, ids, enabled }: Rules, hits: Hit[], st: LintState) {
     const id = ids.find(i => l.rules[i]!.some(rule => h.rule.startsWith(rule)))
     if (
       !id ||
-      !st.lint.has(h.file) ||
+      st.lint.get(h.file)?.[id] === undefined ||
       isTest(h.file) ||
       !touches(h.line, h.end, st.ranges.get(h.file)!.head)
     )
@@ -147,39 +147,84 @@ function recordHits({ l, ids, enabled }: Rules, hits: Hit[], st: LintState) {
   }
 }
 
-export function lintLanguage(env: Env, lang: string, files: string[], st: LintState): void {
-  const l = env.spec.languages[lang]!.linter
-  // A file can go away while the tools run. A linter stops when one of its files is absent.
-  const mine = files.filter(f => languageOf(env.spec, f) === lang && existsSync(join(env.root, f)))
-  if (l.scope === 'project' || !mine.length) {
-    const bin = env.tool(l.tool)
-    if (!bin) return env.miss(lang, l.tool, Object.keys(l.rules))
-    if (l.scope === 'project') lintGroup(env, lang, { dir: '.', bin, files: mine }, st)
-    return
-  }
-  for (const group of toolGroups(env, l.tool, mine)) lintGroup(env, lang, group, st)
+/** The names of the first files, and the count of the others. */
+export const named = (files: string[]): string =>
+  files.slice(0, 3).join(', ') + (files.length > 3 ? ` and ${files.length - 3} more` : '')
+
+/** The folder where a `project` linter runs for a file, or `undefined` when no folder has the marker. */
+function homeOf(root: string, file: string, home: NonNullable<Linter['home']>): string | undefined {
+  const dirs = foldersAbove(file).filter(dir => existsSync(join(root, dir, home.file)))
+  return home.pick === 'nearest' ? dirs[0] : dirs.at(-1)
 }
 
-function lintGroup(env: Env, lang: string, g: ToolGroup, st: LintState): void {
-  const l = env.spec.languages[lang]!.linter
-  const ids = Object.keys(l.rules)
-  const { bin } = g
-  if (!bin) return env.miss(lang, l.tool, ids)
+/** One linter of one language. */
+interface Job {
+  lang: string
+  l: Linter
+}
+
+/** The files of a `project` linter, in a group for each folder where it runs. */
+function projectGroups(env: Env, { lang, l }: Job, files: string[]): ToolGroup[] {
+  const bin = env.tool(l.tool)
+  const { home } = l
+  if (!bin || !home) return [{ dir: '.', bin, files }]
+  const homes = new Map(files.map(f => [f, homeOf(env.root, f, home)]))
+  const lost = files.filter(f => homes.get(f) === undefined)
+  if (lost.length)
+    env.miss(lang, l.tool, Object.keys(l.rules), `no ${home.file} is above ${named(lost)}`)
+  const dirs = [...new Set(homes.values())].filter(dir => dir !== undefined)
+  return dirs.map(dir => ({ dir, bin, files: files.filter(f => homes.get(f) === dir) }))
+}
+
+export function lintLanguage(env: Env, lang: string, files: string[], st: LintState): void {
+  // A file can go away while the tools run. A linter stops when one of its files is absent.
+  const mine = files.filter(f => languageOf(env.spec, f) === lang && existsSync(join(env.root, f)))
+  if (!mine.length) return
+  for (const l of env.spec.languages[lang]!.linters) {
+    const job = { lang, l }
+    const groups =
+      l.scope === 'files' ? toolGroups(env, l.tool, mine) : projectGroups(env, job, mine)
+    for (const g of groups) lintGroup(env, job, g, st)
+  }
+}
+
+/** Runs a linter in the folder of a group. `undefined`: there is no output, or it is not readable. */
+function runLinter(env: Env, l: Linter, bin: string, g: ToolGroup): Hit[] | undefined {
   // The linter runs in the folder of its copy, so it finds the config and the plugins there.
   const cwd = join(env.root, g.dir)
   const local = g.files.map(f => relative(cwd, join(env.root, f)))
-  const once = () => {
-    const r = env.run(bin, lintArgs(l, local), { cwd })
-    return r
-      ? parseLint(l.format, r.stdout, cwd)?.map(h => ({ ...h, file: join(g.dir, h.file) }))
-      : undefined
-  }
-  // On a machine with a high load, a linter can fail one time. A second try costs little.
-  const hits = once() ?? once()
-  if (!hits) return env.unreadable(lang, l.tool, ids)
-  for (const f of g.files) st.lint.set(f, Object.fromEntries(ids.map(id => [id, 0])))
+  const r = env.run(bin, lintArgs(l, local), { cwd })
+  const hits = r ? parseLint(l.format, r.stdout, cwd) : undefined
+  // A linter that fails and gives no finding did not read the code. That is not a count of 0.
+  // A JSON document is complete, but lines of text can also be the lines of an error.
+  const byLine = /(?:jsonl|text)$/.test(l.format)
+  if (!hits || (byLine && r!.code !== 0 && !hits.length)) return undefined
+  return hits.map(h => ({ ...h, file: join(g.dir, h.file) }))
+}
+
+/** The files of the group that the linter did not read. A project that does not compile has no correct count. */
+function unread(l: Linter, g: ToolGroup, hits: Hit[]): string[] {
   const failed = new Set(hits.filter(h => h.fatal).map(h => h.file))
-  for (const f of failed) st.lint.delete(f)
-  if (failed.size) env.miss(lang, l.tool, ids, `${l.tool} did not parse ${failed.size} file(s)`)
-  recordHits({ l, ids, enabled: repoRules(env, l, bin, cwd, local[0]) }, mergeHits(hits), st)
+  if (l.scope === 'project') return failed.size ? g.files : []
+  return [...failed]
+}
+
+function lintGroup(env: Env, { lang, l }: Job, g: ToolGroup, st: LintState): void {
+  const ids = Object.keys(l.rules)
+  const { bin } = g
+  if (!bin) return env.miss(lang, l.tool, ids)
+  // On a machine with a high load, a linter can fail one time. A second try costs little.
+  const hits = runLinter(env, l, bin, g) ?? runLinter(env, l, bin, g)
+  if (!hits) return env.unreadable(lang, l.tool, ids)
+  const failed = unread(l, g, hits)
+  const zero = Object.fromEntries(ids.map(id => [id, 0]))
+  for (const f of g.files) if (!failed.includes(f)) st.lint.set(f, { ...st.lint.get(f), ...zero })
+  const why =
+    l.scope === 'project'
+      ? `${l.tool} found code that does not compile`
+      : `${l.tool} did not parse ${failed.length} file(s)`
+  if (failed.length) env.miss(lang, l.tool, ids, why)
+  const cwd = join(env.root, g.dir)
+  const first = g.files[0] && relative(cwd, join(env.root, g.files[0]))
+  recordHits({ l, ids, enabled: repoRules(env, l, bin, cwd, first) }, mergeHits(hits), st)
 }

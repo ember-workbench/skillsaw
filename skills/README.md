@@ -130,7 +130,8 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
 | `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
-| `quality.exempt.frameworks` | `true` | `false`: a signature that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
+| `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
+| `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | CLI: `src/quality/exempt.ts` |
 | `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
 | `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
 | `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |

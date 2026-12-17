@@ -382,7 +382,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   above each file, and the tool runs in that folder.
 - skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
   it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
-  with `.gts` and `.gjs` files. The other languages use their dependency tool.
+  with `.gts` and `.gjs` files. It also reads the imports of Go (`imports-go.ts`, one node for
+  each package folder), Rust (`imports-rust.ts`, one node for each file) and Solidity
+  (`imports-solidity.ts`, with the remappings of Foundry). So the coupling of these languages
+  needs no toolchain, and code that does not compile also has it. Python uses ruff. `READERS` in
+  `graphs.ts` has the list. A changed file with no node is "not measured", and the report names
+  it.
+- A language can have more than one linter (`linters` in `metrics.json`). A linter with the
+  scope `project` and a `home` runs in the folder that has the marker file: the nearest `go.mod`,
+  or the top `Cargo.toml`. A linter that fails with no finding is "not measured", never 0.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
@@ -393,8 +401,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   reason. `--accepted <file>` gives the list from a different file.
 - `src/quality/exempt.ts` corrects the function values of lizard before the health:
   the parameter count of Python (no `self`, `cls` or star parameter), the `skillsaw-exempt`
-  comment, and the signatures of `src/quality/frameworks.ts`. `src/quality/signature.ts` reads
-  the parameter names from the source text. An exempt metric scores 100, breaks no limit, and
+  comment, the signatures and the route handlers of `src/quality/frameworks.ts`, and the
+  decorators of `quality.exempt.decorators`. `src/quality/signature.ts` reads the parameter
+  names from the source text, and `src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
   is in `exemptions` of the measurement, in the table and in the report. The same corrections
   run at the base, so the two scores compare.
 - The interview record of the report uses the same source words as the other pages. Each

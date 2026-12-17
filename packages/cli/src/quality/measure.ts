@@ -1,13 +1,12 @@
 // Measures the changed files of a branch. skillsaw has no measuring engine: lizard, the linter
 // of each language and a dependency tool give the numbers, and this file joins them.
 import { existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { loadConfig } from '../core/config'
 import { DEFAULT_EXEMPT, exemptConfig, tune, type ExemptConfig, type Exemption } from './exempt'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
-import { importGraph, OWN } from './imports'
-import { parseGraph, type Graph } from './parse'
+import { graphs, nodeOf, type Graphs } from './graphs'
 import { realRun, type Run } from './run'
 import {
   hasNoTool,
@@ -33,80 +32,21 @@ import {
   whole,
 } from './measure-stats'
 import { couplingOf } from './measure-coupling'
-import {
-  lintLanguage,
-  makeEnv,
-  toolGroups,
-  type Env,
-  type LintState,
-  type Ranges,
-} from './measure-lint'
+import { lintLanguage, makeEnv, type Env, type LintState, type Ranges } from './measure-lint'
 
 type Lizard = ReturnType<typeof lizard>
 type ScoredFns = { fn: Fn; t: Thresholds }[]
-
-/** The graph with each node under `dir`, the folder where the tool ran. */
-const under = (dir: string, deps: Graph['deps']): Graph['deps'] =>
-  Object.fromEntries(
-    Object.entries(deps).map(([id, to]) => [join(dir, id), to.map(d => join(dir, d))]),
-  )
-
-/**
- * The dependency graphs of the languages, joined into one graph for each side. The tool runs in
- * each folder that has its own copy of it, for example the folder of an app in the repo.
- */
-function graphs(env: Env, langs: string[], files: string[], baseDir: string | undefined) {
-  const out = {
-    head: undefined as Graph | undefined,
-    base: undefined as Graph | undefined,
-    folders: new Set<string>(),
-    /** The languages whose tool is present. */
-    found: new Set<string>(),
-    /** The languages with a graph of the head. */
-    measured: new Set<string>(),
-  }
-  for (const lang of langs) {
-    const c = env.spec.languages[lang]!.coupling
-    if (!c) continue
-    if (c.tool === OWN) {
-      // skillsaw reads the imports of the full project: the importers of a file can be in any folder.
-      out.found.add(lang)
-      out.measured.add(lang)
-      out.head = { byFolder: false, deps: { ...out.head?.deps, ...importGraph(env.root).deps } }
-      if (baseDir)
-        out.base = { byFolder: false, deps: { ...out.base?.deps, ...importGraph(baseDir).deps } }
-      continue
-    }
-    const mine = files.filter(f => languageOf(env.spec, f) === lang)
-    for (const { dir, bin } of toolGroups(env, c.tool, mine)) {
-      if (!bin) continue
-      out.found.add(lang)
-      for (const [key, side] of [
-        ['head', env.root],
-        ['base', baseDir],
-      ] as const) {
-        const cwd = side && join(side, dir)
-        const r = cwd && existsSync(cwd) && env.run(bin, c.args, { cwd })
-        const graph = r && parseGraph(c.format, r.stdout, cwd)
-        if (!graph) continue
-        out[key] = { byFolder: false, deps: { ...out[key]?.deps, ...under(dir, graph.deps) } }
-        if (key === 'head') out.measured.add(lang)
-        if (graph.byFolder) out.folders.add(lang)
-      }
-    }
-  }
-  return out
-}
 
 /** The state of every function and file that the file steps read and write. */
 interface Body {
   env: Env
   thresholds: Record<string, Thresholds>
   inBase: (f: string) => boolean
-  nodeOf: (f: string) => string
   head: Lizard
   old: Lizard
-  g: ReturnType<typeof graphs>
+  g: Graphs
+  /** The nodes with a coupling check: a node can have more than one changed file. */
+  checked: Set<string>
   st: LintState
   /** Each function of the changed product files, on each side: the two populations of the score. */
   scored: { base: ScoredFns; head: ScoredFns }
@@ -151,24 +91,23 @@ function locViolations(
   ]
 }
 
-function couplingViolations(
-  path: string,
-  before: FileSide | null,
-  after: FileSide,
-  t: Thresholds,
-): Violation[] {
-  const rise =
-    after.instability !== null && before?.instability != null
-      ? round2(after.instability - before.instability)
-      : 0
-  if (rise <= t.coupDelta || (after.ca ?? 0) < t.coupImporters) return []
+/** The check of one module. In Go a module is a folder: its changed files give one violation. */
+function couplingViolations(b: Body, path: string, t: Thresholds): Violation[] {
+  const node = nodeOf(b.env, b.g, path)
+  if (b.checked.has(node)) return []
+  b.checked.add(node)
+  const before = stats(b.g.base, node)
+  const after = stats(b.g.head, node)
+  if (!before || !after) return []
+  const rise = round2(after.instability - before.instability)
+  if (rise <= t.coupDelta || after.ca < t.coupImporters) return []
   return [
     {
       id: 'CQ-COUP',
       file: path,
       line: null,
       measured: `instability +${rise} > +${t.coupDelta}`,
-      detail: `${after.ca} modules import this module, and its instability went from ${before!.instability} to ${after.instability}.`,
+      detail: `${after.ca} modules import this module, and its instability went from ${before.instability} to ${after.instability}.`,
     },
   ]
 }
@@ -213,7 +152,7 @@ function checkFile(
       .flatMap(fn => growthViolations(path, fn, baseFns, t)),
     ...locViolations(path, sides.before, sides.after, t),
     ...b.st.violations.filter(v => v.file === path),
-    ...couplingViolations(path, sides.before, sides.after, t),
+    ...couplingViolations(b, path, t),
   ]
 }
 
@@ -221,7 +160,7 @@ function measureFile(b: Body, path: string): FileResult {
   const language = languageOf(b.env.spec, path)!
   const t = b.thresholds[language]!
   const test = isTest(path)
-  const node = b.nodeOf(path)
+  const node = nodeOf(b.env, b.g, path)
   const before = b.inBase(path) ? side(b.old, path, stats(b.g.base, node)) : null
   const after = side(b.head, path, stats(b.g.head, node))
   const fileViolations = test ? [] : checkFile(b, path, t, { before, after })
@@ -272,13 +211,6 @@ function missLizard(env: Env, langs: string[], bin: string | undefined) {
   for (const l of langs) (bin ? env.unreadable : env.miss)(l, 'lizard', LIZARD_METRICS)
 }
 
-function missCoupling(env: Env, langs: string[], found: Set<string>) {
-  for (const lang of langs) {
-    const c = env.spec.languages[lang]!.coupling
-    if (c) (found.has(lang) ? env.unreadable : env.miss)(lang, c.tool, ['CQ-COUP'])
-  }
-}
-
 function measureBody(env: Env, input: Input) {
   const { files, langs, baseDir } = input
   const inBase = (f: string) => baseDir !== undefined && existsSync(join(baseDir, f))
@@ -305,21 +237,15 @@ function measureBody(env: Env, input: Input) {
   const st: LintState = { lint: new Map(), violations: [], ranges }
   for (const lang of langs) lintLanguage(env, lang, files, st)
 
-  const g = graphs(env, langs, files, baseDir)
-  missCoupling(
-    env,
-    langs.filter(l => !g.measured.has(l)),
-    g.found,
-  )
-  const nodeOf = (f: string) => (g.folders.has(languageOf(env.spec, f)!) ? dirname(f) : f)
+  const g = graphs(env, { files, langs, baseDir })
   const body: Body = {
     env,
     thresholds: input.thresholds,
     inBase,
-    nodeOf,
     head,
     old,
     g,
+    checked: new Set(),
     st,
     scored: { base: [], head: [] },
     deductions: [],
@@ -395,7 +321,7 @@ function assemble(j: Joined): Measurement {
   // A file that went away while the tools ran has no correct numbers.
   const here = (f: string) => existsSync(join(root, f))
   const files = j.results.filter(r => here(r.path))
-  const shown = new Set(files.map(r => body.nodeOf(r.path)))
+  const shown = new Set(files.map(r => nodeOf(env, body.g, r.path)))
   return {
     schema: 1,
     branch: git(run, root, 'rev-parse', '--abbrev-ref', 'HEAD')?.trim() || 'HEAD',
