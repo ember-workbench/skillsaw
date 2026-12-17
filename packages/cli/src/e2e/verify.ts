@@ -205,11 +205,21 @@ export function verifyDesign(
   return { path, name: data.name, rows, ...cov }
 }
 
-/** Verifies a run against its designs. With no design, the run proves backend work: tests only. */
+/** "a, b, c and 2 more". */
+const firstOf = (files: string[]) =>
+  files.length > 3
+    ? `${files.slice(0, 3).join(', ')} and ${files.length - 3} more`
+    : files.join(', ')
+
+/**
+ * Verifies a run against its designs. With no design, the run proves backend work: tests only.
+ * `screens` are the changed files of a screen: with one, the run must compare a screen with a design.
+ */
 export function verify(
   run: RunFacts,
   designs: { path: string; data: DesignData }[],
   threshold = THRESHOLD,
+  screens: string[] = [],
 ): Verdict {
   const passed = run.tests.filter(t => t.status === 'pass').length
   const failedTests = run.tests.filter(t => t.status === 'fail')
@@ -230,6 +240,8 @@ export function verify(
   if (!run.tests.length) gaps.push('the report has no tests')
   if (failedTests.length) gaps.push(`${failedTests.length} test(s) failed`)
   gaps.push(...loose.map(l => `design ${l}`))
+  if (screens.length && !run.matches.length)
+    gaps.push(`no test compared a changed screen with a design: ${firstOf(screens)}`)
   for (const v of verdicts) {
     const by = (r: StateResult) => v.rows.filter(row => row.result === r)
     const named = (rows: StateRow[]) => rows.map(r => r.state).join(', ')

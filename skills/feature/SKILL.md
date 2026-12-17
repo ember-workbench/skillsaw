@@ -6,15 +6,16 @@ description: Start a new feature on the full process - the idea, the PRD, the de
 # Feature
 
 A feature is work that is too large for the change ladder: it needs a plan before the build.
-Its process has seven steps, and the idea page shows them as a row at the top.
+Its process has eight steps, and the idea page shows them as a row at the top.
 
 | Step | Skill | What it makes |
 |------|-------|---------------|
 | Idea | `idea` | The idea one-pager, in the words of the user |
 | PRD | `prd` | The requirements and the work items |
 | Decisions | `adr` | One record for each architecture decision |
-| Tickets | `tickets` | One ticket for each work item |
-| Build | `implement`, then `pr` | The code and its pull requests |
+| Tickets | `tickets` | One small ticket for each component, back-end unit and integration |
+| Build | `implement`, then `pr` | One stack: a pull request for each ticket, each on the one before it |
+| Polish | `polish-stack` | The full stack, polished as one change, with the contracts between the layers checked |
 | Prove | `qa-steps`, `walkthrough` | The checks of a tester, or a tour |
 | Rollout | `one-pager`, then `deploy` | The release plan and the release |
 

@@ -83,6 +83,11 @@ to differ. It attaches the design, the screen and the diff to the Playwright rep
    the states, the transitions and the guard branches. Exit code 1 means that the feature is
    not proved.
 
+A branch that changes a screen fails when no test compared a screen with a design. The files of a
+screen are the common UI file types, else the globs of `tests.visual.ui`. In a stack, give the
+branch below with `--base`. For a copy change that needs no design, give
+`--no-design "<reason>"`, and put the reason in the pull request.
+
 Do not loosen the threshold in a test. Do not mask a region to hide a change. Mask only a value
 that changes on each run, for example a date.
 

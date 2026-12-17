@@ -708,8 +708,9 @@ code {
   color: var(--muted);
 }
 
-/* Two card lists, one after the other, keep the gap of the grid between them. */
-.cards + .cards {
+/* A card list or a table after a card list keeps the gap of the grid between them. */
+.cards + .cards,
+.cards + .table-wrap {
   margin-top: var(--gap);
 }
 

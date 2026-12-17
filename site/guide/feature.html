@@ -76,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -114,7 +117,7 @@
 
 <h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
-  A feature has seven steps and many skills. A person who starts one must know that the idea comes first. This skill is the one entry: you say what you want, and the agent starts the correct first step.
+  A feature has eight steps and many skills. A person who starts one must know that the idea comes first. This skill is the one entry: you say what you want, and the agent starts the correct first step.
 </p>
 <pre><code><span class="tok-cmd">/skillsaw:feature</span> <span class="tok-ph">&lt;what you want, in your words&gt;</span></code></pre>
 
@@ -126,8 +129,9 @@
       <tr><td>Idea</td><td><a href="idea.html"><code>idea</code></a></td><td>The idea one-pager, in your words</td></tr>
       <tr><td>PRD</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements and the work items</td></tr>
       <tr><td>Decisions</td><td><a href="adr.html"><code>adr</code></a></td><td>One record for each architecture decision</td></tr>
-      <tr><td>Tickets</td><td><a href="tickets.html"><code>tickets</code></a></td><td>One ticket for each work item</td></tr>
-      <tr><td>Build</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td><td>The code and its pull requests</td></tr>
+      <tr><td>Tickets</td><td><a href="tickets.html"><code>tickets</code></a></td><td>One small ticket for each component, back-end unit and integration</td></tr>
+      <tr><td>Build</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td><td>One stack: a pull request for each ticket, each on the one before it</td></tr>
+      <tr><td>Polish</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td><td>The full stack, polished as one change, with the contracts between the layers checked</td></tr>
       <tr><td>Prove</td><td><a href="qa-steps.html"><code>qa-steps</code></a>, <a href="walkthrough.html"><code>walkthrough</code></a></td><td>The checks of a tester, or a tour</td></tr>
       <tr><td>Rollout</td><td><a href="one-pager.html"><code>one-pager</code></a>, then <a href="deploy.html"><code>deploy</code></a></td><td>The release plan and the release</td></tr>
     </tbody>

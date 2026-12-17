@@ -41,7 +41,15 @@ export const PHASES = [
     'build',
     'Build',
     'Write the code: a test first for each criterion, and rules that the agent follows each time.',
-    ['quick', 'repro', 'implement', 'rules'],
+    [
+      'quick',
+      'repro',
+      'implement',
+      'build-component',
+      'build-backend',
+      'build-integration',
+      'rules',
+    ],
   ],
   [
     'review',
@@ -109,6 +117,18 @@ const SKILLS = {
   implement: [
     'implement',
     'Each acceptance criterion with a test first. The full gate before each push.',
+  ],
+  'build-component': [
+    'build-component',
+    'One reusable component with its harness and each of its states.',
+  ],
+  'build-backend': [
+    'build-backend',
+    'One unit of the back end. The data model is separate from the endpoints.',
+  ],
+  'build-integration': [
+    'build-integration',
+    'One flow of the user, proved through harnesses from the screen to the database.',
   ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
@@ -423,14 +443,19 @@ const FLOWS = [
       ['feature', 'One command starts the feature. It looks for open work first.'],
       ['idea', 'The idea in your words. The change is too large for the ladder.'],
       ['prd', 'The requirements and the work items, from the idea.'],
-      ['tickets', 'One ticket for each work item, in dependency order.'],
+      ['tickets', 'One small ticket for each component, back-end unit and integration.'],
       [
         'implement',
         'A failing test, the code and a commit for each criterion. The full gate before each push.',
       ],
+      ['build-component', 'The small reusable parts first. No screen uses them yet.'],
+      ['build-backend', 'The data model, then the contract, then each operation.'],
+      ['build-integration', 'One flow that joins the parts, compared with its design.'],
       ['pr', 'One pull request for each ticket, on the branch of the ticket before it.'],
-      ['polish-loop', 'Rounds on each pull request, until its diff is stable.'],
-      ['polish-stack', 'All the pull requests of the feature, polished as one change.'],
+      [
+        'polish-stack',
+        'The full stack as one change, with the contracts between the layers checked.',
+      ],
       ['qa-steps', 'A check card for each requirement, for the tester.'],
       ['one-pager', 'The flag, the release steps and the rollback, in your words.'],
       ['deploy:check', 'The flag is there and off. Each database item blocks.'],

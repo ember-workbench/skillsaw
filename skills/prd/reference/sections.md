@@ -104,10 +104,10 @@ Then one `tr[data-regime]` row for each regime: name, `span.tag`, reason. `data-
 
 ## Work items (`#work-items`)
 
-Each `article.work` row is one pull request that a person can review. Its `h3` has the
-`span.work-id` and the title only: `links.json` and the tracker read the `h3` text as the
-title. The scope goes in the fold ("Show more"), and the runtime adds the facts of the item
-there. The cards follow the release steps of the one-pager. Put `figure.work-graph` in a fold
+Each `article.work` row is one pull request in one layer: a component, a back-end unit (the
+data model is separate from the endpoints) or an integration. Use the types and the order of
+`tickets/reference/categories.md`. The rollout and the teardown go in `#rollout`. Its `h3` has the `span.work-id` and the title only:
+the tracker reads it. The scope goes in the fold ("Show more"). Put `figure.work-graph` in a fold
 after the rows ("Show the dependencies"): the runtime draws a Gantt chart of the cards in it.
 
 | Attribute | Rule |

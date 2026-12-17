@@ -76,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -128,6 +131,12 @@
   This skill reviews the pull requests together. Each fix goes in the branch that owns the
   code. Before a fix changes what a different pull request uses, the agent asks you. The stack
   never has branches from different rounds, and the skill never pushes.
+</p>
+<p>
+  One PRD is one stack: the components and the data model at the bottom, then the endpoints, then
+  the integrations. The polish runs one time, when the last layer has its pull request. The
+  contract map has what each layer uses from the layers below it, and the seam reviewer reads the
+  two sides.
 </p>
 
 <h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
