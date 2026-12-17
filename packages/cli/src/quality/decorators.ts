@@ -12,7 +12,10 @@ export function isDecorator(line: string, language: string): boolean {
 }
 
 const isNote = (line: string) => /^\s*(?:\/\/|\/\*|\*|#(?!\[))/.test(line)
-const count = (line: string, chars: RegExp) => line.match(chars)?.length ?? 0
+const BLOCK_END = /^\s*\}[^)]*$/
+const OPEN = '([{'
+const CLOSE = ')]}'
+const count = (line: string, chars: string) => [...line].filter(c => chars.includes(c)).length
 
 /** The names in one line that starts a decorator: `@app.get("/")` gives `app.get`. */
 function namesIn(line: string, language: string): string[] {
@@ -24,24 +27,30 @@ function namesIn(line: string, language: string): string[] {
   return [...text.matchAll(/@([\w$.]+)/g)].map(m => m[1]!)
 }
 
+/** The lines directly above a function that start a decorator, the nearest first. */
+function decoratorLines(above: string[], language: string): string[] {
+  const out: string[] = []
+  let open = 0
+  for (const line of above) {
+    // The end of the function above.
+    if (open === 0 && BLOCK_END.test(line)) return out
+    // From the bottom to the top, a close bracket comes before its open bracket.
+    open = Math.max(0, open + count(line, CLOSE) - count(line, OPEN))
+    if (open > 0) continue
+    if (isDecorator(line, language)) out.push(line)
+    else if (!isNote(line)) return out
+  }
+  return out
+}
+
 /**
  * The names of the decorators directly above the function at `line` (1 is the first line), and
  * before its name on that line. A decorator can have its arguments on more than one line.
  */
 export function decoratorsOf(lines: string[], line: number, language: string): string[] {
-  const own = lines[line - 1] ?? ''
-  const out = isDecorator(own, language) ? namesIn(own.split(/\b(?:fun|fn)\b/)[0]!, language) : []
-  let open = 0
-  for (let at = line - 2; at >= Math.max(0, line - 1 - MAX_LINES); at--) {
-    const text = lines[at] ?? ''
-    // The end of the function above.
-    if (open === 0 && /^\s*\}[^)]*$/.test(text)) break
-    // From the bottom to the top, a close bracket comes before its open bracket.
-    open += count(text, /[)\]}]/g) - count(text, /[([{]/g)
-    if (open > 0) continue
-    if (isDecorator(text, language)) out.push(...namesIn(text, language))
-    else if (!isNote(text)) break
-    open = 0
-  }
-  return out
+  const own = (lines[line - 1] ?? '').split(/\b(?:fun|fn)\b/)[0]!
+  const above = lines.slice(Math.max(0, line - 1 - MAX_LINES), line - 1).reverse()
+  return [...(isDecorator(own, language) ? [own] : []), ...decoratorLines(above, language)].flatMap(
+    text => namesIn(text, language),
+  )
 }

@@ -135,17 +135,19 @@ function fromComment(input: Input, lines: string[], fn: Fn, cfg: ExemptConfig) {
   return { keys, warnings, reason: m[2].trim() }
 }
 
+/** One function, with what the reader of its source text found. */
+interface Read {
+  language: string
+  name: string
+  params: Param[]
+  decorators: string[]
+}
+
 /** The framework or the decorator of the team that sets the parameters of a function. */
-function signatureRule(
-  { language }: Input,
-  fn: Fn,
-  params: Param[],
-  decorators: string[],
-  cfg: ExemptConfig,
-): Pick<Exemption, 'by' | 'reason'> | undefined {
-  const own = cfg.decorators.find(d => decorators.some(x => x === d || x.endsWith('.' + d)))
+function signatureRule(fn: Read, cfg: ExemptConfig): Pick<Exemption, 'by' | 'reason'> | undefined {
+  const own = cfg.decorators.find(d => fn.decorators.some(x => x === d || x.endsWith('.' + d)))
   if (own) return { by: 'config', reason: `The decorator ${own} is in quality.exempt.decorators.` }
-  const shape = cfg.frameworks ? shapeOf(language, fn.name, params, decorators) : undefined
+  const shape = cfg.frameworks ? shapeOf(fn.language, fn.name, fn.params, fn.decorators) : undefined
   return shape && { by: 'framework', reason: shape.reason }
 }
 
@@ -171,7 +173,15 @@ export function tune(
     for (const key of note.keys) of(KEY_ID[key], 'comment', note.reason)
     const set = note.keys.includes('param')
       ? undefined
-      : signatureRule(input, fn, params ?? [], decoratorsOf(lines, fn.line, input.language), cfg)
+      : signatureRule(
+          {
+            language: input.language,
+            name: fn.name,
+            params: params ?? [],
+            decorators: decoratorsOf(lines, fn.line, input.language),
+          },
+          cfg,
+        )
     if (set) of(KEY_ID.param, set.by, set.reason)
     const exempt = FN_KEYS.filter(k => note.keys.includes(k) || (set && k === 'param'))
     return { ...fn, param, ...(exempt.length ? { exempt } : {}) }

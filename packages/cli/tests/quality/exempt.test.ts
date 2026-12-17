@@ -255,6 +255,7 @@ describe('a route handler of a web framework', () => {
 
   it('is not a function with a different decorator, or below a different route', () => {
     expect(by('python', '@cached\ndef find(a, b):', 2)).toEqual([])
+    expect(by('python', '@mock.patch("a.b")\ndef find(a, b):', 2)).toEqual([])
     expect(by('typescript', '  @Get()\n  one() {}\n  find(a: string) {}', 3)).toEqual([])
     expect(
       by('java', '  @GetMapping("/x")\n  String one() { return a; }\n\n  String find(int a) {', 4),

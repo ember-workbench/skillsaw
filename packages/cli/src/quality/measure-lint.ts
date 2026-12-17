@@ -157,35 +157,34 @@ function homeOf(root: string, file: string, home: NonNullable<Linter['home']>): 
   return home.pick === 'nearest' ? dirs[0] : dirs.at(-1)
 }
 
+/** One linter of one language. */
+interface Job {
+  lang: string
+  l: Linter
+}
+
 /** The files of a `project` linter, in a group for each folder where it runs. */
-function projectGroups(env: Env, lang: string, l: Linter, all: ToolGroup): ToolGroup[] {
-  if (!l.home) return [all]
-  const groups = new Map<string, ToolGroup>()
-  const lost: string[] = []
-  for (const file of all.files) {
-    const dir = homeOf(env.root, file, l.home)
-    if (dir === undefined) lost.push(file)
-    else if (groups.has(dir)) groups.get(dir)!.files.push(file)
-    else groups.set(dir, { ...all, dir, files: [file] })
-  }
+function projectGroups(env: Env, { lang, l }: Job, files: string[]): ToolGroup[] {
+  const bin = env.tool(l.tool)
+  const { home } = l
+  if (!bin || !home) return [{ dir: '.', bin, files }]
+  const homes = new Map(files.map(f => [f, homeOf(env.root, f, home)]))
+  const lost = files.filter(f => homes.get(f) === undefined)
   if (lost.length)
-    env.miss(lang, l.tool, Object.keys(l.rules), `no ${l.home.file} is above ${named(lost)}`)
-  return [...groups.values()]
+    env.miss(lang, l.tool, Object.keys(l.rules), `no ${home.file} is above ${named(lost)}`)
+  const dirs = [...new Set(homes.values())].filter(dir => dir !== undefined)
+  return dirs.map(dir => ({ dir, bin, files: files.filter(f => homes.get(f) === dir) }))
 }
 
 export function lintLanguage(env: Env, lang: string, files: string[], st: LintState): void {
   // A file can go away while the tools run. A linter stops when one of its files is absent.
   const mine = files.filter(f => languageOf(env.spec, f) === lang && existsSync(join(env.root, f)))
+  if (!mine.length) return
   for (const l of env.spec.languages[lang]!.linters) {
-    if (l.scope === 'files' && mine.length) {
-      for (const g of toolGroups(env, l.tool, mine)) lintGroup(env, lang, l, g, st)
-      continue
-    }
-    const bin = env.tool(l.tool)
-    if (!bin) env.miss(lang, l.tool, Object.keys(l.rules))
-    else if (mine.length)
-      for (const g of projectGroups(env, lang, l, { dir: '.', bin, files: mine }))
-        lintGroup(env, lang, l, g, st)
+    const job = { lang, l }
+    const groups =
+      l.scope === 'files' ? toolGroups(env, l.tool, mine) : projectGroups(env, job, mine)
+    for (const g of groups) lintGroup(env, job, g, st)
   }
 }
 
@@ -210,7 +209,7 @@ function unread(l: Linter, g: ToolGroup, hits: Hit[]): string[] {
   return [...failed]
 }
 
-function lintGroup(env: Env, lang: string, l: Linter, g: ToolGroup, st: LintState): void {
+function lintGroup(env: Env, { lang, l }: Job, g: ToolGroup, st: LintState): void {
   const ids = Object.keys(l.rules)
   const { bin } = g
   if (!bin) return env.miss(lang, l.tool, ids)
@@ -220,7 +219,11 @@ function lintGroup(env: Env, lang: string, l: Linter, g: ToolGroup, st: LintStat
   const failed = unread(l, g, hits)
   const zero = Object.fromEntries(ids.map(id => [id, 0]))
   for (const f of g.files) if (!failed.includes(f)) st.lint.set(f, { ...st.lint.get(f), ...zero })
-  if (failed.length) env.miss(lang, l.tool, ids, `${l.tool} did not parse ${failed.length} file(s)`)
+  const why =
+    l.scope === 'project'
+      ? `${l.tool} found code that does not compile`
+      : `${l.tool} did not parse ${failed.length} file(s)`
+  if (failed.length) env.miss(lang, l.tool, ids, why)
   const cwd = join(env.root, g.dir)
   const first = g.files[0] && relative(cwd, join(env.root, g.files[0]))
   recordHits({ l, ids, enabled: repoRules(env, l, bin, cwd, first) }, mergeHits(hits), st)

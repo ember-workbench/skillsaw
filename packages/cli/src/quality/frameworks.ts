@@ -55,7 +55,7 @@ export const SHAPES: Shape[] = [
     'python-route',
     ['python'],
     'FastAPI, Flask, Litestar or Django REST',
-    /\.(?:get|post|put|patch|delete|options|head|trace|route|api_route|websocket|websocket_route)$|^(?:api_view|action)$/,
+    /^(?!(?:.*\.)?mock\.).*\.(?:get|post|put|patch|delete|options|head|trace|route|api_route|websocket|websocket_route)$|^(?:api_view|action)$/,
   ),
   route(
     'jvm-route',

@@ -39,26 +39,37 @@ export function useTree(text: string): string[][] {
     .map(rest => [...names, ...rest])
 }
 
+/** The inline modules around one place of a file. */
+class Inline {
+  private depth = 0
+  private readonly open: { name: string; depth: number; test: boolean }[] = []
+
+  enter(name: string, attrs: string): void {
+    const test = /\bcfg\(\s*(?:all\(\s*)?test\b/.test(attrs)
+    this.open.push({ name, depth: this.depth++, test })
+  }
+
+  brace(text: string): void {
+    this.depth += text === '{' ? 1 : -1
+    if (text === '}' && this.open.at(-1)?.depth === this.depth) this.open.pop()
+  }
+
+  /** The names of the modules, or `undefined` in a test module. */
+  names(): string[] | undefined {
+    return this.open.some(m => m.test) ? undefined : this.open.map(m => m.name)
+  }
+}
+
 /** The paths of a Rust file. The code of a `#[cfg(test)]` module gives none: a test is not product code. */
 export function rustPaths(source: string): RustPath[] {
   const code = source.replace(NOT_CODE, ' ').replace(/\br#(?=\w)/g, '')
-  const out: RustPath[] = []
-  const inline: { name: string; depth: number; test: boolean }[] = []
-  let depth = 0
-  for (const m of code.matchAll(TOKEN)) {
-    const g = m.groups!
-    if (g.mod) {
-      const test = /\bcfg\(\s*(?:all\(\s*)?test\b/.test(g.attrs!)
-      inline.push({ name: g.mod, depth: depth++, test })
-    } else if (m[0] === '{') depth++
-    else if (m[0] === '}') {
-      depth--
-      if (inline.at(-1)?.depth === depth) inline.pop()
-    } else if (!inline.some(i => i.test)) {
-      const inside = inline.map(i => i.name)
-      const paths = g.use ? useTree(g.use) : useTree(g.path!)
-      out.push(...paths.map(segments => ({ inside, segments })))
-    }
-  }
-  return out
+  const inline = new Inline()
+  return [...code.matchAll(TOKEN)].flatMap(m => {
+    const { mod, attrs, use, path } = m.groups!
+    const tree = use ?? path
+    const inside = inline.names()
+    if (mod) inline.enter(mod, attrs!)
+    else if (!tree) inline.brace(m[0])
+    return tree && inside ? useTree(tree).map(segments => ({ inside, segments })) : []
+  })
 }

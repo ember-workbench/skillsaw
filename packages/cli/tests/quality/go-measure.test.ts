@@ -123,7 +123,10 @@ describe('the linters of Go', () => {
       gocognit: () => ({ code: 0, stdout: 'null\n' }),
     })
     expect(m.files[0]!.lint).toEqual({ 'CQ-BRANCH': 0 })
-    expect(m.notMeasured.find(n => n.tool === 'staticcheck')!.metrics).toEqual(['CQ-SIMP'])
+    expect(m.notMeasured.find(n => n.tool === 'staticcheck')).toMatchObject({
+      metrics: ['CQ-SIMP'],
+      why: 'staticcheck found code that does not compile',
+    })
   })
 
   it('name the files with no go.mod above them', () => {

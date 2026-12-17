@@ -3,10 +3,11 @@
 import { existsSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { loadConfig } from '../core/config'
+import { exemptConfig, tune } from './exempt'
 import { changedRanges, type Range } from './git'
 import { FN_KEYS, limitsOf } from './health'
 import { mergeHits } from './measure-lint'
-import { lizard as measureFns } from './measure-stats'
+import { lizard as measureFns, type Tune } from './measure-stats'
 import { parseLint } from './parse'
 import { findTool, toolHome, type Run } from './run'
 import { isTest, languageOf, loadSpec, thresholdsFor, type Linter, type Thresholds } from './spec'
@@ -44,12 +45,17 @@ interface Target {
 function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touched): string[] {
   const lizard = findTool(loadSpec(), 'lizard', root, run)
   const quick: Run = (cmd, args, opts) => run(cmd, args, { ...opts, timeout: TIMEOUT })
-  const fns = (lizard ? measureFns(quick, lizard, root, [file])?.fns[file] : undefined) ?? []
+  const cfg = exemptConfig(loadConfig(root).raw.quality)
+  const language = languageOf(loadSpec(), file)!
+  const corrected: Tune = (path, source, fns) =>
+    tune({ file: path, language, source, fns }, cfg).fns
+  const fns =
+    (lizard ? measureFns(quick, lizard, root, [file], corrected)?.fns[file] : undefined) ?? []
   return fns
     .filter(fn => touched(fn.line, fn.end))
     .flatMap(fn => {
       const limits = limitsOf(fn, t)
-      return FN_KEYS.filter(key => fn[key] > limits[key]).map(
+      return FN_KEYS.filter(key => fn[key] > limits[key] && !fn.exempt?.includes(key)).map(
         key =>
           `${file}:${fn.line} ${ID[key]} ${fn.name}: ${LABEL[key]} ${fn[key]} > ${limits[key]}`,
       )
