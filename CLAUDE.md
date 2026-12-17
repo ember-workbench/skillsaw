@@ -372,6 +372,12 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   always give the same score before. The length of a file is not in the score.
 - The findings file can have an `accepted` list: the findings that the team keeps, each with a
   reason. `--accepted <file>` gives the list from a different file.
+- `src/quality/exempt.ts` corrects the function values of lizard before the health:
+  the parameter count of Python (no `self`, `cls` or star parameter), the `skillsaw-exempt`
+  comment, and the signatures of `src/quality/frameworks.ts`. `src/quality/signature.ts` reads
+  the parameter names from the source text. An exempt metric scores 100, breaks no limit, and
+  is in `exemptions` of the measurement, in the table and in the report. The same corrections
+  run at the base, so the two scores compare.
 - The interview record of the report uses the same source words as the other pages. Each
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.

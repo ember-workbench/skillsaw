@@ -92,6 +92,15 @@ function notMeasuredLines(m: Measurement): string[] {
   ]
 }
 
+/** The count of the exempt metrics, then one line for each, with its source and its reason. */
+function exemptLines(m: Measurement): string[] {
+  if (!m.exemptions.length) return []
+  return [
+    `Exempt: ${m.exemptions.length}`,
+    ...m.exemptions.map(x => `  ${x.file}:${x.line} ${x.name} ${x.id} (${x.by}): ${x.reason}`),
+  ]
+}
+
 /** The measurement as a text table, for a terminal. The first line names the base. */
 export function table(m: Measurement): string[] {
   const title = `Quality of ${m.branch} against ${m.base} (${m.baseSha})`
@@ -113,6 +122,7 @@ export function table(m: Measurement): string[] {
     ...fileRows(m),
     '',
     ...brokenLines(m),
+    ...exemptLines(m),
     ...notMeasuredLines(m),
   ]
 }

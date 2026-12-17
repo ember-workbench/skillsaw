@@ -44,7 +44,7 @@
       "name": "Parameters of a function",
       "threshold": "≤ {param}",
       "measuredBy": "lizard (PARAM)",
-      "description": "The number of parameters of a function.",
+      "description": "The number of parameters of a function. In Python, `self` or `cls` at the start, `*args` and `**kwargs` do not count.",
       "fix": "Introduce a parameter object, or split the function."
     },
     {

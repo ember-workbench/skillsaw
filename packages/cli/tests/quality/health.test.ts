@@ -30,6 +30,16 @@ describe('fnHealth', () => {
     expect(fnHealth(fn({ cc: 12, param: 6 }), t)).toEqual({ health: 40, key: 'cc', value: 12 })
     expect(fnHealth(fn({}), t).health).toBe(100)
   })
+
+  it('leaves an exempt metric out of the score', () => {
+    expect(fnHealth(fn({ cc: 12, param: 10, exempt: ['param'] }), t)).toEqual({
+      health: 40,
+      key: 'cc',
+      value: 12,
+    })
+    expect(fnHealth(fn({ param: 10, exempt: ['param'] }), t).health).toBe(100)
+    expect(fnHealth(fn({ cc: 99, exempt: ['cc', 'floc', 'param', 'nest'] }), t).health).toBe(100)
+  })
 })
 
 describe('fileHealth', () => {

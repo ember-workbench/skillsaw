@@ -155,6 +155,24 @@ export interface PageData {
   health: string
 }
 
+/**
+ * The exempt metrics: each function with a metric that is not in the health, and the reason.
+ * The section shows them so that an exempt metric is never hidden.
+ */
+export function exemptSection(m: Measurement): string {
+  if (!m.exemptions?.length) return ''
+  const rows = m.exemptions.map(
+    x =>
+      `<tr><td><code>${e(x.file)}:${x.line}</code></td><td><code>${e(x.name)}</code></td><td>${e(x.id)}</td>` +
+      `<td>${x.by === 'comment' ? 'A comment' : 'A framework signature'}</td><td>${e(x.reason)}</td></tr>`,
+  )
+  return (
+    `<h3>Exempt metrics</h3>` +
+    `<p>These metrics are not in the health and break no limit. A <code>skillsaw-exempt</code> comment or a signature that a framework sets makes a metric exempt.</p>` +
+    `<table><thead><tr><th>Place</th><th>Function</th><th>Metric</th><th>Source</th><th>Reason</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+  )
+}
+
 export function pageFill(d: PageData): Record<string, string> {
   const { m, review } = d
   return {
@@ -172,7 +190,7 @@ export function pageFill(d: PageData): Record<string, string> {
     BRANCH: e(m.branch),
     BASE: e(`${m.base} (${m.baseSha})`),
     DATE: d.date,
-    NOT_MEASURED: notMeasured(d.spec, m),
+    NOT_MEASURED: notMeasured(d.spec, m) + exemptSection(m),
     COMMANDS: commandsHtml(review),
     TREND_LINE: e(
       `${plural(d.runs.filter(r => r.score !== null).length, 'run')} of this branch.` +
