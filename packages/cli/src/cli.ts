@@ -24,6 +24,7 @@ import { command as polish } from './commands/polish'
 import { command as prd } from './commands/prd'
 import { command as prose } from './commands/prose'
 import { command as publish } from './commands/publish'
+import { command as template } from './commands/template'
 import { command as qaSteps } from './commands/qa-steps'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
@@ -61,6 +62,7 @@ export const COMMANDS: Command[] = [
   next,
   markdown,
   publish,
+  template,
 ]
 
 function help(io: IO): number {

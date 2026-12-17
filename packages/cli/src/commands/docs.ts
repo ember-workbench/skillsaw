@@ -18,13 +18,15 @@ const USAGE = `skillsaw docs <action>
                              kind with no key in a docs section), or the default.
   set [--adr DIR] [--prd DIR] [--one-pager DIR] [--walkthrough DIR] [--quality DIR] [--design-review DIR]
       [--triage DIR] [--note DIR] [--qa-steps DIR] [--bug DIR] [--tree DIR]
-      [--target ${DOC_TARGETS.join('|')}] [--place URL]
+      [--target ${DOC_TARGETS.join('|')}] [--place URL] [--template KIND=URL]
                              Write the folders into .skillsaw/config.json. One flag or more is necessary.
                              --tree is the folder of the knowledge base page and tree.json; it is
                              not a kind. Default: the common parent of the kind folders.
                              --target is the one place that receives the pages of the repo.
                              Default: claude (claude.ai). --place is the https URL of the parent
                              page, the project or the team of the target that gets a new page.
+                             --template is the https link of the template of one kind (idea, prd,
+                             adr, one-pager or bug) in the target. See \`skillsaw template --help\`.
 
   DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`
 
@@ -44,12 +46,21 @@ export const command: Command = {
           return value === undefined ? [] : [[kind, value]]
         }),
       )
-      const publish = Object.fromEntries(
+      const publish: Record<string, unknown> = Object.fromEntries(
         ['target', 'place'].flatMap(key => {
           const value = flag(args, key)
           return value === undefined ? [] : [[key, value]]
         }),
       )
+      const template = flag(args, 'template')
+      if (template !== undefined) {
+        const eq = template.indexOf('=')
+        if (eq < 1) throw new UsageError('--template needs KIND=URL, for example prd=https://…')
+        publish.templates = {
+          ...loadConfig(io.cwd).templates,
+          [template.slice(0, eq)]: template.slice(eq + 1),
+        }
+      }
       const patch = {
         ...(Object.keys(docs).length ? { docs } : {}),
         ...(Object.keys(publish).length ? { publish } : {}),
@@ -61,7 +72,10 @@ export const command: Command = {
       refreshLocal(io.cwd)
     }
     const config = loadConfig(io.cwd)
-    const place = config.place ? { place: config.place } : {}
+    const place = {
+      ...(config.place ? { place: config.place } : {}),
+      ...(Object.keys(config.templates).length ? { templates: config.templates } : {}),
+    }
     io.out(
       JSON.stringify(
         { ...config.docs, tree: config.tree, target: config.target, ...place },
