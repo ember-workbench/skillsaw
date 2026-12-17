@@ -1,6 +1,6 @@
 {
   "package": "@switchyard-ts/skills",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "files": {
     "rules/switchyard-state-machines.md": "645f7ffd6850b9007fb9acf38dbef34ebf26b41be7c0d68024673fa5cc1a6d2a",
     "skills/switchyard-design/reference/bindings.md": "9e02e8359b7eab55d84e1a435b48a4f1af64ff830f105ce93406f4e0a751d5b7",
