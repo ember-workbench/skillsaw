@@ -2,6 +2,7 @@
 // the parameter count of Python, the `skillsaw-exempt` comment, and the signatures that a
 // framework sets. An exempt metric of a function is not in its health and breaks no limit.
 import { UsageError } from '../core/command'
+import { decoratorsOf, isDecorator } from './decorators'
 import { shapeOf } from './frameworks'
 import { FN_KEYS, type Fn, type FnKey } from './health'
 import { KEY_ID } from './measure-stats'
@@ -15,8 +16,11 @@ export interface Exemption {
   name: string
   line: number
   id: string
-  /** `comment`: a `skillsaw-exempt` comment. `framework`: a signature that a framework sets. */
-  by: 'comment' | 'framework'
+  /**
+   * `comment`: a `skillsaw-exempt` comment. `framework`: a signature that a framework sets.
+   * `config`: a decorator in `quality.exempt.decorators`.
+   */
+  by: 'comment' | 'framework' | 'config'
   reason: string
 }
 
@@ -26,8 +30,25 @@ export interface ExemptConfig {
   metrics: FnKey[]
   /** True: a signature that a framework sets is exempt from CQ-PARAM with no comment. */
   frameworks: boolean
+  /** The decorators of the team: a function with one of them is exempt from CQ-PARAM. */
+  decorators: string[]
 }
-export const DEFAULT_EXEMPT: ExemptConfig = { metrics: ['param'], frameworks: true }
+export const DEFAULT_EXEMPT: ExemptConfig = {
+  metrics: ['param'],
+  frameworks: true,
+  decorators: [],
+}
+
+/** The names of `quality.exempt.decorators`, with no `@` and no brackets. */
+function decoratorNames(raw: unknown, where: string): string[] {
+  if (raw === undefined) return DEFAULT_EXEMPT.decorators
+  const names = Array.isArray(raw)
+    ? raw.map(d => /^[@#[\s]*([\w$.:]+)[\]\s]*$/.exec(String(d))?.[1])
+    : []
+  if (!Array.isArray(raw) || names.includes(undefined))
+    throw new UsageError(`${where}decorators must be a list of decorator names`)
+  return names as string[]
+}
 
 /**
  * Reads `quality.exempt` of the config. `quality` is the `quality` section.
@@ -35,7 +56,7 @@ export const DEFAULT_EXEMPT: ExemptConfig = { metrics: ['param'], frameworks: tr
  * @throws UsageError for a metric that is not a function metric, or a switch that is not a boolean.
  */
 export function exemptConfig(quality: unknown): ExemptConfig {
-  const raw = ((quality ?? {}) as { exempt?: { metrics?: unknown; frameworks?: unknown } }).exempt
+  const raw = ((quality ?? {}) as { exempt?: { [key in keyof ExemptConfig]?: unknown } }).exempt
   if (!raw) return DEFAULT_EXEMPT
   const where = '.skillsaw/config.json: quality.exempt.'
   if (raw.frameworks !== undefined && typeof raw.frameworks !== 'boolean')
@@ -50,6 +71,7 @@ export function exemptConfig(quality: unknown): ExemptConfig {
   return {
     metrics: metrics ?? DEFAULT_EXEMPT.metrics,
     frameworks: raw.frameworks ?? DEFAULT_EXEMPT.frameworks,
+    decorators: decoratorNames(raw.decorators, where),
   }
 }
 
@@ -59,14 +81,13 @@ const COMMENT =
   /skillsaw-exempt\s+(CQ-[A-Z]+(?:\s*,\s*CQ-[A-Z]+)*)\s*(?::\s*(.*?))?\s*(?:\*\/\s*)?$/
 const isComment = (line: string, language: string) =>
   (HASH.has(language) ? /^\s*#/ : /^\s*(?:\/\/|\/\*|\*)/).test(line)
-const isDecorator = (line: string) => /^\s*@[\w$.]/.test(line)
 
 /** The line of the `skillsaw-exempt` comment of the function at `line`, or `undefined`. */
 function commentLine(lines: string[], line: number, language: string): number | undefined {
   if (COMMENT.test(lines[line - 1] ?? '')) return line
   for (let at = line - 1; at >= 1; at--) {
     const text = lines[at - 1]!
-    if (!isComment(text, language) && !isDecorator(text)) return undefined
+    if (!isComment(text, language) && !isDecorator(text, language)) return undefined
     if (isComment(text, language) && COMMENT.test(text)) return at
   }
   return undefined
@@ -114,6 +135,20 @@ function fromComment(input: Input, lines: string[], fn: Fn, cfg: ExemptConfig) {
   return { keys, warnings, reason: m[2].trim() }
 }
 
+/** The framework or the decorator of the team that sets the parameters of a function. */
+function signatureRule(
+  { language }: Input,
+  fn: Fn,
+  params: Param[],
+  decorators: string[],
+  cfg: ExemptConfig,
+): Pick<Exemption, 'by' | 'reason'> | undefined {
+  const own = cfg.decorators.find(d => decorators.some(x => x === d || x.endsWith('.' + d)))
+  if (own) return { by: 'config', reason: `The decorator ${own} is in quality.exempt.decorators.` }
+  const shape = cfg.frameworks ? shapeOf(language, fn.name, params, decorators) : undefined
+  return shape && { by: 'framework', reason: shape.reason }
+}
+
 /**
  * Corrects the functions of one file. Gives the new functions, each exempt metric and the
  * warnings about the comments.
@@ -134,12 +169,11 @@ export function tune(
     const of = (id: string, by: Exemption['by'], reason: string) =>
       exemptions.push({ file: input.file, name: fn.name, line: fn.line, id, by, reason })
     for (const key of note.keys) of(KEY_ID[key], 'comment', note.reason)
-    const shape =
-      cfg.frameworks && params && !note.keys.includes('param')
-        ? shapeOf(input.language, fn.name, params)
-        : undefined
-    if (shape) of(KEY_ID.param, 'framework', shape.reason)
-    const exempt = FN_KEYS.filter(k => note.keys.includes(k) || (shape && k === 'param'))
+    const set = note.keys.includes('param')
+      ? undefined
+      : signatureRule(input, fn, params ?? [], decoratorsOf(lines, fn.line, input.language), cfg)
+    if (set) of(KEY_ID.param, set.by, set.reason)
+    const exempt = FN_KEYS.filter(k => note.keys.includes(k) || (set && k === 'param'))
     return { ...fn, param, ...(exempt.length ? { exempt } : {}) }
   })
   return { fns, exemptions, warnings }

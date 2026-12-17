@@ -9,7 +9,7 @@ import { mergeHits } from './measure-lint'
 import { lizard as measureFns } from './measure-stats'
 import { parseLint } from './parse'
 import { findTool, toolHome, type Run } from './run'
-import { isTest, languageOf, loadSpec, thresholdsFor, type Thresholds } from './spec'
+import { isTest, languageOf, loadSpec, thresholdsFor, type Linter, type Thresholds } from './spec'
 
 const ID = { cc: 'CQ-CC', floc: 'CQ-FLOC', param: 'CQ-PARAM', nest: 'CQ-NEST' } as const
 const LABEL = { cc: 'CC', floc: 'code lines', param: 'parameters', nest: 'nesting' } as const
@@ -56,11 +56,8 @@ function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touche
     })
 }
 
-function lintHints({ root, file, run }: Target, lang: string, touched: Touched): string[] {
+function linterHints({ root, file, run }: Target, l: Linter, touched: Touched): string[] {
   const spec = loadSpec()
-  // A linter that reads the full project is too slow for a hint after each edit.
-  const l = spec.languages[lang]!.linter
-  if (l.scope !== 'files') return []
   // The linter of the folder of an app, else the linter of the repo root.
   const home = toolHome(spec, l.tool, root, file) ?? {
     dir: '.',
@@ -78,6 +75,13 @@ function lintHints({ root, file, run }: Target, lang: string, touched: Touched):
       out.push(`${file}:${h.line} ${id} ${h.rule} ${h.message}`)
   }
   return out
+}
+
+function lintHints(target: Target, lang: string, touched: Touched): string[] {
+  // A linter that reads the full project is too slow for a hint after each edit.
+  return loadSpec()
+    .languages[lang]!.linters.filter(l => l.scope === 'files')
+    .flatMap(l => linterHints(target, l, touched))
 }
 
 function fileHints(root: string, file: string, run: Run): string[] {
