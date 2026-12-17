@@ -274,7 +274,7 @@
 <ol data-phase="build" aria-label="Skills of Build">
 <li><button type="button" class="lc-pick" data-skill="quick"><b>quick</b><span>The change ladder: Patch, Fix or Win, and only the steps of the rung.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="repro"><b>repro</b><span>One test that fails with the symptom, before the fix.</span><span class="lc-count">4 steps · 3 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="implement"><b>implement</b><span>Each acceptance criterion with a test first. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="implement"><b>implement</b><span>Each acceptance criterion with a test first. The full gate before each push.</span><span class="lc-count">7 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="rules"><b>rules</b><span>State machines, enum comparisons and clear text, with hints after each edit.</span><span class="lc-count">0 steps</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
@@ -1560,7 +1560,7 @@
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Do these tasks land in one ticket or in more?<a class="section-link" href="#lc-tickets-3" aria-label="Link to step 3 of tickets">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Split<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Bundle</li></ul>
-<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible.</p>
+<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible. Two layers are never a bundle: do not ask.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-tickets-4">
@@ -1809,7 +1809,7 @@
 </ol>
 </section>
 <section data-skill="implement" id="lc-implement" aria-label="Steps of implement">
-<header><h3>implement<a class="section-link" href="#lc-implement" aria-label="Link to the steps of implement">#</a></h3><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
+<header><h3>implement<a class="section-link" href="#lc-implement" aria-label="Link to the steps of implement">#</a></h3><span>7 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-implement-1">
@@ -1821,47 +1821,56 @@
 <p class="lc-rule">Required</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-implement-2">
+<li class="lc-step lc-choice" id="lc-implement-2">
 <span class="lc-num" aria-hidden="true">2</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-implement-2" aria-label="Link to step 2 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
-<p class="lc-rule">Required</p>
+<p class="lc-q">The ticket has two layers or more. What do I do?<a class="section-link" href="#lc-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first layer</li></ul>
+<p class="lc-rule">Skipped when: The ticket has one layer, or no layer.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-implement-3">
+<li class="lc-step lc-choice lc-must" id="lc-implement-3">
 <span class="lc-num" aria-hidden="true">3</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-implement-3" aria-label="Link to step 3 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
-<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-4">
 <span class="lc-num" aria-hidden="true">4</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-implement-4" aria-label="Link to step 4 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-5">
 <span class="lc-num" aria-hidden="true">5</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-implement-5" aria-label="Link to step 5 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
-<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-implement-7" aria-label="Link to step 7 of implement">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
 <p class="lc-rule">Skipped when: The full gate passes.</p>
 </div>
@@ -3076,7 +3085,7 @@
 <li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One ticket for each work item, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="build" aria-label="Stops of Build">
-<li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">7 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, on the branch of the ticket before it.</span><span class="lc-count">12 steps · 10 always</span></button></li>
@@ -3494,7 +3503,7 @@
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Do these tasks land in one ticket or in more?<a class="section-link" href="#lc-feature-tickets-3" aria-label="Link to step 3 of tickets">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Split<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Bundle</li></ul>
-<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible.</p>
+<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible. Two layers are never a bundle: do not ask.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-tickets-4">
@@ -3536,7 +3545,7 @@
 </ol>
 </section>
 <section data-skill="feature/implement" id="lc-feature-implement" aria-label="Steps of implement">
-<header><h4>implement<a class="section-link" href="#lc-feature-implement" aria-label="Link to the steps of implement">#</a></h4><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
+<header><h4>implement<a class="section-link" href="#lc-feature-implement" aria-label="Link to the steps of implement">#</a></h4><span>7 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-feature-implement-1">
@@ -3548,47 +3557,56 @@
 <p class="lc-rule">Required</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-implement-2">
+<li class="lc-step lc-choice" id="lc-feature-implement-2">
 <span class="lc-num" aria-hidden="true">2</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-feature-implement-2" aria-label="Link to step 2 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
-<p class="lc-rule">Required</p>
+<p class="lc-q">The ticket has two layers or more. What do I do?<a class="section-link" href="#lc-feature-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first layer</li></ul>
+<p class="lc-rule">Skipped when: The ticket has one layer, or no layer.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-feature-implement-3">
+<li class="lc-step lc-choice lc-must" id="lc-feature-implement-3">
 <span class="lc-num" aria-hidden="true">3</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-feature-implement-3" aria-label="Link to step 3 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
-<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-feature-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-4">
 <span class="lc-num" aria-hidden="true">4</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-feature-implement-4" aria-label="Link to step 4 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-feature-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-5">
 <span class="lc-num" aria-hidden="true">5</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-feature-implement-5" aria-label="Link to step 5 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
-<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-feature-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-feature-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-feature-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-feature-implement-7" aria-label="Link to step 7 of implement">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
 <p class="lc-rule">Skipped when: The full gate passes.</p>
 </div>

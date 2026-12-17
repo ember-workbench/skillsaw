@@ -64,6 +64,9 @@ Write the test first, see it fail, then write the code.
   design page. `verify.ts` is pure: each leaf state, transition and guard branch, and each
   screen at `tests.visual.threshold`. `screens.ts` finds the changed files of a screen
   (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr` refuses while it fails.
+- `build-component`, `build-backend` and `build-integration` give the rules of one layer.
+  `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
+  types and their order are only in `skills/tickets/reference/categories.md`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
   is the one definition of its format, of the severity of its sections, of the nested
