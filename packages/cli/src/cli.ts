@@ -9,6 +9,7 @@ import { command as docs } from './commands/docs'
 import { command as hints } from './commands/hints'
 import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
+import { command as insights } from './commands/insights'
 import { command as install } from './commands/install'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
@@ -41,6 +42,7 @@ export const COMMANDS: Command[] = [
   onePager,
   quality,
   polish,
+  insights,
   hints,
   prose,
   walkthrough,

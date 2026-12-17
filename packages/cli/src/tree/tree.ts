@@ -19,6 +19,8 @@ import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
   emptyTree,
+  INSIGHT_KINDS,
+  INSIGHT_STATES,
   layout,
   MAINTENANCE,
   maintenanceReports,
@@ -31,6 +33,8 @@ import {
   whatsNew,
   type Change,
   type GroupNodes,
+  type InsightKind,
+  type InsightState,
   type Ladder,
   type Page,
   type TreeFile,
@@ -210,6 +214,21 @@ const goodLadder = (l: unknown) =>
   Array.isArray(l.rungs) &&
   l.rungs.every(goodRung)
 
+const goodInsight = (g: unknown) =>
+  isObject(g) &&
+  typeof g.title === 'string' &&
+  (g.kind === undefined || INSIGHT_KINDS.includes(g.kind as InsightKind)) &&
+  INSIGHT_STATES.includes(g.state as InsightState) &&
+  isObject(g.dates) &&
+  Array.isArray(g.evidence) &&
+  g.evidence.every(
+    e =>
+      isObject(e) &&
+      typeof e.ladder === 'string' &&
+      Number.isInteger(e.round) &&
+      Number.isInteger(e.index),
+  )
+
 /** Reads tree.json, or gives the empty tree when the file is absent. */
 export function readTree(root: string, dir: string): TreeFile {
   const file = join(root, dir, TREE_FILE)
@@ -257,6 +276,13 @@ export function readTree(root: string, dir: string): TreeFile {
     throw fail(
       'artifacts must be an object of ladders { title, branch, state, rungs }; `polish ladder add` writes it',
     )
+  if (
+    t.insights !== undefined &&
+    !(isObject(t.insights) && Object.values(t.insights).every(goodInsight))
+  )
+    throw fail(
+      'insights must be an object of groups { title, kind, state, dates, evidence }; `insights add` writes it',
+    )
   return t
 }
 
@@ -282,12 +308,13 @@ export function ladderContext(root: string): {
 }
 
 /**
- * Writes the ladders that `change` gives into `artifacts` of tree.json, in key order, then builds
- * the tree again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
+ * Writes the section `key` of tree.json that `change` gives, in key order, then builds the tree
+ * again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
  */
-export function writeLadders(
+export function writeTreeSection<K extends 'artifacts' | 'insights'>(
   root: string,
-  change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
+  key: K,
+  change: (section: NonNullable<TreeFile[K]>) => NonNullable<TreeFile[K]>,
 ): { json: string; kb?: string } {
   const dir = loadConfig(root).tree
   const json = join(root, dir, TREE_FILE)
@@ -296,14 +323,20 @@ export function writeLadders(
     string,
     unknown
   >
-  const ladders = change({ ...(tree.artifacts ?? {}) })
-  raw.artifacts = Object.fromEntries(Object.entries(ladders).sort(([a], [b]) => a.localeCompare(b)))
+  const section = change({ ...(tree[key] ?? {}) } as NonNullable<TreeFile[K]>)
+  raw[key] = Object.fromEntries(Object.entries(section).sort(([a], [b]) => a.localeCompare(b)))
   mkdirSync(join(root, dir), { recursive: true })
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
   refreshTree(root)
   const kb = kbPath(dir)
   return { json: posix.join(dir, TREE_FILE), ...(existsSync(join(root, kb)) ? { kb } : {}) }
 }
+
+/** Writes the ladders that `change` gives into `artifacts` of tree.json (`writeTreeSection`). */
+export const writeLadders = (
+  root: string,
+  change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
+) => writeTreeSection(root, 'artifacts', change)
 
 // ---- links ----
 

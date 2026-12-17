@@ -154,6 +154,39 @@ export interface TreeFile {
   bundle?: BundleSettings
   /** The ladders of the polish rounds, by `polish/<branch slug>`. The CLI writes them. */
   artifacts?: Record<string, Ladder>
+  /** The finding groups of Coder insights, by group id. `insights add`, `sync` and `dismiss` write them. */
+  insights?: Record<string, Insight>
+}
+
+export const INSIGHT_KINDS = ['check', 'review-guide', 'rule', 'skill'] as const
+export type InsightKind = (typeof INSIGHT_KINDS)[number]
+export const INSIGHT_STATES = ['listed', 'open', 'merged', 'measured', 'dismissed'] as const
+export type InsightState = (typeof INSIGHT_STATES)[number]
+
+/** A link to one finding of a rung: the ladder key, the round and the index in its findings. */
+export interface Evidence {
+  ladder: string
+  round: number
+  index: number
+  /** True for a finding after the merge of the group. */
+  after?: boolean
+}
+
+/** One finding group of Coder insights. It has no author field (NFR-3). */
+export interface Insight {
+  title: string
+  /** Absent only for a group that a person dismissed before a run recorded it. */
+  kind?: InsightKind
+  state: InsightState
+  pr?: number
+  prUrl?: string
+  /** The date of each state that the group had. What's new reads them. */
+  dates: Partial<Record<InsightState, string>>
+  /** Why the group is dismissed. */
+  reason?: string
+  evidence: Evidence[]
+  /** Of the polished PRs before and after the merge: [PRs in the group, all PRs]. */
+  recurrence?: { before: [number, number]; after?: [number, number] }
 }
 
 export interface TreeNode {
