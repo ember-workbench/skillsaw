@@ -126,18 +126,52 @@
 <ul>
   <li><strong>A feature branch.</strong> The skill stops on the default branch.</li>
   <li><strong>Acceptance criteria.</strong> From the ticket in your tracker, a work item of a PRD, or the conversation. With no criteria, the skill does not guess them.</li>
+  <li><strong>A design reference, for work that a user can see.</strong> The Switchyard design page of each machine, with a screen for each state, or a design screen of the PRD. With none, the skill stops and offers <a href="switchyard.html"><code>switchyard-design</code></a> or <a href="prd.html"><code>prd</code></a>. Backend work needs no design reference.</li>
   <li><strong>The project instructions.</strong> <code>CLAUDE.md</code> or <code>AGENTS.md</code>, and the README of each app that the change touches.</li>
 </ul>
 
 <h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>After <a href="tickets.html"><code>tickets</code></a> in the Feature chain, or when you ask the agent to build a ticket. For each acceptance criterion, in the order of the spec:</p>
 <ol>
-  <li><strong>Red.</strong> Write the test, run it, and see it fail for the right reason.</li>
+  <li><strong>Red.</strong> Write the test as a Playwright scenario through harnesses. For a screen, it checks the state and compares the screen with its design. Run it, and see it fail for the right reason.</li>
   <li><strong>Green.</strong> Make the smallest change that makes the test pass.</li>
   <li><strong>Scoped tests.</strong> Run only the tests of the files that changed, with the commands of the project.</li>
   <li><strong>Commit.</strong> Named paths only, no <code>--no-verify</code>, and no amend of a pushed commit.</li>
 </ol>
 <p>A pure refactor skips the red step. The tests that exist must stay green.</p>
+
+<h2 id="verify"><a class="anchor" href="#verify">Each state is proved</a></h2>
+<p>
+  Before the full gate, the skill runs the end-to-end tests with the JSON reporter, then
+  <code>e2e verify</code>. Verify reads the report and the design page of each machine. It fails
+  for a failed test and for a screen that differs from its design by more than 1% of a region. It
+  also fails for each state, transition or guard branch that no test ran.
+</p>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">$</span> npx @skillsaw/cli e2e verify
+<span class="tok-cmd">Report</span>     test-results/report.json
+<span class="tok-cmd">Threshold</span>  1% per region
+<span class="tok-cmd">Tests</span>      14 passed, 0 failed, 0 skipped
+
+<span class="tok-cmd">Design</span>     docs/machines/order (OrderMachine)
+<span class="tok-cmd">✓</span> payment.unpaid       design 0.2%
+<span class="tok-cmd">✓</span> payment.authorized   design 0.4%
+<span class="tok-cmd">✗</span> payment.declined     design 3.1%  region <span class="tok-str">"retry"</span> moved 14 px left
+<span class="tok-cmd">!</span> payment.refund.failed  no test reached this state
+<span class="tok-cmd">States</span> 18/19  Transitions 24/26  Guards 3/4
+
+<span class="tok-cmd">Not</span> ready:
+  <span class="tok-cmd">OrderMachine:</span> screens that fail: payment.declined
+  <span class="tok-cmd">OrderMachine:</span> states no test reached: payment.refund.failed</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the verify example">Copy</button>
+</div>
+<p>
+  The skill closes each gap with a scenario. A screen that differs is a bug in the code. The
+  skill does not loosen the threshold or mask the change. When the design must change, the skill
+  shows you the design, the screen and the diff. It changes the design reference only after you
+  approve. <a href="pr.html"><code>pr</code></a> does not open a pull request while verify fails.
+  The output above is sample data.
+</p>
 
 <h2 id="gate"><a class="anchor" href="#gate">The full gate before each push</a></h2>
 <p>
@@ -161,6 +195,8 @@
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>
+<tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests only.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
+<tr><td><code>tests.visual.threshold</code></td><td><code>0.01</code></td><td>The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--threshold</code>.</td></tr>
 <tr><td><code>pr.media</code></td><td>empty</td><td>The PR media store of the pictures of visual work: <code>repo</code> (<code>owner/name</code>), <code>branch</code> (default <code>main</code>) and <code>folder</code> (default <code>{repo}/{branch}/</code>). The pictures do not go into the repo of the work.</td><td>Agent: <code>implement</code>, <code>configure</code></td></tr>
 </tbody>
 </table></div>

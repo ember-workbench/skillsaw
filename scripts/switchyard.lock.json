@@ -1,11 +1,11 @@
 {
   "package": "@switchyard-ts/skills",
-  "version": "0.7.0",
+  "version": "0.8.1",
   "files": {
-    "rules/switchyard-state-machines.md": "6eb82b888d264c42250e68a7e4ba85bafa6d7f87c1f5abe4728a0a4844131708",
+    "rules/switchyard-state-machines.md": "645f7ffd6850b9007fb9acf38dbef34ebf26b41be7c0d68024673fa5cc1a6d2a",
     "skills/switchyard-design/reference/bindings.md": "9e02e8359b7eab55d84e1a435b48a4f1af64ff830f105ce93406f4e0a751d5b7",
     "skills/switchyard-design/reference/interview.md": "c8c16fd115af27d270f0d6f4d23328c22cd6f9ed3a2dcc1aba34a2df4e182967",
-    "skills/switchyard-design/SKILL.md": "6da1f741e4387e9d3ec4371c23eaa3d120573da8c4a833e129af08f4b641c4c0",
-    "skills/switchyard/SKILL.md": "048f1cb0c31ac2e1046d94e2cef4d633663c62bace037070900b0eaddc3dabeb"
+    "skills/switchyard-design/SKILL.md": "8998b8d28bb57fa405167e5f094af9c3e082d67bbee70f14f51dc5f85b40dbad",
+    "skills/switchyard/SKILL.md": "5d217f384af7dfe005b4d710661e06f2a446a964745752e78af8b0074fc4d51f"
   }
 }
