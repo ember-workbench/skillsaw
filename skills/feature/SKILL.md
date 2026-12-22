@@ -48,7 +48,7 @@ for a yes first: the interview of the `idea` skill is the place where the user c
 
 ### 4. Say what comes next
 
-When the `idea` skill ends, do the status procedure of `skillsaw-interviews.md` (section 13).
+When the `idea` skill ends, do the status procedure of `../../procedures/skillsaw-status.md`.
 Tell the user the link of the idea page and the next step. Do not start the PRD: the user runs
 `/skillsaw:next <idea page>`.
 

@@ -1,6 +1,6 @@
 # Interview: tickets
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 A set of tickets is a medium task: 4 to 10 questions.
 
 ## Sources to read first

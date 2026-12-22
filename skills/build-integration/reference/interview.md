@@ -1,6 +1,6 @@
 # Interview: build-integration
 
-The method is in `skillsaw-interviews.md`. Read the sources first. This is a small task: 0 to 3
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. This is a small task: 0 to 3
 questions. The `implement` skill asks for the criteria and the gate.
 
 ## Sources to read first

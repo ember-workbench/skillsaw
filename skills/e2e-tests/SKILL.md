@@ -11,9 +11,8 @@ harnesses and assert with the `should` matchers of Harnessed. Then the skill lin
 to the pages that it proves, so the PRD, the Q/A steps and the walkthrough show the test, its
 result and, for a Q/A check, a GIF of the run.
 
-**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named
-rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
-`skillsaw-tests.md` gives the refs, the suggested tests and `build --run`.
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
+`../../procedures/skillsaw-tests.md` gives the refs, the suggested tests and `build --run`.
 
 | File | Contents |
 |------|----------|
@@ -21,7 +20,7 @@ rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in
 
 The `qa-steps` and `walkthrough` skills run this procedure when the user wants the missing tests.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Procedure
 
@@ -48,7 +47,7 @@ The `qa-steps` and `walkthrough` skills run this procedure when the user wants t
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One feature is a
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One feature is a
 medium task: 4 to 10 questions.
 
 ### 3. Write the feature files
@@ -112,7 +111,7 @@ screen with its design.
 5. Run the tests with the JSON reporter, then `npx @skillsaw/cli e2e verify`. Write a scenario
    for each state, transition and guard branch that it reports.
 
-`skillsaw-tests.md`, section 6, gives the config and the threshold. Backend work has no screen:
+`../../procedures/skillsaw-tests.md`, section 6, gives the config and the threshold. Backend work has no screen:
 its scenarios have no design step.
 
 ### 7. Link the tests

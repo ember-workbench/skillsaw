@@ -7,15 +7,15 @@ description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
 Roles: **Plan**, **Code** and **Review** (section 6). All output is advice.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## 1. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`, before the work.
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`, before the work.
 When a caller (for example `polish-once`) gives the role and the base, ask nothing.
 
 ## 2. Rules first
@@ -144,7 +144,7 @@ Do not change source files (`polish-once` fixes the findings).
 4. Report 10 `Nit` findings or fewer, each with evidence. Report a smell only when it makes the
    change harder to read, change or make correct.
 5. Write the findings file (`reference/findings.md`), with the earlier accepted findings.
-6. Before the first report of a repo, do sections 6 and 7 of `skillsaw-interviews.md` (with a
+6. Before the first report of a repo, do the livery and folder procedures of `../../procedures/skillsaw-setup.md` (with a
    caller, ask nothing). Run `quality report --findings <file>`.
 7. Paste its summary into the reply and the pull request comment. Add three sentences or
    fewer: the verdict, the files that went DOWN, and what was not measured or read by hand.

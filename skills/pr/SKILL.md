@@ -11,7 +11,7 @@ argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-firs
 The main path: open the pull request, then run `polish-loop` with comments. Each round makes
 one commit and one review: each finding inline on its line, and a reply with its remediation. 
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Safety rules
 
@@ -74,12 +74,12 @@ git diff <base>...HEAD
 Read each commit. Find the case. In case (a), if `gh pr view` finds a pull request, do not
 open a second one: tell the user, and go to step 6.
 
-If the base is the commit of `HEAD`, or the diff is empty, find a different base as step 2 of
+If the base is the commit of `HEAD`, or the diff is empty, find a different base as "Check the scope" of
 `polish-once` says.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
+Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
 or a config value gives the first option.
 
 ### 3. Confirm
@@ -94,7 +94,7 @@ When `.skillsaw/config.json` has `tests.visual`, or a `tests.report` that is a `
 `npx @skillsaw/cli e2e verify --base <base>` first. A ticket of the back-end layer skips it. With
 no report of this code, run the end-to-end tests before it (`tests.run`). While it fails, do not
 open the pull request. Tell the user each gap that it prints, and go back to
-step 7 of the `implement` skill. For a copy change with no design, add `--no-design "<reason>"`.
+"Prove each state" of the `implement` skill. For a copy change with no design, add `--no-design "<reason>"`.
 Put the summary lines of a passing verify in the test plan.
 
 With `order=polish-first`, do step 6 first.
@@ -148,7 +148,7 @@ The polish skills ask no questions when this skill calls them.
 - `polish-first` with `comments=yes`: after step 5, post one review for each round record.
   First set its `commit` to the SHA of step 4 and its `head` to the pull request head. In
   case (b), write each review to its `round-<n>.json` and `round-<n>.md`. Only the report page of the last round shows the committed code.
-- Each round saves its own report (`polish-once`, step 8). For
+- Each round saves its own report (`polish-once`, "Round record"). For
   other numbers, read the summary of the last round or run
   `npx @skillsaw/cli quality report --no-save`.
 

@@ -111,11 +111,14 @@ folder. The CLI writes the index again each time it builds a page.
   CLI needs `ffmpeg` on PATH and never installs a program. `walkthrough doctor` shows what is
   missing.
 
-The rules that ship with the skills: `state-machines`, `enum-comparisons`,
-`simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
-`skillsaw-interviews`, `skillsaw-tests` (the tests of Q/A steps and walkthroughs),
-`cross-lab-review` (a code review by the CLI of a different AI lab) and `changed-behaviour`
-(a review of the code that a change can break and does not touch).
+The rules that ship with the skills: `state-machines`, `enum-comparisons`
+and `simplified-technical-english` (ASD-STE100, so that text is clear to all readers). The first
+two load only for a code file.
+
+The procedures that the skills share load only when a skill names one: the interviews, the setup
+of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
+review by the CLI of a different AI lab) and `changed-behaviour` (a review of the code that a
+change can break and does not touch).
 
 ## Install
 
@@ -138,12 +141,13 @@ install, run `/skillsaw:configure` one time: it sets the livery, the folders and
 npx @skillsaw/cli install
 ```
 
-This copies the skills and rules into your repo, so that your team can read and change them:
+This copies the skills, rules and procedures into your repo, so that your team can read and change them:
 
-- `.claude/skills`, `.claude/rules` and `.claude/agents` for Claude Code;
-- `.agents/skills` and `.agents/rules`, with a block in `AGENTS.md`, for other agents.
+- `.claude/skills`, `.claude/rules`, `.claude/procedures` and `.claude/agents` for Claude Code;
+- `.agents/skills`, `.agents/rules` and `.agents/procedures`, with a block in `AGENTS.md`, for other agents.
 
-Run the command again to get a newer version. After the install, ask your agent to do the
+Run the command again to get a newer version. It also removes a procedure that an older version
+put in the rules folders. After the install, ask your agent to do the
 `configure` skill one time.
 
 ### Only for you
@@ -184,7 +188,7 @@ npx @skillsaw/cli help
 
 | Command                                          | Use                                                                                                                                                      |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`                                        | Copy the skills and rules into a repo. `--local`: for you only (see _Only for you_).                                                                     |
+| `install`                                        | Copy the skills, rules and procedures into a repo. `--local`: for you only (see _Only for you_).                                                         |
 | `local`                                          | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
 | `livery show`, `livery set`                      | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                          | Show or set the folder of each artifact type.                                                                                                            |

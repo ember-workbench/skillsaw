@@ -2,7 +2,7 @@
 
 ## Free-text questions
 
-Ask these first, with the question tool and free text as the answer, as `skillsaw-interviews.md` (section 11) says. Each answer is
+Ask these first, with the question tool and free text as the answer, as `../../../procedures/skillsaw-page-interviews.md` says. Each answer is
 necessary. Section 7 is optional in the template, but the question is not: "none" and the
 reason is an answer.
 
@@ -25,7 +25,7 @@ for example to name its own apps. Keep the order and the sections.
 After the free-text questions, ask the required choice questions: the tracker target, the
 slices, the flag and who gets it first. Then ask only the gaps that the PRD and the answers leave.
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 A feature with one slice and no UI is a small task: 0 to 3 questions. Most features are medium
 tasks: 4 to 10 questions. A feature with migrations, new infrastructure and 3 slices or more is
 a large task: 11 to 20 questions.
@@ -63,7 +63,7 @@ recommend is first. Do not ask about paths, models or endpoints: read them in th
 Put each question, its answer and its source into the table of `#interview` of the page. The
 table is in a closed fold, under one sentence such as "9 questions made this plan."
 Record each question by its text. The source is "User", "Code" (with the path),
-the name of a document, or "Assumption" (`skillsaw-interviews.md`, section 5). A question that
+the name of a document, or "Assumption" (`../../../procedures/skillsaw-interviews.md`, section 5). A question that
 you did not ask because it does not apply is also a row, with the reason.
 When the user says "no questions", use the first option for each gap and record it with the
 source "Assumption".

@@ -1,6 +1,6 @@
 # Interview: repro
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 One defect is a small task: 0 to 3 questions.
 
 ## Sources to read first

@@ -1,4 +1,11 @@
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -46,6 +53,51 @@ describe('install', () => {
     const out: string[] = []
     await main(['install', '--repo', repo], { cwd: repo, out: l => out.push(l), err: () => {} })
     expect(out.at(-1)).toMatch(/configure/)
+  })
+
+  it('copies the procedures out of the rules folders, which an agent loads in each session', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    install(repo)
+    for (const to of ['.claude', '.agents']) {
+      expect(existsSync(join(repo, to, 'procedures/skillsaw-interviews.md'))).toBe(true)
+      expect(existsSync(join(repo, to, 'rules/skillsaw-interviews.md'))).toBe(false)
+    }
+    expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toContain('.agents/procedures')
+  })
+
+  it('removes a procedure that an older install put in the rules, and no other rule', async () => {
+    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    const old = ['.claude/rules/skillsaw-interviews.md', '.agents/rules/cross-lab-review.md']
+    const own = '.claude/rules/our-style.md'
+    for (const dir of ['.claude/rules', '.agents/rules'])
+      mkdirSync(join(repo, dir), { recursive: true })
+    for (const path of [...old, own]) writeFileSync(join(repo, path), '# old\n')
+    const out: string[] = []
+    const io = { cwd: repo, out: (l: string) => out.push(l), err: () => {} }
+
+    await main(['install', '--repo', repo, '--dry-run'], io)
+    for (const path of old) {
+      expect(existsSync(join(repo, path))).toBe(true)
+      expect(out).toContain(`Would remove ${join(repo, path)}`)
+    }
+
+    await main(['install', '--repo', repo], io)
+    for (const path of old) {
+      expect(existsSync(join(repo, path))).toBe(false)
+      expect(out).toContain(`Removed ${join(repo, path)}`)
+    }
+    expect(existsSync(join(repo, own))).toBe(true)
+  })
+
+  it('removes an old procedure one time when the two rules folders are the same folder', async () => {
+    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    mkdirSync(join(repo, '.agents/rules'), { recursive: true })
+    mkdirSync(join(repo, '.claude'))
+    symlinkSync('../.agents/rules', join(repo, '.claude/rules'))
+    writeFileSync(join(repo, '.agents/rules/skillsaw-interviews.md'), '# old\n')
+    const io = { cwd: repo, out: () => {}, err: () => {} }
+    expect(await main(['install', '--repo', repo], io)).toBe(0)
+    expect(existsSync(join(repo, '.agents/rules/skillsaw-interviews.md'))).toBe(false)
   })
 
   it('writes nothing on a dry run', () => {

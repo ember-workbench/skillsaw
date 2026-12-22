@@ -139,10 +139,10 @@
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
 </div>
-<p>This command copies the skills and the rules into your repo. Your team can then read them and change them.</p>
+<p>This command copies the skills, the rules and the procedures into your repo. Your team can then read them and change them.</p>
 <ul>
-  <li><code>.claude/skills</code>, <code>.claude/rules</code> and <code>.claude/agents</code> for Claude Code.</li>
-  <li><code>.agents/skills</code> and <code>.agents/rules</code>, with a block in <code>AGENTS.md</code>, for other agents.</li>
+  <li><code>.claude/skills</code>, <code>.claude/rules</code>, <code>.claude/procedures</code> and <code>.claude/agents</code> for Claude Code.</li>
+  <li><code>.agents/skills</code>, <code>.agents/rules</code> and <code>.agents/procedures</code>, with a block in <code>AGENTS.md</code>, for other agents.</li>
 </ul>
 <p>Run the command again to get a newer version. The CLI needs Node 22.12 or later.</p>
 <p>
@@ -232,7 +232,7 @@
 <h2 id="interviews"><a class="anchor" href="#interviews">How the interviews work</a></h2>
 <p>
   Each skill has a question bank. Each question in the bank has options and a rule that says
-  when to skip it. Each question also has a note that says what the answer changes. The rule
+  when to skip it. Each question also has a note that says what the answer changes. The file
   <a href="rules.html#interviews"><code>skillsaw-interviews.md</code></a> gives the method:
 </p>
 <ol>

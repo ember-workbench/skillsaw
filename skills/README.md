@@ -44,7 +44,7 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
 
 The skills that make a page also use `livery show` and `livery set` for the look of the pages.
-The rule `skillsaw-interviews.md` gives the livery procedure and the folder check, one time for
+The procedure `../procedures/skillsaw-setup.md` gives the livery procedure and the folder check, one time for
 each repo. `docs set` writes the folders. `index <kind>` writes the index page of one artifact
 type again. `index all` writes the index of each type that has a page or an index.
 
@@ -70,7 +70,11 @@ type again. `index all` writes the index of each type that has a page or an inde
 
 A skill names a rule by its file name. The file is in `.claude/rules/` (npm install, Claude
 Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the skillsaw plugin
-(`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code).
+(`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code). After an npm install, Claude Code loads a rule by itself.
+
+A skill names a procedure by its path from the file, for example
+`../../procedures/<name>.md` in a `SKILL.md`. The path is correct in each install, because `procedures/`
+is always next to `skills/`. An agent reads a procedure only when a skill names it.
 
 ## Review guides
 
@@ -155,7 +159,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
 | `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
-| `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
+| `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`../procedures/cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop` and `polish-stack`. | Agent: `polish-loop`, `polish-stack`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. `polish-stack` writes each review to a file, and posts it only after the user pushed. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of `polish-stack` goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |

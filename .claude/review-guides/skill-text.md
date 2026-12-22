@@ -58,7 +58,7 @@ result, with more steps.
 
 ## The interview
 
-`rules/skillsaw-interviews.md` gives the method. A skill does not repeat it.
+`procedures/skillsaw-interviews.md` gives the method. A skill does not repeat it.
 
 **Must:** Each skill has `reference/interview.md` with one question bank: a table with the columns Question, Options, Skip when, Changes.
 

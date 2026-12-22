@@ -64,7 +64,10 @@ export function inline(text) {
     )
     .replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')
     .replace(/&lt;br&gt;/g, '<br>')
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
+    .replace(
+      /\u0000(\d+)\u0000/g,
+      (_, i) => `<code>${code[i].replace(/^(\.\.\/)+(?=procedures\/)/, '')}</code>`,
+    )
 }
 
 /**
