@@ -40,4 +40,10 @@ describe('skill word budget', () => {
   it('keeps each skill in its word budget', () => {
     assert.deepEqual(budgetProblems(join(root, 'skills')), [])
   })
+
+  it('keeps each shared procedure in the word budget of a reference file', () => {
+    const dir = join(root, 'procedures')
+    const long = readdirSync(dir).filter(f => words(join(dir, f)) > LIMITS.reference)
+    assert.deepEqual(long, [])
+  })
 })

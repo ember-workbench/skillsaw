@@ -17,7 +17,7 @@ The tracker is the source of truth: this skill makes no page. The body of each t
 | [reference/categories.md](reference/categories.md) | The types of work, their order, their default size and their split rules |
 | `../ticket/reference/trackers.md` | The words and the fields of each tracker |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## The inputs
 
@@ -36,7 +36,7 @@ item that has an issue (a `data-issue` URL in the HTML): it has a ticket.
 
 1. Read the input and each page that it links: the one-pager, the PRD, the ADRs.
 2. Read the code that the work touches.
-3. Do the tracker procedure of `skillsaw-interviews.md` (section 8).
+3. Do the tracker procedure of `../../procedures/skillsaw-setup.md`.
 4. Find the target: the epic or the project in `dd[data-meta="tracker"]` of the one-pager or
    the ADR, or the one that the user names.
 5. Read the open tickets of the target and their relations. Do not file a second ticket for
@@ -44,7 +44,7 @@ item that has an issue (a `data-issue` URL in the HTML): it has a ticket.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
+Do the interview as `../../procedures/skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
 A set of tickets is a medium task: 4 to 10 questions.
 
 ### 3. Cut the work

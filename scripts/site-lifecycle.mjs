@@ -277,7 +277,7 @@ const esc = text =>
 /** Markdown of one table cell to HTML: code and bold only. */
 const md = text =>
   esc(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/`(?:(?:\.\.\/)+(?=procedures\/))?([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 
 /** The cells of one table row. A `\|` stays in its cell. */

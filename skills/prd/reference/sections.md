@@ -55,7 +55,7 @@ names this PRD).
 | 5b | Landscape and constraints (`#landscape`) | Greenfield only. The connected systems, prior art in the market, hard limits (compliance, data location, dates, budget). Citations are optional, but `check` verifies them. |
 | 6 | Proposed state (`#proposed`, `<h2 data-state="proposed">`) | What changes, with diff diagrams. A life cycle gets a `stateDiagram-v2`. Greenfield: *Proposed design*, with no `data-state`. |
 | 7 | User interface and prior art (`#ui`) | [ui.md](ui.md) |
-| 8 | Requirements (`#requirements`) | `article.req` cards: `FR-n` (functional) and `NFR-n` (performance, scale, accessibility, cost, retention). One `FR` or more. |
+| 8 | Requirements (`#requirements`) | `article.req` cards: `FR-n` (functional) and `NFR-n` (performance, scale, accessibility, cost, retention). One `FR` or more. Lifecycle: `state-machines.md`. |
 | 9 | Data model and API changes (`#data-api`) | See below. |
 | 10 | Security and permissions (`#security`) | Who can see or change what, the scope of new data, user input into exports or search, new data flows to other parties. |
 | 11 | Privacy and compliance (`#compliance`) | Only with `prd.regimes`. See below. |
@@ -66,7 +66,7 @@ names this PRD).
 | 15 | Alternatives considered (`#alternatives`) | Optional. One card for each question with more than one good answer. Product decisions first. |
 | 16 | Risks (`#risks`) | A table: risk, likelihood, impact, mitigation. |
 | 17 | Open questions (`#open-questions`) | `ul.questions`: each question, with `span.who` (who answers it, and the date). The only place for an open decision, with the ADRs: an open question of the one-pager goes here. An empty list says "None". No fold. |
-| 18 | Interview record (`#interview`) | One sentence ("N questions made this plan."), then `table.interview` in a closed fold ("Show the N questions"): question, answer, source (`skillsaw-interviews.md`, section 5). One row or more. |
+| 18 | Interview record (`#interview`) | One sentence ("N questions made this plan."), then `table.interview` in a closed fold ("Show the N questions"): question, answer, source (`../../../procedures/skillsaw-interviews.md`, section 5). One row or more. |
 | 19 | Changelog (`#changelog`) | One row for each change: date (`YYYY-MM-DD`), author, change. The index shows the newest row. |
 
 ## Requirements

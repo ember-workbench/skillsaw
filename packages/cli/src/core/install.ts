@@ -28,6 +28,7 @@ This repo uses the skillsaw skills. Each skill is a folder with a \`SKILL.md\` f
 
 - Skills: \`.agents/skills/<name>/SKILL.md\`. Read the file of a skill before you do its task.
 - Rules: \`.agents/rules/*.md\`. Obey each rule in all work.
+- Procedures: \`.agents/procedures/*.md\`. Read one only when a skill names it.
 - Each skill starts with an interview. Ask only the questions that the repo does not answer.
 - After an install, do the \`.agents/skills/configure/SKILL.md\` skill one time: it sets the
   livery, the folders and the issue tracker of the repo.
@@ -37,10 +38,27 @@ ${END}`
 const TARGETS: [string, string][] = [
   ['skills', '.claude/skills'],
   ['rules', '.claude/rules'],
+  ['procedures', '.claude/procedures'],
   ['agents', '.claude/agents'],
   ['skills', '.agents/skills'],
   ['rules', '.agents/rules'],
+  ['procedures', '.agents/procedures'],
 ]
+
+/** The procedures that an install before 0.26 put in the rules folders, which load in each session. */
+const MOVED = [
+  'skillsaw-interviews.md',
+  'skillsaw-tests.md',
+  'cross-lab-review.md',
+  'changed-behaviour.md',
+]
+
+/** The old copies of the moved procedures in a repo. The `install` command removes them. */
+export function movedRules(repo: string): string[] {
+  return ['.claude/rules', '.agents/rules']
+    .flatMap(dir => MOVED.map(name => join(repo, dir, name)))
+    .filter(path => existsSync(path))
+}
 
 /** The text of `AGENTS.md` with the skillsaw block, which replaces an older block. */
 function withBlock(old: string): string {
@@ -52,7 +70,7 @@ function withBlock(old: string): string {
 }
 
 /**
- * Copies the skills and rules into a repo, and replaces older copies.
+ * Copies the skills, rules and procedures into a repo, and replaces older copies.
  * Claude Code reads `.claude/`. Other agents read `.agents/` through a block in `AGENTS.md`.
  * Returns the paths that it writes.
  */

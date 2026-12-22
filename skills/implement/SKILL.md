@@ -15,7 +15,7 @@ smallest change that makes the test pass, then a commit. The `pr` skill opens th
 | [reference/interview.md](reference/interview.md) | The sources and the question bank |
 | [reference/pictures.md](reference/pictures.md) | The pictures of visual work: the capture, the media store and the ticket comment |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Preconditions
 
@@ -63,7 +63,7 @@ tool or a command has no layer: use the steps below with the tests of the projec
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One ticket is a
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One ticket is a
 medium task: 0 to 4 gaps.
 
 ### 3. Find the commands
@@ -115,7 +115,7 @@ npx @skillsaw/cli e2e verify --base <base>
 ```
 
 `tests.report` and `tests.visual` of `.skillsaw/config.json` give the report, the design pages
-and the threshold (`skillsaw-tests.md`, section 6). Verify fails for a failed test, a screen
+and the threshold (`../../procedures/skillsaw-tests.md`, section 6). Verify fails for a failed test, a screen
 that does not match its design, a test that loosens the threshold, a state, a transition or
 a branch of a guard that no test ran, and a changed screen when no test compared a screen with
 a design.

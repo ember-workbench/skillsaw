@@ -1,3 +1,9 @@
+---
+paths:
+  - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,gts,gjs,vue,svelte}'
+  - '**/*.{py,rb,go,java,kt,kts,cs,rs}'
+---
+
 ## State machines: make them explicit
 
 An implicit state machine is code that has states and permitted changes between them, but no
@@ -201,4 +207,4 @@ A machine that a user can see is tested end to end, state by state:
   the screen with its design.
 - Each transition, and both branches of each guard (allowed and blocked), has a scenario.
 - `npx @skillsaw/cli e2e verify` reports each state, transition and guard branch that no test
-  ran. `skillsaw-tests.md`, section 6, gives the setup.
+  ran. `../procedures/skillsaw-tests.md`, section 6, gives the setup.

@@ -1,9 +1,10 @@
 # Interview: bug-report
 
+Read `../../../procedures/skillsaw-page-interviews.md` and `../../../procedures/skillsaw-interviews.md` before you ask a question. They give the method.
+
 ## Free-text questions
 
-Ask these first, with the question tool and free text as the answer, as `skillsaw-interviews.md`
-(section 11) says. Ask one question in each call. An answer can be text, a pasted image, a file
+Ask these first, with the question tool and free text as the answer, as `../../../procedures/skillsaw-page-interviews.md` says. Ask one question in each call. An answer can be text, a pasted image, a file
 path or a link. The reporter can answer "I do not know": write Unknown in the section.
 
 | # | Question | Section |

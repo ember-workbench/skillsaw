@@ -32,7 +32,7 @@ When the ticket has work of the second column, stop. Offer the `tickets` skill t
 The `implement` skill gives the steps, the commits and the gate. When it did not start this
 skill, start it with the ticket: it comes back here. Do its steps with these rules.
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. When `implement`
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. When `implement`
 gives the answers, ask nothing.
 
 ### 1. Look first
@@ -49,7 +49,7 @@ interface is a contract: the layers above use it.
 
 ### 3. Write the harness
 
-Extend `ComponentHarness` of Harnessed (`e2e-tests`, step 4). Give each user action a method and
+Extend `ComponentHarness` of Harnessed (`e2e-tests`, "Write the harnesses"). Give each user action a method and
 each value a getter. The harness is the only way that a test reads or controls the component. A
 raw selector is permitted only in the harness.
 
@@ -59,7 +59,7 @@ For each state, through the harness:
 
 1. Show the state on the story or the test page.
 2. Check the values and the events.
-3. Compare the state with its design (`toMatchDesign`, `skillsaw-tests.md`, section 6).
+3. Compare the state with its design (`toMatchDesign`, `../../procedures/skillsaw-tests.md`, section 6).
 4. Check the keyboard, the focus and the accessible name.
 
 A component with a state machine has a Switchyard design page. Each other component has a

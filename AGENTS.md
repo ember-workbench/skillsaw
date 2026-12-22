@@ -11,7 +11,9 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | Path                          | Contents                                                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
-| `rules/*.md`                  | Rules that ship with the skills.                                                                           |
+| `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
+| `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
+| `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
 | `packages/cli/`               | `@skillsaw/cli`: the installer and the artifact builders. TypeScript, no runtime dependencies if possible. |
@@ -19,7 +21,8 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `site/`                       | The marketing site and the guide.                                                                          |
 | `scripts/`                    | Repo maintenance scripts.                                                                                  |
 
-`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `agents/` and `hooks/`.
+`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/`
+and `hooks/`.
 Do not edit it.
 
 `scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
@@ -45,15 +48,31 @@ pnpm build        # tsup and declarations
 
 Write the test first, see it fail, then write the code.
 
+`evals/triggers/` tests which skill an agent starts for a request. Run it from the repo root after
+a change to a description, and compare the scores with the scores of `main`:
+
+```sh
+claude plugin eval . --tag trigger --ablation none -j 6 --no-publish
+```
+
+Each run is a paid model call. The interview stops a run with no person, so these cases test only
+the start of a skill. `evals/procedures/` (`--tag procedure`) tests that an agent opens a procedure
+that a skill names. Run it after a change to these references.
+
+`rules/` loads in each session of a host repo. Put a text there only when it is for all work, or
+give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
+the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`
+checks this, and that each cited section number and quoted heading is there.
+
 ## Skills work in all agents
 
 - A skill must not need a tool that only one agent has. Name a Claude Code tool only as
   "if the agent has it", with a text fallback.
 - A skill calls the CLI as `npx @skillsaw/cli <command>`.
-- Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
+- Each skill has an interview. `procedures/skillsaw-interviews.md` gives the method. The question
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
-- `rules/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
+- `procedures/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
   (`data-test`, or `test` in `steps.json`), the suggested test, and `build --run`. The code is in
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
@@ -127,7 +146,7 @@ Write the test first, see it fail, then write the code.
   ledger, so run that script after a change to the page.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
-  each rule and each source page of the site (`site/_src/pages`).
+  each rule, each procedure and each source page of the site (`site/_src/pages`).
 - Nothing in this repo names a private company or product, or contains content from one.
   Examples use an invented product or an open-source repo.
 
@@ -320,7 +339,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
   of a report in the quality folder. A review app finds the polish rounds of a pull request with
   it. With `reviewer` and `authors` in the round record, the marker also has them
-  (`rules/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+  (`procedures/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
 - With `report=repo` (`polish.report`), a polish round commits its report page into the quality
   folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
   refuses a page key with no report page in its folder. It links the page with the team link of

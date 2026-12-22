@@ -94,7 +94,7 @@ export interface RoundRecord {
   verify?: Verify
   /** The lab of the code review and the security review, `<lab>` or `<lab>/<model>`, when it is not the agent of the round. */
   reviewer?: string
-  /** The labs that wrote the code (`rules/cross-lab-review.md`). */
+  /** The labs that wrote the code (`procedures/cross-lab-review.md`). */
   authors?: string[]
   findings: RoundFinding[]
 }
