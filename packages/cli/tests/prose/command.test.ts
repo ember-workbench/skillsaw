@@ -245,6 +245,7 @@ describe('ghTexts', () => {
       [`gh api -H body=x ${at} -f body=D other/path`, ['D']],
       [`gh api ${at} -f body -f =x -f body= -f`, []],
       [`gh api ${at} -f body=@in.json -F body=@gone.md`, ['@in.json']],
+      [`gh api -i ${at} -f body=F`, ['F']],
       ['gh api -f body=E', []],
     ]
     for (const [command, texts] of cases) expect(ghTexts(command, cwd), command).toEqual(texts)
