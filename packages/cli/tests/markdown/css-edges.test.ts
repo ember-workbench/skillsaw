@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parse, type Node } from '../../src/core/html'
+import { Node, parse } from '../../src/core/html'
 import type { MdNode } from '../../src/markdown/core'
 import { matches, parseSelector, styledTree } from '../../src/markdown/css'
 
@@ -11,7 +11,7 @@ describe('each selector form', () => {
     <b id="b2">x</b><p id="p3" lang="english">3</p>
     <form><input id="i1" checked disabled><select id="s1"><option id="o1" selected>a</option></select></form>
     <div><a id="a1" href="#x">a</a><a id="a2">b</a></div><details id="d1" open></details><dialog id="d2"></dialog>
-    <i id="a:b" class="1x">y</i>`)
+    <i selected id="a:b" class="1x">y</i>`)
   const all = (n: Node): Node[] => n.elements().flatMap(c => [c, ...all(c)])
   /** The ids of the elements that match, or "none" when the selector cannot be read. */
   const ids = (text: string): string => {
@@ -88,8 +88,7 @@ describe('each selector form', () => {
   })
 
   it('takes a node with no parent as an only child', () => {
-    const alone = root
-    alone.parent = undefined
+    const alone = new Node('main', {})
     expect(matches(alone, parseSelector('main:only-child:first-child')!)).toBe(true)
     expect(matches(alone, parseSelector('div main')!)).toBe(false)
     expect(matches(alone, parseSelector('div > main')!)).toBe(false)

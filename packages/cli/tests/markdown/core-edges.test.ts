@@ -113,6 +113,13 @@ describe('each block element', () => {
     expect(md(html)).toBe(want)
   })
 
+  it('takes the label of a tab from its own group', () => {
+    const tabs = (group: string, label: string) =>
+      `<div class="tabs" data-group="${group}"><b data-tab="a">${label}</b></div>`
+    const panel = '<div class="tab-panel" data-group="one" data-tab="a">x</div>'
+    expect(md(tabs('one', 'One') + tabs('two', 'Two') + panel)).toBe('## One\n\nx')
+  })
+
   it('writes an element on its own as the text of a block or of a line', () => {
     expect(toMarkdown(el('span', {}, 'a'))).toBe('a\n')
     expect(toMarkdown(el('a', { href: 'x', '#display': 'block' }, 'a'))).toBe('[a](x)\n')
