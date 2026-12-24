@@ -250,6 +250,10 @@ describe('publish tree: the Markdown for agents', () => {
     expect(read(dir, 'prd/2026-12-01-example/index.html')).toContain(
       'href="../../adr/0001-example/index.html#decision"',
     )
+    // The index of the reports has Markdown. A report has none, so its link opens the page.
+    const report = files.find(f => /^quality\/[^/]+\/index\.html$/.test(f))!
+    const reports = read(dir, 'quality/index.md')
+    expect(reports).toContain(`(${report.replace('quality/', '')})`)
   })
 
   it('names the map and the path form of each page in the head of the viewer', () => {
