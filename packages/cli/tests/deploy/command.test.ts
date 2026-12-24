@@ -431,6 +431,18 @@ describe('what deploy reads', () => {
       expect((await show(text)).out).toContain('The web app at {tag}')
   })
 
+  it('takes a typed answer in capital letters', async () => {
+    for (const [answer, code] of [
+      [' Done ', 0],
+      ['NA', 0],
+      ['No', 1],
+      ['constructor', 1],
+    ] as const) {
+      const r = await deploy(repo(), ['check', 'web'], { rules: passing, typed: [answer] })
+      expect(r.code, answer).toBe(code)
+    }
+  })
+
   it('refuses an accept with no owner, and says who the user is', async () => {
     const argv = ['check', 'web', '--accept', 'x', '--reason', 'r']
     const { owner: _owner, ...rest } = CONFIG.deploy

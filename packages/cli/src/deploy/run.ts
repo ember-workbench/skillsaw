@@ -155,7 +155,11 @@ function labelSetsSince(deps: DeployDeps, ref: string, repo: string): string[][]
   return [...sets, ...byPull.values()]
 }
 
-const ANSWERS: Record<string, State> = { done: 'done', no: 'not done', na: 'n/a' }
+const ANSWERS = new Map<string | undefined, State>([
+  ['done', 'done'],
+  ['no', 'not done'],
+  ['na', 'n/a'],
+])
 
 async function checkItem(item: Item, ctx: Context): Promise<Result> {
   const ran = item.when?.run ? ctx.deps.sh(expand(item.when.run, ctx.vars)).ok : undefined
@@ -164,8 +168,10 @@ async function checkItem(item: Item, ctx: Context): Promise<Result> {
   if (item.ask !== undefined) {
     let answer: string | undefined = ctx.opts.answers[item.id]
     if (!answer && !ctx.opts.ci && ctx.deps.ask)
-      answer = (await ctx.deps.ask(`${expand(item.ask, ctx.vars)} [done/no/na]`))?.trim()
-    const state = (answer && ANSWERS[answer]) || 'no answer'
+      answer = (await ctx.deps.ask(`${expand(item.ask, ctx.vars)} [done/no/na]`))
+        ?.trim()
+        .toLowerCase()
+    const state = ANSWERS.get(answer) ?? 'no answer'
     return {
       item,
       state,
