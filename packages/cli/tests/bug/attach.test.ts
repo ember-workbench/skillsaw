@@ -1,8 +1,8 @@
-import { existsSync, readFileSync, truncateSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, truncateSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildBug, checkBug } from '../../src/bug/bug'
-import { redactText } from '../../src/bug/media'
+import { attachMedia, redactText } from '../../src/bug/media'
 import { parse } from '../../src/core/html'
 import { bugPage, DIR, PAGE, read, run } from './helpers'
 
@@ -149,6 +149,51 @@ describe('bug attach', () => {
   })
 })
 
+describe('the figures of bug attach', () => {
+  it('gives each kind its exact HTML', async () => {
+    const root = bugPage()
+    file(root, 'a b.svg', '<svg/>')
+    file(root, 'c.txt', 'one\r\ntwo\r\n')
+    file(root, 'd.zip')
+    file(root, 'e.gif')
+    const attach = (...args: string[]) => run(root, 'bug', 'attach', DIR, ...args)
+    await attach('a b.svg', '--alt', 'A "b"')
+    await attach('c.txt')
+    await attach('d.zip')
+    await attach('e.gif', '--caption', 'C &  d')
+    const media = /<!-- bug:media -->([\s\S]*?)<!-- \/bug:media -->/.exec(read(root))![1]!
+    expect(media.split('\n').filter(l => l.trim())).toEqual([
+      '<figure class="bug-item" data-media="image"><img src="media/a%20b.svg" alt="A &quot;b&quot;" loading="lazy"></figure>',
+      '<figure class="bug-item" data-media="log"><pre><code>one',
+      'two</code></pre><figcaption>c.txt · <a href="media/c.txt">c.txt</a></figcaption></figure>',
+      '<figure class="bug-item" data-media="file"><p><a href="media/d.zip" download>d.zip</a></p><figcaption>d.zip</figcaption></figure>',
+      '<figure class="bug-item" data-media="image"><a href="media/e.gif"><img src="media/e.gif" alt="C &amp; d" loading="lazy"></a><figcaption>C &amp; d</figcaption></figure>',
+    ])
+  })
+
+  it('cleans a log that is in media/, and gives two files of one name two names', async () => {
+    const root = bugPage()
+    file(root, 'a.log')
+    mkdirSync(join(root, 'sub'))
+    file(root, 'sub/a.log', 'y')
+    const two = await run(root, 'bug', 'attach', DIR, 'a.log', 'sub/a.log')
+    expect(two.out.split('\n')).toEqual([`added ${DIR}/media/a.log`, `added ${DIR}/media/a-2.log`])
+    file(root, `${DIR}/media/in.log`, 'token=s3cret')
+    const r = await run(root, 'bug', 'attach', DIR, `${DIR}/media/in.log`)
+    expect(r.err).toContain('removed 1 secret value from in.log')
+    expect(readFileSync(join(root, DIR, 'media/in.log'), 'utf8')).toBe('token=[removed]')
+  })
+
+  it('refuses no source, and a page with no list of media', async () => {
+    const root = bugPage()
+    const path = join(root, PAGE)
+    expect(() => attachMedia(root, path, [])).toThrow('needs a file or an https URL')
+    file(root, 'a.log')
+    writeFileSync(path, read(root).replace('<!-- bug:media -->', ''))
+    expect(() => attachMedia(root, path, ['a.log'])).toThrow('the page has no list of media')
+  })
+})
+
 describe('redactText', () => {
   const clean = (text: string) => redactText(text).text
 
@@ -287,6 +332,22 @@ describe('the check of the media section', () => {
         'the media section has an <iframe>: link the file or the URL instead',
       ]),
     )
+  })
+
+  it('names an image with no src, a figure with no link and a path that is not a path', () => {
+    const root = bugPage()
+    const text = read(root).replace(
+      '<!-- /bug:media -->',
+      '<figure data-media="image"><img></figure><figure data-media="file"></figure>' +
+        '<figure data-media="log"></figure><a href="#top">top</a><a href="%zz">bad</a>' +
+        '<a href="//x.test/a">b</a><!-- /bug:media -->',
+    )
+    expect(check(root, text).errors).toEqual([
+      'an image of the media section has no alt text: (no src)',
+      'a file of the media section has no caption: (no link)',
+      '%zz is not a file in the media folder of the page',
+      '//x.test/a in the media section is not an https URL',
+    ])
   })
 
   it('warns on a media file over 10 MB', async () => {

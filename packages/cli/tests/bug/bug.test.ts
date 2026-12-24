@@ -1,7 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { BUG_SECTIONS, BUG_STATUSES, buildBug, checkBug, newBug } from '../../src/bug/bug'
+import {
+  BUG_SECTIONS,
+  BUG_STATUSES,
+  buildBug,
+  checkBug,
+  newBug,
+  setBugStatus,
+} from '../../src/bug/bug'
 import { COMMANDS } from '../../src/cli'
 import { UsageError } from '../../src/core/command'
 import { loadConfig } from '../../src/core/config'
@@ -93,6 +100,9 @@ describe('bug new', () => {
     expect(same.err).toContain('exists')
     expect((await run(root, 'bug', 'new', 'Bad Slug', '--title', 'T', '--owner', 'A')).code).toBe(2)
     expect((await run(root, 'bug', 'new', 'no-title', '--owner', 'A')).code).toBe(2)
+    expect(() => newBug(root, { slug: 'x', title: 'T', owner: ' ', date: '2026-12-01' })).toThrow(
+      'a bug report needs a reporter',
+    )
     expect(() => newBug(root, { slug: 'x', title: ' ', owner: 'A', date: '2026-12-01' })).toThrow(
       UsageError,
     )
@@ -283,6 +293,96 @@ describe('bug status', () => {
     expect(at('released')).toContain(
       'a fixed bug links the fix in section#fix: run `skillsaw bug status <page> fixed --pr <url>`',
     )
+  })
+})
+
+describe('each rule of the page', () => {
+  const errorsOf = (change: (t: string) => string) => {
+    const root = bugPage()
+    return checkBug(buildBug(change(read(root)), root), root, join(root, PAGE)).errors
+  }
+
+  it('names each missing part of the header, in order', () => {
+    const header = (t: string) => t.replace(/<header[\s\S]*?<\/header>/, '')
+    expect(errorsOf(header)).toEqual([
+      'the header has no h1',
+      `dd[data-meta="status"] must have a span.tag and a data-status from: ${BUG_STATUSES.join(', ')}`,
+      'dd[data-meta="owner"] is missing or empty',
+      'dd[data-meta="date"] must be YYYY-MM-DD, not ""',
+    ])
+    expect(errorsOf(t => t.replace('<span class="tag">Reported</span>', 'Reported'))).toEqual([
+      `dd[data-meta="status"] must have a span.tag and a data-status from: ${BUG_STATUSES.join(', ')}`,
+    ])
+  })
+
+  it('wants a related cell with None or with a page of the repo', () => {
+    const related = (html: string) =>
+      errorsOf(t => t.replace(/(<dd data-meta="related">)[\s\S]*?(<\/dd>)/, `$1${html}$2`))
+    expect(related('None')).toEqual([])
+    expect(related('Later')).toEqual([
+      'dd[data-meta="related"] must link a page of the repo or say None',
+    ])
+    expect(related('<a href="../gone/index.html">x</a>')).toEqual([
+      'the related link ../gone/index.html does not point to the index.html of a page of the repo',
+    ])
+  })
+
+  it('wants an h2 in each section, the main sheet and the runtime', () => {
+    expect(errorsOf(t => t.replace('</main>', '<section></section></main>'))).toEqual([
+      'section #(no id) has no <h2>',
+    ])
+    expect(errorsOf(t => t.replace('<main class="sheet', '<main class="paper'))).toEqual([
+      'the page has no main.sheet; start from the template of `skillsaw bug new`',
+    ])
+    const root = bugPage()
+    const text = read(root).replace('<!-- skillsaw:style -->', '')
+    expect(checkBug(text, root, join(root, PAGE)).errors).toContain(
+      'missing runtime markers; start from the template of `skillsaw bug new`',
+    )
+  })
+
+  it('accepts a page with no media section only with the error for the section', () => {
+    const root = bugPage()
+    const text = read(root).replace(/<section id="media">[\s\S]*?<\/section>/, '')
+    const checked = checkBug(buildBug(text, root), root, join(root, PAGE))
+    expect(checked).toEqual({ errors: ['section#media is missing'], warnings: [] })
+  })
+})
+
+describe('setBugStatus', () => {
+  const change = { status: 'reproduced', test: ' a  b ', by: 'Bo', date: '2026-12-02' }
+
+  it('refuses a bad change, and a page that has no place for it', () => {
+    const root = bugPage()
+    const path = join(root, PAGE)
+    const text = read(root)
+    expect(() => setBugStatus(root, path, { ...change, by: ' ' })).toThrow('give --by')
+    expect(() => setBugStatus(root, path, { ...change, date: 'now' })).toThrow(
+      'date must be YYYY-MM-DD: now',
+    )
+    const without = (from: string | RegExp, to = '') => {
+      writeFileSync(path, text.replace(from, to))
+      return () => setBugStatus(root, path, change)
+    }
+    expect(without('dd data-meta="status"')).toThrow('the page has no dd[data-meta="status"]')
+    expect(without('<section id="repro">', '<section id="x">')).toThrow(
+      'the page has no section#repro',
+    )
+    expect(without('<section id="changelog"', '<section id="x"')).toThrow(
+      'the page has no table in section#changelog',
+    )
+    expect(without(/<section id="changelog">[\s\S]*$/, '<section id="changelog">')).toThrow(
+      'the page has no table in section#changelog',
+    )
+  })
+
+  it('writes the test in one line, and leaves the section for an empty test', () => {
+    const root = bugPage()
+    expect(setBugStatus(root, join(root, PAGE), change)).toBe('Reproduced')
+    expect(read(root)).toContain('<p>The failing test: <code>a b</code></p>')
+    const again = { ...change, status: 'reported', test: ' ' }
+    expect(setBugStatus(root, join(root, PAGE), again)).toBe('Reported')
+    expect(read(root)).toContain('<p>The failing test: <code>a b</code></p>')
   })
 })
 
