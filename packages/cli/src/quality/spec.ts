@@ -138,11 +138,10 @@ function putThreshold(
 export function thresholdsFor(spec: Spec, language: string, quality: unknown): Thresholds {
   const out = { ...spec.defaults, ...spec.languages[language]?.thresholds }
   const team = ((quality ?? {}) as { thresholds?: Record<string, unknown> }).thresholds ?? {}
-  for (const entry of Object.entries(team)) {
-    if (isScalar(entry[1])) putThreshold(spec, out, entry, 'quality.thresholds.')
-  }
-  for (const [key, value] of Object.entries(team)) {
-    if (isScalar(value)) continue
+  const entries = Object.entries(team)
+  for (const entry of entries.filter(([, value]) => isScalar(value)))
+    putThreshold(spec, out, entry, 'quality.thresholds.')
+  for (const [key, value] of entries.filter(([, v]) => !isScalar(v))) {
     if (!Object.hasOwn(spec.languages, key))
       throw new UsageError(`.skillsaw/config.json: quality.thresholds.${key} is not a language`)
     if (key === language) putLanguageThresholds(spec, out, key, value as object)

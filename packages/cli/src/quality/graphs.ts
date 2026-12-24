@@ -87,21 +87,24 @@ function missNodes(env: Env, lang: string, files: string[], g: Graphs): void {
   env.miss(lang, tool, ['CQ-COUP'], `no import graph has ${named(out)}${why}`)
 }
 
+/** Adds the graphs of one side of a language to the joined graph. */
+function addSides(g: Graphs, lang: string, sides: Sides): void {
+  for (const key of ['head', 'base'] as const) {
+    const graph = sides[key]
+    if (graph) g[key] = { byFolder: false, deps: { ...g[key]?.deps, ...graph.deps } }
+  }
+  if (sides.head?.byFolder) g.folders.add(lang)
+}
+
 /** The dependency graphs of the languages, joined into one graph for each side. */
 export function graphs(env: Env, input: GraphInput): Graphs {
   const g: Graphs = { folders: new Set() }
   for (const lang of input.langs) {
     const c = env.spec.languages[lang]!.coupling
     if (!c) continue
-    const sides = sidesOf(env, lang, c, input)
-    for (const side of sides) {
-      for (const key of ['head', 'base'] as const) {
-        const graph = side[key]
-        if (graph) g[key] = { byFolder: false, deps: { ...g[key]?.deps, ...graph.deps } }
-      }
-      if (side.head?.byFolder) g.folders.add(lang)
-    }
-    if (sides.some(s => s.head)) missNodes(env, lang, input.files, g)
+    const all = sidesOf(env, lang, c, input)
+    for (const sides of all) addSides(g, lang, sides)
+    if (all.some(s => s.head)) missNodes(env, lang, input.files, g)
   }
   return g
 }
