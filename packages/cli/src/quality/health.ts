@@ -33,12 +33,20 @@ export const limitsOf = (fn: Fn, t: Thresholds): Thresholds =>
   fn.template ? { ...t, floc: t.tfloc } : t
 
 /**
- * The score of the worst metric of a function, with that metric and its value. An exempt
- * metric has the score 100.
+ * The score of one metric of a function. An exempt metric has the score 100. A parameter list
+ * within its limit also has the score 100: the list is the interface of the function, and a
+ * change of it breaks the callers. Above the limit it has the usual score.
  */
+function metricHealth(fn: Fn, key: FnKey, t: Thresholds): number {
+  if (fn.exempt?.includes(key)) return 100
+  const limit = limitsOf(fn, t)[key]
+  return key === 'param' && fn.param <= limit ? 100 : score(fn[key], limit)
+}
+
+/** The score of the worst metric of a function, with that metric and its value. */
 export function fnHealth(fn: Fn, t: Thresholds): { health: number; key: FnKey; value: number } {
   return FN_KEYS.map(key => ({
-    health: fn.exempt?.includes(key) ? 100 : score(fn[key], limitsOf(fn, t)[key]),
+    health: metricHealth(fn, key, t),
     key,
     value: fn[key],
   })).reduce((a, b) => (b.health < a.health ? b : a))

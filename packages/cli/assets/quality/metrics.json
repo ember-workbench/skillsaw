@@ -18,7 +18,7 @@
       "name": "Health",
       "threshold": "does not go down; {healthy} or more is healthy",
       "measuredBy": "skillsaw, from the lizard values",
-      "description": "A score from 0 to 100. Each function metric scores 100 at half of its limit, 50 at its limit and 0 at two times its limit or more. A function has the score of its worst metric. A file is the mean of its functions, weighted by code lines. The length of a file is not in the score: CQ-LOC reports it. The score before is the mean of each function, at the base, of the product files that the change touches. The score after is the mean of each function, now, of the same files and of the new files. Test files are not in the score."
+      "description": "A score from 0 to 100. Each function metric scores 100 at half of its limit, 50 at its limit and 0 at two times its limit or more. A parameter list within its limit scores 100. A function has the score of its worst metric. A file is the mean of its functions, weighted by code lines. The length of a file is not in the score: CQ-LOC reports it. The score before is the mean of each function, at the base, of the product files that the change touches. The score after is the mean of each function, now, of the same files and of the new files. Test files are not in the score."
     },
     {
       "id": "CQ-CC",
