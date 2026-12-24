@@ -141,6 +141,14 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
     )
     return (await (await page.$('.kbv-stage iframe.on'))!.contentFrame())!
   }
+  /** Goes to a hash that shows a different page, and waits for the page. */
+  async function go(page: Page, hash: string) {
+    await page.evaluate(
+      `document.querySelector('.kbv-stage iframe').dataset.old = '1'; location.hash = ${JSON.stringify(hash)}`,
+    )
+    await page.waitForFunction(`!document.querySelector('.kbv-stage iframe[data-old]')`)
+    return ready(page)
+  }
   const got = (frame: Frame) => frame.evaluate<Record<string, unknown>[]>('__got')
   const texts = (page: Page, selector: string) => page.locator(selector).allTextContents()
   const attrs = (page: Page, selector: string, name: string) =>
@@ -258,9 +266,7 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
   it('shows the crumbs, the title and the mark of each page', async () => {
     const page = await open()
     const seen = async (hash: string) => {
-      await page.evaluate(`location.hash = ${JSON.stringify(hash)}`)
-      await page.waitForFunction(`document.querySelectorAll('.kbv-stage iframe').length === 2`)
-      await ready(page)
+      await go(page, hash)
       return [
         ...(await texts(page, '.sk-crumbs li')),
         await page.title(),
@@ -305,9 +311,7 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
     await page.evaluate(`location.hash = '#prd-1'`)
     const frame = await ready(page)
     await frame.waitForFunction(`__got.some(m => m.go === '')`)
-    await page.evaluate(`location.hash = '#nope'`)
-    await page.waitForFunction(`document.querySelectorAll('.kbv-stage iframe').length === 2`)
-    await ready(page)
+    await go(page, '#nope')
     expect(await src()).toEqual(['overview.html?kb=1&onpage=1&theme=dark'])
     expect(await texts(page, '.kbv-missing')).toEqual([
       'No page has the link #nope. This is the overview.',
