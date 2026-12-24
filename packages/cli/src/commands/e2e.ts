@@ -58,6 +58,7 @@ function options(argv: string[], root: string) {
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--design' && argv[i + 1] !== undefined) designs.push(argv[++i]!)
+    else if (argv[i]!.startsWith('--design=')) designs.push(argv[i]!.slice('--design='.length))
     else rest.push(argv[i]!)
   }
   const { flags } = parseArgs(rest, { booleans: ['json'] })
