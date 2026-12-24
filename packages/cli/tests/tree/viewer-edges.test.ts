@@ -318,7 +318,26 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
     ])
   })
 
+  it('drops a page that loads when the reader goes to a different page', async () => {
+    const page = await open()
+    await page.evaluate(`location.hash = '#prd-late'`)
+    await page.waitForFunction(`document.querySelectorAll('.kbv-stage iframe').length === 2`)
+    await go(page, '#note-1')
+    expect(await attrs(page, '.kbv-stage iframe', 'title')).toEqual(['T note/1'])
+  })
+
   describe('a message of a page', () => {
+    it('counts only with the mark of skillsaw', async () => {
+      const page = await open()
+      const frame = await ready(page)
+      await frame.evaluate(
+        `parent.postMessage({ type: 'md', open: true }, '*'); parent.postMessage({ skillsawKb: 1, open: true }, '*')`,
+      )
+      await frame.evaluate(`send({ type: 'nav', path: '/docs/note/1/' })`)
+      await page.waitForFunction(`location.hash === '#note-1'`)
+      expect(await attrs(page, '.kbv-md', 'aria-expanded')).toEqual(['false'])
+    })
+
     it('opens the page of a path, or says that there is none', async () => {
       const page = await open()
       const nav = async (path: string, part?: unknown) =>
