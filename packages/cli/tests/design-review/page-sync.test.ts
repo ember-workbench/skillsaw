@@ -108,4 +108,23 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     await page.keyboard.type(' word')
     expect(await page.inputValue('#note')).toBe('Half a word')
   })
+
+  it('shows the results also when the names or the snapshot of the results do not load', async () => {
+    const closed = { status: 'closed', round: 1 }
+    const record = {
+      reviewer: 'u_bo',
+      role: 'design',
+      round: 1,
+      signedIn: true,
+      answers: { words: { value: 'Bo words', note: '', time: at(1) } },
+    }
+    const docs = { 'meta/state': closed, 'results/all': { records: [record] } }
+    const noNames = await open({ docs, fail: ['profiles'] }, {}, {}, '#results')
+    await noNames.page.waitForSelector('.dr-results')
+    expect(await text(noNames.page, '.dr-results')).toContain('Bo words')
+    const noResults = await open({ docs, fail: ['get results/all'] }, {}, {}, '#results')
+    await noResults.page.waitForSelector('.dr-results')
+    expect(await text(noResults.page, '.dr-results')).toContain('No answers are in the page yet.')
+    expect([...noNames.errors, ...noResults.errors]).toEqual([])
+  })
 })

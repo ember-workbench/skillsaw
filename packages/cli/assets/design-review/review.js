@@ -506,7 +506,8 @@
   }
   async function resolveNames(ids) {
     if (!S.user || !ids.length) return;
-    const found = await S.user.profiles(ids);
+    // The names are optional: with no names, the page shows a number for each reviewer.
+    const found = await S.user.profiles(ids).catch(() => null) || {};
     for (const id of ids) if (found[id] && found[id].name) S.names[id] = found[id].name;
   }
   async function closeReview() {
@@ -522,8 +523,8 @@
     if (!d || d.round !== ROUND) return;
     S.status = d.status;
     if (closed()) {
-      const res = await S.db.doc('results/all').get();
-      const rows = res.exists && Array.isArray(res.data().records) ? res.data().records : [];
+      const res = await S.db.doc('results/all').get().catch(() => null);
+      const rows = res && res.exists && Array.isArray(res.data().records) ? res.data().records : [];
       S.results = rows.map((r) => C.cleanRecord(R, r, Date.now()).record).filter(Boolean);
       await resolveNames([...new Set(S.results.map((r) => r.reviewer))]);
       if (S.at >= 0) S.at = STEPS.length;
