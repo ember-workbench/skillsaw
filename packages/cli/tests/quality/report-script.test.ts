@@ -378,6 +378,8 @@ ${box('q-filters')}${box('q-findings')}${box('q-trend', 'figure')}${box('q-graph
       ])
       expect(await attrs(page, LABELS, 'text-anchor')).toEqual(['end', 'middle', 'middle'])
       expect(await texts(page, '#q-trend .q-line')).toEqual([])
+      expect(await texts(page, '#q-trend text[y="230"]')).toEqual(['abcdef1'])
+      expect(await texts(page, '#q-trend text[y="244"]')).toHaveLength(1)
       expect((await texts(page, '#q-trend figcaption'))[0]).toMatch(/^One run\./)
       expect(await texts(await open(data()), '#q-trend')).toEqual([
         'No run of this branch has a score.',
@@ -444,6 +446,7 @@ ${box('q-filters')}${box('q-findings')}${box('q-trend', 'figure')}${box('q-graph
       expect(await attrs(page, '#q-node .q-dot', 'class')).toEqual(['q-dot q-down'])
       await page.click('.q-node:nth-of-type(4)')
       expect(await facts()).toEqual(['lib/out.ts', 'n/a', '3 → removed', '1 → 0'])
+      expect(await texts(page, '#q-node .q-na')).toEqual(['n/a', '3 → removed'])
       expect(await attrs(page, '#q-node .q-dot', 'class')).toEqual(['q-dot q-up'])
       expect(await attrs(page, '.q-node', 'aria-pressed')).toEqual([
         'false',
