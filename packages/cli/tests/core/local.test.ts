@@ -51,6 +51,7 @@ describe('install --local', () => {
     expect(config(repo).local).toBe(true)
     expect(exclude(repo)).toContain('# skillsaw:local start')
     expect(exclude(repo)).toContain('/.claude/skills/prd/')
+    expect(exclude(repo)).toContain('/.claude/procedures/skillsaw-interviews.md')
     expect(exclude(repo)).toContain('/.skillsaw/')
     expect(exclude(repo)).toContain('/docs/prd/')
     expect(untracked(repo)).toBe('')
@@ -89,6 +90,29 @@ describe('install --local', () => {
     const text = exclude(repo)
     expect(text.startsWith('# mine\n*.log\n')).toBe(true)
     expect(text.match(/# skillsaw:local start/g)).toHaveLength(1)
+  })
+
+  it('keeps an old procedure that git tracks, and says so', async () => {
+    const repo = gitRepo()
+    const old = '.claude/rules/skillsaw-tests.md'
+    mkdirSync(join(repo, '.claude/rules'), { recursive: true })
+    writeFileSync(join(repo, old), '# old\n')
+    git(repo, 'add', old)
+    git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'rules')
+    const res = await run(repo, 'install', '--local')
+    expect(untracked(repo)).toBe('')
+    expect(res.out).toContain(`Kept ${join(repo, old)}`)
+  })
+
+  it('hides the files of a newer version when the repo is local already', async () => {
+    const repo = gitRepo()
+    await run(repo, 'install', '--local')
+    writeFileSync(
+      join(repo, '.git/info/exclude'),
+      exclude(repo).replace(/^.*\/procedures\/.*\n/gm, ''),
+    )
+    await run(repo, 'install')
+    expect(untracked(repo)).toBe('')
   })
 
   it('refuses a folder that is not a git repo', async () => {

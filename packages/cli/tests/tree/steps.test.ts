@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { emptyTree, layout, type Ladder, type Page, type TreeNode } from '../../src/tree/core'
+import {
+  emptyTree,
+  layout,
+  type Ladder,
+  type Page,
+  type Rung,
+  type TreeNode,
+} from '../../src/tree/core'
 import { nextStep, stepsOf } from '../../src/tree/steps'
 
 const page = (key: string, over: Partial<Page> = {}): Page => ({
@@ -23,6 +30,16 @@ const ladder = (over: Partial<Ladder>): Ladder => ({
   rungs: [],
   ...over,
 })
+
+const rung: Rung = {
+  round: 1,
+  date: '2026-12-01',
+  author: 'Sam',
+  url: 'quality/2026-12-01-feat-x',
+  head: '1d0c4e2',
+  health: [70, 80],
+  open: {},
+}
 
 const root = (pages: Page[]): TreeNode =>
   layout(pages, emptyTree())
@@ -49,6 +66,7 @@ describe('the steps of a feature', () => {
       'adr',
       'tickets',
       'build',
+      'polish',
       'prove',
       'rollout',
     ])
@@ -56,6 +74,7 @@ describe('the steps of a feature', () => {
       'current',
       'todo',
       'skipped',
+      'todo',
       'todo',
       'todo',
       'todo',
@@ -87,27 +106,57 @@ describe('the steps of a feature', () => {
     expect(states([idea, prd()]).tickets).toBe('done')
   })
 
-  it('the build step is done when each work item has a merged pull request', () => {
-    const open = ladder({ parent: 'prd/export#WI-1' })
-    const merged = [
-      ladder({ parent: 'prd/export#WI-1', state: 'merged' }),
-      ladder({ parent: 'prd/export#WI-2', state: 'merged' }),
-    ]
+  it('the build step is done when each work item has a pull request, open or merged', () => {
+    const one = ladder({ parent: 'prd/export#WI-1' })
+    const closed = ladder({ parent: 'prd/export#WI-2', state: 'closed' })
+    const two = ladder({ parent: 'prd/export#WI-2', state: 'merged' })
     expect(states([idea, prd()]).build).toBe('current')
-    expect(nextStep(stepsOf(root([idea, prd()]), [open]))).toMatchObject({
+    expect(nextStep(stepsOf(root([idea, prd()]), [one, closed]))).toMatchObject({
       id: 'build',
       skill: 'implement',
-      note: '0 of 2 work items are merged',
+      note: '1 of 2 work items have a pull request',
     })
-    expect(states([idea, prd()], merged).build).toBe('done')
+    expect(states([idea, prd()], [one, two]).build).toBe('done')
     expect(states([idea, prd({ state: 'shipped' })]).build).toBe('done')
+  })
+
+  it('the polish step comes after the last pull request, and wants a round on each one', () => {
+    const open = items.map(i => ladder({ parent: `prd/export#${i.id}` }))
+    expect(nextStep(stepsOf(root([idea, prd()]), open))).toMatchObject({
+      id: 'polish',
+      skill: 'polish-stack',
+      note: '0 of 2 pull requests are polished',
+    })
+    const polished = open.map(l => ({ ...l, rungs: [rung] }))
+    expect(states([idea, prd()], [polished[0]!, open[1]!]).polish).toBe('current')
+    expect(states([idea, prd()], polished)).toMatchObject({ polish: 'done', prove: 'current' })
+  })
+
+  it('a polish of the first pull requests does not finish the step before the stack is complete', () => {
+    const first = ladder({ parent: 'prd/export#WI-1', rungs: [rung] })
+    expect(states([idea, prd()], [first])).toMatchObject({ build: 'current', polish: 'todo' })
+  })
+
+  it('a merged pull request needs no more polish, and a shipped PRD has each step done', () => {
+    const merged = items.map(i => ladder({ parent: `prd/export#${i.id}`, state: 'merged' }))
+    expect(states([idea, prd()], merged).polish).toBe('done')
+    expect(states([idea, prd({ state: 'shipped' })]).polish).toBe('done')
   })
 
   it('ignores the pull requests of a different project', () => {
     const other = ladder({ parent: 'prd/other#WI-1', state: 'merged' })
     expect(nextStep(stepsOf(root([idea, prd()]), [other]))!.note).toBe(
-      '0 of 2 work items are merged',
+      '0 of 2 work items have a pull request',
     )
+  })
+
+  it('the rollout step says when the stack is not merged', () => {
+    const qa = page('qa-steps/export', { cites: ['prd/export'] })
+    const polished = items.map(i => ladder({ parent: `prd/export#${i.id}`, rungs: [rung] }))
+    expect(nextStep(stepsOf(root([idea, prd(), qa]), polished))).toMatchObject({
+      id: 'rollout',
+      note: '0 of 2 work items are merged: merge the stack from the bottom up',
+    })
   })
 
   it('the prove step is done with a Q/A steps page or a walkthrough', () => {

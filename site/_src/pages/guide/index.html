@@ -37,10 +37,10 @@ claude plugin install skillsaw@skillsaw</code></pre>
   <pre><code>npx @skillsaw/cli install</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
 </div>
-<p>This command copies the skills and the rules into your repo. Your team can then read them and change them.</p>
+<p>This command copies the skills, the rules and the procedures into your repo. Your team can then read them and change them.</p>
 <ul>
-  <li><code>.claude/skills</code>, <code>.claude/rules</code> and <code>.claude/agents</code> for Claude Code.</li>
-  <li><code>.agents/skills</code> and <code>.agents/rules</code>, with a block in <code>AGENTS.md</code>, for other agents.</li>
+  <li><code>.claude/skills</code>, <code>.claude/rules</code>, <code>.claude/procedures</code> and <code>.claude/agents</code> for Claude Code.</li>
+  <li><code>.agents/skills</code>, <code>.agents/rules</code> and <code>.agents/procedures</code>, with a block in <code>AGENTS.md</code>, for other agents.</li>
 </ul>
 <p>Run the command again to get a newer version. The CLI needs Node 22.12 or later.</p>
 <p>
@@ -120,7 +120,7 @@ npx @skillsaw/cli local</code></pre>
 <h2 id="interviews">How the interviews work</h2>
 <p>
   Each skill has a question bank. Each question in the bank has options and a rule that says
-  when to skip it. Each question also has a note that says what the answer changes. The rule
+  when to skip it. Each question also has a note that says what the answer changes. The file
   <a href="rules.html#interviews"><code>skillsaw-interviews.md</code></a> gives the method:
 </p>
 <ol>
@@ -206,11 +206,14 @@ npx @skillsaw/cli local</code></pre>
       <tr><td>Build</td><td><a href="quick.html"><code>quick</code></a></td><td>A small change on the change ladder: Patch, Fix or Win, with only the steps of its rung. A larger change goes to the full chain.</td></tr>
       <tr><td>Build</td><td><a href="repro.html"><code>repro</code></a></td><td>One test that fails with the symptom of a bug, before the fix.</td></tr>
       <tr><td>Build</td><td><a href="implement.html"><code>implement</code></a></td><td>One ticket, with a test first for each acceptance criterion. The full gate of the project runs before each push. Then <code>pr</code> opens the pull request.</td></tr>
+      <tr><td>Build</td><td><a href="build-component.html"><code>build-component</code></a></td><td>One reusable component with its harness and each of its states, before a screen uses it.</td></tr>
+      <tr><td>Build</td><td><a href="build-backend.html"><code>build-backend</code></a></td><td>One unit of the back end. The data model is always separate from the endpoints.</td></tr>
+      <tr><td>Build</td><td><a href="build-integration.html"><code>build-integration</code></a></td><td>One flow of the user, joined from parts that exist, with each screen compared with its design.</td></tr>
       <tr><td>Build</td><td><a href="rules.html">The rules</a>, <a href="code-quality.html#hints"><code>hints</code></a></td><td>Rules for state machines, enums and text. Hints after each edit.</td></tr>
       <tr><td>Review</td><td><a href="code-quality.html"><code>code-quality</code></a></td><td>A quality report of the change.</td></tr>
       <tr><td>Review</td><td><a href="review-guide.html"><code>review-guide</code></a></td><td>What the reviewers of one area know, in one file. Each polish round reviews a change of that area against it.</td></tr>
       <tr><td>Review</td><td><a href="polish-once.html"><code>polish-once</code></a>, <a href="polish-loop.html"><code>polish-loop</code></a></td><td>Review passes that fix their findings, one time or until the diff is stable.</td></tr>
-      <tr><td>Review</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td><td>A stack of pull requests, polished as one change. Each fix goes in the branch that owns the code.</td></tr>
+      <tr><td>Review</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td><td>The stack of a PRD, polished as one change after its last layer. Each fix goes in the branch that owns the code.</td></tr>
       <tr><td>Review</td><td><a href="pr.html"><code>pr</code></a></td><td>The pull request, and one inline review for each polish round.</td></tr>
       <tr><td>Prove</td><td><a href="walkthrough.html"><code>walkthrough</code></a></td><td>A test script and a help guide, from real screenshots.</td></tr>
       <tr><td>Prove</td><td><a href="qa-steps.html"><code>qa-steps</code></a></td><td>The checks of a feature for a tester, from the PRD, with the automated test of each check and the result of its last run.</td></tr>

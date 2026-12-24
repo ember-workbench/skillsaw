@@ -45,7 +45,7 @@ export function isLocal(repo: string): boolean {
   return loadConfig(repo).raw.local === true
 }
 
-/** The paths of the copied skills, rules and agents that are in the repo now. */
+/** The paths of the copied skills, rules, procedures and agents that are in the repo now. */
 function copiedPaths(repo: string): string[] {
   const payload = payloadDir()
   const out: string[] = []
@@ -53,8 +53,9 @@ function copiedPaths(repo: string): string[] {
   for (const to of ['.claude', '.agents']) {
     for (const name of names(join(payload, 'skills')))
       if (existsSync(join(repo, to, 'skills', name, 'SKILL.md'))) out.push(`${to}/skills/${name}/`)
-    for (const name of names(join(payload, 'rules')))
-      if (existsSync(join(repo, to, 'rules', name))) out.push(`${to}/rules/${name}`)
+    for (const dir of ['rules', 'procedures'])
+      for (const name of names(join(payload, dir)))
+        if (existsSync(join(repo, to, dir, name))) out.push(`${to}/${dir}/${name}`)
   }
   for (const name of names(join(payload, 'agents')))
     if (existsSync(join(repo, '.claude/agents', name))) out.push(`.claude/agents/${name}`)

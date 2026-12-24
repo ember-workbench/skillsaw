@@ -182,7 +182,11 @@ describe('the framework signatures', () => {
 
 describe('exemptConfig', () => {
   it('gives the defaults with no section', () => {
-    expect(exemptConfig(undefined)).toEqual({ metrics: ['param'], frameworks: true })
+    expect(exemptConfig(undefined)).toEqual({
+      metrics: ['param'],
+      frameworks: true,
+      decorators: [],
+    })
     expect(exemptConfig({})).toEqual(DEFAULT_EXEMPT)
   })
 
@@ -192,8 +196,9 @@ describe('exemptConfig', () => {
     ).toEqual({
       metrics: ['param', 'nest'],
       frameworks: false,
+      decorators: [],
     })
-    expect(exemptConfig({ exempt: { metrics: [] } })).toEqual({ metrics: [], frameworks: true })
+    expect(exemptConfig({ exempt: { metrics: [] } })).toEqual({ ...DEFAULT_EXEMPT, metrics: [] })
   })
 
   it('refuses a value that is not correct', () => {
@@ -203,5 +208,119 @@ describe('exemptConfig', () => {
     expect(() => exemptConfig({ exempt: { frameworks: 'no' } })).toThrow(
       '.skillsaw/config.json: quality.exempt.frameworks must be true or false',
     )
+  })
+})
+
+describe('a route handler of a web framework', () => {
+  const by = (language: string, source: string, line: number, cfg = DEFAULT_EXEMPT) =>
+    run(language, source, [fn('find', line, 9)], cfg).exemptions.map(x => `${x.id} ${x.by}`)
+  const ROUTES: [framework: string, language: string, source: string, line: number][] = [
+    [
+      'FastAPI',
+      'python',
+      '@router.get(\n    "/x",\n    response_model=X,\n)\nasync def find(a, b=Query(1)):',
+      5,
+    ],
+    ['Flask', 'python', '@app.route("/x")\n@login_required\ndef find(a, b):', 3],
+    ['Django REST', 'python', '@api_view(["GET"])\ndef find(request, a):', 2],
+    [
+      'NestJS',
+      'typescript',
+      "  @Get(':id')\n  // One item.\n  async find(@Param('id') id: string) {}",
+      3,
+    ],
+    [
+      'TypeGraphQL',
+      'typescript',
+      '  @Query(() => [Item], {\n    nullable: true,\n  })\n  find(a: string) {}',
+      4,
+    ],
+    ['Spring', 'java', '  @GetMapping("/x")\n  @ResponseBody\n  public String find(String a) {', 3],
+    ['Spring on one line', 'kotlin', '  @GetMapping("/x") fun find(a: String): String {', 1],
+    ['JAX-RS', 'java', '  @GET\n  @Path("/x")\n  public String find(String a) {', 3],
+    [
+      'ASP.NET Core',
+      'csharp',
+      '  [Authorize, HttpGet("{id}")]\n  public Task<X> find(int id) {',
+      2,
+    ],
+    ['Actix Web', 'rust', '#[get("/x")]\nasync fn find(a: Path<u8>) -> u8 {', 2],
+    ['axum', 'rust', '#[axum::debug_handler]\nasync fn find(a: Path<u8>) -> u8 {', 2],
+  ]
+  for (const [framework, language, source, line] of ROUTES)
+    it(`is exempt from CQ-PARAM: ${framework}`, () => {
+      expect(by(language, source, line)).toEqual(['CQ-PARAM framework'])
+      expect(by(language, source, line, { ...DEFAULT_EXEMPT, frameworks: false })).toEqual([])
+    })
+
+  it('is not a function with a different decorator, or below a different route', () => {
+    expect(by('python', '@cached\ndef find(a, b):', 2)).toEqual([])
+    expect(by('python', '@mock.patch("a.b")\ndef find(a, b):', 2)).toEqual([])
+    expect(by('typescript', '  @Get()\n  one() {}\n  find(a: string) {}', 3)).toEqual([])
+    expect(
+      by('java', '  @GetMapping("/x")\n  String one() { return a; }\n\n  String find(int a) {', 4),
+    ).toEqual([])
+    expect(
+      by('kotlin', '  @GetMapping("/x") fun one() {\n    go()\n  }\n  fun find(a: Int) {', 4),
+    ).toEqual([])
+    expect(by('csharp', '  int[] x = [1, 2];\n  public int find(int a) {', 2)).toEqual([])
+  })
+
+  it('counts with the shapes of Go, Django and the ERC standards', () => {
+    const one = (language: string, name: string, list: string) =>
+      run(language, `func ${name}(${list}) {`, [fn(name, 1, 7)]).exemptions.length
+    expect(
+      one(
+        'go',
+        'Log',
+        'ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler',
+      ),
+    ).toBe(1)
+    expect(
+      one(
+        'go',
+        'Log',
+        'ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption',
+      ),
+    ).toBe(1)
+    expect(one('go', 'Show', 'w http.ResponseWriter, r *http.Request, ps httprouter.Params')).toBe(
+      1,
+    )
+    expect(one('go', 'Save', 'ctx context.Context, a, b, c, d string')).toBe(0)
+    expect(one('python', 'save_model', 'self, request, obj, form, change')).toBe(1)
+    expect(one('solidity', 'permit', 'address owner, address spender, uint256 value')).toBe(1)
+    expect(one('solidity', 'swap', 'address a, address b, uint256 value')).toBe(0)
+  })
+})
+
+describe('the decorators of the team', () => {
+  const source = '@cli.command()\ndef find(a, b, c, d, e, f):'
+  it('exempt a function from CQ-PARAM, also with the framework switch off', () => {
+    const cfg = exemptConfig({ exempt: { decorators: ['@command'], frameworks: false } })
+    expect(run('python', source, [fn('find', 2, 6)], cfg).exemptions).toMatchObject([
+      { by: 'config', reason: 'The decorator command is in quality.exempt.decorators.' },
+    ])
+    expect(run('python', source, [fn('find', 2, 6)]).exemptions).toEqual([])
+  })
+  it('refuse a value that is not a list of names', () => {
+    expect(() => exemptConfig({ exempt: { decorators: 'command' } })).toThrow(
+      /list of decorator names/,
+    )
+    expect(() => exemptConfig({ exempt: { decorators: ['a b'] } })).toThrow(
+      /list of decorator names/,
+    )
+  })
+})
+
+describe('the exempt comment above an attribute', () => {
+  it('is read in Rust and C#', () => {
+    const note = '// skillsaw-exempt CQ-PARAM: The host calls it\n'
+    expect(
+      run('rust', `${note}#[no_mangle]\nfn cb(a: u8) {}`, [fn('cb', 3, 9)]).fns[0]!.exempt,
+    ).toEqual(['param'])
+    expect(
+      run('csharp', `${note}[UnmanagedCallersOnly]\nstatic void cb(int a) {}`, [fn('cb', 3, 9)])
+        .fns[0]!.exempt,
+    ).toEqual(['param'])
   })
 })

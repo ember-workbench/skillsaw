@@ -6,15 +6,15 @@ description: Configure skillsaw for a repo one time after the install - the live
 # Configure
 
 This skill writes `.skillsaw/config.json` for the host repo. It does four procedures of
-`skillsaw-interviews.md`, in one interview, so that a later skill asks nothing about them.
+`../../procedures/skillsaw-setup.md`, `../../procedures/skillsaw-publish.md` and `../../procedures/skillsaw-mockups.md`, in one interview, so that a later skill asks nothing about them.
 
-- The livery (section 6): the brand of the pages.
-- The folders (section 7): where each artifact type goes.
-- The doc target (section 9): the one place where the team reads the pages. It is claude.ai,
+- The livery (`../../procedures/skillsaw-setup.md`): the brand of the pages.
+- The folders (`../../procedures/skillsaw-setup.md`): where each artifact type goes.
+- The doc target (`../../procedures/skillsaw-publish.md`): the one place where the team reads the pages. It is claude.ai,
   Lumberyard, Notion or Linear.
-- The tracker (section 8): the task target. It tells where tickets go, and which URL opens a
+- The tracker (`../../procedures/skillsaw-setup.md`): the task target. It tells where tickets go, and which URL opens a
   page from a ticket. It is Linear, GitHub Issues, Jira, Kiln or a different tracker.
-- The design system (section 10): the tokens, components, rules and chrome of the app, for
+- The design system (`../../procedures/skillsaw-mockups.md`): the tokens, components, rules and chrome of the app, for
   the mock-ups. Ask about it only when the repo has a user interface.
 - The change ladder (`ladder`): the size limits and the rules that move a change up from Patch,
   Fix or Win to Feature. The `quick` skill reads it.
@@ -33,7 +33,7 @@ procedure when the repo has no livery. This skill does it first, and other skill
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank of the interview |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Procedure
 
@@ -51,17 +51,17 @@ procedure when the repo has no livery. This skill does it first, and other skill
    npx @skillsaw/cli deploy show
    ```
 
-3. Read the sources that sections 6, 7 and 8 of `skillsaw-interviews.md` name: `README.md`,
+3. Read the sources that `../../procedures/skillsaw-setup.md` names: `README.md`,
    the package manifest, the design tokens, the logo files, `docs/`, the publish workflows and
    the issue links.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
+Do the interview as `../../procedures/skillsaw-interviews.md` says. The question bank is `reference/interview.md`.
 Read first. Ask the required questions, then the gaps, in rounds. The gaps are a small task: 0 to
 6 questions.
 
-When the user asks to change the livery of a repo that has one, sections 6, 7 and 8 say "ask
+When the user asks to change the livery of a repo that has one, `../../procedures/skillsaw-setup.md` says "ask
 nothing". Ignore that skip for the part that the user wants to change: ask its question, with
 the current value as one option.
 
@@ -96,7 +96,7 @@ npx @skillsaw/cli deploy init
   that calls an API the URL of its documentation in `docs`. Write each secret as a variable of
   the shell (`$NAME`), never as a value.
 
-Run `docs set` only when the folders are not the `docs/<kind>` defaults (section 7, step 5).
+Run `docs set` only when the folders are not the `docs/<kind>` defaults (`../../procedures/skillsaw-setup.md`, Folders, step 4).
 Run `tracker set` only when the team uses a tracker. Run `design set` only when the repo has
 a user interface.
 

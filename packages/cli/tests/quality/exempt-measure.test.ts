@@ -73,8 +73,8 @@ describe('a measurement with exempt metrics', () => {
   it('does not count the receiver and the star parameters of Python', () => {
     // `get` has 3 parameters that count. `wide` keeps 10, and 10 is two times the limit of 5.
     expect(m.files[0]!.head.param).toBe(10)
-    // get: 3 of 5 → 90. task: exempt → 100. on_save: exempt → 100. wide: 10 of 5 → 0.
-    expect(m.score.after).toBe(73)
+    // get: 3 of 5 → 100, within the limit. task: exempt → 100. on_save: exempt → 100. wide: 10 of 5 → 0.
+    expect(m.score.after).toBe(75)
   })
 
   it('lists each exempt metric with its source and its reason', () => {

@@ -13,7 +13,7 @@ The status has one home for each process:
 
 | Process | The page that shows the status | The steps |
 |---------|--------------------------------|-----------|
-| Feature | The idea page | Idea, PRD, Decisions, Tickets, Build, Prove, Rollout |
+| Feature | The idea page | Idea, PRD, Decisions, Tickets, Build, Polish, Prove, Rollout |
 | Bug | The bug report | Report, Repro, Fix, Release |
 | Quick win | The pull request, with the label of its rung | Change, Pull request, Polish, Deploy |
 
@@ -24,7 +24,7 @@ The status has one home for each process:
 | [reference/interview.md](reference/interview.md) | The question bank |
 
 - The CLI finds the steps of a feature and a bug from the facts of the repo
-  (`skillsaw-interviews.md`, section 13). Do not write a step, and do not guess one.
+  (`../../procedures/skillsaw-status.md`). Do not write a step, and do not guess one.
 - To start new work, use the `feature`, `quick-win` or `bug` skill. This skill continues work.
 - This skill does not replace the interview of the skill that it starts. That interview is the
   place where the user stops or changes the step.
@@ -59,7 +59,8 @@ yes first.
 | Feature | PRD | `prd` | The idea page, or the PRD when it is a draft. |
 | Feature | Decisions | `adr` | The ADR that has the status Proposed (`next.path`). |
 | Feature | Tickets | `tickets` | The PRD. |
-| Feature | Build | `implement` | The first ticket with no merged pull request, in dependency order. Then `pr`. |
+| Feature | Build | `implement` | The first ticket with no pull request, in the order of the stack. Then `pr`. |
+| Feature | Polish | `polish-stack` | The branch of the top pull request. Then the user pushes, and merges from the bottom up. With one pull request, use `polish-loop`. |
 | Feature | Prove | `qa-steps` | The PRD. Use `walkthrough` when the user wants a tour or a video. |
 | Feature | Rollout | `one-pager`, then `deploy` | The PRD for `one-pager`. The target for `deploy`. |
 | Bug | Repro | `repro` | The bug report. |

@@ -1,6 +1,6 @@
 # Interview: qa-steps
 
-The method is in `skillsaw-interviews.md`. One feature is a medium task: 4 to 10 questions.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. One feature is a medium task: 4 to 10 questions.
 
 ## Sources to read first
 
@@ -30,6 +30,6 @@ Make each question specific to what you found. The recommended option is first.
 
 ## Record
 
-Put each question into the table of `#interview` as `skillsaw-interviews.md` (section 5) says.
+Put each question into the table of `#interview` as `../../../procedures/skillsaw-interviews.md` (section 5) says.
 A fact that you found in the PRD or the one-pager has that document as its source. A question
 that does not apply is also a row, with the reason.
