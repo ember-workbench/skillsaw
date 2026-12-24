@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardTitle, escapeHtml, parse } from '../../src/core/html'
+import { cardTitle, decodeEntities, escapeHtml, parse } from '../../src/core/html'
 
 describe('parse', () => {
   it('builds a tree with attributes, classes and text', () => {
@@ -51,6 +51,12 @@ describe('escapeHtml', () => {
 })
 
 describe('the edges of the parser', () => {
+  it('changes each form of a character reference, and keeps one that it does not know', () => {
+    expect(decodeEntities('&#x41;&#66;&LT;&rarr;')).toBe('AB<→')
+    for (const text of ['&none;', '&#0;', '&#x110000;', '&constructor;', '&amp'])
+      expect(decodeEntities(text), text).toBe(text)
+  })
+
   it('reads a comment, a doctype and a tag with no end to the end of the text', () => {
     for (const text of ['a<!-- b', 'a<!doctype', 'a<?xml'])
       expect(parse(text).text(), text).toBe('a')

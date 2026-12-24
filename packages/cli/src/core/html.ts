@@ -17,23 +17,25 @@ const VOID = new Set([
   'wbr',
 ])
 const RAW = new Set(['script', 'style'])
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  middot: '·',
-  hellip: '…',
-  mdash: '—',
-  ndash: '–',
-  times: '×',
-  rarr: '→',
-  larr: '←',
-  para: '¶',
-  copy: '©',
-}
+const ENTITIES = new Map(
+  Object.entries({
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+    middot: '·',
+    hellip: '…',
+    mdash: '—',
+    ndash: '–',
+    times: '×',
+    rarr: '→',
+    larr: '←',
+    para: '¶',
+    copy: '©',
+  }),
+)
 
 /** Changes character references (`&amp;`, `&#39;`, `&#x27;`) to their characters. */
 export function decodeEntities(text: string): string {
@@ -47,7 +49,7 @@ export function decodeEntities(text: string): string {
         ? String.fromCodePoint(code)
         : all
     }
-    return ENTITIES[body.toLowerCase()] ?? all
+    return ENTITIES.get(body.toLowerCase()) ?? all
   })
 }
 
