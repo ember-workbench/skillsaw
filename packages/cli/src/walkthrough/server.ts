@@ -38,6 +38,44 @@ function signalTree(pid: number, signal: NodeJS.Signals, group: boolean): void {
   }
 }
 
+/** True when `url` answers in 2 seconds. */
+const answers = (url: string): Promise<boolean> =>
+  fetch(url, { signal: AbortSignal.timeout(2000) }).then(
+    () => true,
+    () => false,
+  )
+
+/** The process of the app. */
+interface App {
+  /** The end of the process. */
+  exit: Promise<void>
+  /** Why the process ended, or `undefined` while it runs. */
+  ended(): string | undefined
+  /** Stops the whole process tree. With `answered`, it returns when the port of `url` is free. */
+  stop(answered: boolean): Promise<void>
+}
+
+function run([program, ...args]: string[], cwd: string, url: string): App {
+  // A new process group, so that the stop also gets the children of a script runner such as npm.
+  const group = process.platform !== 'win32'
+  const child = spawn(program!, args, { cwd, stdio: 'ignore', detached: group })
+  let ended: string | undefined
+  const exit = new Promise<void>(done => {
+    child.on('error', e => done(void (ended = `did not start: ${e.message}`)))
+    child.on('exit', code => done(void (ended ??= `stopped with exit code ${code}`)))
+  })
+  const stop = async (answered: boolean) => {
+    if (!child.pid) return
+    // The direct child can be gone while its children (the real server) still run: signal the group.
+    signalTree(child.pid, 'SIGTERM', group)
+    await exit
+    if (!answered || (await portFree(url, 5000))) return
+    signalTree(child.pid, 'SIGKILL', group)
+    await portFree(url, 2000)
+  }
+  return { exit, ended: () => ended, stop }
+}
+
 /**
  * Starts the app with `command` (a program and its arguments, no shell) and waits until `url`
  * answers. Returns the function that stops the app: it stops the whole process tree and returns
@@ -51,41 +89,19 @@ export async function startApp(
   url: string,
   timeout: number,
 ): Promise<() => Promise<void>> {
-  const [program, ...args] = command
-  if (!program)
+  if (!command[0])
     throw new UsageError(
       'the profile has no start command; run `skillsaw walkthrough profile set --start-command …`',
     )
-  // A new process group, so that the stop also gets the children of a script runner such as npm.
-  const group = process.platform !== 'win32'
-  const child = spawn(program, args, { cwd, stdio: 'ignore', detached: group })
-  let ended: string | undefined
-  const exit = new Promise<void>(done => {
-    child.on('error', e => done(void (ended = `did not start: ${e.message}`)))
-    child.on('exit', code => done(void (ended ??= `stopped with exit code ${code}`)))
-  })
-  let started = false
-  const stop = async () => {
-    if (!child.pid) return
-    // The direct child can be gone while its children (the real server) still run: signal the group.
-    signalTree(child.pid, 'SIGTERM', group)
-    await exit
-    if (!started || (await portFree(url, 5000))) return
-    signalTree(child.pid, 'SIGKILL', group)
-    await portFree(url, 2000)
-  }
+  const app = run(command, cwd, url)
   const name = command.join(' ')
-  const end = Date.now() + timeout
-  while (Date.now() < end) {
-    if (ended !== undefined) throw new UsageError(`the start command \`${name}\` ${ended}`)
-    const up = await fetch(url, { signal: AbortSignal.timeout(2000) }).then(
-      () => true,
-      () => false,
-    )
-    if (up) return ((started = true), stop)
-    await Promise.race([sleep(250), exit])
+  for (const end = Date.now() + timeout; Date.now() < end;) {
+    const why = app.ended()
+    if (why !== undefined) throw new UsageError(`the start command \`${name}\` ${why}`)
+    if (await answers(url)) return () => app.stop(true)
+    await Promise.race([sleep(250), app.exit])
   }
-  await stop()
+  await app.stop(false)
   throw new UsageError(
     `the start command \`${name}\` ran, but ${url} did not answer in ${timeout} ms`,
   )

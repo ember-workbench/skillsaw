@@ -79,22 +79,23 @@ interface PreflightEnv {
   env: Record<string, string | undefined>
 }
 
-function actionProblems(e: PreflightEnv, step: Step, action: Action): string[] {
-  const out: string[] = []
-  if (action.url !== undefined) {
-    const url = resolveUrl(action.url, e.baseUrl)
-    const below = url.origin === e.base.origin && url.pathname.startsWith(e.base.pathname)
-    if (!/^https?:$/.test(url.protocol) || !(below || e.file.allowOrigins.includes(url.origin))) {
-      out.push(
-        `step "${step.id}": the goto ${action.url} is not below the base URL ${e.baseUrl}; if it is correct, add its origin to "allowOrigins" in steps.json`,
-      )
-    }
-  }
-  if (typeof action.value === 'object' && !e.env[action.value.env]) {
+/** The problem of a `goto` that leaves the base URL, for an origin that the file does not allow. */
+function gotoProblem(e: PreflightEnv, step: Step, given: string): string[] {
+  const url = resolveUrl(given, e.baseUrl)
+  const below = url.origin === e.base.origin && url.pathname.startsWith(e.base.pathname)
+  const allowed = below || e.file.allowOrigins.includes(url.origin)
+  if (/^https?:$/.test(url.protocol) && allowed) return []
+  return [
+    `step "${step.id}": the goto ${given} is not below the base URL ${e.baseUrl}; if it is correct, add its origin to "allowOrigins" in steps.json`,
+  ]
+}
+
+function actionProblems(e: PreflightEnv, step: Step, { url, value }: Action): string[] {
+  const out = url === undefined ? [] : gotoProblem(e, step, url)
+  if (typeof value === 'object' && !e.env[value.env])
     out.push(
-      `the environment variable ${action.value.env} has no value; set it, then run the capture again`,
+      `the environment variable ${value.env} has no value; set it, then run the capture again`,
     )
-  }
   return out
 }
 
@@ -244,18 +245,23 @@ function removeFailed(opts: CaptureOptions): void {
   }
 }
 
+/** Makes the page ready, waits for the settle, then takes the screenshot and holds the step. */
+async function finishStep(s: Session, step: Step, i: number): Promise<string> {
+  // A click can load a new page too, so the page must be ready here also.
+  await runAction(s, step, i, READY)
+  const settle = settleAction(step, s.opts.settle)
+  if (settle) await runAction(s, step, i, settle)
+  return shootStep(s, step, i)
+}
+
 /** Runs one step: the actions, the wait for the page, the settle, the screenshot, then the `after` actions. */
 async function runStep(s: Session, step: Step, i: number, written: string[]): Promise<void> {
-  const { only } = s.opts
-  s.opts.pace?.start(i)
+  const { only, pace } = s.opts
+  pace?.start(i)
   for (const action of step.actions) await runAction(s, step, i, action)
   if (only === undefined || only === step.id) {
-    // A click can load a new page too, so the page must be ready here also.
-    await runAction(s, step, i, READY)
-    const settle = settleAction(step, s.opts.settle)
-    if (settle) await runAction(s, step, i, settle)
-    written.push(await shootStep(s, step, i))
-    await s.opts.pace?.hold(i)
+    written.push(await finishStep(s, step, i))
+    await pace?.hold(i)
   }
   if (only !== step.id) for (const action of step.after) await runAction(s, step, i, action)
 }

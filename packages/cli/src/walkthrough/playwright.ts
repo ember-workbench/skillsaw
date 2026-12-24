@@ -251,23 +251,25 @@ export function watchStyles(page: Pick<Page, 'on'>): Map<string, string> {
  *
  * @throws Error with the URL of a stylesheet that did not load in the time of one page load.
  */
-async function pageReady({ page, o, failed }: Surface): Promise<void> {
-  let styles: { late: string; links: string[] }
+async function pageReady(s: Surface): Promise<void> {
+  const styles = await stylesOf(s)
+  const url = styles.links.find(href => s.failed.has(href)) ?? styles.late
+  if (!url) return
+  const why = s.failed.get(url) ?? `no answer in ${s.o.navigationTimeout} ms`
+  const what = why.startsWith('HTTP ') ? `answered ${why}` : `did not load (${why})`
+  throw new Error(`the stylesheet ${url} ${what}, so the page has no complete styles`)
+}
+
+/** The stylesheets of the page after its `load` event, as `STYLES` gives them. */
+async function stylesOf({ page, o }: Surface): Promise<{ late: string; links: string[] }> {
   for (let tries = 0; ; tries++) {
     await page.waitForLoadState('load')
     try {
-      styles = (await page.evaluate(STYLES(o.navigationTimeout))) as typeof styles
-      break
+      return (await page.evaluate(STYLES(o.navigationTimeout))) as { late: string; links: string[] }
     } catch (e) {
       // A click before this wait can load a new page, which stops the script. Then wait again.
       if (tries >= 2 || !/context was destroyed|navigat/i.test((e as Error).message)) throw e
     }
-  }
-  const url = styles.links.find(href => failed.has(href)) ?? styles.late
-  if (url) {
-    const why = failed.get(url) ?? `no answer in ${o.navigationTimeout} ms`
-    const what = why.startsWith('HTTP ') ? `answered ${why}` : `did not load (${why})`
-    throw new Error(`the stylesheet ${url} ${what}, so the page has no complete styles`)
   }
 }
 
@@ -334,20 +336,21 @@ async function launch(pw: Playwright, o: DriverOptions): Promise<Browser> {
   }
 }
 
+type Finder = (page: Page, value: string, t: Target) => Locator
+/** How Playwright finds each kind of target. */
+const FINDERS: [key: 'role' | 'label' | 'text' | 'placeholder' | 'testId' | 'css', find: Finder][] =
+  [
+    ['role', (page, role, t) => page.getByRole(role, { name: t.name, exact: t.exact })],
+    ['label', (page, label, t) => page.getByLabel(label, { exact: t.exact })],
+    ['text', (page, text, t) => page.getByText(text, { exact: t.exact })],
+    ['placeholder', (page, text, t) => page.getByPlaceholder(text, { exact: t.exact })],
+    ['testId', (page, id) => page.getByTestId(id)],
+    ['css', (page, css) => page.locator(css)],
+  ]
+
 function locate(page: Page, t: Target): Locator {
-  const exact = { exact: t.exact }
-  const found =
-    t.role !== undefined
-      ? page.getByRole(t.role, { name: t.name, ...exact })
-      : t.label !== undefined
-        ? page.getByLabel(t.label, exact)
-        : t.text !== undefined
-          ? page.getByText(t.text, exact)
-          : t.placeholder !== undefined
-            ? page.getByPlaceholder(t.placeholder, exact)
-            : t.testId !== undefined
-              ? page.getByTestId(t.testId)
-              : page.locator(t.css!)
+  const [key, find] = FINDERS.find(([k]) => t[k] !== undefined)!
+  const found = find(page, t[key]!, t)
   return t.nth === undefined ? found : found.nth(t.nth)
 }
 
