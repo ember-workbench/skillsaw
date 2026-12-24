@@ -112,82 +112,108 @@ const count = (all: string[], seen: Set<string>): Count => ({
   missing: all.filter(x => !seen.has(x)),
 })
 
+type Transition = DesignData['graph']['transitions'][number]
+type Step = MachineTrace['events'][number]
+
+const labelOf = (t: Transition) => `${t.source || '(root)'} -> ${t.target ?? t.source}: ${t.label}`
+
+/** Each state of the traces, with the states above it. */
+function seenStates(traces: MachineTrace[]): Set<string> {
+  const states = new Set<string>()
+  for (const leaf of traces.flatMap(t => t.states.flat())) {
+    const parts = leaf.split('.')
+    parts.forEach((_, i) => states.add(parts.slice(0, i + 1).join('.')))
+  }
+  return states
+}
+
+/** The labels of the transitions, by `source|target|event`. */
+function labelsByKey(transitions: Transition[]): Map<string, string[]> {
+  const byKey = new Map<string, string[]>()
+  for (const t of transitions) {
+    const k = `${t.source}|${t.target ?? t.source}|${t.event}`
+    byKey.set(k, [...(byKey.get(k) ?? []), labelOf(t)])
+  }
+  return byKey
+}
+
+/** The labels of the transitions that a step took. An eventless one runs in the step of an event. */
+const takenLabels = (e: Step, byKey: Map<string, string[]>): string[] =>
+  e.taken.flatMap(
+    t =>
+      byKey.get(`${t.source}|${t.target}|${e.event}`) ??
+      byKey.get(`${t.source}|${t.target}|always`) ??
+      [],
+  )
+
+/** The branch of a guard that a step ran, or none when the step does not reach the guard. */
+function guardBranch(e: Step, g: Transition): string[] {
+  if (g.event !== e.event || !e.from.some(l => under(l, g.source))) return []
+  const took = e.taken.some(t => t.source === g.source && t.target === (g.target ?? g.source))
+  return [`${labelOf(g)} (${took ? 'allowed' : 'blocked'})`]
+}
+
 /** The states, transitions and guard branches of `data` that the traces reached. */
 export function coverageOf(data: DesignData, traces: MachineTrace[]) {
   const own = traces.filter(t => t.machine === data.name)
-  const label = (t: DesignData['graph']['transitions'][number]) =>
-    `${t.source || '(root)'} -> ${t.target ?? t.source}: ${t.label}`
-  const byKey = new Map<string, string[]>()
-  for (const t of data.graph.transitions) {
-    const k = `${t.source}|${t.target ?? t.source}|${t.event}`
-    byKey.set(k, [...(byKey.get(k) ?? []), label(t)])
-  }
+  const steps = own.flatMap(t => t.events)
+  const byKey = labelsByKey(data.graph.transitions)
   const guarded = data.graph.transitions.filter(t => t.guard)
-  const states = new Set<string>()
-  const taken = new Set<string>()
-  const branches = new Set<string>()
-  for (const trace of own) {
-    for (const leaves of trace.states)
-      for (const leaf of leaves) {
-        const parts = leaf.split('.')
-        parts.forEach((_, i) => states.add(parts.slice(0, i + 1).join('.')))
-      }
-    for (const e of trace.events) {
-      for (const t of e.taken)
-        for (const l of byKey.get(`${t.source}|${t.target}|${e.event}`) ??
-          byKey.get(`${t.source}|${t.target}|always`) ??
-          [])
-          taken.add(l)
-      for (const g of guarded) {
-        if (g.event !== e.event || !e.from.some(l => under(l, g.source))) continue
-        const took = e.taken.some(t => t.source === g.source && t.target === (g.target ?? g.source))
-        branches.add(`${label(g)} (${took ? 'allowed' : 'blocked'})`)
-      }
-    }
-  }
   return {
-    states: count(allStates(data.graph.root), states),
-    transitions: count([...byKey.values()].flat(), taken),
+    states: count(allStates(data.graph.root), seenStates(own)),
+    transitions: count(
+      [...byKey.values()].flat(),
+      new Set(steps.flatMap(e => takenLabels(e, byKey))),
+    ),
     guards: count(
-      guarded.flatMap(g => [`${label(g)} (allowed)`, `${label(g)} (blocked)`]),
-      branches,
+      guarded.flatMap(g => [`${labelOf(g)} (allowed)`, `${labelOf(g)} (blocked)`]),
+      new Set(steps.flatMap(e => guarded.flatMap(g => guardBranch(e, g)))),
     ),
   }
+}
+
+/** The comparisons of a run and the limit that they must have. */
+interface Compared {
+  matches: DesignMatch[]
+  threshold: number
+}
+
+const isLoose = (m: DesignMatch, threshold: number) => (m.threshold ?? threshold) > threshold
+
+const looseNote = (m: DesignMatch, threshold: number) =>
+  `the test allowed ${pct(m.threshold!)}, the limit is ${pct(threshold)}`
+
+/** The row of a state whose screen has one comparison or more. */
+function comparedRow(state: string, ref: string, own: DesignMatch[], threshold: number): StateRow {
+  const ratio = Math.max(...own.map(m => m.ratio))
+  const failed = own.find(m => !m.pass)
+  if (failed) return { state, ref, result: 'fail', ratio, note: failed.message?.split('\n')[0] }
+  const loose = own.find(m => isLoose(m, threshold))
+  return loose
+    ? { state, ref, result: 'fail', ratio, note: looseNote(loose, threshold) }
+    : { state, ref, result: 'pass', ratio }
 }
 
 function stateRow(
   state: string,
   screen: DesignData['screens'][string] | undefined,
-  matches: DesignMatch[],
+  { matches, threshold }: Compared,
   reached: boolean,
-  threshold: number,
 ): StateRow {
   if (screen === undefined)
     return { state, result: 'fail', note: 'the design gives this state no screen' }
   if (typeof screen !== 'string')
     return { state, why: screen.why, result: reached ? 'reached' : 'not-reached' }
   const own = matches.filter(m => names(m.ref, screen))
-  if (!own.length)
-    return {
-      state,
-      ref: screen,
-      result: reached ? 'not-compared' : 'not-reached',
-      ...(reached ? { note: 'no test compared this screen with its design' } : {}),
-    }
-  const ratio = Math.max(...own.map(m => m.ratio))
-  const failed = own.find(m => !m.pass)
-  const loose = own.find(m => (m.threshold ?? threshold) > threshold)
-  if (failed)
-    return { state, ref: screen, result: 'fail', ratio, note: failed.message?.split('\n')[0] }
-  if (loose)
-    return {
-      state,
-      ref: screen,
-      result: 'fail',
-      ratio,
-      note: `the test allowed ${pct(loose.threshold!)}, the limit is ${pct(threshold)}`,
-    }
-  return { state, ref: screen, result: 'pass', ratio }
+  if (own.length) return comparedRow(state, screen, own, threshold)
+  return reached
+    ? {
+        state,
+        ref: screen,
+        result: 'not-compared',
+        note: 'no test compared this screen with its design',
+      }
+    : { state, ref: screen, result: 'not-reached' }
 }
 
 /** Verifies one design: each leaf state has a passing screen, or no UI and a reason. */
@@ -200,7 +226,7 @@ export function verifyDesign(
   const cov = coverageOf(data, run.traces)
   const reached = new Set(allStates(data.graph.root).filter(s => !cov.states.missing.includes(s)))
   const rows = data.leaves.map(leaf =>
-    stateRow(leaf, data.screens[leaf], run.matches, reached.has(leaf), threshold),
+    stateRow(leaf, data.screens[leaf], { matches: run.matches, threshold }, reached.has(leaf)),
   )
   return { path, name: data.name, rows, ...cov }
 }
@@ -210,6 +236,57 @@ const firstOf = (files: string[]) =>
   files.length > 3
     ? `${files.slice(0, 3).join(', ')} and ${files.length - 3} more`
     : files.join(', ')
+
+/** The comparisons with no design that verify read, which failed or loosened the threshold. */
+function looseMatches(matches: DesignMatch[], designs: DesignData[], threshold: number): string[] {
+  const known = (ref: string) =>
+    designs.some(d => Object.values(d.screens).some(s => typeof s === 'string' && names(ref, s)))
+  return matches
+    .filter(m => !known(m.ref) && (!m.pass || isLoose(m, threshold)))
+    .map(m =>
+      m.pass
+        ? `${m.ref}: ${looseNote(m, threshold)}`
+        : `${m.ref}: ${m.message?.split('\n')[0] ?? 'does not match'}`,
+    )
+}
+
+/** One line for each kind of problem of a design. */
+function designGaps(v: DesignVerdict): string[] {
+  const by = (r: StateResult) => v.rows.filter(row => row.result === r).map(row => row.state)
+  const kinds: [text: string, names: string[], separator: string][] = [
+    ['screens that fail', by('fail'), ', '],
+    ['screens no test compared', by('not-compared'), ', '],
+    ['states no test reached', v.states.missing, ', '],
+    ['transitions no test took', v.transitions.missing, '; '],
+    ['guard branches no test ran', v.guards.missing, '; '],
+  ]
+  return kinds
+    .filter(([, names]) => names.length)
+    .map(([text, names, separator]) => `${v.name}: ${text}: ${names.join(separator)}`)
+}
+
+/** The gaps of the run itself: no test, a failed test, a screen with no comparison. */
+function runGaps(run: RunFacts, loose: string[], screens: string[]): string[] {
+  const failed = run.tests.filter(t => t.status === 'fail').length
+  return [
+    ...(run.tests.length ? [] : ['the report has no tests']),
+    ...(failed ? [`${failed} test(s) failed`] : []),
+    ...loose.map(l => `design ${l}`),
+    ...(screens.length && !run.matches.length
+      ? [`no test compared a changed screen with a design: ${firstOf(screens)}`]
+      : []),
+  ]
+}
+
+function countTests(tests: RunFacts['tests']): Verdict['tests'] {
+  const failed = tests.filter(t => t.status === 'fail')
+  return {
+    passed: tests.filter(t => t.status === 'pass').length,
+    failed: failed.length,
+    skipped: tests.filter(t => t.status === 'skip').length,
+    failures: failed.map(t => (t.message ? `${t.title}: ${t.message.split('\n')[0]}` : t.title)),
+  }
+}
 
 /**
  * Verifies a run against its designs. With no design, the run proves backend work: tests only.
@@ -221,53 +298,18 @@ export function verify(
   threshold = THRESHOLD,
   screens: string[] = [],
 ): Verdict {
-  const passed = run.tests.filter(t => t.status === 'pass').length
-  const failedTests = run.tests.filter(t => t.status === 'fail')
-  const skipped = run.tests.filter(t => t.status === 'skip').length
   const verdicts = designs.map(d => verifyDesign(d.path, d.data, run, threshold))
-  const known = (ref: string) =>
-    designs.some(d =>
-      Object.values(d.data.screens).some(s => typeof s === 'string' && names(ref, s)),
-    )
-  const loose = run.matches
-    .filter(m => !known(m.ref) && (!m.pass || (m.threshold ?? threshold) > threshold))
-    .map(m =>
-      m.pass
-        ? `${m.ref}: the test allowed ${pct(m.threshold!)}, the limit is ${pct(threshold)}`
-        : `${m.ref}: ${m.message?.split('\n')[0] ?? 'does not match'}`,
-    )
-  const gaps: string[] = []
-  if (!run.tests.length) gaps.push('the report has no tests')
-  if (failedTests.length) gaps.push(`${failedTests.length} test(s) failed`)
-  gaps.push(...loose.map(l => `design ${l}`))
-  if (screens.length && !run.matches.length)
-    gaps.push(`no test compared a changed screen with a design: ${firstOf(screens)}`)
-  for (const v of verdicts) {
-    const by = (r: StateResult) => v.rows.filter(row => row.result === r)
-    const named = (rows: StateRow[]) => rows.map(r => r.state).join(', ')
-    if (by('fail').length) gaps.push(`${v.name}: screens that fail: ${named(by('fail'))}`)
-    if (by('not-compared').length)
-      gaps.push(`${v.name}: screens no test compared: ${named(by('not-compared'))}`)
-    if (v.states.missing.length)
-      gaps.push(`${v.name}: states no test reached: ${v.states.missing.join(', ')}`)
-    if (v.transitions.missing.length)
-      gaps.push(`${v.name}: transitions no test took: ${v.transitions.missing.join('; ')}`)
-    if (v.guards.missing.length)
-      gaps.push(`${v.name}: guard branches no test ran: ${v.guards.missing.join('; ')}`)
-  }
+  const loose = looseMatches(
+    run.matches,
+    designs.map(d => d.data),
+    threshold,
+  )
   return {
     threshold,
-    tests: {
-      passed,
-      failed: failedTests.length,
-      skipped,
-      failures: failedTests.map(t =>
-        t.message ? `${t.title}: ${t.message.split('\n')[0]}` : t.title,
-      ),
-    },
+    tests: countTests(run.tests),
     loose,
     designs: verdicts,
-    gaps,
+    gaps: [...runGaps(run, loose, screens), ...verdicts.flatMap(designGaps)],
   }
 }
 
@@ -279,35 +321,44 @@ const MARK: Record<StateResult, string> = {
   'not-reached': '!',
 }
 
+/** What the text says about the result of a state. */
+function resultText(r: StateRow): string {
+  switch (r.result) {
+    case 'pass':
+      return `design ${pct(r.ratio ?? 0)}`
+    case 'fail':
+      return `${r.ratio === undefined ? '' : `design ${pct(r.ratio)}  `}${r.note ?? ''}`
+    case 'reached':
+      return `no UI: ${r.why}`
+    case 'not-compared':
+      return 'no test compared this screen with its design'
+    default:
+      return 'no test reached this state'
+  }
+}
+
+/** The lines of one design: its name, its states and its counts. */
+function designLines(d: DesignVerdict): string[] {
+  const width = Math.max(...d.rows.map(r => r.state.length))
+  const of = (c: Count) => `${c.covered}/${c.total}`
+  return [
+    '',
+    `Design     ${d.path} (${d.name})`,
+    ...d.rows.map(r => `${MARK[r.result]} ${r.state.padEnd(width)}  ${resultText(r)}`.trimEnd()),
+    `States ${of(d.states)}  Transitions ${of(d.transitions)}  Guards ${of(d.guards)}`,
+  ]
+}
+
 /** The text of a verdict, one line for each state. */
 export function formatVerdict(v: Verdict): string[] {
   const t = v.tests
-  const lines = [
+  return [
     `Threshold  ${pct(v.threshold)} per region`,
     `Tests      ${t.passed} passed, ${t.failed} failed, ${t.skipped} skipped`,
     ...t.failures.map(f => `  ✗ ${f}`),
+    ...v.designs.flatMap(designLines),
+    '',
+    v.gaps.length ? 'Not ready:' : 'Ready: each state is proved.',
+    ...v.gaps.map(g => `  ${g}`),
   ]
-  for (const d of v.designs) {
-    lines.push('', `Design     ${d.path} (${d.name})`)
-    const width = Math.max(...d.rows.map(r => r.state.length))
-    for (const r of d.rows) {
-      const what =
-        r.result === 'pass'
-          ? `design ${pct(r.ratio ?? 0)}`
-          : r.result === 'fail'
-            ? `${r.ratio === undefined ? '' : `design ${pct(r.ratio)}  `}${r.note ?? ''}`
-            : r.result === 'reached'
-              ? `no UI: ${r.why}`
-              : r.result === 'not-compared'
-                ? 'no test compared this screen with its design'
-                : 'no test reached this state'
-      lines.push(`${MARK[r.result]} ${r.state.padEnd(width)}  ${what}`.trimEnd())
-    }
-    lines.push(
-      `States ${d.states.covered}/${d.states.total}  Transitions ${d.transitions.covered}/${d.transitions.total}  Guards ${d.guards.covered}/${d.guards.total}`,
-    )
-  }
-  lines.push('', v.gaps.length ? 'Not ready:' : 'Ready: each state is proved.')
-  lines.push(...v.gaps.map(g => `  ${g}`))
-  return lines
 }
