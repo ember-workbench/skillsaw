@@ -136,6 +136,9 @@ describe('mapText', () => {
       '',
     ])
     expect(mapText({ ...small, maintenance: undefined }, link)).toBe(map)
+    // Report pages with no pull request still give the section.
+    const alone = { ...DATA, maintenance: { ...DATA.maintenance!, prs: [] } }
+    expect(mapText(alone, link)).toContain('## Maintenance\n\n- quality/1')
   })
 })
 
