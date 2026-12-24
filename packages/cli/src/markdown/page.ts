@@ -62,103 +62,118 @@ function stateText(state: string): string {
 /** True when the element or an element in it has a status pill (`[data-status]`). */
 const hasPill = (n: Node): boolean => 'data-status' in n.attrs || n.elements().some(hasPill)
 
+/** A term and its description in the facts of a card. */
+const fact = (name: string, html: string): string => `<div><dt>${name}</dt><dd>${html}</dd></div>`
+
+/** The link to the issue of a work item, with the last part of its path as the text. */
+function issueLink(issue: string): string {
+  if (!/^https:\/\//.test(issue)) return '<span class="work-new">No issue yet</span>'
+  const name = issue.split(/[?#]/)[0]!.split('/').filter(Boolean).pop()!
+  return `<a href="${esc(issue)}">${esc(name)}</a>`
+}
+
+/** The facts of a work item, as prd.js writes them. */
+function workFacts(el: Node): string {
+  const a = el.attrs
+  // A card with a status pill shows its state there, as in prd.js.
+  const state = hasPill(el) ? '' : (a['data-state'] ?? '')
+  return (
+    fact('Covers', idLinks(words(a, 'data-reqs'))) +
+    fact('Depends on', idLinks(words(a, 'data-depends')) || 'None') +
+    fact('Estimate', esc(estimateText(a))) +
+    (state && fact('State', esc(stateText(state)))) +
+    fact('Team', esc(a['data-team'] ?? '')) +
+    fact('Issue', issueLink(a['data-issue'] ?? ''))
+  )
+}
+
+/** The facts of a future item, as prd.js writes them. */
+function futureFacts(a: Record<string, string>): string {
+  const box = a['data-timebox']
+  return (
+    fact('Kind', a['data-kind'] === 'spike' ? 'Spike' : 'Stretch goal') +
+    (box ? fact('Time box', esc(box)) : '') +
+    fact('Covers', idLinks(words(a, 'data-reqs')) || 'None') +
+    fact('After', idLinks(words(a, 'data-depends')) || 'None')
+  )
+}
+
+const daysOf = (el: Node): number => Number(el.attrs['data-estimate']) || 0
+
+const ganttRow = ({ attrs }: Node, estimate: number) => ({
+  id: attrs.id ?? '',
+  team: attrs['data-team'] || 'Unassigned',
+  estimate,
+  depends: words(attrs, 'data-depends'),
+})
+
+/** Makes a diagram of the figure: the Mermaid gantt of the work items. */
+function drawGantt(fig: Node, items: Node[]): void {
+  const code = workGantt(items.map(el => ganttRow(el, daysOf(el))))
+  const days = items.reduce((sum, el) => sum + daysOf(el), 0)
+  fig.attrs.class = `${fig.attrs.class ?? ''} uml`.trim()
+  fig.attrs['data-title'] =
+    `${fig.attrs['data-title'] || 'Work items'} · ${items.length} items · ${days} days · bar length is days`
+  const script = new Node('script', { type: 'text/x-mermaid' }, fig)
+  script.children.push(code)
+  fig.children.push(script)
+}
+
 /**
  * What prd.js adds to a PRD when it loads: the facts of each work item and each future item, and
  * the Mermaid gantt of the work items. The HTML is the same as the HTML of prd.js.
  */
 function preparePrd(root: Node): void {
   const items = root.findAll('article', 'work')
-  let points = 0
-  for (const el of items) {
-    const a = el.attrs
-    points += Number(a['data-estimate']) || 0
-    const issue = a['data-issue'] ?? ''
-    const name = issue.split(/[?#]/)[0]!.split('/').filter(Boolean).pop() || 'Issue'
-    const link = /^https:\/\//.test(issue)
-      ? `<a href="${esc(issue)}">${esc(name)}</a>`
-      : '<span class="work-new">No issue yet</span>'
-    append(
-      el,
-      `<dl class="work-meta"><div><dt>Covers</dt><dd>${idLinks(words(a, 'data-reqs'))}</dd></div>` +
-        `<div><dt>Depends on</dt><dd>${idLinks(words(a, 'data-depends')) || 'None'}</dd></div>` +
-        `<div><dt>Estimate</dt><dd>${esc(estimateText(a))}</dd></div>` +
-        // A card with a status pill shows its state there, as in prd.js.
-        (a['data-state'] && !hasPill(el)
-          ? `<div><dt>State</dt><dd>${esc(stateText(a['data-state']))}</dd></div>`
-          : '') +
-        `<div><dt>Team</dt><dd>${esc(a['data-team'] ?? '')}</dd></div>` +
-        `<div><dt>Issue</dt><dd>${link}</dd></div></dl>`,
-    )
+  for (const el of items) append(el, `<dl class="work-meta">${workFacts(el)}</dl>`)
+  if (items.length) for (const fig of root.findAll('figure', 'work-graph')) drawGantt(fig, items)
+  for (const el of root.findAll('article', 'future'))
+    append(el, `<dl class="work-meta">${futureFacts(el.attrs)}</dl>`)
+}
+
+type IndexRecord = Record<string, unknown>
+
+/** The records of an index page. Undefined: the page has none that this file can read. */
+function indexRecords(data: Node | undefined): IndexRecord[] | undefined {
+  if (data?.tag !== 'script') return undefined
+  try {
+    const read: unknown = JSON.parse(data.text())
+    return Array.isArray(read) ? (read as IndexRecord[]) : undefined
+  } catch {
+    return undefined
   }
-  if (items.length)
-    for (const fig of root.findAll('figure', 'work-graph')) {
-      const code = workGantt(
-        items.map(el => ({
-          id: el.attrs.id ?? '',
-          team: el.attrs['data-team'] || 'Unassigned',
-          estimate: Number(el.attrs['data-estimate']) || 0,
-          depends: words(el.attrs, 'data-depends'),
-        })),
-      )
-      fig.attrs.class = `${fig.attrs.class ?? ''} uml`.trim()
-      fig.attrs['data-title'] =
-        `${fig.attrs['data-title'] || 'Work items'} · ${items.length} items · ${points} days · bar length is days`
-      const script = new Node('script', { type: 'text/x-mermaid' }, fig)
-      script.children.push(code)
-      fig.children.push(script)
-    }
-  for (const el of root.findAll('article', 'future')) {
-    const a = el.attrs
-    const kind = a['data-kind'] === 'spike' ? 'Spike' : 'Stretch goal'
-    const box = a['data-timebox']
-    append(
-      el,
-      `<dl class="work-meta"><div><dt>Kind</dt><dd>${kind}</dd></div>` +
-        (box ? `<div><dt>Time box</dt><dd>${esc(box)}</dd></div>` : '') +
-        `<div><dt>Covers</dt><dd>${idLinks(words(a, 'data-reqs')) || 'None'}</dd></div>` +
-        `<div><dt>After</dt><dd>${idLinks(words(a, 'data-depends')) || 'None'}</dd></div></dl>`,
-    )
-  }
+}
+
+/** One row of an index page, as its script draws it. */
+function indexRow(r: IndexRecord): string {
+  const t = (v: unknown) => esc(String(v ?? ''))
+  const meta = [r.author, r.updated, r.change].filter(v => (v ?? '') !== '')
+  const state = String(r.state ?? '').replace(/[^a-z-]/g, '')
+  return (
+    `<li class="idx-row"><div class="idx-head"><a href="${t(r.href)}">${t(r.title || r.id)}</a>` +
+    `<span data-status="${esc(state)}"><span class="tag">${t(r.status || 'Unknown')}</span></span></div>` +
+    (r.summary ? `<p class="idx-sum">${t(r.summary)}</p>` : '') +
+    `<p class="idx-meta">${meta.map(t).join(' · ')}</p></li>`
+  )
+}
+
+/** Shows the message of an index page with no pages. */
+function showEmpty(root: Node, empty: Node): void {
+  const skill = root.findAll('p', 'foot')[0]?.findAll('code')[0]?.text() ?? ''
+  delete empty.attrs.hidden
+  empty.children.push(`No pages yet. The ${skill} skill adds a row each time it writes a page.`)
 }
 
 /** What the script of an index page draws: the count of the pages and one row for each. */
 function prepareIndex(root: Node): void {
-  const data = root.byId('records')
   const rows = root.byId('rows')
-  if (data?.tag !== 'script' || !rows) return
-  let read: unknown
-  try {
-    read = JSON.parse(data.text())
-  } catch {
-    return
-  }
-  if (!Array.isArray(read)) return
-  const records = read as Record<string, unknown>[]
-  const t = (v: unknown) => (v === undefined || v === null ? '' : esc(String(v)))
-  append(
-    rows,
-    records
-      .map(r => {
-        const meta = [r.author, r.updated, r.change].filter(
-          v => v !== undefined && v !== null && v !== '',
-        )
-        return (
-          `<li class="idx-row"><div class="idx-head"><a href="${t(r.href)}">${t(r.title || r.id)}</a>` +
-          `<span data-status="${esc(String(r.state ?? '').replace(/[^a-z-]/g, ''))}"><span class="tag">${t(r.status || 'Unknown')}</span></span></div>` +
-          (r.summary ? `<p class="idx-sum">${t(r.summary)}</p>` : '') +
-          `<p class="idx-meta">${meta.map(t).join(' · ')}</p></li>`
-        )
-      })
-      .join(''),
-  )
+  const records = indexRecords(root.byId('records'))
+  if (!records || !rows) return
+  append(rows, records.map(indexRow).join(''))
   const n = records.length
   root.byId('count')?.children.push(`${n} ${n === 1 ? 'page' : 'pages'}`)
   const empty = root.byId('empty')
-  if (empty && !records.length) {
-    const skill = root.findAll('p', 'foot')[0]?.findAll('code')[0]?.text() ?? ''
-    delete empty.attrs.hidden
-    empty.children.push(`No pages yet. The ${skill} skill adds a row each time it writes a page.`)
-  }
+  if (empty && !n) showEmpty(root, empty)
 }
 
 /**
@@ -181,6 +196,13 @@ function reviewOverride(html: string): Override {
   }
 }
 
+/** The part of the page that its Markdown view reads. */
+function sheetOf(root: Node): Node {
+  const mains = root.findAll('main')
+  const sheet = mains.find(m => m.classes().has('sheet'))
+  return sheet ?? mains[0] ?? root.findAll('body')[0] ?? root
+}
+
 /** The tree of the sheet of the page, with its CSS, as base.js gives it to the converter. */
 function pageTree(html: string): MdNode {
   const root = parse(html)
@@ -188,14 +210,8 @@ function pageTree(html: string): MdNode {
   preparePrd(root)
   prepareIndex(root)
   const own = root.byId('review-data') ? [reviewOverride(html)] : []
-  const mains = root.findAll('main')
-  const sheet =
-    mains.find(m => m.classes().has('sheet')) ?? mains[0] ?? root.findAll('body')[0] ?? root
-  const css = root
-    .findAll('style')
-    .map(s => s.text())
-    .join('\n')
-  return styledTree(sheet, css, own)
+  const css = root.findAll('style').map(s => s.text())
+  return styledTree(sheetOf(root), css.join('\n'), own)
 }
 
 /** The Markdown of a page: the same text as the Markdown view of the page in a browser. */
@@ -211,13 +227,15 @@ const heading = (text: string): MdNode => ({
   children: [text],
 })
 
+const elementsOf = (n: MdNode): MdNode[] =>
+  n.children.filter((c): c is MdNode => typeof c !== 'string')
+
+const classesOf = (n: MdNode): string[] => (n.attrs.class ?? '').split(/\s+/)
+
 /** True when a diagram explains an element with one of the requirements. */
 function diagramCites(fig: MdNode, reqs: Set<string>): boolean {
-  const all = (n: MdNode): MdNode[] =>
-    n.children.flatMap(c => (typeof c === 'string' ? [] : [c, ...all(c)]))
-  const script = all(fig).find(
-    d => d.tag === 'script' && (d.attrs.class ?? '').split(/\s+/).includes('uml-details'),
-  )
+  const all = (n: MdNode): MdNode[] => elementsOf(n).flatMap(c => [c, ...all(c)])
+  const script = all(fig).find(d => d.tag === 'script' && classesOf(d).includes('uml-details'))
   if (!script) return false
   try {
     const details = JSON.parse(textOf(script)) as Record<string, { reqs?: unknown }>
@@ -236,6 +254,141 @@ const title = (n: MdNode): string =>
     .replace(/^#+\s*/, '')
     .replace(/^\[[^\]]*\]\s*/, '')
 
+const isArticle = (n: MdNode, kind: string): boolean =>
+  n.tag === 'article' && classesOf(n).includes(kind)
+const isItem = (n: MdNode): boolean => isArticle(n, 'work') || isArticle(n, 'future')
+const isDiagram = (n: MdNode): boolean =>
+  n.tag === 'figure' && classesOf(n).includes('uml') && !classesOf(n).includes('work-graph')
+
+/** The tree of a PRD, with its elements in the order of the page and the parent of each. */
+class PrdTree {
+  readonly all: MdNode[] = []
+  private readonly parent = new Map<MdNode, MdNode>()
+
+  constructor(readonly tree: MdNode) {
+    this.visit(tree)
+  }
+
+  private visit(n: MdNode): void {
+    for (const c of elementsOf(n)) {
+      this.parent.set(c, n)
+      this.all.push(c)
+      this.visit(c)
+    }
+  }
+
+  byId(id: string): MdNode[] {
+    return this.all.filter(n => n.attrs.id === id).slice(0, 1)
+  }
+
+  /** The child of the page with the id: a section. */
+  section(id: string): MdNode[] {
+    return elementsOf(this.tree)
+      .filter(n => n.attrs.id === id)
+      .slice(0, 1)
+  }
+
+  /** The child of the page that has the element in it, or that is the element. */
+  top(n: MdNode): MdNode {
+    let at = n
+    for (let up = this.parent.get(at); up && up !== this.tree; up = this.parent.get(at)) at = up
+    return at
+  }
+
+  /** True when an element of the set has the element in it. */
+  isIn(n: MdNode, set: Set<MdNode>): boolean {
+    for (let p = this.parent.get(n); p; p = this.parent.get(p)) if (set.has(p)) return true
+    return false
+  }
+}
+
+/** The item with the id. An error names the items that the page has. */
+function itemCard(items: MdNode[], id: string): MdNode {
+  const card = items.find(n => n.attrs.id === id)
+  if (card) return card
+  throw new UsageError(
+    items.length
+      ? `the PRD has no item ${id}. Its items: ${items.map(n => n.attrs.id).join(', ')}`
+      : `the page has no work items: --item is for a PRD`,
+  )
+}
+
+/**
+ * The parts of the PRD for the item, in the order of the page: the requirements that it covers
+ * (`reqs`), each element that cites one of them, and the interfaces that it uses. These are the
+ * endpoints, the data and the diagrams that cite a requirement of an item that it waits for
+ * (`used`), for example the endpoint that a dialog calls.
+ */
+function contextOf(prd: PrdTree, reqs: Set<string>, used: Set<string>): MdNode[] {
+  const [dataApi] = prd.section('data-api')
+  const cites = (n: MdNode, set: Set<string>) =>
+    words(n.attrs, 'data-reqs').some(r => set.has(r)) || (isDiagram(n) && diagramCites(n, set))
+  const isInterface = (n: MdNode) =>
+    isDiagram(n) || (dataApi !== undefined && prd.top(n) === dataApi)
+  const cited = prd.all.filter(
+    n => !isItem(n) && (cites(n, reqs) || (isInterface(n) && cites(n, used))),
+  )
+  const picked = new Set([
+    ...[...reqs].flatMap(r => prd.byId(r)),
+    ...cited,
+    ...prd.section('rollout'),
+  ])
+  return prd.all.filter(n => picked.has(n) && !prd.isIn(n, picked))
+}
+
+/** Puts the heading of its section before the first part of each section. */
+function withHeadings(prd: PrdTree, context: MdNode[]): MdNode[] {
+  let group: MdNode | undefined
+  return context.flatMap(n => {
+    const sec = prd.top(n)
+    const h2 = sec !== group && sec !== n ? elementsOf(sec).find(c => c.tag === 'h2') : undefined
+    group = sec
+    return h2 ? [h2, n] : [n]
+  })
+}
+
+/** The elements of the parts, with the parts. */
+function withDescendants(parts: MdNode[]): Set<MdNode> {
+  const shown = new Set<MdNode>()
+  const mark = (n: MdNode) => {
+    shown.add(n)
+    for (const c of elementsOf(n)) mark(c)
+  }
+  parts.forEach(mark)
+  return shown
+}
+
+/** The name of a requirement or a decision: its heading, or its id. */
+function named(n: MdNode): string {
+  const h = elementsOf(n).find(c => /^h[2-4]$/.test(c.tag))
+  return h ? title(h) : (n.attrs.id ?? '')
+}
+
+/** What the text does not have: the requirements, decisions and items, and whole sections. */
+function missing(prd: PrdTree, shown: Set<MdNode>): string {
+  const hidden = prd.all.filter(n => !shown.has(n))
+  const names = (kind: string) =>
+    hidden
+      .filter(n => isArticle(n, kind))
+      .map(named)
+      .join('; ')
+  const touched = new Set([...shown].map(n => prd.top(n)))
+  const sections = elementsOf(prd.tree).filter(n => n.tag === 'section' && !touched.has(n))
+  const headings = sections.flatMap(s => elementsOf(s).filter(c => c.tag === 'h2'))
+  const items = hidden.filter(isItem).map(n => n.attrs.id)
+  return [
+    ['Requirements', names('req')],
+    ['Decisions', names('decision')],
+    ['Items', items.join(', ')],
+    ['Sections', headings.map(title).join('; ')],
+  ]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `- **${k}:** ${v}`)
+    .join('\n')
+}
+
+const note = (markdown: string): MdNode => ({ tag: '#md', attrs: {}, children: [markdown] })
+
 /**
  * The context of one work item (`WI-n`) or future item (`FW-n`) of a PRD, as Markdown: the
  * header, the summary and the glossary; the item and the items that it waits for; the
@@ -246,132 +399,28 @@ const title = (n: MdNode): string =>
  * for example `` `skillsaw markdown docs/prd/x` ``.
  */
 export function itemMarkdown(html: string, id: string, full = ''): string {
-  const tree = pageTree(html)
-  const parent = new Map<MdNode, MdNode>()
-  const all: MdNode[] = []
-  const visit = (n: MdNode) => {
-    for (const c of n.children)
-      if (typeof c !== 'string') {
-        parent.set(c, n)
-        all.push(c)
-        visit(c)
-      }
-  }
-  visit(tree)
-  const cls = (n: MdNode) => (n.attrs.class ?? '').split(/\s+/)
-  const isItem = (n: MdNode) =>
-    n.tag === 'article' && (cls(n).includes('work') || cls(n).includes('future'))
-  const items = all.filter(isItem)
-  const card = items.find(n => n.attrs.id === id)
-  if (!card) {
-    throw new UsageError(
-      items.length
-        ? `the PRD has no item ${id}. Its items: ${items.map(n => n.attrs.id).join(', ')}`
-        : `the page has no work items: --item is for a PRD`,
-    )
-  }
-  const byId = (x: string) => all.find(n => n.attrs.id === x)
-  const top = (n: MdNode): MdNode => {
-    let at = n
-    while (parent.get(at) && parent.get(at) !== tree) at = parent.get(at)!
-    return at
-  }
-  const section = (x: string) => all.find(n => parent.get(n) === tree && n.attrs.id === x)
+  const prd = new PrdTree(pageTree(html))
+  const card = itemCard(prd.all.filter(isItem), id)
   const reqs = new Set(words(card.attrs, 'data-reqs'))
-  const deps = words(card.attrs, 'data-depends').flatMap(d => byId(d) ?? [])
-  // The requirements of the items that it waits for: their endpoints, data and diagrams are the
-  // interfaces that the item uses, for example the endpoint that a dialog calls.
+  const deps = words(card.attrs, 'data-depends').flatMap(d => prd.byId(d))
   const used = new Set(deps.flatMap(d => words(d.attrs, 'data-reqs')).filter(r => !reqs.has(r)))
-  const dataApi = section('data-api')
-  const isDiagram = (n: MdNode) =>
-    n.tag === 'figure' && cls(n).includes('uml') && !cls(n).includes('work-graph')
-
-  // The requirements, then each element that cites one of them, in the order of the page.
-  const picked = new Set<MdNode>([...reqs].flatMap(r => byId(r) ?? []))
-  for (const n of all) {
-    if (isItem(n)) continue
-    const cited = words(n.attrs, 'data-reqs')
-    const cites = cited.some(r => reqs.has(r))
-    const diagram = isDiagram(n) && diagramCites(n, reqs)
-    const iface =
-      (isDiagram(n) && (cited.some(r => used.has(r)) || diagramCites(n, used))) ||
-      (dataApi !== undefined && top(n) === dataApi && cited.some(r => used.has(r)))
-    if (cites || diagram || iface) picked.add(n)
-  }
-  const rollout = section('rollout')
-  if (rollout) picked.add(rollout)
-  const inPicked = (n: MdNode) => {
-    for (let p = parent.get(n); p; p = parent.get(p)) if (picked.has(p)) return true
-    return false
-  }
-  const context = all.filter(n => picked.has(n) && !inPicked(n))
-
-  const out: MdNode[] = []
-  const header = all.find(n => parent.get(n) === tree && n.tag === 'header')
-  if (header) out.push(header)
-  out.push({
-    tag: '#md',
-    attrs: {},
-    children: [
+  const header = elementsOf(prd.tree).filter(n => n.tag === 'header')
+  const out: MdNode[] = [
+    ...header.slice(0, 1),
+    note(
       `> The context of ${id}: the item, the items that it waits for, the requirements that it covers and each part of the PRD that cites them, the endpoints, the data and the diagrams of the items that it waits for, and the rollout. The last section tells what is not in this text.`,
-    ],
-  })
-  for (const x of ['summary', 'glossary']) out.push(...[section(x)].flatMap(s => s ?? []))
-  out.push(heading(cls(card).includes('future') ? 'Future item' : 'Work item'), card)
-  if (deps.length) out.push(heading('Depends on'), ...deps)
-  let group: MdNode | undefined
-  for (const n of context) {
-    const sec = top(n)
-    if (sec !== group) {
-      group = sec
-      const h2 = sec.children.find((c): c is MdNode => typeof c !== 'string' && c.tag === 'h2')
-      if (h2 && n !== sec) out.push(h2)
-    }
-    out.push(n)
-  }
-  for (const x of ['risks', 'open-questions']) out.push(...[section(x)].flatMap(s => s ?? []))
-
-  // What is not in the text: the requirements, decisions and items, and each section with no part here.
-  const shown = new Set<MdNode>()
-  const mark = (n: MdNode) => {
-    shown.add(n)
-    for (const c of n.children) if (typeof c !== 'string') mark(c)
-  }
-  out.forEach(mark)
-  const cards = (kind: string) =>
-    all.filter(n => n.tag === 'article' && cls(n).includes(kind) && !shown.has(n))
-  const named = (n: MdNode) => {
-    const h = n.children.find((c): c is MdNode => typeof c !== 'string' && /^h[2-4]$/.test(c.tag))
-    return h ? title(h) : (n.attrs.id ?? '')
-  }
-  const touched = new Set([...shown].map(top))
-  const sections = tree.children.filter(
-    (n): n is MdNode => typeof n !== 'string' && n.tag === 'section' && !touched.has(n),
-  )
-  const lines = [
-    ['Requirements', cards('req').map(named).join('; ')],
-    ['Decisions', cards('decision').map(named).join('; ')],
-    [
-      'Items',
-      items
-        .filter(n => !shown.has(n))
-        .map(n => n.attrs.id)
-        .join(', '),
-    ],
-    [
-      'Sections',
-      sections
-        .flatMap(s =>
-          s.children.filter((c): c is MdNode => typeof c !== 'string' && c.tag === 'h2'),
-        )
-        .map(title)
-        .join('; '),
-    ],
+    ),
+    ...prd.section('summary'),
+    ...prd.section('glossary'),
+    heading(isArticle(card, 'future') ? 'Future item' : 'Work item'),
+    card,
+    ...(deps.length ? [heading('Depends on'), ...deps] : []),
+    ...withHeadings(prd, contextOf(prd, reqs, used)),
+    ...prd.section('risks'),
+    ...prd.section('open-questions'),
   ]
-    .filter(([, v]) => v)
-    .map(([k, v]) => `- **${k}:** ${v}`)
-  const rest = [lines.join('\n'), full && `The full PRD: ${full}.`].filter(Boolean)
-  if (rest.length)
-    out.push(heading('Not in this text'), { tag: '#md', attrs: {}, children: [rest.join('\n\n')] })
+  const rest = [missing(prd, withDescendants(out)), full && `The full PRD: ${full}.`]
+  const tail = rest.filter(Boolean).join('\n\n')
+  if (tail) out.push(heading('Not in this text'), note(tail))
   return toMarkdown({ tag: 'main', attrs: { '#display': 'block' }, children: out })
 }

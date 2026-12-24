@@ -75,18 +75,28 @@ export function textOf(n: MdNode | string): string {
 
 const isMermaid = (n: MdNode): boolean => n.tag === 'script' && n.attrs.type === 'text/x-mermaid'
 
-function skipped(n: MdNode): boolean {
-  if (SKIP.has(n.tag) || n.attrs['data-md'] === 'skip' || n.attrs['aria-hidden'] === 'true')
-    return true
+/** True for an element that the page hides from its reader. */
+function hiddenOnPage(n: MdNode): boolean {
+  if (n.attrs['data-md'] === 'skip' || n.attrs['aria-hidden'] === 'true') return true
   // A hidden element is not relevant now, for example the message of a filter with no match.
   // A tab panel is the exception: only the tabs hide it.
-  if (n.attrs.hidden !== undefined && !hasClass(n, 'tab-panel')) return true
-  if (n.tag === 'script') return !isMermaid(n)
-  if (n.tag === 'nav' && hasClass(n, 'toc')) return true
-  // A form control and its label are for the reader of the page, not for the text.
-  if (n.tag === 'label') return descendants(n).some(d => FORM_CONTROL.has(d.tag))
-  // A button is a control, unless it holds a picture, for example a screenshot to zoom.
-  if (n.tag === 'button') return !descendants(n).some(d => d.tag === 'img')
+  return n.attrs.hidden !== undefined && !hasClass(n, 'tab-panel')
+}
+
+function skipped(n: MdNode): boolean {
+  if (SKIP.has(n.tag) || hiddenOnPage(n)) return true
+  switch (n.tag) {
+    case 'script':
+      return !isMermaid(n)
+    case 'nav':
+      return hasClass(n, 'toc')
+    // A form control and its label are for the reader of the page, not for the text.
+    case 'label':
+      return descendants(n).some(d => FORM_CONTROL.has(d.tag))
+    // A button is a control, unless it holds a picture, for example a screenshot to zoom.
+    case 'button':
+      return !descendants(n).some(d => d.tag === 'img')
+  }
   return false
 }
 
@@ -143,7 +153,7 @@ const target = (href: string): string =>
 /** The text of a `::before` or `::after`: a word is a label in brackets, a sign stays a sign. */
 function pseudo(n: MdNode): string {
   const text = textOf(n).trim()
-  if (!text || text.endsWith(':') || !/[\p{L}\p{N}+\-−~·]/u.test(text)) return ''
+  if (text.endsWith(':') || !/[\p{L}\p{N}+\-−~·]/u.test(text)) return ''
   const shown = /\p{L}/u.test(text) ? `[${escapeText(text)}]` : escapeText(text)
   return n.tag === '#before' ? `${shown} ` : ` ${shown}`
 }
@@ -159,8 +169,12 @@ function image(n: MdNode): string {
   return `![${alt}](${target(src)})`
 }
 
+/** The address of a frame, a video or a sound, from the element or from its first source. */
+const mediaSource = (n: MdNode): string =>
+  n.attrs.src || elements(n).find(c => c.tag === 'source')?.attrs.src || ''
+
 function media(n: MdNode, name: string): string {
-  const src = n.attrs.src || elements(n).find(c => c.tag === 'source')?.attrs.src || ''
+  const src = mediaSource(n)
   const title = collapse(n.attrs.title ?? n.attrs['aria-label'] ?? '').trim()
   const label = title ? `${name}: ${escapeText(title)}` : name
   return src && !src.startsWith('data:') ? `[${label}](${target(src)})` : `[${label}]`
@@ -174,25 +188,25 @@ function svgText(n: MdNode): string {
   return label ? `[Graphic: ${escapeText(label)}]` : ''
 }
 
+/** The space between the children of a flex or grid box, or '' for another box. */
+const gapOf = (n: MdNode): string => (BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : '')
+
 function link(n: MdNode, ctx: Ctx): string {
   const href = (n.attrs.href ?? '').trim()
   const dead = !href || /^javascript:/i.test(href)
   // The `::after` of a link is an icon or a hint for the pointer, such as "Open ↗". A link with
   // no target keeps it: there it tells the state, such as "Not made yet".
-  const text = n.children
-    .filter(c => dead || typeof c === 'string' || !PSEUDO.has(c.tag))
+  const kept = n.children.filter(c => dead || typeof c === 'string' || !PSEUDO.has(c.tag))
+  const text = kept
     .map(c => inline(c, ctx))
-    .join(BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : '')
+    .join(gapOf(n))
     .trim()
   if (dead) return text
-  if (!text) return `<${href}>`
-  if (text === escapeText(href)) return `<${href}>`
-  return `[${text}](${target(href)})`
+  return !text || text === escapeText(href) ? `<${href}>` : `[${text}](${target(href)})`
 }
 
 function inlineChildren(n: MdNode, ctx: Ctx): string {
-  const gap = BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : ''
-  return n.children.map(c => inline(c, ctx)).join(gap)
+  return n.children.map(c => inline(c, ctx)).join(gapOf(n))
 }
 
 /** The Markdown of an element in running text. */
@@ -200,52 +214,53 @@ function inline(n: MdNode | string, ctx: Ctx): string {
   if (typeof n === 'string') return escapeText(collapse(n))
   if (skipped(n)) return ''
   const text = inlineBody(n, ctx)
-  // A badge, such as the id of a requirement, has a margin and no space next to it in the HTML.
-  const space = n.attrs['#space'] ?? ''
-  const before = space === 'before' || space === 'both' ? ' ' : ''
-  const after = space === 'after' || space === 'both' ? ' ' : ''
-  return text ? before + text + after : text
+  return text ? badge(text, n.attrs['#space'] ?? '') : text
 }
 
+/** A badge, such as the id of a requirement, has a margin and no space next to it in the HTML. */
+function badge(text: string, space: string): string {
+  const before = space === 'before' || space === 'both' ? ' ' : ''
+  const after = space === 'after' || space === 'both' ? ' ' : ''
+  return before + text + after
+}
+
+const code = (n: MdNode): string => codeSpan(textOf(n))
+
+/** The elements whose text does not come from the running text in them. */
+const INLINE_LEAF = new Map<string, (n: MdNode) => string>([
+  ['#before', pseudo],
+  ['#after', pseudo],
+  ['#md', textOf],
+  ['br', () => BR],
+  ['wbr', () => ''],
+  ['img', image],
+  ['iframe', n => media(n, 'Embedded page')],
+  ['video', n => media(n, 'Video')],
+  ['audio', n => media(n, 'Audio')],
+  ['svg', svgText],
+  ['code', code],
+  ['kbd', code],
+  ['samp', code],
+])
+
+/** The Markdown mark on the two sides of an element. */
+const MARKS = new Map([
+  ['strong', '**'],
+  ['b', '**'],
+  ['em', '*'],
+  ['i', '*'],
+  ['cite', '*'],
+  ['del', '~~'],
+  ['s', '~~'],
+])
+
 function inlineBody(n: MdNode, ctx: Ctx): string {
-  switch (n.tag) {
-    case '#before':
-    case '#after':
-      return pseudo(n)
-    case '#md':
-      return textOf(n)
-    case 'br':
-      return BR
-    case 'wbr':
-      return ''
-    case 'img':
-      return image(n)
-    case 'iframe':
-      return media(n, 'Embedded page')
-    case 'video':
-      return media(n, 'Video')
-    case 'audio':
-      return media(n, 'Audio')
-    case 'svg':
-      return svgText(n)
-    case 'code':
-    case 'kbd':
-    case 'samp':
-      return codeSpan(textOf(n))
-    case 'strong':
-    case 'b':
-      return wrap('**', inlineChildren(n, ctx))
-    case 'em':
-    case 'i':
-    case 'cite':
-      return wrap('*', inlineChildren(n, ctx))
-    case 'del':
-    case 's':
-      return wrap('~~', inlineChildren(n, ctx))
-    case 'a':
-      return link(n, ctx)
-  }
-  return inlineChildren(n, ctx)
+  const leaf = INLINE_LEAF.get(n.tag)
+  if (leaf) return leaf(n)
+  if (n.tag === 'a') return link(n, ctx)
+  const mark = MARKS.get(n.tag)
+  const text = inlineChildren(n, ctx)
+  return mark ? wrap(mark, text) : text
 }
 
 /** Running text, with no line break: for a heading or a label. */
@@ -264,10 +279,14 @@ function paragraph(text: string): string {
 
 // ---------- blocks ----------
 
+/** True for a child that is a block. In a flex or grid box, a text element is not one. */
+const isBlockChild = (c: MdNode | string, inBox: boolean): c is MdNode =>
+  typeof c !== 'string' && !skipped(c) && isBlock(c) && !(inBox && PHRASING.has(c.tag))
+
 /** The Markdown blocks of the children of an element. Text between blocks becomes a paragraph. */
 function blocks(n: MdNode, ctx: Ctx): string[] {
   const out: string[] = []
-  const gap = BOX_DISPLAY.test(n.attrs['#display'] ?? '') ? ' ' : ''
+  const gap = gapOf(n)
   let run = ''
   const flush = () => {
     const p = paragraph(run)
@@ -275,7 +294,7 @@ function blocks(n: MdNode, ctx: Ctx): string[] {
     run = ''
   }
   for (const c of n.children) {
-    if (typeof c !== 'string' && !skipped(c) && isBlock(c) && !(gap && PHRASING.has(c.tag))) {
+    if (isBlockChild(c, !!gap)) {
       flush()
       out.push(...block(c, ctx))
     } else run += (run && gap) + inline(c, ctx)
@@ -307,33 +326,47 @@ function list(n: MdNode, ctx: Ctx): string {
     .join('\n')
 }
 
+/** The terms and the descriptions of a list, also in a `div` that groups them. */
+function dlParts(n: MdNode, out: MdNode[] = []): MdNode[] {
+  for (const c of elements(n)) {
+    if (skipped(c)) continue
+    if (c.tag === 'div') dlParts(c, out)
+    else if (c.tag === 'dt' || c.tag === 'dd') out.push(c)
+  }
+  return out
+}
+
+/** The item of a description: its first block is on the line of its term when it can be. */
+function description(term: string, body: string[]): string[] {
+  const head = term ? `**${term}:**` : ''
+  const [first = '', ...rest] = body
+  const parts =
+    head && OWN_LINE.test(first)
+      ? [head, ...body]
+      : [[head, first].filter(Boolean).join(' '), ...rest]
+  return parts[0] ? [item('- ', parts)] : []
+}
+
 /** A description list: one item for each description, with its term in bold. */
 function definitions(n: MdNode, ctx: Ctx): string {
   const items: string[] = []
   let term = ''
-  let open = false
-  const visit = (parent: MdNode) => {
-    for (const c of elements(parent)) {
-      if (skipped(c)) continue
-      if (c.tag === 'div') visit(c)
-      else if (c.tag === 'dt') {
-        if (open) items.push(item('- ', [`**${term}**`]))
-        term = flat(inlineChildren(c, ctx)).replace(/:$/, '')
-        open = !!term
-      } else if (c.tag === 'dd') {
-        const body = blocks(c, ctx)
-        const head = term ? `**${term}:**` : ''
-        const parts =
-          head && body[0] && OWN_LINE.test(body[0])
-            ? [head, ...body]
-            : [[head, body[0] ?? ''].filter(Boolean).join(' '), ...body.slice(1)]
-        if (parts[0]) items.push(item('- ', parts))
-        open = false
-      }
+  // A term with no description until now.
+  let open = ''
+  const close = () => {
+    if (open) items.push(item('- ', [`**${open}**`]))
+    open = ''
+  }
+  for (const c of dlParts(n)) {
+    if (c.tag === 'dt') {
+      close()
+      open = term = flat(inlineChildren(c, ctx)).replace(/:$/, '')
+    } else {
+      items.push(...description(term, blocks(c, ctx)))
+      open = ''
     }
   }
-  visit(n)
-  if (open) items.push(item('- ', [`**${term}**`]))
+  close()
   return items.join('\n')
 }
 
@@ -348,30 +381,38 @@ function cell(n: MdNode, ctx: Ctx): string {
     .replace(/\|/g, '\\|')
 }
 
+interface Row {
+  row: MdNode
+  head: boolean
+}
+
 /** The rows of a table, not of a table in a table. */
-function tableRows(n: MdNode): { row: MdNode; head: boolean }[] {
-  const rows: { row: MdNode; head: boolean }[] = []
-  const visit = (parent: MdNode, head: boolean) => {
-    for (const c of elements(parent)) {
-      if (c.tag === 'tr') rows.push({ row: c, head })
-      else if (c.tag === 'thead') visit(c, true)
-      else if (c.tag === 'tbody' || c.tag === 'tfoot') visit(c, false)
-    }
+function tableRows(n: MdNode, head = false, out: Row[] = []): Row[] {
+  for (const c of elements(n)) {
+    if (c.tag === 'tr') out.push({ row: c, head })
+    else if (/^t(head|body|foot)$/.test(c.tag)) tableRows(c, c.tag === 'thead', out)
   }
-  visit(n, false)
-  return rows
+  return out
+}
+
+/** The cells of a row: a cell over many columns has an empty cell for each more column. */
+function rowCells(row: MdNode, ctx: Ctx): string[] {
+  const cells: string[] = []
+  for (const c of elements(row).filter(c => c.tag === 'td' || c.tag === 'th')) {
+    cells.push(cell(c, ctx))
+    const span = Number.parseInt(c.attrs.colspan ?? '1', 10)
+    for (let i = 1; i < span && i < 50; i++) cells.push('')
+  }
+  return cells
 }
 
 function table(n: MdNode, ctx: Ctx): string[] {
-  const rows = tableRows(n).map(({ row, head }) => {
-    const cells: string[] = []
-    for (const c of elements(row).filter(c => c.tag === 'td' || c.tag === 'th')) {
-      cells.push(cell(c, ctx))
-      const span = Number.parseInt(c.attrs.colspan ?? '1', 10)
-      for (let i = 1; i < span && i < 50; i++) cells.push('')
-    }
-    return { cells, head: head || elements(row).every(c => c.tag === 'th') }
-  })
+  const rows: { cells: string[]; head: boolean }[] = []
+  for (const { row, head } of tableRows(n))
+    rows.push({
+      cells: rowCells(row, ctx),
+      head: head || elements(row).every(c => c.tag === 'th'),
+    })
   if (!rows.length) return []
   const width = Math.max(1, ...rows.map(r => r.cells.length))
   const line = (cells: string[]) =>
@@ -400,44 +441,56 @@ function fence(lang: string, code: string): string {
   return `${f}${lang}\n${code}\n${f}`
 }
 
+const ADD = '\u0001'
+const DEL = '\u0002'
+const LINE_MARKS = new Map([
+  ['ins', ADD],
+  ['del', DEL],
+])
+
+/** Puts the mark before each line that has text. */
+const markLines = (text: string, mark: string): string =>
+  text
+    .split('\n')
+    .map(l => (l ? mark + l : l))
+    .join('\n')
+
+/** The text of an element in a `pre`, from the text of its children and its mark. */
+function preLines(c: MdNode, inner: string, mark: string): string {
+  const text = mark ? markLines(inner, mark) : inner
+  // A line of an excerpt can be a block `span` with no newline in the HTML.
+  const isLine = BLOCK_DISPLAY.test(c.attrs['#display'] ?? '') && !text.endsWith('\n')
+  return isLine ? `${text}\n` : text
+}
+
+/** A line of a diff, from a line with marks in it. */
+function diffLine(line: string): string {
+  const mark = line.includes(ADD) ? '+' : line.includes(DEL) ? '-' : ' '
+  return mark + line.replace(/[\u0001\u0002]/g, '')
+}
+
 /** The text of a `pre`, with a mark on each line that is in an `ins` (+) or a `del` (-). */
 function preText(n: MdNode): { text: string; diff: boolean } {
-  const ADD = '\u0001'
-  const DEL = '\u0002'
   let diff = false
   const walk = (c: MdNode | string): string => {
     if (typeof c === 'string') return c
     if (PSEUDO.has(c.tag) || skipped(c)) return ''
     if (c.tag === 'br') return '\n'
-    let text = c.children.map(walk).join('')
-    if (c.tag === 'ins' || c.tag === 'del') {
-      diff = true
-      const mark = c.tag === 'ins' ? ADD : DEL
-      text = text
-        .split('\n')
-        .map(l => (l ? mark + l : l))
-        .join('\n')
-    }
-    // A line of an excerpt can be a block `span` with no newline in the HTML.
-    if (BLOCK_DISPLAY.test(c.attrs['#display'] ?? '') && !text.endsWith('\n')) text += '\n'
-    return text
+    const mark = LINE_MARKS.get(c.tag) ?? ''
+    if (mark) diff = true
+    return preLines(c, c.children.map(walk).join(''), mark)
   }
   const raw = n.children.map(walk).join('').replace(/^\n/, '').replace(/\s+$/, '')
-  if (!diff) return { text: raw, diff }
-  const lines = raw.split('\n').map(line => {
-    const mark = line.includes(ADD) ? '+' : line.includes(DEL) ? '-' : ' '
-    return mark + line.replace(/[\u0001\u0002]/g, '')
-  })
-  return { text: lines.join('\n'), diff }
+  return { text: diff ? raw.split('\n').map(diffLine).join('\n') : raw, diff }
 }
 
 function codeBlock(n: MdNode): string {
-  const code = elements(n).find(c => c.tag === 'code')
-  const lang = /(?:^|\s)lang(?:uage)?-(\S+)/.exec(
-    `${code?.attrs.class ?? ''} ${n.attrs.class ?? ''}`,
-  )?.[1]
   const { text, diff } = preText(n)
-  return text.trim() ? fence(diff ? 'diff' : (lang ?? ''), text) : ''
+  if (!text.trim()) return ''
+  const inner = elements(n).find(c => c.tag === 'code')
+  const names = `${inner?.attrs.class ?? ''} ${n.attrs.class ?? ''}`
+  const lang = /(?:^|\s)lang(?:uage)?-(\S+)/.exec(names)?.[1] ?? ''
+  return fence(diff ? 'diff' : lang, text)
 }
 
 const stateName = (state: string): string => state.charAt(0).toUpperCase() + state.slice(1)
@@ -449,41 +502,53 @@ function words(value: unknown): string {
   return ''
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+
+/** The data of the `uml-details` of a diagram, or no data when it cannot be read. */
+function detailData(fig: MdNode): Record<string, unknown> {
+  const script = descendants(fig).find(d => d.tag === 'script' && hasClass(d, 'uml-details'))
+  if (!script) return {}
+  try {
+    const value: unknown = JSON.parse(textOf(script))
+    return isRecord(value) && !Array.isArray(value) ? value : {}
+  } catch {
+    return {}
+  }
+}
+
+/** One fact of a diagram element, such as `Why: …`, or no fact when it has no text. */
+const detailFact = (name: string, value: unknown, write = escapeText): string[] => {
+  const text = words(value)
+  return text ? [`${name}: ${write(text)}`] : []
+}
+
+const codePaths = (text: string): string => text.split(', ').map(codeSpan).join(', ')
+
+/** The list item of one element of a diagram. */
+function detail(key: string, raw: unknown): string {
+  const d = isRecord(raw) ? raw : {}
+  const title = words(d.title) || key
+  const name = `**${escapeText(title)}**${title === key ? '' : ` (\`${key}\`)`}`
+  const summary = words(d.summary)
+  const body = words(d.body)
+    .split(/\n{2,}/)
+    .map(p => paragraph(escapeText(p).replace(/\n/g, BR)))
+  return item('- ', [
+    summary ? `${name}: ${escapeText(summary)}` : name,
+    ...body.filter(Boolean),
+    ...detailFact('Why', d.why),
+    ...detailFact('Requirements', d.reqs),
+    ...detailFact('Paths', d.paths, codePaths),
+  ])
+}
+
 /** The explanation of each element of a diagram, from its `uml-details`. */
 function details(fig: MdNode): string {
-  const script = descendants(fig).find(d => d.tag === 'script' && hasClass(d, 'uml-details'))
-  if (!script) return ''
-  let value: unknown
-  try {
-    value = JSON.parse(textOf(script))
-  } catch {
-    return ''
-  }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return ''
-  const items = Object.entries(value as Record<string, unknown>).map(([key, raw]) => {
-    const d = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
-    const title = words(d.title)
-    const name =
-      title && title !== key ? `**${escapeText(title)}** (\`${key}\`)` : `**${escapeText(key)}**`
-    const summary = words(d.summary)
-    const body = words(d.body)
-      .split(/\n{2,}/)
-      .map(p => paragraph(escapeText(p).replace(/\n/g, BR)))
-      .filter(Boolean)
-    const facts = [
-      ['Why', words(d.why)],
-      ['Requirements', words(d.reqs)],
-      ['Paths', words(d.paths)],
-    ]
-      .filter(([, v]) => v)
-      .map(
-        ([k, v]) =>
-          `${k}: ${k === 'Paths' ? v!.split(', ').map(codeSpan).join(', ') : escapeText(v!)}`,
-      )
-    return item('- ', [summary ? `${name}: ${escapeText(summary)}` : name, ...body, ...facts])
-  })
+  const items = Object.entries(detailData(fig)).map(([key, raw]) => detail(key, raw))
   return items.length ? `Elements of the diagram:\n\n${items.join('\n')}` : ''
 }
+
+const mermaid = (script: MdNode): string => fence('mermaid', dedent(textOf(script)))
 
 /** A diagram of a PRD or an ADR: its title, the Mermaid source of each state, and its elements. */
 function umlFigure(fig: MdNode): string[] {
@@ -492,9 +557,8 @@ function umlFigure(fig: MdNode): string[] {
   if (title) out.push(`**Diagram: ${escapeText(title)}**`)
   const sources = descendants(fig).filter(isMermaid)
   for (const s of sources) {
-    const state = s.attrs['data-state'] || 'current'
-    if (sources.length > 1) out.push(`*${stateName(state)}:*`)
-    out.push(fence('mermaid', dedent(textOf(s))))
+    if (sources.length > 1) out.push(`*${stateName(s.attrs['data-state'] || 'current')}:*`)
+    out.push(mermaid(s))
   }
   // The work items chart of a PRD explains its bars with the cards of the work items, which the
   // text has after it: the explanation would only repeat them.
@@ -503,94 +567,104 @@ function umlFigure(fig: MdNode): string[] {
   return out
 }
 
-function figure(n: MdNode, ctx: Ctx): string[] {
-  if (hasClass(n, 'uml')) return umlFigure(n)
-  return blocks(n, ctx)
-}
-
+/** The parts as a quote. */
 const quote = (parts: string[]): string[] => {
   const text = parts.join('\n\n')
-  return text
-    ? [
-        text
-          .split('\n')
-          .map(l => (l ? `> ${l}` : '>'))
-          .join('\n'),
-      ]
-    : []
+  const lines = text.split('\n').map(l => (l ? `> ${l}` : '>'))
+  return text ? [lines.join('\n')] : []
 }
+
+/** The parts of a header: the title comes first, then the overline and the facts of the page. */
+function titleFirst(parts: string[]): string[] {
+  const title = parts.findIndex(p => p.startsWith('# '))
+  return title > 0 ? [parts[title]!, ...parts.filter((_, i) => i !== title)] : parts
+}
+
+const tabKey = (group: string | undefined, tab: string | undefined): string =>
+  `${group ?? ''}\u0000${tab ?? ''}`
 
 function tabLabels(n: MdNode, ctx: Ctx): void {
-  const group = n.attrs['data-group'] ?? ''
   for (const b of descendants(n).filter(d => d.attrs['data-tab'] !== undefined))
-    ctx.tabs.set(`${group}\u0000${b.attrs['data-tab']}`, flat(inlineChildren(b, ctx)))
+    ctx.tabs.set(tabKey(n.attrs['data-group'], b.attrs['data-tab']), flat(inlineChildren(b, ctx)))
 }
 
-/** The Markdown blocks of one block element. */
-function block(n: MdNode, ctx: Ctx): string[] {
-  const heading = /^h([1-6])$/.exec(n.tag)
-  if (heading) {
-    const text = flat(inlineChildren(n, ctx))
-    if (!text) return []
-    ctx.level = Number(heading[1])
-    return [`${'#'.repeat(ctx.level)} ${text}`]
-  }
-  switch (n.tag) {
-    case '#md':
-      return [textOf(n).trim()].filter(Boolean)
-    case 'script':
-      return [fence('mermaid', dedent(textOf(n)))]
-    case 'p':
-      return [paragraph(inlineChildren(n, ctx))].filter(Boolean)
-    case 'ul':
-    case 'ol':
-      return [list(n, ctx)].filter(Boolean)
-    case 'dl':
-      return [definitions(n, ctx)].filter(Boolean)
-    case 'table':
-      return table(n, ctx)
-    case 'pre':
-      return [codeBlock(n)].filter(Boolean)
-    case 'hr':
-      return ['---']
-    case 'blockquote':
-      return quote(blocks(n, ctx))
-    case 'figure':
-      return figure(n, ctx)
-    case 'summary': {
-      const text = flat(inlineChildren(n, ctx))
-      return text ? [paragraph(`**${text}**`)] : []
-    }
-    case 'header': {
-      // The title comes first, then the overline and the facts of the page.
-      const parts = blocks(n, ctx)
-      const title = parts.findIndex(p => p.startsWith('# '))
-      return title > 0 ? [parts[title]!, ...parts.filter((_, i) => i !== title)] : parts
-    }
-    case 'a':
-    case 'img':
-    case 'iframe':
-    case 'video':
-    case 'audio':
-    case 'svg':
-      return [paragraph(inline(n, ctx))].filter(Boolean)
-  }
+function headingBlock(n: MdNode, ctx: Ctx): string {
+  const text = flat(inlineChildren(n, ctx))
+  if (!text) return ''
+  ctx.level = Number(n.tag.slice(1))
+  return `${'#'.repeat(ctx.level)} ${text}`
+}
+
+function summary(n: MdNode, ctx: Ctx): string {
+  const text = flat(inlineChildren(n, ctx))
+  return text && paragraph(`**${text}**`)
+}
+
+const inlineBlock = (n: MdNode, ctx: Ctx): string => paragraph(inline(n, ctx))
+
+/** The elements that give one Markdown block, or no block for ''. */
+const ONE_BLOCK = new Map<string, (n: MdNode, ctx: Ctx) => string>([
+  ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map(h => [h, headingBlock] as const),
+  ...['a', 'img', 'iframe', 'video', 'audio', 'svg'].map(t => [t, inlineBlock] as const),
+  ['#md', n => textOf(n).trim()],
+  ['script', mermaid],
+  ['p', (n, ctx) => paragraph(inlineChildren(n, ctx))],
+  ['ul', list],
+  ['ol', list],
+  ['dl', definitions],
+  ['pre', codeBlock],
+  ['hr', () => '---'],
+  ['summary', summary],
+])
+
+/** The heading of a tab panel: the label of its tab, one level below the heading before it. */
+function panelHeading(n: MdNode, ctx: Ctx): string[] {
+  const label = ctx.tabs.get(tabKey(n.attrs['data-group'], n.attrs['data-tab']))
+  return label ? [`${'#'.repeat(Math.min(ctx.level + 1, 6))} ${label}`] : []
+}
+
+/** What a container does with the blocks of its children. */
+function container(n: MdNode, ctx: Ctx): (parts: string[]) => string[] {
+  if (n.tag === 'blockquote') return quote
+  if (n.tag === 'header') return titleFirst
+  if (n.tag !== 'figure' && hasClass(n, 'callout')) return quote
+  if (n.tag === 'figure' || !hasClass(n, 'tab-panel')) return parts => parts
+  // The level comes from the heading before the panel, not from the headings in it.
+  const heading = panelHeading(n, ctx)
+  return parts => [...heading, ...parts]
+}
+
+/** The blocks of an element that has a form of its own, or undefined for a container. */
+function ownForm(n: MdNode, ctx: Ctx): string[] | undefined {
+  if (n.tag === 'figure') return hasClass(n, 'uml') ? umlFigure(n) : undefined
+  if (n.tag === 'blockquote' || n.tag === 'header') return undefined
   if (hasClass(n, 'tabs')) {
     tabLabels(n, ctx)
     return []
   }
-  if (hasClass(n, 'callout')) return quote(blocks(n, ctx))
-  if (hasClass(n, 'tab-panel')) {
-    const label = ctx.tabs.get(`${n.attrs['data-group'] ?? ''}\u0000${n.attrs['data-tab'] ?? ''}`)
-    // The level comes from the heading before the panel, not from the headings in it.
-    const level = Math.min(ctx.level + 1, 6)
-    const body = blocks(n, ctx)
-    return label ? [`${'#'.repeat(level)} ${label}`, ...body] : body
-  }
-  // A text element that the CSS shows as a block, such as a `b` on its own line, keeps its marks.
-  if (!BLOCK.has(n.tag) && !elements(n).some(c => !skipped(c) && isBlock(c)))
-    return [paragraph(inline(n, ctx))].filter(Boolean)
-  return blocks(n, ctx)
+  return undefined
+}
+
+/**
+ * True for a text element that the CSS shows as a block, such as a `b` on its own line: it keeps
+ * its marks.
+ */
+const isTextBlock = (n: MdNode): boolean =>
+  !BLOCK.has(n.tag) &&
+  !hasClass(n, 'callout') &&
+  !hasClass(n, 'tab-panel') &&
+  !elements(n).some(c => !skipped(c) && isBlock(c))
+
+/** The Markdown blocks of one block element. */
+function block(n: MdNode, ctx: Ctx): string[] {
+  if (n.tag === 'table') return table(n, ctx)
+  const one = ONE_BLOCK.get(n.tag)
+  if (one) return [one(n, ctx)].filter(Boolean)
+  const own = ownForm(n, ctx)
+  if (own) return own
+  if (isTextBlock(n)) return [inlineBlock(n, ctx)].filter(Boolean)
+  const finish = container(n, ctx)
+  return finish(blocks(n, ctx))
 }
 
 /** The Markdown of the element and all that is in it. */
