@@ -134,10 +134,11 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
     await ready(page)
     return page
   }
-  /** The frame on show, when no next page loads. */
-  async function ready(page: Page): Promise<Frame> {
+  /** The frame on show at the path, when no next page loads. */
+  async function ready(page: Page, path = ''): Promise<Frame> {
+    const on = path ? `iframe.on[src^="${path}"]` : 'iframe.on'
     await page.waitForFunction(
-      `document.querySelector('.kbv-stage iframe.on') && document.querySelectorAll('.kbv-stage iframe').length === 1`,
+      `document.querySelector('.kbv-stage ${on}') && document.querySelectorAll('.kbv-stage iframe').length === 1`,
     )
     return (await (await page.$('.kbv-stage iframe.on'))!.contentFrame())!
   }
@@ -342,23 +343,23 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
       const page = await open()
       const nav = async (path: string, part?: unknown) =>
         (await ready(page)).evaluate(`send(${JSON.stringify({ type: 'nav', path, part })})`)
-      const hash = async (want: string) => {
+      const hash = async (want: string, path: string) => {
         await page.waitForFunction(`location.hash === ${JSON.stringify(want)}`)
-        await page.waitForTimeout(50)
+        await ready(page, path)
       }
       await nav('/docs/prd/1/', 'goals')
-      await hash('#prd-1--goals')
+      await hash('#prd-1--goals', 'docs/prd/1/')
       await nav('/docs/note/1/index.html', 3)
-      await hash('#note-1')
+      await hash('#note-1', 'docs/note/1/')
       await nav('/none.html')
       await page.waitForSelector('.kbv-missing:not([hidden])')
       expect(await texts(page, '.kbv-missing')).toEqual([
         'No page of this knowledge base has the link /none.html.',
       ])
       await nav('/', 'tech-tree')
-      await hash('#tech-tree')
+      await hash('#tech-tree', 'overview.html')
       await nav('/overview.html')
-      await hash('')
+      await hash('', 'overview.html')
     })
 
     it('sets the Markdown button, opens a link and saves a file', async () => {
@@ -485,7 +486,7 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
       await page.press('.kbv-search', 'Enter')
       expect(await page.inputValue('.kbv-search')).toBe('')
       await page.waitForFunction(`location.hash === '#note-1'`)
-      const frame = await ready(page)
+      const frame = await ready(page, 'docs/note/1/')
       await frame.evaluate('__got.length = 0')
       await page.fill('.kbv-search', 'note/1')
       await page.press('.kbv-search', 'Enter')
