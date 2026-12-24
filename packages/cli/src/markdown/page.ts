@@ -126,12 +126,14 @@ function prepareIndex(root: Node): void {
   const data = root.byId('records')
   const rows = root.byId('rows')
   if (data?.tag !== 'script' || !rows) return
-  let records: Record<string, unknown>[]
+  let read: unknown
   try {
-    records = JSON.parse(data.text()) as Record<string, unknown>[]
+    read = JSON.parse(data.text())
   } catch {
     return
   }
+  if (!Array.isArray(read)) return
+  const records = read as Record<string, unknown>[]
   const t = (v: unknown) => (v === undefined || v === null ? '' : esc(String(v)))
   append(
     rows,
