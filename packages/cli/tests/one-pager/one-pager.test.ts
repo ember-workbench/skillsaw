@@ -1,11 +1,21 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import { parse } from '../../src/core/html'
+import { newFromPrd } from '../../src/one-pager/from-prd'
 import { checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
+import { newPrd } from '../../src/prd/new'
 
 const EXAMPLE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -246,6 +256,35 @@ describe('one-pager build', () => {
   })
 })
 
+describe('newFromPrd', () => {
+  const page = { slug: 'hold-queue', title: 'Hold queue', owner: 'Sam', date: '2026-03-01' }
+  /** A repo with an approved PRD. `change` edits its text. */
+  function prdRepo(change: (text: string) => string = t => t) {
+    const root = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    const file = newPrd(root, { ...page, date: '2026-02-01' })
+    const text = readFileSync(file, 'utf8').replace(
+      'data-status="draft"><span class="tag">Draft',
+      'data-status="approved"><span class="tag">Approved',
+    )
+    writeFileSync(file, change(text))
+    return { root, prd: 'docs/prd/2026-02-01-hold-queue' }
+  }
+
+  it('links the page of an approved PRD, and refuses no PRD and a PRD with no status', () => {
+    const { root, prd } = prdRepo()
+    expect(readFileSync(newFromPrd(root, { ...page, prd }), 'utf8')).toContain(
+      '<a href="../../prd/2026-02-01-hold-queue/index.html">',
+    )
+    expect(() => newFromPrd(root, { ...page, prd: 'docs/prd/gone' })).toThrow(
+      'no PRD at docs/prd/gone/index.html',
+    )
+    const none = prdRepo(t => t.replace(' data-status="approved"', ''))
+    expect(() => newFromPrd(none.root, { ...page, prd: none.prd })).toThrow(
+      'has the status (none): it is not approved',
+    )
+  })
+})
+
 describe('the example', () => {
   it('passes the check after a build, and has two mock-up pages or more', async () => {
     const { cwd, dir } = exampleRepo()
@@ -387,6 +426,34 @@ describe('checkOnePager', () => {
       /"place-hold" has no .viewer-say/,
     )
     expect(problems(slices.replace('ui/place-hold.html', 'ui/gone.html'))).toMatch(/ui\/gone.html/)
+  })
+
+  it('names each missing part of the header, in order', () => {
+    const bare = example.replace(/<header[\s\S]*?<\/header>/, '')
+    expect(checkOnePager(bare, EXAMPLE).slice(0, 5)).toEqual([
+      'the header has no h1',
+      'the header has no p.lead with the summary',
+      'dd[data-meta="status"] must have a span.tag and a data-status from: draft, in-review, approved, building, shipped, superseded',
+      'dd[data-meta="owner"] is missing or empty',
+      'dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the page',
+    ])
+  })
+
+  it('names a UI example with no tab, no iframe and no banner', () => {
+    const { dir } = exampleRepo()
+    writeFileSync(join(dir, 'ui/place-hold.html'), '<p>no banner</p>')
+    expect(checkOnePager(example, dir)).toEqual([
+      'ui/place-hold.html has no .ui-banner that says what the page shows',
+    ])
+    expect(
+      checkOnePager(example.replace(/<iframe src="ui\/place-hold[^>]*><\/iframe>/, ''), EXAMPLE),
+    ).toEqual(['the UI example "place-hold" has no iframe'])
+    expect(checkOnePager(example.replace(/<button[^>]*data-tab[^>]*>/g, '<b>'), EXAMPLE)).toEqual([
+      'section#examples has no tab: it needs .tabs with one button[data-tab] for each slice',
+    ])
+    expect(problems(example.replace(/(<section id="risks">\s*)<h2>[^<]*<\/h2>/, '$1'))).toBe(
+      'section#risks has no h2',
+    )
   })
 
   it('accepts no UI examples only when the interface section says that no interface changes', () => {
