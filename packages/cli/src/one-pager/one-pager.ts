@@ -166,37 +166,42 @@ export function authoredErrors(
   required: boolean,
   dir?: string,
 ): string[] {
-  const out: string[] = []
-  for (const id of ids) {
+  return ids.flatMap(id => {
     const section = doc.byId(id)
-    if (!section) continue
+    if (!section) return []
     const blocks = section.findAll(undefined, 'authored')
     if (!blocks.length && required)
-      out.push(`section#${id} has no div.authored with the words of the user (data-author="human")`)
-    for (const block of blocks) {
-      if (!AUTHORS.includes(block.attrs['data-author'] ?? ''))
-        out.push(`section#${id}: div.authored needs data-author="human" or "agent"`)
-      if (!text0(block))
-        out.push(
-          `section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`,
-        )
-      out.push(...imageErrors(id, block, dir))
-    }
-  }
-  return out
+      return [`section#${id} has no div.authored with the words of the user (data-author="human")`]
+    return blocks.flatMap(block => blockErrors(id, block, dir))
+  })
+}
+
+/** One free-text block: its author, its text and its images. */
+function blockErrors(id: string, block: Node, dir: string | undefined): string[] {
+  const out: string[] = []
+  if (!AUTHORS.includes(block.attrs['data-author'] ?? ''))
+    out.push(`section#${id}: div.authored needs data-author="human" or "agent"`)
+  if (!text0(block))
+    out.push(
+      `section#${id}: the free-text block is empty; if the section does not apply, write "none" and the reason`,
+    )
+  return [...out, ...imageErrors(id, block, dir)]
 }
 
 /** The images of one free-text block: each needs alt text, and its file when it is in the repo. */
 function imageErrors(id: string, block: Node, dir: string | undefined): string[] {
-  const out: string[] = []
-  for (const img of block.findAll('img')) {
-    const src = img.attrs.src ?? ''
-    if (!(img.attrs.alt ?? '').trim())
-      out.push(`section#${id}: the image ${src} has no alt text; say what the image shows`)
-    if (dir && src && !/^(data:|https?:)/.test(src) && !hasFile(dir, src))
-      out.push(`section#${id}: the image ${src} is missing; put the file in the folder of the page`)
-  }
-  return out
+  const missing = (src: string) =>
+    !!dir && !!src && !/^(data:|https?:)/.test(src) && !hasFile(dir, src)
+  return block
+    .findAll('img')
+    .flatMap(({ attrs: { src = '', alt = '' } }) => [
+      ...(alt.trim()
+        ? []
+        : [`section#${id}: the image ${src} has no alt text; say what the image shows`]),
+      ...(missing(src)
+        ? [`section#${id}: the image ${src} is missing; put the file in the folder of the page`]
+        : []),
+    ])
 }
 
 /** The count of words in the free-text blocks of a page. */
@@ -217,25 +222,35 @@ export function onePagerWarnings(text: string): string[] {
     : []
 }
 
+const hasStatus = (status: Node | undefined): boolean =>
+  STATUSES.includes(status?.attrs['data-status'] ?? '') &&
+  text0(status!.findAll('span', 'tag')[0]) !== ''
+
 /** The header contract, which the index reads. */
 function headerErrors(doc: Node): string[] {
-  const out: string[] = []
   const meta = (name: string) => doc.findAll('dd').find(n => n.attrs['data-meta'] === name)
-  if (!text0(doc.findAll('h1')[0])) out.push('the header has no h1')
-  if (!text0(doc.findAll('p', 'lead')[0])) out.push('the header has no p.lead with the summary')
-  const status = meta('status')
-  if (
-    !status ||
-    !STATUSES.includes(status.attrs['data-status'] ?? '') ||
-    !text0(status.findAll('span', 'tag')[0])
-  ) {
-    out.push(
+  const rules: [ok: unknown, message: string][] = [
+    [text0(doc.findAll('h1')[0]), 'the header has no h1'],
+    [text0(doc.findAll('p', 'lead')[0]), 'the header has no p.lead with the summary'],
+    [
+      hasStatus(meta('status')),
       `dd[data-meta="status"] must have a span.tag and a data-status from: ${STATUSES.join(', ')}`,
-    )
-  }
-  if (!text0(meta('owner'))) out.push('dd[data-meta="owner"] is missing or empty')
-  if (!text0(meta('prd')))
-    out.push('dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the page')
+    ],
+    [text0(meta('owner')), 'dd[data-meta="owner"] is missing or empty'],
+    [
+      text0(meta('prd')),
+      'dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the page',
+    ],
+  ]
+  return rules.filter(([ok]) => !ok).map(([, message]) => message)
+}
+
+/** The h2 and the text of one section. */
+function contentErrors(id: string, section: Node): string[] {
+  const out: string[] = []
+  if (!text0(section.findAll('h2')[0])) out.push(`section#${id} has no h2`)
+  if (!bodyText(section))
+    out.push(`section#${id} is empty; if it does not apply, say so in one sentence`)
   return out
 }
 
@@ -253,11 +268,7 @@ function sectionErrors(doc: Node): string[] {
     }
     if (before && i < at(before)) out.push(`section#${id} must come after #${before}`)
     before = id
-    const section = sections[i]!
-    if (!text0(section.findAll('h2')[0])) out.push(`section#${id} has no h2`)
-    if (!bodyText(section)) {
-      out.push(`section#${id} is empty; if it does not apply, say so in one sentence`)
-    }
+    out.push(...contentErrors(id, sections[i]!))
   }
   return out
 }
@@ -283,6 +294,14 @@ function releaseErrors(release: Node): string[] {
   return out
 }
 
+/** The page of a frame: its file is there and has a banner. */
+function pageErrors(name: string, src: string, dir: string): string[] {
+  const file = join(dir, src)
+  if (!existsSync(file)) return [`the UI example "${name}" embeds ${src}, but that file is missing`]
+  const banner = parse(readFileSync(file, 'utf8')).findAll(undefined, 'ui-banner')[0]
+  return text0(banner) ? [] : [`${src} has no .ui-banner that says what the page shows`]
+}
+
 function frameErrors(name: string, panel: Node, frame: Node, dir: string | undefined): string[] {
   const src = frame.attrs.src ?? ''
   if (!/^ui\/[a-z0-9-]+\.html$/.test(src)) {
@@ -290,19 +309,11 @@ function frameErrors(name: string, panel: Node, frame: Node, dir: string | undef
       `the UI example "${name}" must embed a page in ui/, such as ui/${name}.html, not "${src}"`,
     ]
   }
-  const out: string[] = []
-  if (dir && !existsSync(join(dir, src)))
-    out.push(`the UI example "${name}" embeds ${src}, but that file is missing`)
-  else if (
-    dir &&
-    !text0(parse(readFileSync(join(dir, src), 'utf8')).findAll(undefined, 'ui-banner')[0])
-  ) {
-    out.push(`${src} has no .ui-banner that says what the page shows`)
-  }
-  if (!panel.findAll('a').some(a => a.attrs.href === src)) {
-    out.push(`the UI example "${name}" has no "open full page" link to ${src}`)
-  }
-  return out
+  const linked = panel.findAll('a').some(a => a.attrs.href === src)
+  return [
+    ...(dir ? pageErrors(name, src, dir) : []),
+    ...(linked ? [] : [`the UI example "${name}" has no "open full page" link to ${src}`]),
+  ]
 }
 
 function panelErrors(name: string, panel: Node | undefined, dir: string | undefined): string[] {
@@ -316,6 +327,13 @@ function panelErrors(name: string, panel: Node | undefined, dir: string | undefi
   return out
 }
 
+/** The links of a slice to a mock-up that is not there. */
+const goneLinks = (slice: Node, dir: string): string[] =>
+  slice
+    .findAll('a')
+    .map(a => a.attrs.href ?? '')
+    .filter(href => href.startsWith('ui/') && !hasFile(dir, href))
+
 /** One slice of the stacked form: a screen picture or a mock-up, what it shows, and its mock-up links. */
 function sliceErrors(slice: Node, dir: string | undefined): string[] {
   const name = slice.attrs['data-slice'] || 'slice'
@@ -324,12 +342,11 @@ function sliceErrors(slice: Node, dir: string | undefined): string[] {
   if (!shown) out.push(`the UI example "${name}" has no iframe and no img.shot`)
   if (!text0(slice.findAll(undefined, 'viewer-say')[0]))
     out.push(`the UI example "${name}" has no .viewer-say that says what the page shows`)
-  for (const a of slice.findAll('a')) {
-    const href = a.attrs.href ?? ''
-    if (dir && href.startsWith('ui/') && !hasFile(dir, href))
-      out.push(`the UI example "${name}" links ${href}, but that file is missing`)
-  }
-  return out
+  const gone = dir ? goneLinks(slice, dir) : []
+  return [
+    ...out,
+    ...gone.map(href => `the UI example "${name}" links ${href}, but that file is missing`),
+  ]
 }
 
 function exampleErrors(examples: Node, dir: string | undefined): string[] {
