@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import { parse } from '../../src/core/html'
 import { newFromPrd } from '../../src/one-pager/from-prd'
-import { checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
+import { authoredErrors, checkOnePager, STATUSES } from '../../src/one-pager/one-pager'
 import { newPrd } from '../../src/prd/new'
 
 const EXAMPLE = join(
@@ -353,6 +353,14 @@ describe('the free text of a one-pager', () => {
     expect(checkOnePager(noAuthor).some(e => e.includes('data-author'))).toBe(true)
   })
 
+  it('asks for a free-text block only when the kind of the page needs one', () => {
+    const doc = parse('<section id="a"><h2>A</h2></section>')
+    expect(authoredErrors(doc, ['a', 'b'], false)).toEqual([])
+    expect(authoredErrors(doc, ['a', 'b'], true)).toEqual([
+      'section#a has no div.authored with the words of the user (data-author="human")',
+    ])
+  })
+
   it('refuses an image in the free text with no alt text', () => {
     const page = example.replace(
       '<section id="risks">',
@@ -491,6 +499,9 @@ describe('checkOnePager', () => {
     expect(
       checkOnePager(example.replace(/<iframe src="ui\/place-hold[^>]*><\/iframe>/, ''), EXAMPLE),
     ).toEqual(['the UI example "place-hold" has no iframe'])
+    expect(checkOnePager(example.replaceAll('ui/place-hold.html', 'ui/gone.html'), dir)).toEqual([
+      'the UI example "place-hold" embeds ui/gone.html, but that file is missing',
+    ])
     expect(checkOnePager(example.replace(/<button[^>]*data-tab[^>]*>/g, '<b>'), EXAMPLE)).toEqual([
       'section#examples has no tab: it needs .tabs with one button[data-tab] for each slice',
     ])
