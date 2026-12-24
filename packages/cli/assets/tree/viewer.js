@@ -530,12 +530,14 @@
     highlight(shownPage)
     crumb(shownPage)
     mdBtn.setAttribute('aria-expanded', 'false')
-    const share = shareOf(shownPage)
-    tell(current, { share })
+    greet()
+    if (window.SkillsawShare) window.SkillsawShare.render(shareOf(shownPage))
+  }
+  function greet() {
+    tell(current, { share: shareOf(shownPage) })
     // The layout of the viewer goes to each new page, also when the page cannot read localStorage.
     for (const attr of ['density', 'align', 'width'])
       if (root.dataset[attr]) tell(current, { mode: { attr, v: root.dataset[attr] } })
-    if (window.SkillsawShare) window.SkillsawShare.render(share)
   }
 
   addEventListener('message', e => {
@@ -547,7 +549,9 @@
       return
     }
     if (!current || e.source !== current.contentWindow) return
-    if (d.type === 'nav' && typeof d.path === 'string') {
+    // A slow page that the viewer showed before it was ready did not hear the first messages.
+    if (d.type === 'ready') greet()
+    else if (d.type === 'nav' && typeof d.path === 'string') {
       const part = typeof d.part === 'string' ? d.part : ''
       const page = pageAt(d.path)
       if (!page) {
