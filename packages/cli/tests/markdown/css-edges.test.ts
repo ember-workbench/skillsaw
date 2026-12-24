@@ -61,6 +61,7 @@ describe('each selector form', () => {
     ['[lang', 'none'],
     ['[=x]', 'none'],
     ['#a\\:b', 'a:b'],
+    ['.\\31 x', 'a:b'],
     ['p, b', 'none'],
     ['p!', 'none'],
     ['. x', 'none'],
