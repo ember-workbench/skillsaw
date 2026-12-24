@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { escapeHtml, parse } from '../../src/core/html'
+import { cardTitle, escapeHtml, parse } from '../../src/core/html'
 
 describe('parse', () => {
   it('builds a tree with attributes, classes and text', () => {
@@ -47,5 +47,22 @@ describe('escapeHtml', () => {
     expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
       '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;',
     )
+  })
+})
+
+describe('the edges of the parser', () => {
+  it('reads a comment, a doctype and a tag with no end to the end of the text', () => {
+    for (const text of ['a<!-- b', 'a<!doctype', 'a<?xml'])
+      expect(parse(text).text(), text).toBe('a')
+    expect(parse('a < b <1> <p').text()).toBe('a < b <1> <p')
+    expect(parse('</p>a</div>').text()).toBe('a')
+  })
+
+  it('gives the title of a card with no chip, no pill and no points', () => {
+    const h3 = parse(
+      '<h3><span class="work-id">WI-1</span> Add <b>the</b>  job <span data-status="x">New</span><i class="a pts">3</i></h3>',
+    ).findAll('h3')[0]
+    expect(cardTitle(h3)).toBe('Add the job')
+    expect(cardTitle(undefined)).toBe('')
   })
 })

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkFile as checkAdr } from '../../src/adr/adr'
 import { main } from '../../src/cli'
-import { trackerErrors } from '../../src/core/tracker'
+import { pageUrl, trackerErrors } from '../../src/core/tracker'
 import { parse } from '../../src/core/html'
 import { checkOnePager } from '../../src/one-pager/one-pager'
 import { fill, has, makeRepo } from '../prd/helpers'
@@ -162,5 +162,11 @@ describe('tracker', () => {
     ])
     const r = await run(root, 'tracker', 'url', 'docs/prd/x/index.html')
     expect(r.out).toEqual(['https://github.com/acme/shop/blob/HEAD/docs/prd/x/index.html'])
+  })
+})
+
+describe('trackerTarget', () => {
+  it('refuses a page out of the repo', () => {
+    expect(() => pageUrl('/repo', '../x', 'https://x.test')).toThrow('../x is not in the repo')
   })
 })

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LIVERY, docsDir, loadConfig, saveConfig } from '../../src/core/config'
-import { liveryCss, logoMarkup } from '../../src/core/livery'
+import { faviconUri, liveryCss, logoMarkup, safeSvg } from '../../src/core/livery'
 
 function repo(config?: unknown): string {
   const dir = mkdtempSync(join(tmpdir(), 'skillsaw-'))
@@ -94,5 +94,60 @@ describe('livery', () => {
     expect(html).not.toContain('script')
     expect(html).not.toContain('onload')
     expect(html).toContain('Acme')
+  })
+})
+
+describe('the checks of the config', () => {
+  it.each([
+    [{ livery: { accentDark: 'red' } }, 'livery.accentDark must be a colour such as #fb7185'],
+    [{ livery: { fontSans: 'a{}' } }, 'livery.fontSans must be a list of font names'],
+    [{ livery: { fontsUrl: 'http://x.test/a' } }, 'livery.fontsUrl must be an https URL'],
+    [{ livery: { logo: '../logo.svg' } }, 'livery.logo must be a path inside the repo'],
+    [
+      { publish: { target: 'x' } },
+      'publish.target must be one of: claude, lumberyard, notion, linear',
+    ],
+    [{ docs: { tree: '/kb' } }, 'docs.tree must be a path inside the repo'],
+  ])('refuses %j', (config, message) => {
+    expect(() => loadConfig(repo(config))).toThrow(`.skillsaw/config.json: ${message}`)
+  })
+
+  it('refuses a file that is not a JSON object', () => {
+    for (const text of ['[]', 'null', '3', '{']) {
+      const dir = repo({ a: 1 })
+      writeFileSync(join(dir, '.skillsaw/config.json'), text)
+      expect(() => loadConfig(dir), text).toThrow('.skillsaw/config.json is not valid JSON')
+    }
+  })
+})
+
+describe('the logo', () => {
+  const logo = (name: string, text: string) => {
+    const root = repo()
+    writeFileSync(join(root, name), text)
+    return { l: { ...DEFAULT_LIVERY, name: 'Acme', logo: name }, root }
+  }
+
+  it('goes into the page and the favicon as data, or not at all for an unknown type', () => {
+    const png = logo('a.PNG', 'x')
+    expect(logoMarkup(png.l, png.root)).toBe(
+      '<span class="brand-mark"><img alt="" src="data:image/png;base64,eA=="></span><span class="brand-name">Acme</span>',
+    )
+    expect(faviconUri(png.l, png.root)).toBe('data:image/png;base64,eA==')
+    const svg = logo('a.svg', '<?xml version="1.0"?><svg onload="x()"><path/></svg>\n')
+    expect(faviconUri(svg.l, svg.root)).toBe(
+      `data:image/svg+xml;base64,${Buffer.from('<svg><path/></svg>').toString('base64')}`,
+    )
+    const txt = logo('a.txt', 'x')
+    expect(logoMarkup(txt.l, txt.root)).toBe('<span class="brand-name">Acme</span>')
+    const none = faviconUri(DEFAULT_LIVERY, txt.root)
+    expect(faviconUri(txt.l, txt.root)).toBe(none)
+    expect(faviconUri({ ...DEFAULT_LIVERY, logo: 'gone.svg' }, txt.root)).toBe(none)
+  })
+
+  it('keeps an SVG with no code as it is', () => {
+    const plain =
+      '<svg viewBox="0 0 1 1"><a href="#x" data-on="a"><text>on x</text></a><use xlink:href=\'#y\'/></svg>'
+    expect(safeSvg(` ${plain}\n`)).toBe(plain)
   })
 })
