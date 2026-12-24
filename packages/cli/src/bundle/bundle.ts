@@ -275,6 +275,10 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
       .filter(a => a.classes().has('work') || a.classes().has('future'))
       .map(a => a.attrs.id ?? '')
       .filter(Boolean)
+    // The id is the name of a file. A slash in it puts the file out of the bundle.
+    const outside = items.find(id => /[\\/]/.test(id))
+    if (outside !== undefined)
+      throw new UsageError(`${from}: the id "${outside}" of a work item has a slash`)
     if (key !== TREE_KEY) {
       const source = mdLinks(text, from)
       try {

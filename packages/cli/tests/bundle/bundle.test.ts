@@ -430,6 +430,16 @@ describe('publish tree: the options and the checks', () => {
     expect((await run(root, 'publish', 'tree', '--out', 'docs/public')).code).toBe(0)
   })
 
+  it('refuses a work item whose id is a path out of the bundle', async () => {
+    const root = copy(fixture)
+    const prd = join(root, PRD, 'index.html')
+    const id = '../../../../../../out'
+    writeFileSync(prd, readFileSync(prd, 'utf8').replaceAll('id="WI-1"', `id="${id}"`))
+    const res = await run(root, 'publish', 'tree')
+    expect(res.code).toBe(2)
+    expect(res.err).toContain(`the id "${id}" of a work item has a slash`)
+  })
+
   it('takes the mode from bundle.assets of tree.json, and refuses a wrong --assets', async () => {
     const root = copy(fixture)
     const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
