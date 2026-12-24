@@ -228,7 +228,8 @@
     const own = (i) => (i === 0 ? 'q-new' : runs[i].score > runs[i - 1].score ? 'q-up' : runs[i].score < runs[i - 1].score ? 'q-down' : 'q-same');
     runs.forEach((r, i) => {
       svg.append(s('circle', { class: `q-point ${own(i)}`, cx: x(i), cy: y(r.score), r: 5 }, s('title', { text: `${sha(r)}, commit of ${commitWhen(r)}: ${r.score}${i ? `, ${signed(r.score - runs[i - 1].score)} from the point before` : ''} (${r.direction} from the base), ${r.important} Important, ${r.nit} Nit. Report built ${when(r)}.` })));
-      if (i % step === 0 || i === runs.length - 1) {
+      // The last point always has its label: the label of a point near it would be under it.
+      if (i === runs.length - 1 || (i % step === 0 && runs.length - 1 - i >= step)) {
         const anchor = runs.length === 1 ? 'middle' : i === 0 ? 'start' : i === runs.length - 1 ? 'end' : 'middle';
         svg.append(s('text', { x: x(i), y: H - 24, 'text-anchor': anchor, text: sha(r) }), s('text', { x: x(i), y: H - 10, 'text-anchor': anchor, text: stamp(r) }));
       }

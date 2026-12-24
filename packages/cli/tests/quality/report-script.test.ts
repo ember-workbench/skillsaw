@@ -354,6 +354,20 @@ ${box('q-filters')}${box('q-findings')}${box('q-trend', 'figure')}${box('q-graph
       ])
     })
 
+    it('has no label over a different label', async () => {
+      for (const n of [2, 8, 9, 10, 17, 30]) {
+        const history = Array.from({ length: n }, (_, i) => run(i + 1, 80))
+        const page = await open(data({}, { history }))
+        const labels = await page.evaluate<{ left: number; right: number; text: string }[]>(
+          `[...document.querySelectorAll('#q-trend text[y="230"]')].map(t => { const b = t.getBBox(); return { left: b.x, right: b.x + b.width, text: t.textContent } })`,
+        )
+        labels
+          .slice(1)
+          .forEach((l, i) => expect(l.left, `${n} runs`).toBeGreaterThan(labels[i]!.right))
+        expect(labels.at(-1)!.text).toBe(history.at(-1)!.head.slice(0, 7))
+      }
+    })
+
     it('has one point in the middle for one run, with the time, and a text for no run', async () => {
       const page = await open(data({}, { history: [run(1, 80)] }))
       expect(await attrs(page, points, 'cx')).toEqual(['370'])
