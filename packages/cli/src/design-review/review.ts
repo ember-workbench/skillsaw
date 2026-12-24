@@ -36,22 +36,19 @@ function readJson(file: string): unknown {
   }
 }
 
+const LISTS = ['rounds', 'steps', 'interview', 'changelog']
+
 /** Reads `review.json`. The lists that are absent become empty lists. */
 export function readReview(dir: string): Review {
   const value = readJson(join(dir, 'review.json'))
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new UsageError(`${join(dir, 'review.json')} must be a JSON object`)
   }
-  const r = value as Review
-  const lists = {
-    rounds: r.rounds ?? [],
-    steps: r.steps ?? [],
-    interview: r.interview ?? [],
-    changelog: r.changelog ?? [],
-  }
-  const bad = Object.entries(lists).find(([, list]) => !Array.isArray(list))
+  const r = value as Record<string, unknown>
+  const lists = LISTS.map(key => [key, r[key] ?? []] as const)
+  const bad = lists.find(([, list]) => !Array.isArray(list))
   if (bad) throw new UsageError(`${join(dir, 'review.json')}: ${bad[0]} must be a list`)
-  return { ...r, ...lists }
+  return { ...r, ...Object.fromEntries(lists) } as unknown as Review
 }
 
 export function writeReview(dir: string, review: Review): void {

@@ -29,24 +29,28 @@ const SECRETS = [
   /(password|passwd|secret|api[_-]?key|token)"?\s*[:=]\s*"?[^\s"]{6,}/i,
 ]
 
+/** True when a row has a text in three cells or more. */
+const hasFullRow = (rows: object[]): boolean =>
+  rows.some(r => Object.values(r).filter(v => String(v ?? '').trim()).length >= 3)
+
+const isText = (v: unknown): boolean => typeof v === 'string' && v.trim() !== ''
+
 function headerErrors(review: Review): string[] {
-  const out: string[] = []
-  for (const key of ['title', 'purpose', 'owner'] as const) {
-    if (typeof review[key] !== 'string' || !review[key].trim())
-      out.push(`review.json: ${key} is empty`)
-  }
-  if (!STATUSES.includes(review.status))
-    out.push(`review.json: status must be one of ${STATUSES.join(', ')}`)
-  if (review.deadline && !DATE.test(review.deadline))
-    out.push('review.json: deadline must be YYYY-MM-DD')
-  const full = (rows: object[]) =>
-    rows.some(r => Object.values(r).filter(v => String(v ?? '').trim()).length >= 3)
-  if (!full(review.interview)) {
-    out.push('review.json: interview needs one row or more of question, answer and source')
-  }
-  if (!full(review.changelog))
-    out.push('review.json: changelog needs one row or more of date, author and change')
-  return out
+  const { status, deadline } = review
+  const rules: [ok: boolean, problem: string][] = [
+    ...(['title', 'purpose', 'owner'] as const).map((key): [boolean, string] => [
+      isText(review[key]),
+      `${key} is empty`,
+    ]),
+    [STATUSES.includes(status), `status must be one of ${STATUSES.join(', ')}`],
+    [!deadline || DATE.test(deadline), 'deadline must be YYYY-MM-DD'],
+    [
+      hasFullRow(review.interview),
+      'interview needs one row or more of question, answer and source',
+    ],
+    [hasFullRow(review.changelog), 'changelog needs one row or more of date, author and change'],
+  ]
+  return rules.filter(([ok]) => !ok).map(([, problem]) => `review.json: ${problem}`)
 }
 
 /**
@@ -75,18 +79,22 @@ function proseOfReview(review: Review): string[] {
   ])
 }
 
+/** The hash of each step now. No hash when a stage file is not good: the step checks give this error. */
+function hashesNow(root: string, dir: string, review: Review): Record<string, string> {
+  try {
+    return hashes(review, root, dir)
+  } catch (e) {
+    if (e instanceof UsageError) return {}
+    throw e
+  }
+}
+
 function roundErrors(root: string, dir: string, review: Review): string[] {
   if (review.status === 'draft') return []
   const last = review.rounds.at(-1)
   if (!last)
     return [`the review is ${review.status} but has no round; run \`review status <dir> open\``]
-  let now: Record<string, string>
-  try {
-    now = hashes(review, root, dir)
-  } catch (e) {
-    if (e instanceof UsageError) return [] // the step checks give this error
-    throw e
-  }
+  const now = hashesNow(root, dir, review)
   const changed = Object.keys(now).filter(id => last.hashes[id] !== now[id])
   return changed.length
     ? [
@@ -95,20 +103,19 @@ function roundErrors(root: string, dir: string, review: Review): string[] {
     : []
 }
 
+/** The parts that each record of responses.json must have. */
+const RECORD_RULES: ((r: ResponseRecord) => boolean)[] = [
+  r => isText(r.reviewer),
+  r => ROLES.includes(r.role),
+  r => Number.isInteger(r.round) && r.round >= 1,
+  r => typeof r.answers === 'object' && r.answers !== null,
+]
+
 function recordErrors(record: ResponseRecord, i: number): string[] {
-  const ok =
-    typeof record.reviewer === 'string' &&
-    record.reviewer.trim() &&
-    ROLES.includes(record.role) &&
-    Number.isInteger(record.round) &&
-    record.round >= 1 &&
-    typeof record.answers === 'object' &&
-    record.answers !== null
-  return ok
-    ? []
-    : [
-        `responses.json record ${i + 1}: it needs a reviewer, a role (${ROLES.join(', ')}), a round of 1 or more and answers`,
-      ]
+  if (RECORD_RULES.every(ok => ok(record))) return []
+  return [
+    `responses.json record ${i + 1}: it needs a reviewer, a role (${ROLES.join(', ')}), a round of 1 or more and answers`,
+  ]
 }
 
 function responseErrors(dir: string, review: Review): string[] {
@@ -151,34 +158,39 @@ function secretErrors(dir: string): string[] {
   return out
 }
 
-/** The warnings: the length of the review, a title that is not a name, and a reason with a pick. */
-function warningsOf(review: Review): string[] {
+/** The warnings for a review that has too many steps or takes too much time. */
+function sizeWarnings(review: Review): string[] {
   const ids = activeIds(review)
   const minutes = estimateMinutes(review.steps.filter(s => ids.includes(s.id)))
-  const sentences = (review.context ?? '').split(/[.!?](?:\s|$)/).filter(t => t.trim()).length
+  const out: string[] = []
+  if (ids.length > STEP_LIMIT)
+    out.push(
+      `the review has ${ids.length} steps; the limit is ${STEP_LIMIT}: split it into two reviews, or remove steps`,
+    )
+  if (minutes > MINUTE_LIMIT)
+    out.push(
+      `the review takes about ${minutes} minutes; the limit is ${MINUTE_LIMIT} (10 or fewer is better): split it, or remove steps`,
+    )
+  return out
+}
+
+/** The warnings: the length of the review, a title that is not a name, and a reason with a pick. */
+function warningsOf(review: Review): string[] {
+  const out = sizeWarnings(review)
   const title = titleProblem(review.title ?? '')
-  return [
-    ...(ids.length > STEP_LIMIT
-      ? [
-          `the review has ${ids.length} steps; the limit is ${STEP_LIMIT}: split it into two reviews, or remove steps`,
-        ]
-      : []),
-    ...(minutes > MINUTE_LIMIT
-      ? [
-          `the review takes about ${minutes} minutes; the limit is ${MINUTE_LIMIT} (10 or fewer is better): split it, or remove steps`,
-        ]
-      : []),
-    ...(title ? [`the title: ${title}`] : []),
-    ...(sentences > CONTEXT_LIMIT
-      ? [`the context has ${sentences} sentences; use ${CONTEXT_LIMIT} short sentences or fewer`]
-      : []),
-    ...review.steps
-      .filter(s => ANCHOR.test(s.reason ?? ''))
-      .map(
-        s =>
-          `${s.id}: the reason gives a pick ("recommend" or "the PRD picks"); write the trade-off of each option`,
-      ),
-  ]
+  if (title) out.push(`the title: ${title}`)
+  const sentences = (review.context ?? '').split(/[.!?](?:\s|$)/).filter(t => t.trim()).length
+  if (sentences > CONTEXT_LIMIT)
+    out.push(
+      `the context has ${sentences} sentences; use ${CONTEXT_LIMIT} short sentences or fewer`,
+    )
+  const picks = review.steps.filter(s => ANCHOR.test(s.reason ?? ''))
+  return out.concat(
+    picks.map(
+      s =>
+        `${s.id}: the reason gives a pick ("recommend" or "the PRD picks"); write the trade-off of each option`,
+    ),
+  )
 }
 
 /** The errors and the warnings of one review folder. */

@@ -432,6 +432,7 @@ describe('the response files', () => {
     }
     expect(() => merge([])).toThrow('snap.json is not a results/all snapshot')
     expect(() => merge({ records: 5 })).toThrow('snap.json is not a results/all snapshot')
+    expect(() => merge({ records: [], closedAt: '' })).toThrow('the close time "" is not an ISO')
     expect(() => merge({ records: [] }, 'now')).toThrow('the close time "now" is not an ISO time')
     const out = merge({
       closedAt: 5,

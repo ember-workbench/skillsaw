@@ -17,6 +17,7 @@ import {
   type Evidence,
   type ResponseRecord,
   type Review,
+  type Variant,
 } from './core'
 import {
   isFileStage,
@@ -54,19 +55,22 @@ function copyNameOk(id: string, key: string): void {
  */
 export function stageCopies(root: string, dir: string, review: Review): Map<string, StageCopy> {
   const out = new Map<string, StageCopy>()
-  for (const step of review.steps) {
-    for (const v of step.variants ?? []) {
-      if (!isFileStage(v.stage)) continue
-      copyNameOk(step.id, v.key)
-      const [path = '', hash = ''] = v.stage.src.split('#')
-      const from = stageFile(root, dir, v.stage.src)
-      const problem = stageTypeProblem(v.stage, path)
-      if (problem) throw new UsageError(`${step.id}/${v.key}: ${problem}`)
-      const to = `stages/${step.id}-${v.key.toLowerCase()}${extname(path).toLowerCase()}`
-      out.set(`${step.id}/${v.key}`, { from, to, hash: hash ? `#${hash}` : '' })
-    }
-  }
+  for (const step of review.steps)
+    for (const v of step.variants ?? [])
+      if (isFileStage(v.stage)) out.set(`${step.id}/${v.key}`, copyOf(root, dir, step.id, v))
   return out
+}
+
+/** The copy of the stage file of one variant. */
+function copyOf(root: string, dir: string, id: string, v: Variant): StageCopy {
+  copyNameOk(id, v.key)
+  const stage = v.stage!
+  const [path = '', hash] = stage.src!.split('#')
+  const from = stageFile(root, dir, stage.src!)
+  const problem = stageTypeProblem(stage, path)
+  if (problem) throw new UsageError(`${id}/${v.key}: ${problem}`)
+  const to = `stages/${id}-${v.key.toLowerCase()}${extname(path).toLowerCase()}`
+  return { from, to, hash: hash ? `#${hash}` : '' }
 }
 
 const ABSOLUTE = /^[a-z][a-z0-9+.-]*:/i
@@ -82,15 +86,17 @@ function repoPath(root: string, dir: string, href: string): string | undefined {
  * link into the repo host; without it, the page shows the path as text.
  */
 function repoLink(root: string, dir: string, repoUrl: string | undefined, e: Evidence): Evidence {
-  if (!e.href || ABSOLUTE.test(e.href) || e.href.startsWith('#')) return e
-  const [path = '', hash] = e.href.split('#')
+  const { ref, href } = e
+  if (!href || ABSOLUTE.test(href) || href.startsWith('#')) return e
+  const [path = '', hash] = href.split('#')
   const inRepo = repoPath(root, dir, path)
-  if (inRepo === undefined) return { ref: e.ref, path: e.href }
+  if (inRepo === undefined) return { ref, path: href }
   const full = inRepo + (hash ? `#${hash}` : '')
-  return repoUrl
-    ? { ref: e.ref, href: repoUrl.replace(/\/?$/, '/') + full }
-    : { ref: e.ref, path: full }
+  return repoUrl ? { ref, href: withSlash(repoUrl) + full } : { ref, path: full }
 }
+
+/** The URL with one slash at its end. */
+const withSlash = (url: string): string => url.replace(/\/?$/, '/')
 
 /**
  * The review as the page reads it: each file stage points to its copy in `stages/`, and each
@@ -122,7 +128,7 @@ const rows = (cells: string[][]) =>
 function linkCell(review: Review, name: string, target: string | undefined): string {
   if (!target) return `<dd data-meta="${name}">None</dd>`
   if (!review.repoUrl) return `<dd data-meta="${name}"><code>${escapeHtml(target)}</code></dd>`
-  const href = `${review.repoUrl.replace(/\/?$/, '/')}${target}/index.html`
+  const href = `${withSlash(review.repoUrl)}${target}/index.html`
   return `<dd data-meta="${name}"><a href="${escapeHtml(href)}">${escapeHtml(basename(target))}</a></dd>`
 }
 
