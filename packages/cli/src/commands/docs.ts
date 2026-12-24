@@ -1,8 +1,9 @@
 import { refreshLocal } from '../core/local'
-import { flag, parseArgs } from '../core/args'
-import { UsageError, type Command } from '../core/command'
+import { parseArgs, type Args } from '../core/args'
+import { UsageError, type Command, type IO } from '../core/command'
 import { DOC_TARGETS, loadConfig, saveConfig } from '../core/config'
 import { KINDS, type Kind } from '../core/kinds'
+import { givenFlags } from './shared'
 
 const SOURCE_TEXT = {
   config: 'config',
@@ -28,6 +29,35 @@ const USAGE = `skillsaw docs <action>
 
   DIR is a path in the repo, relative to the repo root. The command refuses a path that leaves the repo.`
 
+/** Each flag of a folder. `tree` is the folder of the knowledge base, which is not a kind. */
+const FOLDERS = [...Object.keys(KINDS), 'tree'].map(name => [name, name] as const)
+const PUBLISH = [
+  ['target', 'target'],
+  ['place', 'place'],
+] as const
+
+/** Writes the flags of `docs set` into the config. */
+function set(args: Args, root: string): void {
+  const sections = { docs: givenFlags(args, FOLDERS), publish: givenFlags(args, PUBLISH) }
+  const given = Object.entries(sections).filter(([, values]) => Object.keys(values).length)
+  if (!given.length)
+    throw new UsageError('docs set needs one flag or more, for example --adr docs/decisions')
+  saveConfig(root, Object.fromEntries(given))
+  refreshLocal(root)
+}
+
+/** Prints the folders and the target: the data to stdout, and where each value comes from to stderr. */
+function show(io: IO): void {
+  const config = loadConfig(io.cwd)
+  const { target, place, tree } = config
+  const data = { ...config.docs, tree, target, ...(place ? { place } : {}) }
+  io.out(JSON.stringify(data, null, 2))
+  for (const [kind, dir] of Object.entries(config.docs))
+    io.err(`${kind}: ${dir} (${SOURCE_TEXT[config.docsSource[kind as Kind]]})`)
+  io.err(`tree: ${tree} (${SOURCE_TEXT[config.treeSource]})`)
+  io.err(`target: ${target}${place ? ` at ${place}` : ''}`)
+}
+
 export const command: Command = {
   name: 'docs',
   summary:
@@ -37,43 +67,8 @@ export const command: Command = {
     const args = parseArgs(argv)
     const action = args.positionals[0]
     if (action !== 'show' && action !== 'set') throw new UsageError('use `docs show` or `docs set`')
-    if (action === 'set') {
-      const docs = Object.fromEntries(
-        [...Object.keys(KINDS), 'tree'].flatMap(kind => {
-          const value = flag(args, kind)
-          return value === undefined ? [] : [[kind, value]]
-        }),
-      )
-      const publish = Object.fromEntries(
-        ['target', 'place'].flatMap(key => {
-          const value = flag(args, key)
-          return value === undefined ? [] : [[key, value]]
-        }),
-      )
-      const patch = {
-        ...(Object.keys(docs).length ? { docs } : {}),
-        ...(Object.keys(publish).length ? { publish } : {}),
-      }
-      if (!Object.keys(patch).length) {
-        throw new UsageError('docs set needs one flag or more, for example --adr docs/decisions')
-      }
-      saveConfig(io.cwd, patch)
-      refreshLocal(io.cwd)
-    }
-    const config = loadConfig(io.cwd)
-    const place = config.place ? { place: config.place } : {}
-    io.out(
-      JSON.stringify(
-        { ...config.docs, tree: config.tree, target: config.target, ...place },
-        null,
-        2,
-      ),
-    )
-    for (const [kind, dir] of Object.entries(config.docs)) {
-      io.err(`${kind}: ${dir} (${SOURCE_TEXT[config.docsSource[kind as Kind]]})`)
-    }
-    io.err(`tree: ${config.tree} (${SOURCE_TEXT[config.treeSource]})`)
-    io.err(`target: ${config.target}${config.place ? ` at ${config.place}` : ''}`)
+    if (action === 'set') set(args, io.cwd)
+    show(io)
     return 0
   },
 }
