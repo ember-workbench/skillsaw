@@ -205,12 +205,17 @@
     show(panel, current(panel) + d);
   });
 
-  // The step of the hash: its flow tab, then the step. It is synchronous, so a `go` can scroll to it.
-  const fromHash = () => {
+  // The step of the hash, or undefined for a hash that names no step of the tour.
+  const hashStep = () => {
     let id = location.hash.slice(1);
     try { id = decodeURIComponent(id); } catch (e) {}
     const step = id && document.getElementById(id);
-    if (!step || !step.classList.contains('wt-tstep') || !tour.contains(step)) return;
+    return step && step.classList.contains('wt-tstep') && tour.contains(step) ? step : undefined;
+  };
+  // Shows the flow tab of the step, then the step. It is synchronous, so a `go` can scroll to it.
+  const fromHash = () => {
+    const step = hashStep();
+    if (!step) return;
     const panel = step.closest('.wt-flow');
     showFlow(panel.dataset.tab);
     show(panel, steps(panel).indexOf(step));
@@ -222,8 +227,8 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       fromHash();
-      const step = document.getElementById(decodeURIComponent(location.hash.slice(1) || '-'));
-      if (step && step.classList.contains('wt-tstep')) step.scrollIntoView({ block: 'start' });
+      const step = hashStep();
+      if (step) step.scrollIntoView({ block: 'start' });
     });
   }
 })();

@@ -267,6 +267,12 @@ ${check(1)}${check(2)}${check(3, ' data-ready="no"')}<button id="qa-export">Expo
       }
       expect(errors).toEqual([])
     })
+
+    it('has no error for a hash that is not a correct URL text', async () => {
+      const { page, errors } = await open(PAGE(TOUR), '#100%')
+      expect(await shown(page)).toBe('a1')
+      expect(errors).toEqual([])
+    })
   })
 
   it('ui.js toggles, opens and closes a part, shows a message, and takes the last action last', async () => {
