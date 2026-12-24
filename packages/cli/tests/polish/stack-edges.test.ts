@@ -79,4 +79,12 @@ describe('a stack that the CLI cannot use', () => {
       expect(readStack(exec, '/r', undefined)).toEqual([{ number: 1, head: 'a', base: 'main' }])
     }
   })
+
+  it('moves no branch back when the saved heads do not have each branch', async () => {
+    const s = stack(l => delete l.waves[0]!.start['orders-page'])
+    await expect(s.run('restore')).rejects.toThrow(
+      'the saved heads do not have the branch orders-page',
+    )
+    expect(s.git().filter(c => /^(reset|branch --force|rebase)/.test(c))).toEqual([])
+  })
 })

@@ -186,13 +186,15 @@ export function stackRestore(exec: Exec, args: Args, io: IO): number {
   const { ledger, path } = readLedger(exec, args, io.cwd)
   const wave = ledger.waves.at(-1)
   if (!wave) throw new UsageError('the ledger has no saved heads: `polish stack save` writes them')
+  // Before the first move: a stop in the middle leaves branches from different rounds.
+  const lost = ledger.branches.find(b => !wave.start[b.branch])
+  if (lost) throw new UsageError(`the saved heads do not have the branch ${lost.branch}`)
   stopOperation(exec, io.cwd)
   const current = git(exec, io.cwd, ['branch', '--show-current'])
   const failed: string[] = []
   for (const b of ledger.branches) {
-    const to = wave.start[b.branch]
+    const to = wave.start[b.branch]!
     const from = sha(exec, io.cwd, `refs/heads/${b.branch}`)
-    if (!to) throw new UsageError(`the saved heads do not have the branch ${b.branch}`)
     const here = b.branch === current
     // The current branch also gets its files back. `branch -f` refuses a branch of a different worktree.
     const done = here
