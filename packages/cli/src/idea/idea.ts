@@ -72,10 +72,20 @@ export function newIdea(
   return file
 }
 
+/** Builds one file in place. An error of the user names the file. */
+function buildFile(file: string, build: (text: string) => string): void {
+  try {
+    writeFileSync(file, build(readFileSync(file, 'utf8')))
+  } catch (e) {
+    if (e instanceof UsageError) throw new UsageError(`${file}: ${e.message}`)
+    throw e
+  }
+}
+
 /** Builds an idea and each `ui/*.html` page next to it. Returns the paths that it writes. */
 export function buildIdea(root: string, path: string): string[] {
   const file = pageFile(root, path)
-  writeFileSync(file, buildIdeaText(readFileSync(file, 'utf8'), root))
+  buildFile(file, text => buildIdeaText(text, root))
   const ui = join(dirname(file), 'ui')
   const pages = existsSync(ui)
     ? readdirSync(ui)
@@ -83,7 +93,7 @@ export function buildIdea(root: string, path: string): string[] {
         .sort()
         .map(n => join(ui, n))
     : []
-  for (const page of pages) writeFileSync(page, buildUiText(readFileSync(page, 'utf8'), root))
+  for (const page of pages) buildFile(page, text => buildUiText(text, root))
   return [file, ...pages]
 }
 

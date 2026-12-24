@@ -108,6 +108,16 @@ describe('the example', () => {
   })
 })
 
+describe('idea build', () => {
+  it('names the mock-up page that has no runtime markers', async () => {
+    const { cwd, dir } = exampleRepo()
+    writeFileSync(join(dir, 'ui/hand-made.html'), '<p>hand made</p>')
+    const r = await run(['idea', 'build', 'docs/ideas/2026-03-01-bulk-tags'], cwd)
+    expect(r.code).toBe(2)
+    expect(r.err.join('\n')).toContain('ui/hand-made.html: missing <!-- skillsaw:style -->')
+  })
+})
+
 describe('checkIdea', () => {
   const problems = (text: string) => checkIdea(text)
 
