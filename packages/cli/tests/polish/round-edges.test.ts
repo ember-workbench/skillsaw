@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { polishCommand } from '../../src/commands/polish'
-import { appToken, readKey, type AppDeps } from '../../src/polish/app'
+import { appToken, readApp, readKey, type AppDeps } from '../../src/polish/app'
 import { diffLines, unquote } from '../../src/polish/diff'
 import type { Exec } from '../../src/polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../../src/polish/guides'
@@ -90,6 +90,13 @@ describe('the GitHub App', () => {
     expect(() => at()).toThrow('~/.config/skillsaw/skillsaw-review.pem is not a PEM private key')
     writeFileSync(own, KEY)
     expect(at()).toBe(KEY)
+  })
+
+  it('takes the default slug for a slug with no value', () => {
+    expect(readApp({ polish: { app: { id: 1, slug: null } } }, {})?.slug).toBe('skillsaw-review')
+    expect(readApp({ polish: null }, {})).toBeUndefined()
+    expect(() => readApp({ polish: { app: null } }, {})).toThrow('polish.app must be an object')
+    expect(() => readApp({ polish: { app: { id: null } } }, {})).toThrow('polish.app.id must be')
   })
 
   it('fails with the status of GitHub, and never with no token', async () => {

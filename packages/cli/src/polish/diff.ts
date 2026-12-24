@@ -38,6 +38,9 @@ function hunkLine(h: Hunk, mark: string | undefined): number | undefined {
   return h.line++
 }
 
+/** True when the hunk has more lines, by the counts of its header. */
+const isOpen = (h: Hunk) => h.oldLeft > 0 || h.newLeft > 0
+
 /** The hunk that a header starts, or undefined. */
 function hunkHeader(text: string): Hunk | undefined {
   const m = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(text)
@@ -64,7 +67,7 @@ export function diffLines(diff: string): Map<string, Set<number>> {
   let hunk: Hunk | undefined
   for (const text of diff.split('\n')) {
     // The counts of the hunk header end the hunk, so an added line "++x" is not a "+++" header.
-    if (hunk && (hunk.oldLeft > 0 || hunk.newLeft > 0)) {
+    if (hunk && isOpen(hunk)) {
       const n = hunkLine(hunk, text[0])
       if (n !== undefined) lines?.add(n)
     } else if (text.startsWith('+++ ')) {
@@ -73,6 +76,5 @@ export function diffLines(diff: string): Map<string, Set<number>> {
       hunk = hunkHeader(text) ?? hunk
     }
   }
-  for (const [f, s] of out) if (!s.size) out.delete(f)
-  return out
+  return new Map([...out].filter(([, found]) => found.size))
 }
