@@ -43,12 +43,13 @@ function readJson(file: string): unknown {
   }
 }
 
+const isObject = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v)
+
 /** Reads `triage.json`. The lists that are absent become empty lists. */
 export function readRun(dir: string): Run {
   const file = join(dir, 'triage.json')
   const value = readJson(file)
-  if (typeof value !== 'object' || value === null || Array.isArray(value))
-    throw new UsageError(`${file} must be a JSON object`)
+  if (!isObject(value)) throw new UsageError(`${file} must be a JSON object`)
   const r = value as Run
   return { ...r, items: r.items ?? [], changelog: r.changelog ?? [] }
 }
@@ -61,8 +62,7 @@ export function readRun(dir: string): Run {
 export function readRankable(dir: string): Run {
   const run = readRun(dir)
   for (const [i, item] of run.items.entries()) {
-    const s = (item as Partial<typeof item> | null)?.signals
-    if (typeof s !== 'object' || s === null || Array.isArray(s))
+    if (!isObject((item as Partial<Item> | null)?.signals))
       throw new UsageError(
         `${item?.id || `item ${i + 1}`}: signals must be an object; run \`triage check\``,
       )
@@ -264,8 +264,7 @@ export function addItems(
       throw new UsageError(`${file}: item ${n + 1} needs an id`)
     if (seen.has(id)) throw new UsageError(`${file}: the id ${id} is in the list two times`)
     const signals = (i as Partial<Item>).signals
-    if (typeof signals !== 'object' || signals === null)
-      throw new UsageError(`${file}: the item ${id} needs signals`)
+    if (!isObject(signals)) throw new UsageError(`${file}: the item ${id} needs signals`)
     seen.add(id)
   }
   const run = readRun(dir)
@@ -315,14 +314,14 @@ export function publishRecord(root: string, dir: string, url: string, date = tod
   save(root, dir, run, `Published on claude.ai: ${url}.`)
 }
 
-/** The problems of one run folder: triage.json, and the page against a new build. */
 /**
  * The STE problems of the text that the agent writes: the verdicts, the descriptions for the
  * tracker and the changelog. The titles and the signals come from the tracker: not in scope.
  */
 function proseOfRun(run: Run): string[] {
+  const items = run.items.filter(isObject)
   return fieldErrors([
-    ...run.items.flatMap((item): [string, string | undefined][] => [
+    ...items.flatMap((item): [string, string | undefined][] => [
       [`triage.json ${item.id} reason`, item.verdict?.reason],
       [`triage.json ${item.id} description`, item.verdict?.description],
     ]),
@@ -330,9 +329,12 @@ function proseOfRun(run: Run): string[] {
   ])
 }
 
+/** The problems of one run folder: triage.json, and the page against a new build. */
 export function checkRun(root: string, dir: string): string[] {
   const run = readRun(dir)
   const errors = [...runErrors(run), ...proseOfRun(run)]
+  // The page needs the signals of each item. `runErrors` reports an item with none.
+  if (!run.items.every(item => isObject((item as Item | null)?.signals))) return errors
   const page = join(dir, 'index.html')
   if (!existsSync(page) || stripCrumbs(readFileSync(page, 'utf8')) !== renderPage(root, run)) {
     errors.push(`${relative(root, page)} is not current; run \`triage build\``)

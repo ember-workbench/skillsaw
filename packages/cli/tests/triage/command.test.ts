@@ -210,6 +210,19 @@ describe('skillsaw triage', () => {
     }
   })
 
+  it('check gives a problem line, not a crash, for an item with no signals and an item that is null', async () => {
+    const root = await started()
+    const r = read(root)
+    const { signals: _signals, ...bare } = r.items[0]!
+    write(root, { ...r, items: [bare as Item, null as unknown as Item, r.items[1]!] })
+    const res = await run(root, 'triage', 'check', DIR)
+    expect(res.code).toBe(1)
+    expect(res.out.split('\n').slice(1)).toEqual([
+      '  - ACME-1: it needs signals',
+      '  - an item has no id',
+    ])
+  })
+
   it('shows each part of a verdict, the target date and a writer with no link', async () => {
     const root = await started()
     const r = read(root)

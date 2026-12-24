@@ -267,7 +267,7 @@ export function runErrors(run: Run): string[] {
   const ids = new Set<string>()
   const slugs = new Set<string>()
   for (const item of run.items) {
-    if (blank(item.id)) {
+    if (blank((item as Item | null)?.id)) {
       out.push('an item has no id')
       continue
     }
@@ -278,7 +278,7 @@ export function runErrors(run: Run): string[] {
     slugs.add(itemSlug(item.id))
     out.push(...itemErrors(item))
   }
-  const open = run.items.filter(i => i.state === 'pending' || i.state === 'decided')
+  const open = run.items.filter(i => i && (i.state === 'pending' || i.state === 'decided'))
   if (run.status === 'done' && open.length)
     out.push(`the run is done but ${open.map(i => i.id).join(', ')} are pending or decided`)
   return out
