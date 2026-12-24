@@ -2,6 +2,7 @@ import { existsSync, readFileSync, truncateSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildBug, checkBug } from '../../src/bug/bug'
+import { redactText } from '../../src/bug/media'
 import { parse } from '../../src/core/html'
 import { bugPage, DIR, PAGE, read, run } from './helpers'
 
@@ -145,6 +146,71 @@ describe('bug attach', () => {
     expect((await run(root, 'bug', 'attach', DIR, 'bad.svg', '--alt', 'A')).code).toBe(2)
     expect(read(root)).toBe(before)
     expect(existsSync(join(root, DIR, 'media/big.mp4'))).toBe(false)
+  })
+})
+
+describe('redactText', () => {
+  const clean = (text: string) => redactText(text).text
+
+  it('removes a secret header after a prefix, in quotes and in an escaped JSON text', () => {
+    expect(clean('> Authorization: Bearer s3cret')).toBe('> Authorization: [removed]')
+    expect(clean('12:00 cookie: a=s3cret; b=2')).toBe('12:00 cookie: [removed]')
+    expect(clean('{"authorization":"Bearer s3cret","accept":"*/*"}')).toBe(
+      '{"authorization":"[removed]","accept":"*/*"}',
+    )
+    expect(clean(String.raw`{\"Cookie\":\"a=s3cret\"}`)).not.toContain('s3cret')
+    expect(clean(`-H 'X-Api-Key: s3cret'`)).not.toContain('s3cret')
+  })
+
+  it('removes the full value of a pair: with spaces, separators or a scheme', () => {
+    expect(clean('{"password":"a&b, s3cret","user":"ann"}')).toBe(
+      '{"password":"[removed]","user":"ann"}',
+    )
+    expect(clean(`password='my s3cret' next`)).toBe(`password='[removed]' next`)
+    expect(clean('X-Auth-Token: Bearer s3cret next')).toBe('X-Auth-Token: [removed] next')
+    expect(clean(String.raw`{\"password\":\"my s3cret\",\"a\":1}`)).toBe(
+      String.raw`{\"password\":\"[removed]\",\"a\":1}`,
+    )
+    expect(clean(String.raw`"token": "a\"s3cret" x`)).toBe('"token": "[removed]" x')
+  })
+
+  it('removes the password of a URL', () => {
+    expect(clean('connect postgres://app:s3cret@db.test:5432/app')).toBe(
+      'connect postgres://app:[removed]@db.test:5432/app',
+    )
+    expect(clean('GET https://x.test:8080/a?token=s3cret&b=2')).toBe(
+      'GET https://x.test:8080/a?token=[removed]&b=2',
+    )
+  })
+
+  it('keeps a text with no secret, and counts nothing on a second run', () => {
+    const plain = 'GET /a 200\npassword: ""\nAccept: text/html\nmail ann@x.test\ntoken='
+    expect(redactText(plain)).toEqual({ text: plain, count: 0 })
+    const once = redactText('Cookie: a=b\napi_key=k "secret": "x" postgres://a:b@c')
+    expect(once.count).toBe(4)
+    expect(redactText(once.text)).toEqual({ text: once.text, count: 0 })
+  })
+})
+
+describe('a JSON file with secret values', () => {
+  const attach = async (value: unknown) => {
+    const root = bugPage()
+    file(root, 'run.json', JSON.stringify(value))
+    const r = await run(root, 'bug', 'attach', DIR, 'run.json')
+    const text = readFileSync(join(root, DIR, 'media/run.json'), 'utf8')
+    return { value: JSON.parse(text) as unknown, err: r.err, text }
+  }
+
+  it('copies a file with no secret as it is, and reads a file that is not JSON as text', async () => {
+    const r = await attach({ a: [1, 'x'] })
+    expect([r.text, r.err]).toEqual(['{"a":[1,"x"]}', ''])
+    const root = bugPage()
+    file(root, 'lines.json', '{"password":"s3cret"}\n{"a":1}\n')
+    const one = await run(root, 'bug', 'attach', DIR, 'lines.json')
+    expect(one.err).toContain('removed 1 secret value from lines.json')
+    expect(readFileSync(join(root, DIR, 'media/lines.json'), 'utf8')).toBe(
+      '{"password":"[removed]"}\n{"a":1}\n',
+    )
   })
 })
 

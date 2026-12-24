@@ -49,22 +49,44 @@ export function isHttps(value: string): boolean {
 
 /** A name of a header or a field that holds a secret. */
 const SECRET_NAME = /authorization|cookie|token|secret|passw(or)?d|api[-_]?key|session|credential/i
-/** A header line with a secret value: the rest of the line goes. */
-const SECRET_HEADER =
-  /^(\s*(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key)\s*:\s*)(.+)$/gim
+/**
+ * A quoted text with its quotes. The quotes can have a backslash: a JSON text in a string of a log.
+ */
+const QUOTED = String.raw`\\"(?:(?!\\")[^\n])*\\"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'`
+/** The end of a name and the sign before its value: `": `, `=` and so on. */
+const IS = String.raw`(?:\\?["'])?\s*[:=]\s*`
+/**
+ * A header with a secret value, also after a prefix such as `> ` or as a field of a JSON text. A
+ * value with no quotes is the rest of the line.
+ */
+const SECRET_HEADER = new RegExp(
+  String.raw`(\b(?:(?:proxy-)?authorization|(?:set-)?cookie|x-api-key)${IS})(${QUOTED}|.+)`,
+  'gi',
+)
 /** A key and a value, as key=value, key: value or "key": "value". */
-const SECRET_PAIR =
-  /(["']?\b[\w-]*(?:token|secret|passw(?:or)?d|api[-_]?key|session|credential)[\w-]*\b["']?\s*[:=]\s*["']?)([^\s"'&,;]+)/gi
+const SECRET_PAIR = new RegExp(
+  String.raw`(\b[\w-]*(?:token|secret|passw(?:or)?d|api[-_]?key|session|credential)[\w-]*\b${IS})` +
+    String.raw`(${QUOTED}|(?:(?:bearer|basic)\s+)?["']?[^\s"'&,;]+)`,
+  'gi',
+)
+/** The password of a URL, such as postgres://user:password@host. */
+const URL_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@"']*:)([^\s/@"']+)(?=@)/gi
 
 /** Removes the secret values of a text. Returns the text and the count of the values it removed. */
 export function redactText(text: string): { text: string; count: number } {
   let count = 0
-  const swap = (_: string, head: string, value: string) => {
-    if (value === REMOVED) return head + value
+  const swap = (all: string, head: string, value: string) => {
+    const quote = /^\\?["']/.exec(value)?.[0] ?? ''
+    const end = quote && value.length > quote.length && value.endsWith(quote) ? quote : ''
+    const inner = value.slice(quote.length, value.length - end.length)
+    if (!inner || inner === REMOVED) return all
     count++
-    return head + REMOVED
+    return head + quote + REMOVED + end
   }
-  const out = text.replace(SECRET_HEADER, swap).replace(SECRET_PAIR, swap)
+  const out = [SECRET_HEADER, SECRET_PAIR, URL_PASSWORD].reduce(
+    (t, secret) => t.replace(secret, swap),
+    text,
+  )
   return { text: out, count }
 }
 
