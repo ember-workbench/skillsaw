@@ -165,7 +165,8 @@ function checkInside(key: string, path: string): string {
   return clean
 }
 
-function readRaw(root: string): Record<string, unknown> | undefined {
+/** `.skillsaw/config.json` as it is, or `undefined` when it is not there. */
+export function readRaw(root: string): Record<string, unknown> | undefined {
   const file = join(root, CONFIG_PATH)
   if (!existsSync(file)) return undefined
   try {

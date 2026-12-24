@@ -1,5 +1,5 @@
 {
-  "description": "skillsaw: advisory structure hints on the lines that an edit changed, and an STE check that stops a write to a tracker, a document tool or GitHub while its text has a problem.",
+  "description": "skillsaw: advisory structure hints on the lines that an edit changed, an STE check that stops a write to a tracker, a document tool or GitHub while its text has a problem, and a gate that stops a new file until the agent opens the skill that the repo requires for it.",
   "hooks": {
     "PreToolUse": [
       {
@@ -21,6 +21,16 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/skill-gate.sh\"",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -31,6 +41,40 @@
             "type": "command",
             "command": "npx @skillsaw/cli hints --hook",
             "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx @skillsaw/cli skills hook 2>/dev/null || true",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "input=$(cat); case \"$input\" in *'SKILL.md\"'*) printf '%s' \"$input\" | npx @skillsaw/cli skills hook 2>/dev/null ;; esac || true",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx @skillsaw/cli skills hook 2>/dev/null || true",
+            "timeout": 30,
+            "async": true
           }
         ]
       }

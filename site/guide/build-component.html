@@ -112,6 +112,7 @@
   <li><a href="#why">Why</a></li>
   <li><a href="#unit">One unit</a></li>
   <li><a href="#how">What it does</a></li>
+  <li><a href="#require">Make the agent use it</a></li>
   <li><a href="#next">The next layer</a></li>
 </ul>
 
@@ -144,6 +145,13 @@
   <li><strong>Build each state.</strong> A test first, then the code. Each state is compared with its design, with 1% of each region as the limit.</li>
   <li><strong>Prove it.</strong> <a href="implement.html#verify"><code>e2e verify</code></a>, then the full gate.</li>
 </ol>
+
+<h2 id="require"><a class="anchor" href="#require">Make the agent use it</a></h2>
+<p>
+  An agent can write a component in the middle of a different task and not start this skill. With the
+  <a href="configure.html#gate">skill gate</a>, the Claude Code plugin stops the new file until
+  the agent opens <code>build-component</code>.
+</p>
 
 <h2 id="next"><a class="anchor" href="#next">The next layer</a></h2>
 <p>

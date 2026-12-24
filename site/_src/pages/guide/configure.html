@@ -1,7 +1,7 @@
 <!--
 title: configure
 nav: configure
-description: The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.
+description: The configure skill sets the livery, the folders, the issue tracker, the design system and the skill gate of a repo. It uses one interview, one time after the install.
 -->
 <p class="eyebrow">Start</p>
 <h1><code>configure</code></h1>
@@ -11,6 +11,7 @@ description: The configure skill sets the livery, the folders, the issue tracker
   <li><a href="#when">When and how</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#design">The design system</a></li>
+  <li><a href="#gate">The skill gate</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -24,7 +25,8 @@ description: The configure skill sets the livery, the folders, the issue tracker
 <h2 id="when">When to use it</h2>
 <p>
   Use it one time after <code>npx @skillsaw/cli install</code>: the install tells you to do it. After a <a href="index.html#local">local install</a>, the config, the logo and the pages stay hidden from git.
-  Use it again when you want to change the brand, the folders or the tracker.
+  Use it again when you want to change the brand, the folders or the tracker, or to
+  <a href="#gate">require a skill</a> for some new files.
 </p>
 <ol>
   <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>. The README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
@@ -41,6 +43,39 @@ npx @skillsaw/cli design set --system "Harbor UI" --tokens app/styles/tokens.css
   <button type="button" class="copy" data-copy aria-label="Copy the configure commands">Copy</button>
 </div>
 
+<h2 id="gate">The skill gate</h2>
+<p>
+  An agent selects a skill from its description, so it can miss one. With the skill gate, it
+  cannot write some new files before it opens the skill that you require. Each rule in
+  <code>.skillsaw/config.json</code> gives a skill and the globs of its files:
+</p>
+<div class="install" data-copy-block>
+  <pre><code>{
+  "skills": {
+    "require": [
+      {
+        "skill": "build-component",
+        "files": ["src/components/**/*.tsx"],
+        "ignore": ["**/*.test.tsx", "**/*.stories.tsx"]
+      }
+    ]
+  }
+}</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the skill gate config">Copy</button>
+</div>
+<p>
+  The Claude Code plugin stops the write and tells the agent which skill to open. The agent
+  opens it, then writes the file. Each subagent must open the skill too. A change to a file that
+  is there already is always permitted. <code>npx @skillsaw/cli skills show</code> prints each
+  rule with the number of files that it matches now.
+</p>
+<p>
+  The gate has limits. It proves that the agent opened the skill, and does not prove that the
+  agent did each step. A file that a shell command makes does not go through the gate. Other
+  agents, and an install with npm only, have no gate. The gate needs <code>@skillsaw/cli</code>
+  0.26.0 or later. When it cannot run, it permits the write and tells you. Use a CI check for the result.
+</p>
+
 <h2 id="config">Config keys</h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> and the folder keys are on the start page.</p>
 <h2 id="design">The design system of the mock-ups</h2>
@@ -53,4 +88,4 @@ npx @skillsaw/cli design set --system "Harbor UI" --tokens app/styles/tokens.css
   with a claude.ai design system gives its link. An agent with the Artifact tool reads it again
   before each mock-up.
 </p>
-<!--@config tracker. design.-->
+<!--@config tracker. design. skills.-->

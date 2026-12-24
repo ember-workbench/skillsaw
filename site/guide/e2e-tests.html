@@ -111,6 +111,7 @@
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
+  <li><a href="#require">Make the agent use it</a></li>
   <li><a href="#runners">The runners</a></li>
   <li><a href="#features">Feature files</a></li>
   <li><a href="#harnesses">Harnesses</a></li>
@@ -143,6 +144,13 @@
   <li><strong>Write the step definitions.</strong> One step file for each feature file. Then run each scenario that is not planned.</li>
   <li><strong>Link the tests.</strong> Put the ref of each scenario on the PRD criterion, the Q/A check and the walkthrough step that it proves. Then build and check each page.</li>
 </ol>
+
+<h2 id="require"><a class="anchor" href="#require">Make the agent use it</a></h2>
+<p>
+  An agent can write a feature file in the middle of a different task and not start this skill. With the
+  <a href="configure.html#gate">skill gate</a>, the Claude Code plugin stops the new file until
+  the agent opens <code>e2e-tests</code>.
+</p>
 
 <h2 id="runners"><a class="anchor" href="#runners">The runners</a></h2>
 <p>The skill uses the Gherkin runner of the repo, with its adapter of Harnessed:</p>

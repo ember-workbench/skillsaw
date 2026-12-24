@@ -348,6 +348,24 @@ claude plugin install skillsaw@skillsaw</code></pre>
     <p class="small">
       An invented example. The stack merges from the bottom up, after the polish.
     </p>
+    <h3 id="skill-gate" style="margin-top: 2rem">You choose the files that need a skill</h3>
+    <p>
+      An agent selects a skill on its own, and it can miss one. Give a skill to a group of files,
+      and the Claude Code plugin stops a new file there until the agent opens that skill. The rule
+      can name a skill of skillsaw or a skill of your team. The other files are not affected.
+    </p>
+    <div class="install" data-copy-block>
+      <pre><code>{
+  "skills": {
+    "require": [
+      { "skill": "build-component", "files": ["src/components/**/*.tsx"] },
+      { "skill": "e2e-tests", "files": ["e2e/features/*.feature"] }
+    ]
+  }
+}</code></pre>
+      <button type="button" class="copy" data-copy aria-label="Copy the skill gate config">Copy</button>
+    </div>
+    <p style="margin-top: 1.5rem"><a class="button ghost" href="guide/configure.html#gate">Read about the skill gate</a></p>
   </div>
 </section>
 
@@ -934,6 +952,7 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
         <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. We did not verify it for Java, Kotlin and C#.</li>
         <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python, Go, Rust and Solidity only.</li>
         <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by hand.</li>
+        <li>The skill gate works in Claude Code, with the plugin. It proves that the agent opened the skill, and does not prove that the agent did each step.</li>
       </ul>
     </div>
     <div class="table-wrap" tabindex="0" role="group" aria-label="The commands of the CLI">
@@ -955,6 +974,7 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>skills</code></td><td>Show the skills that the repo requires for its new files. The plugin hook stops a new file until the agent opens its skill.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
