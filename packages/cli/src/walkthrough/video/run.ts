@@ -128,6 +128,7 @@ export async function call(
     throw new UsageError(`the call to ${host(url)} failed: ${hide(err.message, secret)}`)
   }
   if (res.ok) return res
-  const body = (await res.text().catch(() => '')).slice(0, 300)
-  throw new UsageError(`${host(url)} answered ${res.status}: ${hide(body, secret)}`)
+  // Hide the key, then cut: a cut in the key would leave a part of it.
+  const body = hide(await res.text().catch(() => ''), secret).slice(0, 300)
+  throw new UsageError(`${host(url)} answered ${res.status}: ${body}`)
 }
