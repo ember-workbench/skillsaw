@@ -169,12 +169,13 @@ describe('the logo', () => {
     '<svg><a href="&#106;ava&#10;script:alert(1)"><text>x</text></a></svg>',
     '<svg><a href="&#106avascript&colon;alert(1)"><text>x</text></a></svg>',
     '<svg><a href="java&Tab;script&#58;alert(1)"><text>x</text></a></svg>',
+    '<svg><a href="&#x6A;avascript:alert(1)"><text>x</text></a></svg>',
     '<svg><a href=javascript:alert(1)><text>x</text></a></svg>',
     '<svg><a><animate attributeName="href" values="#;javascript:alert(1)"/></a></svg>',
     '<svg><foreignObject><img src="x">alert(1)</svg>',
   ])('removes the code of %s', svg => {
     const clean = safeSvg(svg)
-    expect(clean).not.toMatch(/<script|foreignobject|\bon\w+=|script(:|&|$)|href=.?java/i)
+    expect(clean).not.toMatch(/<script|foreignobject|\bon\w+=|script(:|&|$)|href=.?(java|&#)/i)
     expect(clean).toMatch(/^<svg[\s\S]*<\/svg>$/)
   })
 })
