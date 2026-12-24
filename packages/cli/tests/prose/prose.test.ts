@@ -194,6 +194,11 @@ describe('htmlBlocks', () => {
     ])
   })
 
+  it('gives the place of a block that starts with a space or with inline code', () => {
+    const page = '<p id="a">One</p><p id="b"> <b>Two</b></p><p id="c"><code>x</code> three</p>'
+    expect(htmlBlocks(parse(page)).map(b => b.where)).toEqual(['#a', '#b', '#c'])
+  })
+
   it('reports a problem with its place', () => {
     const doc = page('<section id="problem"><p>The cache is slow, not broken.</p></section>')
     expect(proseErrors(doc)).toEqual([
