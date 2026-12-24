@@ -113,3 +113,79 @@ commit line: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
   say why.
 
 Final message: a table of package, health before, after, PR and CI, then what needs Joe.
+
+## The repos
+
+ROW is the row of the sheet "Run to 95" and COL the column of the sheet "Log 95". "No target"
+means polish only, with no refactor for the score. "Start from pull request N" means: start the
+branch of that package from the head of N with origin/main merged into it, say in the body that
+yours replaces N, and leave N open. "Restored" means that a pull request put old behaviour back
+and its tests pin it: do not undo it to raise a score.
+
+- **truss**: ROW 2, COL A.
+- **real-enums**: ROW 3, COL B.
+- **jig**: ROW 4, COL C.
+- **meridian**: ROW 5, COL D.
+- **inlay**: ROW 6, COL E. Start from pull request 50 (meridian), 51 (spline) and 53 (lattice).
+  Main changes fast: fetch origin/main before each package. For `@inlay-ts/ember`, a template
+  split that changes the DOM or its white space is not permitted: get as far as you can and
+  report the number. Do not describe a security finding in a pull request, a commit or the
+  sheet: write "security finding, see the final message" and give the detail in your final message.
+- **switchyard**: ROW 7, COL F. Start from pull request 67 (`@switchyard-ts/cli`). Restore, each
+  with a test: `addTransitions` in core `interpreter.ts` (`always` as a Set built before pull
+  request 66 and now throws), and the nesting limits of `toXState`, `fromXState` and `toScxml` in
+  interop (before pull request 65: about 2343, 1952 and 1757 levels).
+- **till**: ROW 8, COL G. The repo handles secrets: read its threat model first. A finding about
+  the exposure of a secret is Critical. Do not change `spec/vectors`.
+- **millwork**: ROW 9, COL H.
+- **ledger**: ROW 10, COL I.
+- **ember-marquetry**: ROW 11, COL J. Restored: pull request 42 (mcp-apps, ember, ag-ui, sse,
+  a2ui). Known finding: `rulesSchema` in `packages/formwright/src/validation.ts` writes through
+  inherited property names (`toString.x`, `__proto__.x`): fix it with a test.
+- **scribe**: ROW 12, COL K. Leave out `@scribe-ts/ember` and `@scribe-ts/palette` (pull requests
+  26, 27 and 29 are open). Review the contracts of CLAUDE.md (core, protocol, conformance,
+  test-support), but change no file there: put the findings in the log and the final message.
+  Restored: pull request 42 (server, meilisearch, postgres, pinecone, typesense, postgrest).
+- **dovetail**: ROW 13, COL L. Review `@dovetail-ts/protocol` and `@dovetail-ts/conformance`
+  (contracts), but change no file there: put the findings in the log and the final message.
+- **spline**: ROW 14, COL M.
+- **harnessed**: ROW 15, COL N. No target: `@harnessed-ts/testcafe`, and do not change
+  `pageCall`, which a refactor broke before. Functions of the drivers run in a browser page: the
+  last behaviour trap applies to each one. Restored: pull requests 177 and 178 (resolve,
+  testcafe, claude, should, mock). CI has about 64 checks; the conformance checks count.
+- **ember-formwright**: ROW 16, COL O. Target 85: each idempotency package (all languages).
+- **lumberyard**: ROW 17, COL P. Both packages (server and app, about 20,000 lines each) in
+  slices by folder. In the server, code that signs users in or checks access has the target 85.
+- **veneer**: ROW 18, COL Q. Start from pull request 42 (`@veneer-ts/codemod`). Restored: pull
+  request 46 (compiler, `python/veneer-core`).
+- **foreman**: ROW 19, COL R. Read `docs/agents.md`; you are not the coordinator: do not take the
+  lock and do not edit `docs/progress.md`. No target: `@foreman-ts/conformance`, and do not change
+  its matcher (`match`, `check` and their helpers in each language). Restored: pull request 43
+  (ember, core, skills, provider-openai, conformance, foreman-fastapi). Start from pull requests
+  36 (`@foreman-ts/cli`) and 41 (`foreman-harness`). Target 85: `@foreman-ts/authz-benchdog`.
+- **skillsaw**: ROW 20, COL S. One package, `packages/cli`, in slices: one folder of `src` at a
+  time. Build SK one time in a separate clone and measure with that build, not with the code that
+  you change. Do not change `src/quality/health.ts`, the skills, the rules, the procedures or the
+  prose of the site. After a change to an asset or a source page, run the build that the repo
+  guide names, so the committed copies are current.
+- **kiln**: ROW 21, COL T. The app (about 47,000 lines) last, in slices by folder. In the server,
+  code that signs users in or checks access has the target 85.
+- **ember-joinery**: ROW 22, COL U. `packages/ember` and `packages/primitives` (each more than
+  40,000 lines) last, in slices by folder. Target 85: `@ember-joinery/auth`.
+- **ember-lattice**: ROW 23, COL V. `packages/virtual` and `packages/core` last, in slices by
+  folder. In both, code that runs for each row or cell on scroll is performance code: do not add
+  a function call or an allocation for each cell only to raise the score.
+- **benchdog**: ROW 24, COL W. Before you start, check that pull requests 197 and 198 are merged;
+  if not, check every 5 minutes for at most 60 minutes, then start with packages that they do not
+  touch. Restored by them: authz, cli, core, observe, rum, directory-workos, authz-cerbos,
+  authz-openfga, authz-opa, `python/benchdog`, `python/benchdog-authz`, migrate-salesforce. Target
+  85: each package named authz, identity, directory or migrate (all languages), and admin-api. No
+  target: `@benchdog-ts/core` (the rum bundle that contains it is at its size limit: run the rum
+  size test after each change to core or rum, and never change the limit) and
+  `@benchdog-ts/migrate` (fix only real defects). Start from pull request 179
+  (`@benchdog-ts/authz-casbin`). `spec/vectors` is a contract. `apps/dashboard` (about 50,000
+  lines) last, in slices by folder. Push to ember-workbench/benchdog as usual: the lines of
+  CLAUDE.md about a token and joegaudet/benchdog do not apply.
+- **biscuit**: ROW 25, COL X. `packages/notion`, `linear`, `slack` and `github` (27,000 to 64,000
+  lines each) last, in slices by folder. If a file says that a generator wrote it, do not edit
+  it, and say so in the log.
