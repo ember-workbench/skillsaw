@@ -11,6 +11,7 @@ import { checkDiagrams } from './diagrams'
 import { IDEA_END, linkErrors, ONE_PAGER_END, PRD_END, PRD_IDEA_END } from './links'
 import { proseErrors } from '../prose/prose'
 import {
+  broken,
   OPTIONAL_SECTIONS,
   prdConfig,
   sectionBody,
@@ -18,8 +19,9 @@ import {
   SECTIONS_BY_KIND,
   STATUSES,
   words,
+  type Rule,
 } from './check-base'
-import { checkUi } from './check-ui'
+import { checkUi, type UiCtx } from './check-ui'
 import { checkCompliance, checkFuture } from './check-future'
 import { checkDataApi } from './check-data'
 import { checkDecisions } from './check-decisions'
@@ -75,24 +77,24 @@ export function checkHeader(
   doc: Node,
   statuses: string[],
 ): { errors: string[]; meta: Map<string, Node> } {
-  const errors: string[] = []
-  const meta = new Map(
-    doc
-      .findAll('dd')
-      .filter(n => n.attrs['data-meta'])
-      .map(n => [n.attrs['data-meta']!, n]),
-  )
-  for (const key of ['status', 'owner', 'created', 'updated']) {
-    if (!meta.get(key)?.text().trim()) errors.push(`header is missing ${key}`)
-  }
+  const cells = doc.findAll('dd').filter(n => n.attrs['data-meta'])
+  const meta = new Map(cells.map(n => [n.attrs['data-meta']!, n]))
+  const text = (key: string) => meta.get(key)?.text().trim()
   const status = meta.get('status')
-  if (status && !statuses.includes(status.attrs['data-status'] ?? '')) {
-    errors.push(`status must be one of ${statuses.join(', ')}`)
-  }
-  for (const key of ['created', 'updated']) {
-    const cell = meta.get(key)
-    if (cell && !DATE.test(cell.text().trim())) errors.push(`${key} must be YYYY-MM-DD`)
-  }
+  const errors = broken([
+    ...['status', 'owner', 'created', 'updated'].map((key): Rule => [
+      text(key),
+      `header is missing ${key}`,
+    ]),
+    [
+      !status || statuses.includes(status.attrs['data-status'] ?? ''),
+      `status must be one of ${statuses.join(', ')}`,
+    ],
+    ...['created', 'updated'].map((key): Rule => [
+      !meta.has(key) || DATE.test(text(key)!),
+      `${key} must be YYYY-MM-DD`,
+    ]),
+  ])
   return { errors, meta }
 }
 
@@ -148,48 +150,57 @@ function ideaErrors(idea: Node | undefined, path: string, root: string): string[
 
 /** The errors of the list of sections: each one is there, in order, with an h2. */
 function sectionListErrors(sections: Node[], order: string[], hasRegimes: boolean): string[] {
-  const errors: string[] = []
   const ids = sections.map(n => n.attrs.id!)
-  for (const sid of order) {
-    if ((sid === 'compliance' && !hasRegimes) || OPTIONAL_SECTIONS.includes(sid)) continue
-    if (!ids.includes(sid)) errors.push(`missing required section #${sid}`)
-  }
+  const isOptional = (sid: string) =>
+    (sid === 'compliance' && !hasRegimes) || OPTIONAL_SECTIONS.includes(sid)
   const present = ids.filter(i => order.includes(i))
-  if (present.join() !== order.filter(i => present.includes(i)).join()) {
-    errors.push(`sections are out of order; expected ${order.join(', ')}`)
-  }
-  for (const sec of sections) {
-    if (!sec.elements().some(c => c.tag === 'h2'))
-      errors.push(`section #${sec.attrs.id} has no <h2>`)
-  }
-  return errors
+  const expected = order.filter(i => present.includes(i))
+  return broken([
+    ...order.map((sid): Rule => [
+      isOptional(sid) || ids.includes(sid),
+      `missing required section #${sid}`,
+    ]),
+    [present.join() === expected.join(), `sections are out of order; expected ${order.join(', ')}`],
+    ...sections.map((sec): Rule => [
+      sec.elements().some(c => c.tag === 'h2'),
+      `section #${sec.attrs.id} has no <h2>`,
+    ]),
+  ])
+}
+
+/** True for `all`, or for one or more of the audiences of the config. */
+function audiencesOk(customers: Node, audiences: string[]): boolean {
+  const chosen = [customers, ...customers.findAll()].find(n => 'data-customers' in n.attrs)
+  const list = chosen ? words(chosen, 'data-customers') : []
+  if (list.includes('all')) return list.length === 1
+  return list.length > 0 && list.every(c => audiences.includes(c))
 }
 
 function customersErrors(customers: Node | undefined, audiences: string[]): string[] {
   if (!customers) return []
-  const errors: string[] = []
-  if (!sectionBody(customers)) errors.push('section #customers is empty; say who the change is for')
-  if (audiences.length) {
-    const chosen = [customers, ...customers.findAll()].find(n => 'data-customers' in n.attrs)
-    const list = chosen ? words(chosen, 'data-customers') : []
-    const known = list.every(c => c === 'all' || audiences.includes(c))
-    if (!list.length || !known || (list.includes('all') && list.length > 1)) {
-      errors.push(`#customers needs data-customers: all, or any of ${audiences.join(' ')}`)
-    }
-  }
-  return errors
+  return broken([
+    [sectionBody(customers), 'section #customers is empty; say who the change is for'],
+    [
+      !audiences.length || audiencesOk(customers, audiences),
+      `#customers needs data-customers: all, or any of ${audiences.join(' ')}`,
+    ],
+  ])
 }
 
 function glossaryErrors(section: Node | undefined): string[] {
   if (!section) return []
-  const glossary = section.findAll('dl', 'glossary')[0]
-  const terms = glossary?.findAll('dt') ?? []
-  const defs = glossary?.findAll('dd') ?? []
+  const [glossary] = section.findAll('dl', 'glossary')
+  const texts = (tag: string) => (glossary?.findAll(tag) ?? []).map(n => n.text().trim())
+  const terms = texts('dt')
+  const defs = texts('dd')
   if (!terms.length)
     return ['#glossary needs a dl.glossary with at least one term (dt) and its definition (dd)']
-  return defs.length !== terms.length || defs.some(d => !d.text().trim())
-    ? ['#glossary: each term (dt) needs a definition (dd) with text']
-    : []
+  return broken([
+    [
+      defs.length === terms.length && defs.every(Boolean),
+      '#glossary: each term (dt) needs a definition (dd) with text',
+    ],
+  ])
 }
 
 /** The errors of the sections of the page, before the content checks. */
@@ -222,45 +233,49 @@ export function checkText(text: string, root: string, path: string): string[] {
   errors.push(...vendorErrors(path, 'prd'), ...prdTestErrors(text, root))
   const config = prdConfig(root)
   const { kind, errors: kindErrors } = resolveKind(doc)
-  errors.push(...kindErrors)
-  if (!doc.findAll('title')[0]?.text().trim()) errors.push('missing <title>')
+  const { errors: headerErrors, meta } = checkHeader(doc, STATUSES)
+  const status = meta.get('status')?.attrs['data-status'] ?? ''
+  return [
+    ...errors,
+    ...kindErrors,
+    ...broken([[doc.findAll('title')[0]?.text().trim(), 'missing <title>']]),
+    ...headerErrors,
+    ...onePagerErrors(meta.get('one-pager'), path, root),
+    ...ideaErrors(meta.get('idea'), path, root),
+    ...structureErrors(doc, SECTIONS_BY_KIND[kind]!, config),
+    ...contentErrors(doc, { kind, status, path, root }, config.regimes),
+  ]
+}
 
-  const header = checkHeader(doc, STATUSES)
-  errors.push(...header.errors, ...onePagerErrors(header.meta.get('one-pager'), path, root))
-  errors.push(...ideaErrors(header.meta.get('idea'), path, root))
-  errors.push(...structureErrors(doc, SECTIONS_BY_KIND[kind]!, config))
-
-  const { errors: reqErrors, reqIds } = checkRequirements(doc)
+/** The errors of the content: the requirements, the parts that cite them, and the diagrams. */
+function contentErrors(doc: Node, page: Omit<UiCtx, 'reqIds'>, regimes: string[]): string[] {
+  const { kind, status, path, root } = page
+  const { errors, reqIds } = checkRequirements(doc)
   const future = checkFuture(doc, reqIds)
-  const status = header.meta.get('status')?.attrs['data-status'] ?? ''
   const diagrams = checkDiagrams(doc, root, reqIds, kind)
-  errors.push(
-    ...reqErrors,
+  return [
+    ...errors,
     ...future.errors,
     ...checkWorkItems(doc, reqIds, future.covered),
     ...checkDecisions(doc, reqIds),
     ...checkDataApi(doc, reqIds),
-    ...checkCompliance(doc, reqIds, status, config.regimes),
-    ...checkUi(doc, { kind, reqIds, status, path, root }),
+    ...checkCompliance(doc, reqIds, status, regimes),
+    ...checkUi(doc, { ...page, reqIds }),
     ...checkInterview(doc),
     ...checkReviews(doc, path, root, status),
     ...diagrams.errors,
-  )
-  const ids = doc
-    .findAll('section')
-    .filter(n => n.attrs.id)
-    .map(n => n.attrs.id!)
-  if (
-    kind === 'standard' &&
-    ids.includes('current-state') &&
-    !diagrams.cited.get('current-state')?.length
-  ) {
-    errors.push(
-      'current-state must cite at least one verified code path (code.path or the paths of diagram details)',
-    )
-  }
-  return errors
+    ...(kind === 'standard' ? currentStateErrors(doc, diagrams.cited) : []),
+  ]
 }
+
+/** The current state is a claim about the code: it cites a path. */
+const currentStateErrors = (doc: Node, cited: Map<string, string[]>): string[] =>
+  broken([
+    [
+      !sectionOf(doc, 'current-state') || cited.get('current-state')?.length,
+      'current-state must cite at least one verified code path (code.path or the paths of diagram details)',
+    ],
+  ])
 
 export function checkFile(path: string, root: string): string[] {
   return checkText(readFileSync(path, 'utf8'), root, path)
