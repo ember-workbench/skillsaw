@@ -560,7 +560,7 @@
         return
       }
       const next = hashOf(page, part)
-      if (next === location.hash || (!next && !location.hash)) {
+      if (next === decode(location.hash)) {
         if (part) tell(current, { go: part })
         return
       }
@@ -772,7 +772,7 @@
       const href = first.getAttribute('href')
       search.value = ''
       find()
-      if (href === location.hash || (href === '#' && !location.hash)) route()
+      if (href === (decode(location.hash) || '#')) route()
       else location.hash = href
     } else if (e.key === 'Escape' && search.value) {
       e.stopPropagation()

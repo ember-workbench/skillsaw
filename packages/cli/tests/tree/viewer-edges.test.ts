@@ -169,5 +169,15 @@ describe('viewer.js with data for each branch', { timeout: 60_000 }, () => {
         { skillsawKb: 1, mode: { attr: 'density', v: 'compact' } },
       ])
     })
+
+    it('goes again to a part whose id is not ASCII', async () => {
+      const page = await open('#prd-1--größe')
+      const frame = await ready(page)
+      await frame.evaluate(
+        '__got.length = 0; send({ type: "nav", path: "/docs/prd/1/index.html", part: "größe" })',
+      )
+      await frame.waitForFunction('__got.length > 0')
+      expect(await got(frame)).toEqual([{ skillsawKb: 1, go: 'größe' }])
+    })
   })
 })
