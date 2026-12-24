@@ -135,6 +135,11 @@ describe('markdownBlocks', () => {
     expect(markdownBlocks('One\n\n---\nTwo\n---\n').map(b => b.text)).toContain('Two')
   })
 
+  it('skips a fence that has a shorter fence in it', () => {
+    const text = 'One\n\n````md\n```js\ncode\n```\nstill code\n````\n\nTwo\n'
+    expect(markdownBlocks(text).map(b => b.text)).toEqual(['One', 'Two'])
+  })
+
   it('makes one block of each table cell, and skips the separator row', () => {
     expect(markdownBlocks('| A | B |\n|---|:--|\n| one | two |').map(b => b.text)).toEqual([
       'A',

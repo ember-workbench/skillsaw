@@ -146,7 +146,7 @@ export function markdownBlocks(text: string): Block[] {
   const clean = text
     .replace(/^---\n[\s\S]*?\n---(?=\n|$)/, blank)
     .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(/^([ \t]*)(```|~~~)[\s\S]*?^\1\2[^\n]*$/gm, blank)
+    .replace(/^([ \t]*)(`{3,}|~{3,})[\s\S]*?^\1\2[^\n]*$/gm, blank)
     .replace(/`[^`\n]*`/g, MARK)
     .replace(/\]\([^)\s]*\)/g, ']')
     .replace(/<?https?:\/\/[^\s>)]+>?/g, ' ')
