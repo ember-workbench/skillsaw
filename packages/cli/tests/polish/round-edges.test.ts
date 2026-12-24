@@ -430,6 +430,19 @@ describe('the post of a review', () => {
     )
   })
 
+  it('gives gh the method, the filter and the body of each call', () => {
+    const ok = post(() => false)
+    ok.run()
+    const args = ok.calls.map(c => c.args.join(' '))
+    expect(args).toEqual([
+      `api ${API} --jq .head.sha`,
+      `api -X POST ${API}/reviews --input -`,
+      `api ${API}/reviews/9/comments?per_page=100`,
+      `api -X POST ${API}/comments/1/replies --input -`,
+    ])
+    expect(ok.calls.map(c => c.input === undefined)).toEqual([true, false, true, false])
+  })
+
   it('posts no reply for a comment that GitHub does not list, and tells when gh is absent', () => {
     const few = post(() => false, [])
     few.run()
