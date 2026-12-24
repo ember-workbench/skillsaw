@@ -1,7 +1,7 @@
 // `walkthrough voice …` and `walkthrough doctor`.
 import { execFileSync } from 'node:child_process'
-import { rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, rmSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { flag, type Args } from '../../core/args'
 import { UsageError, type IO } from '../../core/command'
 import { today } from '../../core/repo'
@@ -107,10 +107,15 @@ async function sampleChoice(args: Args, io: IO, language: string): Promise<Choic
   )
 }
 
+/** The folder of a walkthrough, from the folder, or a file in it such as its `index.html`. */
+function pageDir(root: string, path: string | undefined): string {
+  if (!path) throw new UsageError('walkthrough voice samples needs the folder of the walkthrough')
+  const full = resolve(root, path)
+  return existsSync(full) && statSync(full).isFile() ? dirname(full) : full
+}
+
 async function voiceSamples(args: Args, io: IO): Promise<number> {
-  const dir = join(io.cwd, args.positionals[2] ?? '')
-  if (!args.positionals[2])
-    throw new UsageError('walkthrough voice samples needs the folder of the walkthrough')
+  const dir = pageDir(io.cwd, args.positionals[2])
   const file = loadSteps(dir)
   const language = file.video?.language || loadProfile(io.cwd).locale
   const first = file.steps[0]
@@ -122,7 +127,7 @@ async function voiceSamples(args: Args, io: IO): Promise<number> {
   rmSync(out, { recursive: true, force: true })
   const files = await makeSamples(c, { language, text, out, words, only: flag(args, 'voice') })
   io.out(`The ${c.engine.name} engine speaks: "${pronounce(text, words)}"`)
-  for (const f of files) io.out(`${f.voice}\t${f.file.slice(io.cwd.length + 1)}`)
+  for (const f of files) io.out(`${f.voice}\t${relative(io.cwd, f.file)}`)
   io.out(
     `Listen to each file. Then save the voice: ${CLI} voice set --engine ${c.engine.name} --voice "<voice>"`,
   )
