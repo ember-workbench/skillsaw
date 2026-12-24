@@ -153,7 +153,7 @@ describe('qa-steps build and check', () => {
     [
       'a not-ready check with live buttons',
       t => t.replace('data-covers="FR-1"', 'data-covers="FR-1" data-ready="no"'),
-      'QA-1 is not ready',
+      'QA-1 is not ready (data-ready="no"), so each result button',
     ],
     [
       'a ready check with a disabled button',
@@ -281,6 +281,12 @@ describe('qa-steps build and check', () => {
         ),
     )
     expect(r.out).toBe(`${DIR}: ok`)
+  })
+
+  it('refuses a chip that links a file of the PRD folder other than index.html', async () => {
+    writeFileSync(join(root, PRD, 'notes.html'), '<p id="FR-1">FR-1</p>')
+    const r = await fillBuildCheck(t => t.replaceAll('index.html#FR-1', 'notes.html#FR-1'))
+    expect(r.out).toContain('notes.html#FR-1 does not point to the index.html of a PRD')
   })
 
   it('reports a page with no runtime markers', async () => {
