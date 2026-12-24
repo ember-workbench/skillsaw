@@ -175,6 +175,7 @@
   <li>The CLI measures coupling for TypeScript and JavaScript, Python, Go, Rust and Solidity only. For the other languages the agent reviews the imports by hand.</li>
   <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by hand only, and the report says so.</li>
   <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
+  <li>A parameter list within its limit scores 100, because a change of the list breaks the callers. The other metrics start to lose points at half of their limit.</li>
 </ul>
 
 <h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
