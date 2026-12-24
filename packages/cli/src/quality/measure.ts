@@ -271,7 +271,9 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
     opts.base,
     typeof quality?.base === 'string' ? quality.base : undefined,
   )
-  const all = changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))
+  // A link to a file that is not there is in the diff, but no tool can read it.
+  const present = () => changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))
+  const all = present()
   const files = all.filter(f => languageOf(spec, f))
   const langs = [...new Set(files.map(f => languageOf(spec, f)!))]
   const thresholds = Object.fromEntries(langs.map(l => [l, thresholdsFor(spec, l, quality)]))
@@ -287,7 +289,7 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
       baseDir: tree.dir,
       exempt: exemptConfig(quality),
     })
-    env.warnings.push(...treeWarning(root, all, changedFiles(root, run, base.sha)))
+    env.warnings.push(...treeWarning(root, all, present()))
     return assemble({ run, root, base, spec, all, env, thresholds, ...measured })
   } finally {
     tree.remove()
