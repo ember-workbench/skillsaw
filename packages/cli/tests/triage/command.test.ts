@@ -231,6 +231,10 @@ describe('skillsaw triage', () => {
       const res = await run(root, 'triage', 'add', DIR, '--file', 'bad.json')
       expect(res).toMatchObject({ code: 2, err: 'error: bad.json: the item N needs signals' })
     }
+    writeFileSync(join(root, 'bad.json'), JSON.stringify([ITEMS[0], { id: ' ' }]))
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).err).toBe(
+      'error: bad.json: item 2 needs an id',
+    )
     writeFileSync(join(root, 'bad.json'), '{}')
     expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).err).toContain(
       'must be a JSON list of items',
@@ -421,6 +425,8 @@ describe('skillsaw triage', () => {
     const html = page(root)
     expect(html).not.toMatch(/href="javascript:/)
     expect(html).toContain('javascript:alert(1)')
+    expect(html).toContain('<p>Merge into ACME-1 <code>javascript:alert(2)</code></p></div>')
+    expect(html).not.toContain('<p>PRD:')
     const check = await run(root, 'triage', 'check', DIR)
     expect(check.code).toBe(1)
     expect(check.out).toContain('ACME-1: url must be an absolute http(s) URL')
