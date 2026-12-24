@@ -29,7 +29,8 @@ const API_VALUE_FLAGS = new Set([
   '-p',
   '--preview',
 ])
-const API_FIELDS = new Set(['-f', '--raw-field', '-F', '--field'])
+const API_METHOD = new Set(['-X', '--method'])
+const API_TEXT_FLAGS = new Set(['--input', '-f', '--raw-field', '-F', '--field'])
 const API_TYPED = new Set(['-F', '--field'])
 const API_ENDPOINT = /^\/?repos\/[^/]+\/[^/]+\/(?:pulls|issues)(?:\/|$)/
 /** A field key that holds text: `body`, `title`, or the last part of `comments[][body]`. */
@@ -62,40 +63,59 @@ function heredocs(command: string): { text: string; bodies: string[]; stdin?: st
   return { text, bodies, stdin }
 }
 
+/** What the reader finds at one place of a command, and the place of the next step. */
+interface Step {
+  next: number
+  /** Text of the current word. */
+  part?: string
+  /** The current word ends here. A separator of two commands gives END. */
+  after?: string[]
+}
+
 /** The quoted part of a word that starts at `i`, and the index after it. */
-function quoted(text: string, i: number): [string, number] {
+function quoted(text: string, i: number): Step {
   const q = text[i]!
-  let out = ''
+  // In double quotes, a backslash before one of these characters goes away.
+  const escapes = (j: number) =>
+    q === '"' && text[j] === '\\' && '"\\$`'.includes(text[j + 1] ?? '')
+  let part = ''
   let j = i + 1
   for (; j < text.length && text[j] !== q; j++) {
-    if (q === '"' && text[j] === '\\' && '"\\$`'.includes(text[j + 1] ?? '')) j++
-    out += text[j]
+    if (escapes(j)) j++
+    part += text[j]
   }
-  return [out, j + 1]
+  return { part, next: j + 1 }
+}
+
+/** A backslash: a line that goes on, or the next character as it is. */
+const escaped = (text: string, i: number): Step =>
+  text[i + 1] === '\n' ? { next: i + 2 } : { part: text[i + 1] ?? '', next: i + 2 }
+
+function step(text: string, i: number): Step {
+  const c = text[i]!
+  if (c === '\\') return escaped(text, i)
+  if (/[ \t]/.test(c)) return { after: [], next: i + 1 }
+  if (/[;&|\n]/.test(c)) return { after: [END], next: text[i + 1] === c ? i + 2 : i + 1 }
+  if (/["']/.test(c)) return quoted(text, i)
+  return { part: c, next: i + 1 }
 }
 
 /** Splits a command into words. `&&`, `||`, `|`, `;` and a new line become END. */
 function words(text: string): string[] {
   const out: string[] = []
-  let cur: string | null = null
+  let cur: string | undefined
   const push = () => {
-    if (cur !== null) out.push(cur)
-    cur = null
+    if (cur !== undefined) out.push(cur)
+    cur = undefined
   }
   for (let i = 0; i < text.length;) {
-    const c = text[i]!
-    if (c === '\\' && text[i + 1] === '\n') i += 2
-    else if (/[ \t]/.test(c)) (push(), i++)
-    else if (/[;&|\n]/.test(c)) (push(), out.push(END), (i += text[i + 1] === c ? 2 : 1))
-    else if (c === '"' || c === "'") {
-      const [part, next] = quoted(text, i)
-      cur = (cur ?? '') + part
-      i = next
-    } else {
-      if (c === '\\') i++
-      cur = (cur ?? '') + (text[i] ?? '')
-      i++
+    const { part, after, next } = step(text, i)
+    if (part !== undefined) cur = (cur ?? '') + part
+    if (after) {
+      push()
+      out.push(...after)
     }
+    i = next
   }
   push()
   return out
@@ -108,20 +128,41 @@ function parse(command: string): Parsed {
   return { tokens: words(text).map(fill), stdin }
 }
 
-/** The text of the flags of one gh command, from the word after its action to the end of the command. */
-function flagTexts(tokens: string[], from: number, read: Reader): string[] {
-  const out: string[] = []
-  const review = tokens[from - 1] === 'review'
+/** One word of a gh command, from the word after its action to the end of the command. */
+interface Word {
+  /** The word, as it is in the command. */
+  token: string
+  /** The word with no `=value`. */
+  flag: string
+  /** Takes the value of the flag: the text after `=`, else the next word. */
+  value(): string | undefined
+}
+
+function eachWord(tokens: string[], from: number, visit: (word: Word) => void): void {
   for (let i = from; i < tokens.length && tokens[i] !== END; i++) {
-    const [flag, inline] = tokens[i]!.startsWith('--') ? tokens[i]!.split(/=(.*)/s) : [tokens[i]!]
-    if (!TEXT_FLAGS.has(flag!) && !FILE_FLAGS.has(flag!)) continue
-    if (review && REVIEW_KINDS.has(flag!)) continue
-    const value = inline ?? tokens[++i]
-    if (value === undefined || value === END) break
-    const text = FILE_FLAGS.has(flag!) ? read(value) : value
-    if (text) out.push(text)
+    const token = tokens[i]!
+    const [flag, inline] = token.startsWith('--') ? token.split(/=(.*)/s) : [token]
+    const value = () => {
+      if (inline !== undefined) return inline
+      if (tokens[i + 1] === undefined || tokens[i + 1] === END) return undefined
+      return tokens[++i]
+    }
+    visit({ token, flag: flag!, value })
   }
-  return out
+}
+
+/** The text of the flags of one gh command. */
+function flagTexts(tokens: string[], from: number, read: Reader): string[] {
+  const out: (string | undefined)[] = []
+  const review = tokens[from - 1] === 'review'
+  eachWord(tokens, from, ({ flag, value }) => {
+    if (review && REVIEW_KINDS.has(flag)) return
+    const file = FILE_FLAGS.has(flag)
+    if (!file && !TEXT_FLAGS.has(flag)) return
+    const text = value()
+    out.push(file && text ? read(text) : text)
+  })
+  return out.filter((text): text is string => Boolean(text))
 }
 
 /** Each `body` and `title` in a JSON text, at any depth. Text that is not JSON gives none. */
@@ -140,37 +181,40 @@ function jsonTexts(json: string): string[] {
 }
 
 /** The text of one field flag of gh api (`body=…`, `-F body=@file`), or undefined. */
-function fieldText(flag: string, field: string | undefined, read: Reader): string | undefined {
-  const eq = field?.indexOf('=') ?? -1
-  if (!field || eq < 1 || !API_TEXT_KEY.test(field.slice(0, eq))) return undefined
+function fieldText(flag: string, field: string, read: Reader): string | undefined {
+  const eq = field.indexOf('=')
+  if (eq < 1 || !API_TEXT_KEY.test(field.slice(0, eq))) return undefined
   const value = field.slice(eq + 1)
   return API_TYPED.has(flag) && value.startsWith('@') ? read(value.slice(1)) : value
 }
 
+/** What the reader knows of one `gh api` call. */
+interface ApiCall {
+  endpoint?: string
+  method?: string
+  texts: string[]
+}
+
+/** The text of the flag `--input` or of a field flag. */
+function apiText({ flag, value }: Word, read: Reader): string[] {
+  if (flag === '--input') return jsonTexts(read(value() ?? '') ?? '')
+  return [fieldText(flag, value() ?? '', read) ?? '']
+}
+
+function readApiWord(word: Word, call: ApiCall, read: Reader): void {
+  const { token, flag, value } = word
+  if (API_METHOD.has(flag)) call.method = value()?.toUpperCase()
+  else if (API_TEXT_FLAGS.has(flag)) call.texts.push(...apiText(word, read))
+  else if (API_VALUE_FLAGS.has(flag)) value()
+  else if (!token.startsWith('-')) call.endpoint ??= token
+}
+
 /** The text that one `gh api` call writes to a pull request or an issue. A GET call writes none. */
 function apiTexts(tokens: string[], from: number, read: Reader): string[] {
-  let endpoint: string | undefined
-  let method: string | undefined
-  const out: string[] = []
-  for (let i = from; i < tokens.length && tokens[i] !== END; i++) {
-    const token = tokens[i]!
-    const [flag, inline] = token.startsWith('--') ? token.split(/=(.*)/s) : [token]
-    const value = () => {
-      if (inline !== undefined) return inline
-      if (tokens[i + 1] === undefined || tokens[i + 1] === END) return undefined
-      return tokens[++i]
-    }
-    if (flag === '-X' || flag === '--method') method = value()?.toUpperCase()
-    else if (flag === '--input') {
-      const json = read(value() ?? '')
-      if (json) out.push(...jsonTexts(json))
-    } else if (API_FIELDS.has(flag!)) {
-      const text = fieldText(flag!, value(), read)
-      if (text) out.push(text)
-    } else if (API_VALUE_FLAGS.has(flag!)) value()
-    else if (!token.startsWith('-')) endpoint ??= token
-  }
-  return endpoint && API_ENDPOINT.test(endpoint) && method !== 'GET' ? out : []
+  const call: ApiCall = { texts: [] }
+  eachWord(tokens, from, word => readApiWord(word, call, read))
+  const writes = API_ENDPOINT.test(call.endpoint ?? '') && call.method !== 'GET'
+  return writes ? call.texts.filter(Boolean) : []
 }
 
 /**
