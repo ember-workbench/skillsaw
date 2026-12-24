@@ -162,7 +162,8 @@ export function checkDesign(value: unknown): Design {
 function checkInside(key: string, path: string): string {
   const clean = normalize(path)
   if (isAbsolute(clean) || clean.startsWith('..')) fail(key, 'must be a path inside the repo')
-  return clean
+  // `docs/adr/` is the folder `docs/adr`: with the slash, its parent folder is a different one.
+  return clean.replace(/[\\/]+$/, '')
 }
 
 function readRaw(root: string): Record<string, unknown> | undefined {

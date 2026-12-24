@@ -119,6 +119,16 @@ describe('the checks of the config', () => {
       expect(() => loadConfig(dir), text).toThrow('.skillsaw/config.json is not valid JSON')
     }
   })
+
+  it('reads a docs folder with a slash at its end as the same folder with none', () => {
+    const c = loadConfig(repo({ docs: { adr: 'kb/adr/', prd: './kb/prd', tree: 'kb//' } }))
+    expect([c.docs.adr, c.docs.prd, c.docs['one-pager'], c.tree]).toEqual([
+      'kb/adr',
+      'kb/prd',
+      'kb/one-pagers',
+      'kb',
+    ])
+  })
 })
 
 describe('the logo', () => {
