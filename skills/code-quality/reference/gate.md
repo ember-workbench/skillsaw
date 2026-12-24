@@ -40,11 +40,13 @@ The minimums are in `.skillsaw/config.json`:
 - **A failure** gives the functions that cost the package the most points, with the metric to
   correct first.
 - **The gate needs lizard.** With no lizard, or with no measurement, the gate stops with an
-  error. It does not pass. In CI, install lizard before the gate: `pipx install lizard`.
+  error. It does not pass. In CI, install lizard before the gate.
 - **A name in `packages` that is not a package** is an error, so a moved package keeps its
   minimum only when the config moves with it.
 
-Pin the version of the CLI in CI. A new version can change the score of the same code.
+Pin the version of the CLI and the version of lizard in CI: `pipx install lizard==1.26.2`. A new
+version of one of them can change the score of the same code. For example, lizard 1.26.1 counts
+the nesting of a TypeScript function higher than 1.26.2.
 
 A minimum below `min` needs a reason that the team knows, for example code that must stay in the
 order of a specification. Do not lower a minimum to make a failed change pass.
