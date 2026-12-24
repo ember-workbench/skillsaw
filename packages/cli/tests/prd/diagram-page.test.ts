@@ -181,6 +181,37 @@ describe('the diagrams of a PRD in a browser', { timeout: 60_000 }, () => {
     })
   })
 
+  it('takes a visible label only where Mermaid gives no ids to the check', async () => {
+    const page = await show(
+      figure('f', 'flowchart LR\n  A[Nice] --> B', { Nice: { title: 'No' } }) +
+        figure('p', 'pie title Pets\n  "Cats" : 3\n  "Dogs" : 2', { Pets: {}, Cats: {} }),
+    )
+    expect(await keys(page, '#f')).toEqual(['A', 'B'])
+    // The title is in the group of the full chart, so the element is the text itself.
+    expect(
+      await page.evaluate(
+        `['Pets', 'Cats'].map(k => document.querySelector('[data-uml-key="' + k + '"]').tagName)`,
+      ),
+    ).toEqual(['text', 'g'])
+  })
+
+  it('keeps the explanation open when the theme changes, and fits when the page gets narrow', async () => {
+    const page = await show(figure('f', 'flowchart LR\n  A --> B --> C --> D --> E --> F'))
+    await page.click('[data-uml-key="B"]')
+    const id = await page.getAttribute('.uml-view svg', 'id')
+    await page.evaluate(`document.dispatchEvent(new Event('skillsaw:theme'))`)
+    await page.waitForFunction(`document.querySelector('.uml-view svg')?.id !== '${id}'`)
+    await page.waitForSelector('.uml-sel')
+    expect(await page.innerText('.uml-panel h4 span')).toBe('B')
+    const width = () =>
+      page.evaluate<number>(`document.querySelector('.uml-view svg').getBoundingClientRect().width`)
+    expect(await width()).toBeGreaterThan(500)
+    await page.evaluate(`document.querySelector('main').style.width = '400px'`)
+    await page.waitForFunction(
+      `document.querySelector('.uml-view svg').getBoundingClientRect().width <= 400`,
+    )
+  })
+
   describe('the panel', () => {
     const DETAILS = {
       A: {
@@ -353,6 +384,11 @@ describe('the diagrams of a PRD in a browser', { timeout: 60_000 }, () => {
       expect(await page.evaluate('document.body.style.overflow')).toBe('hidden')
       expect((await scale(page))[2]).toBe(3)
       expect(await focus()).toBe('uml-view')
+      const tall = await show(figure('t', 'flowchart TB\n  A --> B --> C --> D --> E --> F --> G'))
+      await tall.click('[data-z="full"]')
+      await tall.waitForFunction(
+        `Math.abs(document.querySelector('.uml-view').clientHeight - document.querySelector('.uml-view svg').getBoundingClientRect().height) < 1`,
+      )
       await page.focus('[data-z="out"]')
       await page.keyboard.press('Shift+Tab')
       expect(await page.evaluate('document.activeElement.dataset.umlKey')).toBe('B')
