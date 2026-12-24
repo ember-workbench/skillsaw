@@ -167,6 +167,7 @@ describe('each CSS form', () => {
     ['#p { display: revert }', 'block P'],
     ['main { display: grid } #p { display: inherit }', 'grid P'],
     ['#p { display: inline; float: none }', 'inline P'],
+    ['#p { display: inline; float: }', 'inline P'],
     ['#p { display: inline; float: left }', 'block P'],
     ['#p { display: inline-flex; position: absolute }', 'flex P'],
     ['#p { display: inline-block; position: fixed }', 'block P'],
@@ -192,6 +193,7 @@ describe('each CSS form', () => {
     const display = (html: string) => shown('', html)
     expect(display('<p id="p" hidden="until-found">P</p>')).toBe('block P')
     expect(display('<dialog id="p">P</dialog>')).toBe('P')
+    expect(display('<dialog id="p" hidden="until-found">P</dialog>')).toBe('P')
     expect(display('<dialog id="p" open>P</dialog>')).toBe('block P')
     expect(display('<input id="p" type="HIDDEN">')).toBe('')
     expect(display('<input id="p" type="text">')).toBe('inline-block')
