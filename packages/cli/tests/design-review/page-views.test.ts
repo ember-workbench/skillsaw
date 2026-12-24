@@ -92,10 +92,10 @@ describe('the views of the design review page', { timeout: 60_000 }, () => {
       ]
       const page = await open(steps([step('o', 'compare', { variants })]), '#o')
       expect(await texts(page, '.dr-seg button')).toEqual(['A: First\nA', 'B: Second\nB'])
-      expect(await texts(page, '.dr-flag-variant')).toEqual(['Option A: First'])
+      expect(await page.locator('.dr-flag-variant').allTextContents()).toEqual(['Option A: First'])
       expect(await texts(page, '.dr-stage p')).toEqual(['one', 'two'])
       await page.keyboard.press('b')
-      expect(await texts(page, '.dr-flag-variant')).toEqual(['Option B: Second'])
+      expect(await page.locator('.dr-flag-variant').allTextContents()).toEqual(['Option B: Second'])
       expect(await attrs(page, '.dr-seg button', 'aria-pressed')).toEqual(['false', 'true'])
       await page.click('.dr-seg button:nth-child(1)')
       expect(await texts(page, '.dr-stage p')).toEqual(['one', 'two'])
