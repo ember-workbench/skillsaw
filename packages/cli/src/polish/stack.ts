@@ -26,15 +26,16 @@ function fromGhStack(exec: Exec): StackPr[] | undefined {
   } catch {
     return undefined
   }
-  if (!Array.isArray(view.branches)) return undefined
+  if (!Array.isArray(view?.branches)) return undefined
+  const branches = view.branches.filter(b => !b.isMerged)
+  // Each branch is merged: this is not a stack to polish.
+  if (!branches.length) return undefined
   let base = view.trunk
-  return view.branches
-    .filter(b => !b.isMerged)
-    .map(b => {
-      const pr = { number: b.pr?.number, head: b.name, base }
-      base = b.name
-      return pr
-    })
+  return branches.map(b => {
+    const pr = { number: b.pr?.number, head: b.name, base }
+    base = b.name
+    return pr
+  })
 }
 
 interface ListPr {
