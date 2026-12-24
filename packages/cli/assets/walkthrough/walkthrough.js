@@ -5,31 +5,38 @@
   const wt = document.querySelector('[data-walkthrough]');
   if (!wt) return;
 
+  lightbox();
+  const player = wt.querySelector('.wt-player');
+  if (player) video(player, wt.querySelector('.wt-video'));
+  const test = wt.querySelector('.wt-test');
+  if (test) results(test);
+
   // ---------- lightbox ----------
-  const box = document.createElement('dialog');
-  box.className = 'wt-lightbox';
-  document.body.append(box);
-  box.addEventListener('click', () => box.close());
-  wt.addEventListener('click', (e) => {
-    const shot = e.target.closest('.wt-shot');
-    if (!shot || !box.showModal) return;
-    const img = shot.querySelector('img');
-    // The image is made here, with its source: an image with no source is a broken image.
-    const big = document.createElement('img');
-    big.src = img.currentSrc || img.src;
-    big.alt = img.alt;
-    box.replaceChildren(big);
-    box.showModal();
-  });
+  function lightbox() {
+    const box = document.createElement('dialog');
+    box.className = 'wt-lightbox';
+    document.body.append(box);
+    box.addEventListener('click', () => box.close());
+    wt.addEventListener('click', (e) => {
+      const shot = e.target.closest('.wt-shot');
+      if (!shot || !box.showModal) return;
+      const img = shot.querySelector('img');
+      // The image is made here, with its source: an image with no source is a broken image.
+      const big = document.createElement('img');
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      box.replaceChildren(big);
+      box.showModal();
+    });
+  }
 
   // ---------- video ----------
   // The player has preload="none": it loads the MP4 only when the user plays it. Git does not keep
   // the MP4, so when it is not there, the note with the command replaces the player.
-  const player = wt.querySelector('.wt-player');
-  const videoTab = wt.querySelector('.tabs button[data-tab="video"]');
-  if (player) {
-    const panel = wt.querySelector('.wt-video');
+  function video(player, panel) {
+    const videoTab = wt.querySelector('.tabs button[data-tab="video"]');
     const chapters = [...panel.querySelectorAll('.wt-chapters li')];
+    const timeOf = (li) => Number(li.querySelector('button').dataset.at);
     player.addEventListener('error', () => {
       player.hidden = true;
       panel.querySelector('.wt-video-missing').hidden = false;
@@ -47,7 +54,7 @@
     player.addEventListener('timeupdate', () => {
       const now = player.currentTime;
       let on = -1;
-      chapters.forEach((li, i) => { if (Number(li.querySelector('button').dataset.at) <= now + 0.05) on = i; });
+      chapters.forEach((li, i) => { if (timeOf(li) <= now + 0.05) on = i; });
       chapters.forEach((li, i) => li.classList.toggle('on', i === on));
     });
     // "Play this step in the video" on a step of the help guide.
@@ -56,69 +63,92 @@
       if (!b) return;
       if (videoTab) videoTab.click();
       const li = chapters.find((c) => c.dataset.step === b.dataset.step);
-      if (li) play(Number(li.querySelector('button').dataset.at));
+      if (li) play(timeOf(li));
       panel.scrollIntoView({ block: 'start' });
     });
   }
 
   // ---------- results of the test script ----------
-  const test = wt.querySelector('.wt-test');
-  if (!test) return;
-  const KEY = 'skillsaw-walkthrough:' + wt.dataset.walkthrough;
-  let state = { tester: '', steps: {} };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && typeof saved.steps === 'object' && saved.steps) state = { tester: String(saved.tester || ''), steps: saved.steps };
-  } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  function results(test) {
+    const KEY = 'skillsaw-walkthrough:' + wt.dataset.walkthrough;
+    const part = (name) => test.querySelector(`[data-wt="${name}"]`);
+    const steps = [...test.querySelectorAll('.wt-step')];
+    let state = saved() || { tester: '', steps: {} };
+    const entry = (id) => (state.steps[id] ||= { result: '', note: '' });
 
-  const part = (name) => test.querySelector(`[data-wt="${name}"]`);
-  const steps = [...test.querySelectorAll('.wt-step')];
-  const entry = (id) => (state.steps[id] ||= { result: '', note: '' });
+    function saved() {
+      try {
+        const old = JSON.parse(localStorage.getItem(KEY));
+        if (old && typeof old.steps === 'object' && old.steps) return { tester: String(old.tester || ''), steps: old.steps };
+      } catch (e) {}
+      return null;
+    }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
-  function show() {
-    const count = { pass: 0, fail: 0, blocked: 0 };
-    for (const el of steps) {
+    /** Shows the result and the note of one step. Returns its result. */
+    function showStep(el) {
       const { result, note } = entry(el.dataset.step);
       el.dataset.result = result;
       el.querySelectorAll('input[type="radio"]').forEach((r) => { r.checked = r.value === result; });
       const field = el.querySelector('input[type="text"]');
       if (field.value !== note) field.value = note;
-      if (result in count) count[result]++;
+      return result;
     }
-    const done = count.pass + count.fail + count.blocked;
-    part('count').textContent = `${done} of ${steps.length} steps done: ${count.pass} pass, ${count.fail} fail, ${count.blocked} blocked`;
-    return count;
-  }
 
-  test.addEventListener('input', (e) => {
-    const el = e.target.closest('.wt-step');
-    if (e.target === part('tester')) state.tester = e.target.value;
-    else if (!el) return;
-    else if (e.target.type === 'radio') entry(el.dataset.step).result = e.target.value;
-    else entry(el.dataset.step).note = e.target.value;
-    save();
+    function show() {
+      const count = { pass: 0, fail: 0, blocked: 0 };
+      for (const el of steps) {
+        const result = showStep(el);
+        if (result in count) count[result]++;
+      }
+      const done = count.pass + count.fail + count.blocked;
+      part('count').textContent = `${done} of ${steps.length} steps done: ${count.pass} pass, ${count.fail} fail, ${count.blocked} blocked`;
+      return count;
+    }
+
+    test.addEventListener('input', (e) => {
+      const el = e.target.closest('.wt-step');
+      if (e.target === part('tester')) state.tester = e.target.value;
+      else if (!el) return;
+      else if (e.target.type === 'radio') entry(el.dataset.step).result = e.target.value;
+      else entry(el.dataset.step).note = e.target.value;
+      save();
+      show();
+    });
+
+    const text = (el, sel) => (el.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
+    function report() {
+      const count = show();
+      return {
+        walkthrough: wt.dataset.walkthrough,
+        title: document.title,
+        tester: state.tester,
+        exported: new Date().toISOString(),
+        summary: { ...count, open: steps.length - count.pass - count.fail - count.blocked },
+        steps: steps.map((el, i) => ({
+          n: i + 1,
+          id: el.dataset.step,
+          title: text(el, '.wt-title'),
+          expected: text(el, '.wt-expected'),
+          result: entry(el.dataset.step).result || 'open',
+          note: entry(el.dataset.step).note,
+        })),
+      };
+    }
+
+    const name = () => `${wt.dataset.walkthrough}-results`;
+    part('json').addEventListener('click', () => download(name() + '.json', 'application/json', JSON.stringify(report(), null, 2) + '\n'));
+    part('text').addEventListener('click', () => download(name() + '.txt', 'text/plain', asText(report())));
+    part('print').addEventListener('click', () => window.print());
+    part('clear').addEventListener('click', () => {
+      if (!window.confirm('Remove the result and the note of each step?')) return;
+      state = { tester: state.tester, steps: {} };
+      save();
+      show();
+    });
+
+    part('tester').value = state.tester;
     show();
-  });
-
-  const text = (el, sel) => (el.querySelector(sel)?.textContent || '').replace(/\s+/g, ' ').trim();
-  function results() {
-    const count = show();
-    return {
-      walkthrough: wt.dataset.walkthrough,
-      title: document.title,
-      tester: state.tester,
-      exported: new Date().toISOString(),
-      summary: { ...count, open: steps.length - count.pass - count.fail - count.blocked },
-      steps: steps.map((el, i) => ({
-        n: i + 1,
-        id: el.dataset.step,
-        title: text(el, '.wt-title'),
-        expected: text(el, '.wt-expected'),
-        result: entry(el.dataset.step).result || 'open',
-        note: entry(el.dataset.step).note,
-      })),
-    };
   }
 
   function download(name, type, body) {
@@ -143,20 +173,6 @@
       '',
     ].join('\n');
   }
-
-  const name = () => `${wt.dataset.walkthrough}-results`;
-  part('json').addEventListener('click', () => download(name() + '.json', 'application/json', JSON.stringify(results(), null, 2) + '\n'));
-  part('text').addEventListener('click', () => download(name() + '.txt', 'text/plain', asText(results())));
-  part('print').addEventListener('click', () => window.print());
-  part('clear').addEventListener('click', () => {
-    if (!window.confirm('Remove the result and the note of each step?')) return;
-    state = { tester: state.tester, steps: {} };
-    save();
-    show();
-  });
-
-  part('tester').value = state.tester;
-  show();
 })();
 
 // ---------- the tour ----------
@@ -186,20 +202,24 @@
   const current = (panel) => steps(panel).findIndex((s) => s.classList.contains('wt-on'));
   panels.forEach((p) => show(p, 0));
 
+  /** Shows the text of one audience. */
+  const showAudience = (button) => {
+    tour.dataset.aud = button.dataset.aud;
+    tour.querySelectorAll('button[data-aud]').forEach((x) => x.setAttribute('aria-pressed', String(x === button)));
+  };
   tour.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     const panel = b.closest('.wt-flow');
     if (b.dataset.wt === 'back') show(panel, current(panel) - 1);
     else if (b.dataset.wt === 'next') show(panel, current(panel) + 1);
-    else if (b.dataset.aud) {
-      tour.dataset.aud = b.dataset.aud;
-      tour.querySelectorAll('button[data-aud]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    } else if (b.dataset.tab && tabs.includes(b)) showFlow(b.dataset.tab);
+    else if (b.dataset.aud) showAudience(b);
+    else if (b.dataset.tab && tabs.includes(b)) showFlow(b.dataset.tab);
   });
+  const MOVES = { ArrowRight: 1, ArrowLeft: -1 };
   tour.addEventListener('keydown', (e) => {
     const panel = e.target.closest && e.target.closest('.wt-flow');
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    const d = Object.hasOwn(MOVES, e.key) ? MOVES[e.key] : 0;
     if (!panel || !d || e.target.matches('input, textarea, select')) return;
     e.preventDefault();
     show(panel, current(panel) + d);
