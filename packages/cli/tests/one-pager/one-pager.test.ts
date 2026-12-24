@@ -428,6 +428,32 @@ describe('checkOnePager', () => {
     expect(problems(slices.replace('ui/place-hold.html', 'ui/gone.html'))).toMatch(/ui\/gone.html/)
   })
 
+  it('finds the file of a link or an image that has a hash or a query', () => {
+    const { dir } = exampleRepo()
+    const page = (href: string, src: string) =>
+      checkOnePager(
+        example
+          .replace(
+            /<section id="examples">[\s\S]*?<\/section>\n/,
+            `<section id="examples"><h2>Screens</h2>
+<article class="slice"><p class="viewer-say">The title page.</p><img class="shot" src="x.png" alt="x"><a href="${href}">Open</a></article>
+</section>\n`,
+          )
+          .replace(
+            /(<section id="change">\s*<h2>[^<]*<\/h2>)/,
+            `$1<div class="authored" data-author="human"><img src="${src}" alt="A shelf">A shelf</div>`,
+          ),
+        dir,
+      )
+    writeFileSync(join(dir, 'sheet.svg'), '<svg/>')
+    expect(page('ui/place-hold.html#empty', 'sheet.svg#shelf')).toEqual([])
+    expect(page('ui/place-hold.html?state=empty', 'sheet.svg?v=2')).toEqual([])
+    expect(page('ui/gone.html#empty', 'gone.svg#shelf')).toEqual([
+      'section#change: the image gone.svg#shelf is missing; put the file in the folder of the page',
+      'the UI example "slice" links ui/gone.html#empty, but that file is missing',
+    ])
+  })
+
   it('names each missing part of the header, in order', () => {
     const bare = example.replace(/<header[\s\S]*?<\/header>/, '')
     expect(checkOnePager(bare, EXAMPLE).slice(0, 5)).toEqual([

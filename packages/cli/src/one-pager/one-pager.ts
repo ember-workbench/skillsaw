@@ -146,6 +146,9 @@ const MARKERS = [
   '<!-- /skillsaw:script -->',
 ]
 
+/** True when the folder has the file of a relative link. A query or a hash is not in the file name. */
+const hasFile = (dir: string, href: string) => existsSync(join(dir, href.replace(/[?#].*$/, '')))
+
 const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
 
 /** The values of `data-author` on a free-text block. */
@@ -190,7 +193,7 @@ function imageErrors(id: string, block: Node, dir: string | undefined): string[]
     const src = img.attrs.src ?? ''
     if (!(img.attrs.alt ?? '').trim())
       out.push(`section#${id}: the image ${src} has no alt text; say what the image shows`)
-    if (dir && src && !/^(data:|https?:)/.test(src) && !existsSync(join(dir, src)))
+    if (dir && src && !/^(data:|https?:)/.test(src) && !hasFile(dir, src))
       out.push(`section#${id}: the image ${src} is missing; put the file in the folder of the page`)
   }
   return out
@@ -323,7 +326,7 @@ function sliceErrors(slice: Node, dir: string | undefined): string[] {
     out.push(`the UI example "${name}" has no .viewer-say that says what the page shows`)
   for (const a of slice.findAll('a')) {
     const href = a.attrs.href ?? ''
-    if (dir && href.startsWith('ui/') && !existsSync(join(dir, href)))
+    if (dir && href.startsWith('ui/') && !hasFile(dir, href))
       out.push(`the UI example "${name}" links ${href}, but that file is missing`)
   }
   return out
