@@ -212,6 +212,7 @@ describe('redactText', () => {
       '{"password":"[removed]","user":"ann"}',
     )
     expect(clean(`password='my s3cret' next`)).toBe(`password='[removed]' next`)
+    expect(clean('password="s3cret next')).toBe('password="[removed] next')
     expect(clean('X-Auth-Token: Bearer s3cret next')).toBe('X-Auth-Token: [removed] next')
     expect(clean(String.raw`{\"password\":\"my s3cret\",\"a\":1}`)).toBe(
       String.raw`{\"password\":\"[removed]\",\"a\":1}`,

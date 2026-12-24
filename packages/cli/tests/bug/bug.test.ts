@@ -319,6 +319,13 @@ describe('each rule of the page', () => {
     const related = (html: string) =>
       errorsOf(t => t.replace(/(<dd data-meta="related">)[\s\S]*?(<\/dd>)/, `$1${html}$2`))
     expect(related('None')).toEqual([])
+    const root = bugPage()
+    newBug(root, { slug: 'other', title: 'Other', owner: 'Ann', date: '2026-12-02' })
+    const linked = read(root).replace(
+      /(<dd data-meta="related">)[\s\S]*?(<\/dd>)/,
+      '$1<a href="../2026-12-02-other/index.html">Other</a>$2',
+    )
+    expect(checkBug(buildBug(linked, root), root, join(root, PAGE)).errors).toEqual([])
     expect(related('Later')).toEqual([
       'dd[data-meta="related"] must link a page of the repo or say None',
     ])
@@ -331,6 +338,9 @@ describe('each rule of the page', () => {
     expect(errorsOf(t => t.replace('</main>', '<section></section></main>'))).toEqual([
       'section #(no id) has no <h2>',
     ])
+    expect(
+      errorsOf(t => t.replace('</main>', '<section id="x"><p>a</p></section></main>')),
+    ).toEqual(['section #x has no <h2>'])
     expect(errorsOf(t => t.replace('<main class="sheet', '<main class="paper'))).toEqual([
       'the page has no main.sheet; start from the template of `skillsaw bug new`',
     ])
