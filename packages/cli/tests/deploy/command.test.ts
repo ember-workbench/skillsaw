@@ -209,6 +209,229 @@ describe('deploy run', () => {
   })
 })
 
+describe('the output of deploy', () => {
+  const since = `since ${SINCE.slice(0, 7)}`
+  /** The config with a change to the web target. */
+  const withWeb = (over: Record<string, unknown>, top: Record<string, unknown> = {}) => ({
+    ...CONFIG,
+    deploy: {
+      ...CONFIG.deploy,
+      ...top,
+      targets: { ...CONFIG.deploy.targets, web: { ...CONFIG.deploy.targets.web, ...over } },
+    },
+  })
+
+  it('lists the targets as text and as JSON', async () => {
+    const text = await deploy(repo(), ['show'])
+    expect(text.out.split('\n')).toEqual([
+      'web        The web app at v1.4.0',
+      `           ${since}; 1 changed file`,
+      'docs       The docs',
+      '           last deploy unknown',
+    ])
+    const none = await deploy(repo(withWeb({ title: undefined, paths: ['x'] })), ['show'])
+    expect(none.out.split('\n').slice(0, 2)).toEqual([
+      'web        web',
+      `           ${since}; no change`,
+    ])
+    expect(JSON.parse((await deploy(repo(), ['show', '--json'])).out)).toEqual([
+      { name: 'web', title: 'The web app at v1.4.0', since: SINCE, changed: ['web/app.ts'] },
+      { name: 'docs', title: 'The docs', since: null, changed: null },
+    ])
+  })
+
+  it('shows the plan of a target as text and as JSON', async () => {
+    const files = Array.from({ length: 22 }, (_, i) => `web/${i}.ts`)
+    const rules = { [`git diff --name-only ${SINCE} HEAD`]: { ok: true, out: files.join('\n') } }
+    const steps = [
+      { id: 'build', title: 'Build {short}', run: 'b', blocking: false },
+      { id: 'tag', title: 'Tag', run: 't', when: { run: 'is-tag {tag}' } },
+    ]
+    const root = repo(
+      withWeb({ steps, checklist: undefined, record: [] }, { checklist: undefined }),
+    )
+    const text = await deploy(root, ['show', 'web'], { rules })
+    expect(text.out.split('\n')).toEqual([
+      `deploy web at ${SHORT}, rung feature, ${since}`,
+      'Changed: 22 files of the target.',
+      ...files.slice(0, 20).map(f => `  ${f}`),
+      '  and 2 more',
+      '',
+      '== Deploy checklist',
+      '',
+      '== Deploy steps',
+      `run   build                  Build ${SHORT}`,
+      'run * tag                    Tag  (skip: no change triggers it)',
+      '',
+      '== Release checklist',
+      '',
+      'Record: none',
+    ])
+    expect(text.calls).toContain('is-tag v1.4.0')
+    const json = JSON.parse((await deploy(repo(), ['show', 'docs', '--json'])).out)
+    expect(json).toMatchObject({ target: 'docs', sha: SHA, since: null, changed: null, record: [] })
+    expect(json.plan.steps).toEqual([
+      { id: 'publish', title: 'Publish', kind: 'run', blocking: true },
+    ])
+    expect(json.plan.deploy[0]).toMatchObject({ id: 'clean', kind: 'run', blocking: true })
+  })
+
+  it('prints a full run, line by line', async () => {
+    const deployItems = [{ id: 'note', title: 'A note', run: 'note', blocking: false }]
+    const root = repo(withWeb({ checklist: { deploy: deployItems } }, { checklist: undefined }))
+    const r = await deploy(root, ['run', 'web', '--yes', '--rung', 'fix'], {
+      rules: { ...passing, note: { ok: false, out: 'a\nb\nc\nd\n' } },
+    })
+    expect(r.out.split('\n')).toEqual([
+      `deploy web at ${SHORT}, rung fix, ${since}`,
+      '',
+      '== Deploy checklist',
+      'not done   note                   A note',
+      '                                  b | c | d',
+      '',
+      '== Deploy steps',
+      `done     * build                  Build ${SHORT}`,
+      'done     * push                   Push v1.4.0',
+      '',
+      '== Release checklist',
+      '',
+      '== Record',
+      `done     * record                 record web ${SHA}`,
+      '',
+      'The release checklist is done. The flag step can start.',
+    ])
+  })
+
+  it('stops with exit 2 when a record command fails, and runs no command after it', async () => {
+    const root = repo(withWeb({ record: ['rec one', 'rec two'] }))
+    const r = await deploy(root, ['release', 'web', '--rung', 'fix'], {
+      rules: { ...passing, 'rec one': { ok: false, out: 'denied' } },
+    })
+    expect(r.code).toBe(2)
+    expect(r.out).toContain('but the record command failed.')
+    expect(r.calls).not.toContain('rec two')
+  })
+
+  it('gives the verdict of each end as JSON', async () => {
+    const verdict = async (argv: string[], rules: object = {}, typed?: string[]) => {
+      const args = [...argv, '--rung', 'fix', '--json']
+      const r = await deploy(repo(), args, { rules: { ...passing, ...rules }, typed })
+      const report = JSON.parse(r.out) as { verdict: string; stages: object }
+      return [r.code, report.verdict, Object.keys(report.stages)]
+    }
+    const run = ['run', 'web']
+    expect(await verdict([...run, '--dry-run'])).toEqual([0, 'dry run', ['deploy']])
+    expect(await verdict(run, {}, ['n'])).toEqual([1, 'cancelled', ['deploy']])
+    expect(await verdict(run, {}, [' Y '])).toEqual([
+      0,
+      'done',
+      ['deploy', 'steps', 'release', 'record'],
+    ])
+    expect(await verdict(run, { health: { ok: false } }, ['y'])).toEqual([
+      1,
+      'open',
+      ['deploy', 'steps', 'release'],
+    ])
+    expect(await verdict(['release', 'web'], { record: { ok: false } })).toEqual([
+      2,
+      'record failed',
+      ['release', 'record'],
+    ])
+  })
+
+  it('leaves out a step that does not apply, and shows the question of an ask step', async () => {
+    const steps = [
+      { id: 'skip', title: 'S', run: 's', when: { run: 'no' } },
+      { id: 'take', title: 'T', run: 't {short}', when: { run: 'yes' } },
+      { id: 'say', title: 'Say', ask: 'Tell {tag}?' },
+    ]
+    const rules = { ...passing, yes: PASS, t: PASS }
+    const root = repo(withWeb({ steps }))
+    const dry = await deploy(root, ['run', 'web', '--dry-run', '--rung', 'fix'], { rules })
+    expect(dry.out.split('\n').slice(-3)).toEqual([
+      '== Deploy steps (dry run)',
+      `  t ${SHORT}`,
+      '  ask: Tell v1.4.0?',
+    ])
+    const r = await deploy(root, ['run', 'web', '--rung', 'fix'], { rules, typed: ['y', 'na'] })
+    expect(r.questions).toEqual(['Run 2 deploy steps of web? [y/N]', 'Tell v1.4.0? [done/no/na]'])
+    expect(r.out).toContain('n/a      * say                    Say')
+    expect(r.out).toContain('a person answered')
+    expect(r.code).toBe(0)
+  })
+})
+
+describe('what deploy reads', () => {
+  const rungOf = async (rules: object, config: unknown = CONFIG) => {
+    const argv = ['check', 'web', '--rung', 'auto', '--json', '--ci']
+    const r = await deploy(repo(config), argv, { rules: { ...passing, ...rules } })
+    return (JSON.parse(r.out) as { rung: string }).rung
+  }
+  const list = `git rev-list --max-count=101 ${SINCE}..HEAD`
+
+  it('takes the rung feature when a commit or its pull request is not known', async () => {
+    expect(await rungOf({ [list]: { ok: false } })).toBe('feature')
+    expect(await rungOf({ [list]: { ok: true, out: 'a\n'.repeat(101) } })).toBe('feature')
+    const commits = { [list]: { ok: true, out: 'a\nb' } }
+    const pulls = 'gh api repos/acme/shop/commits'
+    const one = (out: string) => (cmd: string) => ({
+      ok: true,
+      out: cmd.includes('/a/') ? '[{"n":1,"l":["size:fix"]}]' : out,
+    })
+    expect(await rungOf({ ...commits, [pulls]: one('[{"n":1,"l":["size:fix"]}]') })).toBe('fix')
+    for (const out of ['', '[]', 'no json']) {
+      expect(await rungOf({ ...commits, [pulls]: one(out) }), out).toBe('feature')
+    }
+    expect(await rungOf({ ...commits, [pulls]: { ok: false } })).toBe('feature')
+    expect(await rungOf({ 'last-deploy web': { ok: true, out: 'null' } })).toBe('feature')
+  })
+
+  it('fetches a commit that is not here, and does not know the files when git cannot compare', async () => {
+    const r = await deploy(repo(), ['show', 'web', '--json'], {
+      rules: {
+        [`git cat-file -e ${SINCE}^{commit}`]: { ok: false },
+        [`git diff --name-only ${SINCE} HEAD`]: { ok: false },
+      },
+    })
+    expect(r.calls).toContain(`git fetch -q origin ${SINCE}`)
+    expect(JSON.parse(r.out)).toMatchObject({ since: SINCE, changed: null })
+    const odd = await deploy(repo(), ['show', 'web', '--json'], {
+      rules: { 'last-deploy web': { ok: true, out: 'a; rm x' } },
+    })
+    expect(JSON.parse(odd.out).since).toBe(null)
+  })
+
+  it('reads the repo from the remote and the version from a text file', async () => {
+    const config = {
+      deploy: {
+        version: 'VERSION',
+        targets: { web: { title: '{repo} {tag} {version}' } },
+      },
+    }
+    const title = async (version: string, remote?: string) => {
+      const rules = {
+        'git remote get-url origin': { ok: true, out: remote ?? 'git@github.com:acme/shop.git' },
+      }
+      return (await deploy(repo(config, { VERSION: version }), ['show'], { rules })).out
+        .split('\n')[0]!
+        .slice(11)
+    }
+    expect(await title(' 2.0 \n')).toBe('acme/shop v2.0 2.0')
+    expect(await title('', 'https://github.com/a/b')).toBe('a/b {tag} {version}')
+    expect(await title('1', 'git@x.test:a/b.git')).toBe(' v1 1')
+    const gone = await deploy(repo(config), ['show'])
+    expect(gone.err).toContain('cannot read the version file VERSION')
+  })
+
+  it('refuses an accept with no owner, and says who the user is', async () => {
+    const argv = ['check', 'web', '--accept', 'x', '--reason', 'r']
+    const { owner: _owner, ...rest } = CONFIG.deploy
+    expect((await deploy(repo({ deploy: rest }), argv)).err).toContain('deploy.owner is not set')
+    expect((await deploy(repo(), argv)).err).toContain('you are unknown')
+    expect((await deploy(repo(), argv, { env: { CI: '1' } })).err).toContain('you are unknown')
+  })
+})
+
 describe('deploy init', () => {
   it('writes a starter deploy key from the release checklists, and refuses a second time', async () => {
     const root = repo(
