@@ -7,6 +7,7 @@ import { UsageError } from '../core/command'
 import { escapeHtml } from '../core/html'
 import { updateIndex } from '../core/index-page'
 import { assetDir } from '../core/paths'
+import { SLUG } from '../core/repo'
 import { buildText, inlineJson } from '../core/runtime'
 import { linkErrors } from './check-steps'
 import {
@@ -40,6 +41,13 @@ export interface StageCopy {
   hash: string
 }
 
+/** The step id and the variant key are the name of the copy: it must stay in `stages/`. */
+function copyNameOk(id: string, key: string): void {
+  if (!SLUG.test(id))
+    throw new UsageError(`the step id "${id}" must be lower case words with hyphens`)
+  if (/[\\/]/.test(key)) throw new UsageError(`${id}: the variant key "${key}" must have no slash`)
+}
+
 /**
  * The stage files of the review, by `<step id>/<variant key>`. Throws for a file outside the repo,
  * a mock-up that is not `.html` and an image that is not an image.
@@ -49,6 +57,7 @@ export function stageCopies(root: string, dir: string, review: Review): Map<stri
   for (const step of review.steps) {
     for (const v of step.variants ?? []) {
       if (!isFileStage(v.stage)) continue
+      copyNameOk(step.id, v.key)
       const [path = '', hash = ''] = v.stage.src.split('#')
       const from = stageFile(root, dir, v.stage.src)
       const problem = stageTypeProblem(v.stage, path)

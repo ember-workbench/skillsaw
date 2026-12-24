@@ -87,7 +87,7 @@ export function stageTypeProblem(stage: Stage, path: string): string {
 
 /**
  * The file of a mockup or image stage, absolute. Throws when the file, or the target of a link,
- * is outside the repo: the build copies it, and the hash reads it.
+ * is outside the repo: the build copies it, and the hash reads it. Throws for a file in `stages/`.
  */
 export function stageFile(root: string, dir: string, src: string): string {
   const file = resolve(dir, src.split('#')[0]!)
@@ -95,6 +95,9 @@ export function stageFile(root: string, dir: string, src: string): string {
     ? [realpathSync(file), realpathSync(root)]
     : [file, resolve(root)]
   if (!inside(real, base)) throw new UsageError(`the stage file ${src} is outside the repo`)
+  // The build removes stages/ before it writes the copies: a source there would be lost.
+  if (inside(file, join(dir, 'stages')))
+    throw new UsageError(`the stage file ${src} is in stages/, which the build writes; move it`)
   return file
 }
 

@@ -1,0 +1,50 @@
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { buildReview } from '../../src/design-review/build'
+import { checkReview } from '../../src/design-review/check'
+import type { Review, Step } from '../../src/design-review/core'
+import { newReview } from '../../src/design-review/new'
+import { makeRepo, plan, sample, writeSample } from './helpers'
+
+/** The sample with other values in its first step. */
+const withStep = (over: Partial<Step>): Review => {
+  const review = sample()
+  review.steps[0] = { ...review.steps[0]!, ...over }
+  return review
+}
+
+describe('the build of a review with an unusual review.json', () => {
+  it('keeps a stage file that is in stages/ itself', () => {
+    const root = makeRepo()
+    const variants = [
+      { key: 'now', label: 'Now', stage: { kind: 'mockup' as const, src: 'stages/mine.html' } },
+    ]
+    const dir = writeSample(root, withStep({ variants }))
+    mkdirSync(join(dir, 'stages'))
+    writeFileSync(join(dir, 'stages/mine.html'), '<p>Mine</p>')
+    writeFileSync(join(dir, 'stages/old-now.html'), '<p>Old</p>')
+    expect(() => buildReview(root, dir)).toThrow(
+      'the stage file stages/mine.html is in stages/, which the build writes; move it',
+    )
+    expect(readFileSync(join(dir, 'stages/mine.html'), 'utf8')).toBe('<p>Mine</p>')
+    expect(checkReview(root, dir).errors).toContain(
+      'shelf/now: the stage file stages/mine.html is in stages/, which the build writes; move it',
+    )
+  })
+
+  it('writes no stage copy outside stages/', () => {
+    const root = makeRepo()
+    const outside = join(root, 'docs/x-now.html')
+    const dir = writeSample(root, withStep({ id: '../../../x' }))
+    expect(() => buildReview(root, dir)).toThrow(
+      'the step id "../../../x" must be lower case words with hyphens',
+    )
+    expect(existsSync(outside)).toBe(false)
+    const stage = { kind: 'mockup' as const, src: '../../../mock/a.html' }
+    writeSample(root, withStep({ variants: [{ key: 'a/../../../../x', label: 'X', stage }] }))
+    expect(() => buildReview(root, dir)).toThrow(
+      'shelf: the variant key "a/../../../../x" must have no slash',
+    )
+  })
+})
