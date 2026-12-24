@@ -626,6 +626,9 @@ describe('the ladders of the polish rounds', () => {
     const d = reviewPlace(root, 'feat/d', 2)!
     expect(d.kb).toEqual({ label: 'Knowledge base: Maintenance', href: `${CLAUDE}t#p-maintenance` })
     expect(d.earlier[0]!.url).toMatch(/^https:\/\/claude\.ai\/artifact\/t#.*quality/)
+    const lost = ladder({ branch: 'feat/z', parent: 'prd/none#WI-9' })
+    const gone = repo(pages, { artifacts: { 'polish/feat-z': lost } })
+    expect(reviewPlace(gone, 'feat/z', 1)!.kb.label).toBe('Knowledge base: WI-9')
     const plain = repo(pages, { artifacts })
     expect(reviewPlace(plain, 'feat/a', 1)!.crumbs.slice(0, 3)).toEqual([
       { label: 'Not placed' },
