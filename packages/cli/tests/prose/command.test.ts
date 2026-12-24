@@ -203,6 +203,7 @@ describe('ghTexts', () => {
 
   it('reads the words of a shell command: escapes, line ends, pipes and flags with no value', () => {
     const cases: [string, string[]][] = [
+      ['gh pr create --ti\\\ntle A', ['A']],
       ['gh pr create \\\n  --title A\\ B \\\n  --body C', ['A B', 'C']],
       ['gh pr create -t "a\\nb \\$x" -b \'c\\"d\'', ['a\\nb $x', 'c\\"d']],
       ['gh pr create -t "A"\'B\'C', ['ABC']],
@@ -211,6 +212,7 @@ describe('ghTexts', () => {
         ['A', 'B', 'C'],
       ],
       ['gh pr create -t A || gh pr comment 1 -b B', ['A', 'B']],
+      ['gh pr create -t A;gh pr comment 1 -b B', ['A', 'B']],
       ['gh pr create -t', []],
       ['gh pr create -t; echo x', []],
       ['gh pr create -t A -b "open', ['A', 'open']],
