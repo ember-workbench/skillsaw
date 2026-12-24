@@ -512,11 +512,15 @@
   }
   async function closeReview() {
     if (!confirm('Close the review? The reviewers cannot change their answers after the close, and each reviewer sees the summary.')) return;
-    const snap = await S.db.collection('responses').get();
-    const records = snap.docs.flatMap(docRecords);
-    const closedAt = now();
-    await S.db.doc('results/all').set({ records, closedAt });
-    await S.db.doc('meta/state').set({ status: 'closed', round: ROUND, closedAt });
+    try {
+      const snap = await S.db.collection('responses').get();
+      const records = snap.docs.flatMap(docRecords);
+      const closedAt = now();
+      await S.db.doc('results/all').set({ records, closedAt });
+      await S.db.doc('meta/state').set({ status: 'closed', round: ROUND, closedAt });
+    } catch (e) {
+      alert('The review is not closed: claude.ai did not save the results. Try again.');
+    }
   }
   async function onState(doc) {
     const d = doc.exists ? doc.data() : null;
@@ -576,7 +580,7 @@
   async function connect() {
     const [user, db, downloads] = await Promise.all([use('user'), use('db'), use('downloads')]);
     S.user = user; S.db = db; S.downloads = downloads;
-    if (user) await signIn(user);
+    if (user) await signIn(user).catch(() => null); // with no user, the page works as in a folder
     if (!db) return redraw();
     const fail = () => { S.save = S.me && S.me.id ? 'failed' : 'local'; drawSave(); };
     db.doc('meta/state').onSnapshot(onState, fail);

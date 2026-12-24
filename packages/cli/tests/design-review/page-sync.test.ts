@@ -127,4 +127,18 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     expect(await text(noResults.page, '.dr-results')).toContain('No answers are in the page yet.')
     expect([...noNames.errors, ...noResults.errors]).toEqual([])
   })
+
+  it('tells the owner when the close fails, and connects when the user does not load', async () => {
+    const owner = { id: 'u_sam', name: 'Sam', isOwner: true }
+    const { page, errors } = await open({ me: owner, fail: ['set meta/state'] })
+    await page.click('#close')
+    await page.waitForFunction('__rt.alerts.length > 0')
+    expect(await page.evaluate('__rt.alerts[0]')).toMatch(/^The review is not closed/)
+    const noUser = await open({
+      fail: ['me'],
+      docs: { 'meta/state': { status: 'closed', round: 1 } },
+    })
+    await noUser.page.waitForSelector('.callout.ok')
+    expect([...errors, ...noUser.errors]).toEqual([])
+  })
 })
