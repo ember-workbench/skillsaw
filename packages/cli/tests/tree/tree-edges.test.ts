@@ -376,6 +376,16 @@ describe('the knowledge base page', () => {
     })
   })
 
+  it('cuts a long title in the tech tree between two characters', () => {
+    const root = repo({
+      'idea/a': { title: `${'x'.repeat(26)}\u{1F4A1}\u{1F4A1} more` },
+      'idea/b': { cells: `<dd data-meta="needs">${link('../a')}</dd>` },
+    })
+    buildTree(root)
+    const text = kb(root).byId('tech-tree')!.findAll('text')[0]!.text()
+    expect(text).toBe(`${'x'.repeat(26)}\u{1F4A1}…`)
+  })
+
   it('writes the crumbs with the up link, the livery name and the kind for a title that repeats', () => {
     const pages = {
       'idea/i': { title: 'Same' },

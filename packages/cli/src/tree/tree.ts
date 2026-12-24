@@ -847,7 +847,11 @@ function techTreePane(repo: Repo, tree: TreeFile, from: string, local: boolean):
       at.set(n.page.key, { x: col * (TT.w + TT.dx), y: row * (TT.h + TT.dy) }),
     ),
   )
-  const cut = (text: string) => (text.length > 28 ? `${text.slice(0, 27)}…` : text)
+  // By character: a cut in an emoji makes a character that is not valid.
+  const cut = (text: string) => {
+    const chars = [...text]
+    return chars.length > 28 ? `${chars.slice(0, 27).join('')}…` : text
+  }
   const nodes = tiers.flat()
   const edges = nodes.flatMap(n =>
     n.needs.map(need => {
