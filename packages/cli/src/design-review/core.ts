@@ -465,7 +465,8 @@ function mdFence(lang: string, code: string): string {
 }
 
 /** A link target: in angle brackets when it has a space or a bracket. */
-const mdTarget = (href: string): string => (/[\s()<>]/.test(href) ? `<${href}>` : href)
+const mdTarget = (href: string): string =>
+  /[\s()<>]/.test(href) ? `<${href.replace(/[<>]/g, encodeURIComponent)}>` : href
 
 /** What a variant shows, as Markdown. */
 function stageMarkdown(stage: Stage | undefined): string {
