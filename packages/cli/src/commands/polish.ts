@@ -430,6 +430,16 @@ async function comment(
   return (JSON.parse(r.stdout) as { html_url: string }).html_url
 }
 
+/** The actions of a stack run that need only git, gh and the ledger. */
+const STACK_ACTIONS = new Map<string, (exec: Exec, args: Args, io: IO) => number>([
+  ['init', stackInit],
+  ['check', stackCheck],
+  ['save', stackSave],
+  ['restore', stackRestore],
+  ['status', stackStatus],
+  ['owner', stackOwner],
+])
+
 /** `polish stack`: lists a stack, or one action of a stack run (`polish-stack`). */
 function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   checkPr(flag(args, 'pr'))
@@ -448,19 +458,11 @@ function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> |
     const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
     return stackReportCommand(exec, args, io, deps.now, repo)
   }
-  const actions = {
-    init: stackInit,
-    check: stackCheck,
-    save: stackSave,
-    restore: stackRestore,
-    status: stackStatus,
-    owner: stackOwner,
-  }
   if (action !== undefined) {
-    const run = actions[action as keyof typeof actions]
+    const run = STACK_ACTIONS.get(action)
     if (!run)
       throw new UsageError(
-        `use \`polish stack\` with no action, or with ${Object.keys(actions).join(', ')}, summary or report`,
+        `use \`polish stack\` with no action, or with ${[...STACK_ACTIONS.keys()].join(', ')}, summary or report`,
       )
     return run(exec, args, io)
   }
@@ -526,6 +528,16 @@ function ladder(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   throw new UsageError('use `polish ladder open`, `polish ladder add` or `polish ladder sync`')
 }
 
+type Action = (exec: Exec, args: Args, io: IO, deps: AppDeps) => Promise<number> | number
+const ACTIONS = new Map<string | undefined, Action>([
+  ['review', review],
+  ['guides', guides],
+  ['remap', remap],
+  ['stack', stack],
+  ['app', app],
+  ['ladder', ladder],
+])
+
 /** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */
 export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Command {
   return {
@@ -535,7 +547,7 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
       'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish'] })
-      const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
+      const action = ACTIONS.get(args.positionals[0])
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
         'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
