@@ -65,7 +65,7 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
   })
 
   it('shows the newer answer of a different browser on the step that is open', async () => {
-    const theirs = { shelf: { value: 'now', note: '', time: at(4) } }
+    const theirs = { shelf: { value: 'current', note: '', time: at(4) } }
     const { page } = await open(
       { slow: true, hold: true, docs: { [ROW]: row(1, theirs) } },
       { me: { name: 'Ana', role: 'design' } },
@@ -77,7 +77,7 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     await page.waitForFunction(`document.getElementById('save').textContent.includes('claude.ai')`)
     await page.evaluate('__rt.release()')
     await page.waitForSelector('.dr-choices [aria-pressed="true"]')
-    expect(await page.innerText('.dr-choices [aria-pressed="true"]')).toMatch(/now/i)
+    expect(await page.innerText('.dr-choices [aria-pressed="true"]')).toContain('Keep current')
   })
 
   it('writes nothing when the row has each answer', async () => {
