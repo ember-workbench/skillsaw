@@ -17,6 +17,8 @@ describe.skipIf(!found)(`the small page scripts in a browser${reason}`, { timeou
     const page = await browser.newPage()
     const errors: string[] = []
     page.on('pageerror', e => errors.push(e.message))
+    // A test reads no other site: the player of a video has the address of Loom.
+    await page.route('https://**', r => r.abort())
     await page.addInitScript(EFFECTS + init)
     await page.goto(urlOf(html) + hash)
     return { page, errors }
@@ -119,7 +121,7 @@ ${check(1)}${check(2)}${check(3, ' data-ready="no"')}<button id="qa-export">Expo
     })
 
     it('starts again with saved data that is not good', async () => {
-      for (const saved of ['{', '4', '{"results":4,"tester":"Bo"}']) {
+      for (const saved of ['{', '4', 'null', '{"results":4,"tester":"Bo"}']) {
         const init = `localStorage.setItem('skillsaw-qa-steps:' + location.pathname, ${JSON.stringify(saved)});`
         const { page, errors } = await open(PAGE(), '', init)
         await page.click(button(1, 'pass'))
@@ -201,6 +203,20 @@ ${check(1)}${check(2)}${check(3, ' data-ready="no"')}<button id="qa-export">Expo
         expect(await text(again.page, '[data-wt="count"]')).toContain('0 of 2')
         expect(again.errors).toEqual([])
       }
+    })
+
+    it('opens the screenshot in a dialog, and closes it with a click', async () => {
+      const PNG = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA='
+      const { page } = await open(
+        PAGE(`<button class="wt-shot">x<img src="${PNG}" alt="A shot"></button><p id="p">p</p>`),
+      )
+      await page.click('#p')
+      expect(await get(page, 'dialog', 'el.open')).toBe(false)
+      await page.click('.wt-shot')
+      expect(await get(page, 'dialog', 'el.open')).toBe(true)
+      expect(await get(page, 'dialog', 'el.innerHTML')).toBe(`<img src="${PNG}" alt="A shot">`)
+      await page.evaluate(`document.querySelector('dialog').click()`)
+      expect(await get(page, 'dialog', 'el.open')).toBe(false)
     })
 
     it('plays a chapter and a step of the video, marks the chapter, and shows the note with no video file', async () => {
@@ -297,6 +313,66 @@ ${check(1)}${check(2)}${check(3, ' data-ready="no"')}<button id="qa-export">Expo
     await page.click('#c')
     expect(await get(page, '#dlg', 'el.open')).toBe(false)
     expect(await page.evaluate(`skillsawUi.get('s')`)).toBe('two')
+    expect(await get(page, 'html', 'el.className')).toBe('')
     expect(errors).toEqual([])
+  })
+  it('ui.js gives its height to the page that holds it, and takes the theme of that page', async () => {
+    const inner = `<!doctype html><body style="margin:0"><div style="height:123px"></div>${script('one-pager', 'ui.js')}</body>`
+    const { page } = await open(
+      `<!doctype html><script>addEventListener('message', e => { __log.push(JSON.stringify(e.data)) })</script>
+<iframe srcdoc="${inner.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></iframe>`,
+    )
+    await page.waitForFunction(`__log.length > 0`)
+    expect(await log(page)).toEqual(['{"skillsawHeight":123}'])
+    const theme = `document.querySelector('iframe').contentDocument.documentElement.dataset.theme`
+    await page.evaluate(`frames[0].postMessage({ skillsawTheme: 'pink' }, '*')`)
+    await page.evaluate(`frames[0].postMessage({ skillsawTheme: 'dark' }, '*')`)
+    await page.waitForFunction(`${theme} === 'dark'`)
+  })
+
+  describe('share.js', () => {
+    const PAGE = (main: string, links = '') =>
+      `<!doctype html><title>T</title>${main}<script type="application/json" class="sk-share">{"title":"T","links":[${links}]}</script>${script('runtime', 'share.js')}`
+    const LINK = '{"kind":"public","url":"https://a.test/p"}'
+
+    it('puts the button in the top bar, in the sheet, or in the page', async () => {
+      const at = async (main: string) => {
+        const { page } = await open(PAGE(main))
+        return get(
+          page,
+          '.sk-share-btn',
+          '[el.parentElement.parentElement.className, el.parentElement.classList.contains("in-bar")]',
+        )
+      }
+      expect(await at('<main class="sheet"><header class="h"><h1>T</h1></header></main>')).toEqual([
+        'h sk-has-share',
+        false,
+      ])
+      expect(
+        await at(
+          '<nav class="sk-top"><div class="sk-tools"></div></nav><main class="sheet"></main>',
+        ),
+      ).toEqual(['sk-tools', true])
+      expect(await at('<main class="sheet"><header hidden></header></main>')).toEqual([
+        'sheet',
+        true,
+      ])
+      expect(await at('<p>p</p>')).toEqual(['', true])
+    })
+
+    it('tells how to get a link only when there is no link', async () => {
+      const { page } = await open(PAGE('<main class="sheet"></main>', LINK))
+      await page.click('.sk-share-btn')
+      expect(
+        await get(page, '.sk-share-panel', 'el.querySelectorAll(".sk-share-row").length'),
+      ).toBe(1)
+      expect(
+        await get(
+          page,
+          '.sk-share-panel',
+          '!!el.querySelector(".sk-share-none, .sk-share-claude")',
+        ),
+      ).toBe(false)
+    })
   })
 })

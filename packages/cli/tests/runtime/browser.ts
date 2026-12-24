@@ -16,6 +16,7 @@ export interface Page {
   evaluate<T>(script: string): Promise<T>
   waitForFunction(script: string): Promise<unknown>
   addInitScript(script: string): Promise<void>
+  route(url: string, use: (route: { abort(): Promise<void> }) => unknown): Promise<unknown>
   on(event: 'pageerror', use: (e: Error) => void): void
 }
 export interface Browser {
