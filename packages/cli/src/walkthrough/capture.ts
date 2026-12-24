@@ -148,8 +148,11 @@ function gotoHint(s: Session, action: Action, error: string): string {
     : `\n  hint: this is the first page load, and the server may still be starting: a dev server answers before it compiled the page. Run the capture again, or ${MORE_TIME}`
 }
 
+/** Hides each secret. The longest goes first: a secret can start with a different secret. */
 const scrub = (s: Session, text: string) =>
-  [...s.secrets].reduce((t, secret) => t.replaceAll(secret, '***'), text)
+  [...s.secrets]
+    .sort((a, b) => b.length - a.length)
+    .reduce((t, secret) => t.replaceAll(secret, '***'), text)
 
 /** The action with an absolute URL and a text value. A value from the environment is a secret. */
 function resolveAction(s: Session, action: Action): Resolved {
