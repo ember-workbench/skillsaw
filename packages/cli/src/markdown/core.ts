@@ -440,9 +440,7 @@ function codeBlock(n: MdNode): string {
   return text.trim() ? fence(diff ? 'diff' : (lang ?? ''), text) : ''
 }
 
-const STATE_NAMES: Record<string, string> = { current: 'Current', proposed: 'Proposed' }
-const stateName = (state: string): string =>
-  STATE_NAMES[state] ?? state.charAt(0).toUpperCase() + state.slice(1)
+const stateName = (state: string): string => state.charAt(0).toUpperCase() + state.slice(1)
 
 /** The text of a value of `uml-details`: a string, or a list of strings. */
 function words(value: unknown): string {
@@ -599,5 +597,5 @@ function block(n: MdNode, ctx: Ctx): string[] {
 export function toMarkdown(root: MdNode): string {
   const ctx: Ctx = { level: 1, tabs: new Map() }
   const text = (isBlock(root) ? block(root, ctx) : [paragraph(inline(root, ctx))]).join('\n\n')
-  return `${text.replace(/\n{3,}/g, '\n\n').trim()}\n`
+  return `${text.trim()}\n`
 }

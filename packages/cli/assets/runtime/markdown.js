@@ -356,8 +356,7 @@ const lang = /(?:^|\s)lang(?:uage)?-(\S+)/.exec(`${code?.attrs.class ?? ''} ${n.
 const { text, diff } = preText(n);
 return text.trim() ? fence(diff ? 'diff' : (lang ?? ''), text) : '';
 }
-const STATE_NAMES = { current: 'Current', proposed: 'Proposed' };
-const stateName = (state) => STATE_NAMES[state] ?? state.charAt(0).toUpperCase() + state.slice(1);
+const stateName = (state) => state.charAt(0).toUpperCase() + state.slice(1);
 function words(value) {
 if (typeof value === 'string')
 return value.trim();
@@ -503,7 +502,7 @@ return blocks(n, ctx);
 function toMarkdown(root) {
 const ctx = { level: 1, tabs: new Map() };
 const text = (isBlock(root) ? block(root, ctx) : [paragraph(inline(root, ctx))]).join('\n\n');
-return `${text.replace(/\n{3,}/g, '\n\n').trim()}\n`;
+return `${text.trim()}\n`;
 }
 return { textOf, escapeText, dedent, toMarkdown };
 })();
