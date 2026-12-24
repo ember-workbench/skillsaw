@@ -78,5 +78,14 @@ describe('the diagrams of a PRD in a browser', { timeout: 60_000 }, () => {
       expect(diff(now, next)).toEqual({ added: [], changed: ['Upload'], removed: [] })
       expect(diff(now, now.replace('One', 'Two'))).toEqual({ added: [], changed: [], removed: [] })
     })
+
+    it('lists the items of a team whose name has two spaces', async () => {
+      const page = await show(
+        '<article class="work" id="WI-1" data-team="Core:  API" data-estimate="2"><h3>One</h3></article><figure class="work-graph" id="w"></figure>',
+      )
+      expect(await keys(page)).toEqual(['Core - API', 'WI-1'])
+      await page.click('text.sectionTitle')
+      expect(await texts(page, '.uml-panel p')).toEqual(['WI-1 One'])
+    })
   })
 })

@@ -127,9 +127,9 @@
 
   // Work items as a Mermaid gantt: one section per team, each bar as long as its days, starting after
   // the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+  const ganttLabel = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
   function workGantt(items) {
     const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const label = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
     const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
     // Bars are as long as their days, too short for titles: label them by id; hover and the cards carry the rest.
     const lines = [
@@ -138,7 +138,7 @@
       'gantt', '  dateFormat YYYY-MM-DD', '  axisFormat %d', '  todayMarker off',
     ];
     teams.forEach((team) => {
-      lines.push(`  section ${label(team)}`);
+      lines.push(`  section ${ganttLabel(team)}`);
       items.filter((i) => (i.team || 'Unassigned') === team).forEach((i) => {
         const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05';
         lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`);
@@ -732,7 +732,7 @@
         const section = line.match(/^\s+section (.+)$/);
         if (section) {
           const team = section[1];
-          const own = data.filter((d) => d.team.replace(/[:;#]/g, ' -') === team);
+          const own = data.filter((d) => ganttLabel(d.team) === team);
           details[team] = {
             title: `${team}`,
             summary: `${own.length} item${own.length === 1 ? '' : 's'} · ${own.reduce((n, d) => n + d.estimate, 0)} days`,
