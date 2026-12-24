@@ -165,6 +165,20 @@ describe('htmlBlocks', () => {
     expect(htmlBlocks(doc)).toEqual([{ where: '#ok', text: 'Fine.' }])
   })
 
+  it('joins inline tags, breaks at a block, and gives the place of the first text', () => {
+    expect(
+      htmlBlocks(
+        parse('<p>a <b>b</b> <code>c</code><img>d</p>e<div id="x"> <p id="y">f</p>g</div><i>h</i>'),
+      ),
+    ).toEqual([
+      { where: 'p', text: 'a b `…`d' },
+      { where: '#root', text: 'e' },
+      { where: '#y', text: 'f' },
+      { where: '#x', text: 'g' },
+      { where: 'i', text: 'h' },
+    ])
+  })
+
   it('reports a problem with its place', () => {
     const doc = page('<section id="problem"><p>The cache is slow, not broken.</p></section>')
     expect(proseErrors(doc)).toEqual([

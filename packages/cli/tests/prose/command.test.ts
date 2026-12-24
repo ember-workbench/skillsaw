@@ -132,6 +132,16 @@ describe('writtenTexts', () => {
     ).toEqual(['one', 'two'])
   })
 
+  it('gives none for an input that does not have the form of the tool', () => {
+    expect(writtenTexts('Bash', null)).toEqual([])
+    expect(writtenTexts('Bash', ['gh'])).toEqual([])
+    expect(writtenTexts('mcp__composio__COMPOSIO_MULTI_EXECUTE_TOOL', { tools: 'x' })).toEqual([])
+    expect(
+      writtenTexts('mcp__composio__COMPOSIO_MULTI_EXECUTE_TOOL', { tools: [null, {}] }),
+    ).toEqual([])
+    expect(writtenTexts('mcp__linear__save_issue', { body: null, title: 4 })).toEqual([])
+  })
+
   it('takes the tracker writes of a Composio call, and no other tool of it', () => {
     expect(
       writtenTexts('mcp__Composio__COMPOSIO_MULTI_EXECUTE_TOOL', {
@@ -182,6 +192,55 @@ describe('ghTexts', () => {
     expect(ghTexts('gh pr review 7 --approve --body "Good." && echo --body "x"', '/')).toEqual([
       'Good.',
     ])
+  })
+
+  it('reads the words of a shell command: escapes, line ends, pipes and flags with no value', () => {
+    const cases: [string, string[]][] = [
+      ['gh pr create \\\n  --title A\\ B \\\n  --body C', ['A B', 'C']],
+      ['gh pr create -t "a\\nb \\$x" -b \'c\\"d\'', ['a\\nb $x', 'c\\"d']],
+      ['gh pr create -t "A"\'B\'C', ['ABC']],
+      [
+        'gh pr create -t A | tee x; gh pr comment 1 -b B & gh issue comment 1 -b C',
+        ['A', 'B', 'C'],
+      ],
+      ['gh pr create -t A || gh pr comment 1 -b B', ['A', 'B']],
+      ['gh pr create -t', []],
+      ['gh pr create -t; echo x', []],
+      ['gh pr create -t A -b "open', ['A', 'open']],
+      ['gh pr create -t A -F gone.md -b B\\', ['A', 'B']],
+      ['gh pr create -F "" -b ""', []],
+      ['/usr/bin/gh pr create -t A', ['A']],
+      ['gh', []],
+      ['gh pr', []],
+    ]
+    for (const [command, texts] of cases) expect(ghTexts(command, '/'), command).toEqual(texts)
+  })
+
+  it('reads the flags of gh api in each form', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    writeFileSync(
+      join(cwd, 'in.json'),
+      JSON.stringify({
+        body: 'A',
+        n: 1,
+        none: null,
+        comments: [{ body: 'B', path: 'x' }],
+        title: [],
+      }),
+    )
+    writeFileSync(join(cwd, 'bad.json'), 'no json')
+    const at = 'repos/o/r/pulls/7/reviews'
+    const cases: [string, string[]][] = [
+      [`gh api ${at} --input=in.json`, ['A', 'B']],
+      [`gh api ${at} --input bad.json --input gone.json --input`, []],
+      [`gh api --method=post ${at} --field=body=C`, ['C']],
+      [`gh api --method get ${at} -f body=C`, []],
+      [`gh api -H body=x ${at} -f body=D other/path`, ['D']],
+      [`gh api ${at} -f body -f =x -f body= -f`, []],
+      [`gh api ${at} -f body=@in.json -F body=@gone.md`, ['@in.json']],
+      ['gh api -f body=E', []],
+    ]
+    for (const [command, texts] of cases) expect(ghTexts(command, cwd), command).toEqual(texts)
   })
 
   it('reads the fields of a gh api call that writes to a pull request or an issue', () => {
