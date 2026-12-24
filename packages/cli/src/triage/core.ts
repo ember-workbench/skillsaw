@@ -116,23 +116,28 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / DAY)
 
+type Point = [points: number, reason: string]
+
+const agePoints = (days: number): number => (days > 180 ? 4 : days > 90 ? 3 : days > 30 ? 1 : 0)
+
+/** The points of a target date that is past, with work that is open. */
+const targetPoints = ({ targetDate, openIssues }: Signals, runDate: string): Point[] =>
+  targetDate && targetDate < runDate && openIssues > 0
+    ? [[2, `Target date ${targetDate} is past, with ${plural(openIssues, 'open issue')}`]]
+    : []
+
 /** How bad an item looks on the run date: a higher score is worse. Each point has a reason. */
 export function score(item: Item, runDate: string): { score: number; reasons: string[] } {
   const s = item.signals
-  const parts: [number, string][] = []
   const days = daysBetween(s.updated, runDate)
-  const age = days > 180 ? 4 : days > 90 ? 3 : days > 30 ? 1 : 0
-  if (age) parts.push([age, `No update for ${days} days`])
+  const parts: Point[] = [[agePoints(days), `No update for ${days} days`]]
   if (s.description === 'none') parts.push([3, 'No description'])
   if (s.description === 'short') parts.push([1, 'Short description'])
   if (!s.owner) parts.push([2, 'No owner'])
-  if (s.targetDate && s.targetDate < runDate && s.openIssues > 0)
-    parts.push([
-      2,
-      `Target date ${s.targetDate} is past, with ${plural(s.openIssues, 'open issue')}`,
-    ])
+  parts.push(...targetPoints(s, runDate))
   if (s.openIssues === 0 && s.doneIssues === 0) parts.push([1, 'No issues'])
-  return { score: parts.reduce((n, p) => n + p[0], 0), reasons: parts.map(p => p[1]) }
+  const counted = parts.filter(([points]) => points > 0)
+  return { score: counted.reduce((n, p) => n + p[0], 0), reasons: counted.map(p => p[1]) }
 }
 
 /** The items, worst first. A tie goes to the older update, then to the lower id. */
@@ -190,78 +195,121 @@ export function itemSlug(id: string): string {
 
 const blank = (v: unknown) => typeof v !== 'string' || !v.trim()
 
-function verdictErrors(v: Verdict): string[] {
-  const out: string[] = []
-  if (!VERDICTS.includes(v.kind)) out.push(`the verdict kind must be one of ${VERDICTS.join(', ')}`)
-  if (blank(v.reason)) out.push('the verdict needs a reason')
-  if (v.kind === 'prd' && v.prd !== 'later' && v.prd !== 'inline')
-    out.push('a prd verdict needs prd: later or inline')
-  if (v.kind === 'describe' && blank(v.description))
-    out.push('a describe verdict needs a description')
-  if (v.kind === 'merge' && (blank(v.into?.id) || !HTTP_RE.test(v.into?.url ?? '')))
-    out.push('a merge verdict needs into: an id and an http(s) url')
-  if (v.kind === 'split' && (!Array.isArray(v.parts) || v.parts.filter(p => !blank(p)).length < 2))
-    out.push('a split verdict needs parts: two titles or more')
-  if (v.until !== undefined && !DATE_RE.test(v.until)) out.push('until must be YYYY-MM-DD')
-  return out
+/** The messages of the rules that do not hold. */
+const broken = (rules: [ok: boolean, message: string][]): string[] =>
+  rules.filter(([ok]) => !ok).map(([, message]) => message)
+
+const isDate = (v: unknown): boolean => DATE_RE.test(String(v ?? ''))
+const isUrl = (v: unknown): boolean => HTTP_RE.test(String(v ?? ''))
+const twoTitles = (v: Verdict) =>
+  Array.isArray(v.parts) && v.parts.filter(p => !blank(p)).length >= 2
+
+/** What a verdict needs for its kind, or none. */
+function kindErrors(v: Verdict): string[] {
+  switch (v.kind) {
+    case 'prd':
+      return broken([
+        [v.prd === 'later' || v.prd === 'inline', 'a prd verdict needs prd: later or inline'],
+      ])
+    case 'describe':
+      return broken([[!blank(v.description), 'a describe verdict needs a description']])
+    case 'merge':
+      return broken([
+        [
+          !blank(v.into?.id) && isUrl(v.into?.url),
+          'a merge verdict needs into: an id and an http(s) url',
+        ],
+      ])
+    case 'split':
+      return broken([[twoTitles(v), 'a split verdict needs parts: two titles or more']])
+    default:
+      return []
+  }
 }
+
+const verdictErrors = (v: Verdict): string[] => [
+  ...broken([
+    [VERDICTS.includes(v.kind), `the verdict kind must be one of ${VERDICTS.join(', ')}`],
+    [!blank(v.reason), 'the verdict needs a reason'],
+  ]),
+  ...kindErrors(v),
+  ...broken([[v.until === undefined || isDate(v.until), 'until must be YYYY-MM-DD']]),
+]
+
+const isCount = (n: number) => Number.isInteger(n) && n >= 0
 
 function signalErrors(s: Signals | undefined): string[] {
   if (!s || typeof s !== 'object') return ['it needs signals']
-  const out: string[] = []
-  if (!DATE_RE.test(s.updated ?? '')) out.push('signals.updated must be YYYY-MM-DD')
-  if (!['none', 'short', 'ok'].includes(s.description))
-    out.push('signals.description must be none, short or ok')
-  if (typeof s.owner !== 'string') out.push('signals.owner must be a string ("" for no owner)')
-  if (s.targetDate !== undefined && !DATE_RE.test(s.targetDate))
-    out.push('signals.targetDate must be YYYY-MM-DD')
-  for (const k of ['openIssues', 'doneIssues'] as const)
-    if (!Number.isInteger(s[k]) || s[k] < 0) out.push(`signals.${k} must be a whole number`)
-  return out
+  return broken([
+    [isDate(s.updated), 'signals.updated must be YYYY-MM-DD'],
+    [
+      ['none', 'short', 'ok'].includes(s.description),
+      'signals.description must be none, short or ok',
+    ],
+    [typeof s.owner === 'string', 'signals.owner must be a string ("" for no owner)'],
+    [s.targetDate === undefined || isDate(s.targetDate), 'signals.targetDate must be YYYY-MM-DD'],
+    [isCount(s.openIssues), 'signals.openIssues must be a whole number'],
+    [isCount(s.doneIssues), 'signals.doneIssues must be a whole number'],
+  ])
 }
 
-function appliedErrors(list: Applied[]): string[] {
-  return list.flatMap((a, n) => {
-    const at = `applied ${n + 1}`
-    const out: string[] = []
-    if (!ACTIONS.includes(a.action)) out.push(`${at}: action must be one of ${ACTIONS.join(', ')}`)
-    if (!DATE_RE.test(a.date ?? '')) out.push(`${at}: date must be YYYY-MM-DD`)
-    if (blank(a.detail)) out.push(`${at}: detail is empty`)
-    if (a.url !== undefined && !HTTP_RE.test(a.url))
-      out.push(`${at}: url must be an absolute http(s) URL`)
-    return out
-  })
+const appliedErrors = (list: Applied[]): string[] =>
+  list.flatMap((a, n) =>
+    broken([
+      [ACTIONS.includes(a.action), `action must be one of ${ACTIONS.join(', ')}`],
+      [isDate(a.date), 'date must be YYYY-MM-DD'],
+      [!blank(a.detail), 'detail is empty'],
+      [a.url === undefined || isUrl(a.url), 'url must be an absolute http(s) URL'],
+    ]).map(e => `applied ${n + 1}: ${e}`),
+  )
+
+/** The state of an item is known, and the item has the parts that the state needs. */
+function stateErrors({ state, verdict, applied: list }: Item): string[] {
+  const applied = list ?? []
+  const decided = state === 'decided' || state === 'applied'
+  return [
+    ...broken([
+      [STATES.includes(state), `state must be one of ${STATES.join(', ')}`],
+      [!decided || !!verdict, `the state ${state} needs a verdict`],
+    ]),
+    ...(verdict ? verdictErrors(verdict) : []),
+    ...broken([
+      [
+        state !== 'applied' || applied.length > 0,
+        'the state applied needs one applied entry or more',
+      ],
+    ]),
+    ...appliedErrors(applied),
+  ]
 }
 
-function itemErrors(item: Item): string[] {
-  const out: string[] = []
-  if (!ITEM_TYPES.includes(item.type)) out.push('type must be project or epic')
-  if (blank(item.title)) out.push('title is empty')
-  if (!HTTP_RE.test(item.url ?? '')) out.push('url must be an absolute http(s) URL')
-  out.push(...signalErrors(item.signals))
-  if (!STATES.includes(item.state)) out.push(`state must be one of ${STATES.join(', ')}`)
-  if ((item.state === 'decided' || item.state === 'applied') && !item.verdict)
-    out.push(`the state ${item.state} needs a verdict`)
-  if (item.verdict) out.push(...verdictErrors(item.verdict))
-  const applied = item.applied ?? []
-  if (item.state === 'applied' && !applied.length)
-    out.push('the state applied needs one applied entry or more')
-  out.push(...appliedErrors(applied))
-  return out.map(e => `${item.id}: ${e}`)
-}
+const itemErrors = (item: Item): string[] =>
+  [
+    ...broken([
+      [ITEM_TYPES.includes(item.type), 'type must be project or epic'],
+      [!blank(item.title), 'title is empty'],
+      [isUrl(item.url), 'url must be an absolute http(s) URL'],
+    ]),
+    ...signalErrors(item.signals),
+    ...stateErrors(item),
+  ].map(e => `${item.id}: ${e}`)
 
-function headerErrors(run: Run): string[] {
-  const out: string[] = []
-  for (const key of ['title', 'owner'] as const)
-    if (blank(run[key])) out.push(`triage.json: ${key} is empty`)
-  if (!DATE_RE.test(run.date ?? '')) out.push('triage.json: date must be YYYY-MM-DD')
-  if (!RUN_STATUSES.includes(run.status)) out.push('triage.json: status must be open or done')
-  if (run.published && !HTTP_RE.test(run.published.url ?? ''))
-    out.push('triage.json: published.url must be an http(s) URL')
-  if (!run.changelog.some(r => !blank(r.date) && !blank(r.author) && !blank(r.change)))
-    out.push('triage.json: changelog needs one row or more of date, author and change')
-  return out
-}
+const headerErrors = (run: Run): string[] =>
+  broken([
+    [!blank(run.title), 'title is empty'],
+    [!blank(run.owner), 'owner is empty'],
+    [isDate(run.date), 'date must be YYYY-MM-DD'],
+    [RUN_STATUSES.includes(run.status), 'status must be open or done'],
+    [!run.published || isUrl(run.published.url), 'published.url must be an http(s) URL'],
+    [
+      run.changelog.some(r => ![r.date, r.author, r.change].some(blank)),
+      'changelog needs one row or more of date, author and change',
+    ],
+  ]).map(e => `triage.json: ${e}`)
+
+/** The items of a run that are not done. A hand-written list can have a null in it. */
+export const openItems = (run: Run): Item[] =>
+  run.items.filter(i => i && (i.state === 'pending' || i.state === 'decided'))
 
 /** The problems of a run. An empty list: the run is good. */
 export function runErrors(run: Run): string[] {
@@ -280,7 +328,7 @@ export function runErrors(run: Run): string[] {
     slugs.add(itemSlug(item.id))
     out.push(...itemErrors(item))
   }
-  const open = run.items.filter(i => i && (i.state === 'pending' || i.state === 'decided'))
+  const open = openItems(run)
   if (run.status === 'done' && open.length)
     out.push(`the run is done but ${open.map(i => i.id).join(', ')} are pending or decided`)
   return out
