@@ -425,6 +425,10 @@ describe('the post of a review', () => {
       'GitHub refused 2 inline comments: src/jobs/retry.ts:42, src/jobs/queue.ts:12. They are in the body only.',
     )
     expect(() => post(() => true).run()).toThrow('GitHub refused the review: Bad line')
+    // Each comment alone is good: then the next try has each finding in the body only.
+    const none = post((c, body) => c.length > 1 && body !== 'probe')
+    none.run()
+    expect(none.out[0]).toContain('GitHub refused 2 inline comments')
     expect(() => post((_, body) => body !== 'probe').run()).toThrow(
       'GitHub refused the review: Bad line',
     )
