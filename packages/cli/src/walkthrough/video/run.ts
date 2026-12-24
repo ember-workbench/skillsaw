@@ -105,6 +105,17 @@ export async function runOrThrow(
 const host = (url: string) => new URL(url).host
 const hide = (text: string, secret: string) => (secret ? text.replaceAll(secret, '***') : text)
 
+/** Why a call got no answer. */
+function noAnswer(err: Error, url: string, { secret, timeout }: Limits): string {
+  if (['TimeoutError', 'AbortError'].includes(err.name))
+    return `no answer from ${host(url)} in ${timeout / 1000} seconds`
+  return `the call to ${host(url)} failed: ${hide(err.message, secret)}`
+}
+interface Limits {
+  secret: string
+  timeout: number
+}
+
 /**
  * One HTTP call with a time limit. A failure gives a clear error with the host and the status, and
  * never the key: the caller gives the key in a header, and the error text has no header.
@@ -122,10 +133,7 @@ export async function call(
   try {
     res = await d.http(url, { ...init, signal: AbortSignal.timeout(timeout) })
   } catch (e) {
-    const err = e as Error
-    if (err.name === 'TimeoutError' || err.name === 'AbortError')
-      throw new UsageError(`no answer from ${host(url)} in ${timeout / 1000} seconds`)
-    throw new UsageError(`the call to ${host(url)} failed: ${hide(err.message, secret)}`)
+    throw new UsageError(noAnswer(e as Error, url, { secret, timeout }))
   }
   if (res.ok) return res
   // Hide the key, then cut: a cut in the key would leave a part of it.

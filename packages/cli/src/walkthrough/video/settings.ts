@@ -98,13 +98,17 @@ function check(s: VideoSettings): VideoSettings {
   return s
 }
 
+/** A section of the config that must be an object, or an empty one when it is absent. */
+function objectAt(w: Rec, key: string): Rec {
+  const value = w[key]
+  if (value === undefined) return {}
+  return isObject(value) ? value : fail(key, 'must be an object')
+}
+
 function sections(root: string): { video: Rec; pronunciations: Rec } {
   const walkthrough = loadConfig(root).raw.walkthrough
   const w = isObject(walkthrough) ? walkthrough : {}
-  if (w.video !== undefined && !isObject(w.video)) fail('video', 'must be an object')
-  if (w.pronunciations !== undefined && !isObject(w.pronunciations))
-    fail('pronunciations', 'must be an object')
-  return { video: (w.video ?? {}) as Rec, pronunciations: (w.pronunciations ?? {}) as Rec }
+  return { video: objectAt(w, 'video'), pronunciations: objectAt(w, 'pronunciations') }
 }
 
 const merged = (video: Rec, pronunciations: Rec): VideoSettings =>
