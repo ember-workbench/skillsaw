@@ -330,6 +330,18 @@ describe('the life of a review', () => {
     expect(readReview(dir).steps).toEqual([])
   })
 
+  it('gives only the error of the stage file when the hash of an open review cannot be made', () => {
+    const root = makeRepo()
+    const dir = writeSample(root)
+    setStatus(root, dir, 'open')
+    const review = readReview(dir)
+    review.steps[0]!.variants[0]!.stage!.src = '../../../../out.html'
+    writeSample(root, review)
+    expect(checkReview(root, dir).errors).toEqual([
+      'shelf/now: the stage file ../../../../out.html is outside the repo',
+    ])
+  })
+
   it('refuses a round for a draft, and a status out of order', () => {
     const root = makeRepo()
     const dir = writeSample(root)
