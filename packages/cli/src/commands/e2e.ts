@@ -53,26 +53,38 @@ function readReason(flags: Flags): string | undefined {
   return reason
 }
 
-function options(argv: string[], root: string) {
+/** Takes each `--design` out of the arguments, because `parseArgs` keeps only the last one. */
+function splitDesigns(argv: string[]): { designs: string[]; rest: string[] } {
   const designs: string[] = []
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--design' && argv[i + 1] !== undefined) designs.push(argv[++i]!)
-    else if (argv[i]!.startsWith('--design=')) designs.push(argv[i]!.slice('--design='.length))
-    else rest.push(argv[i]!)
+    const arg = argv[i]!
+    if (arg === '--design' && argv[i + 1] !== undefined) designs.push(argv[++i]!)
+    else if (arg.startsWith('--design=')) designs.push(arg.slice('--design='.length))
+    else rest.push(arg)
   }
-  const { flags } = parseArgs(rest, { booleans: ['json'] })
-  const tests = (loadConfig(root).raw.tests ?? {}) as Record<string, unknown>
-  const visual = (tests.visual ?? {}) as Record<string, unknown>
+  return { designs, rest }
+}
+
+/** The report of `--report`, else of the config. */
+function readReport(flags: Flags, tests: Record<string, unknown>): string {
   const report =
     list(flags.report)[0] ?? (typeof tests.report === 'string' ? tests.report : undefined)
-  if (!report || !report.endsWith('.json'))
+  if (!report?.endsWith('.json'))
     throw new UsageError(
       'e2e verify needs a Playwright JSON report: give --report <file>, or "tests": { "report": "<file>.json" } in .skillsaw/config.json',
     )
+  return report
+}
+
+function options(argv: string[], root: string) {
+  const { designs, rest } = splitDesigns(argv)
+  const { flags } = parseArgs(rest, { booleans: ['json'] })
+  const tests = (loadConfig(root).raw.tests ?? {}) as Record<string, unknown>
+  const visual = (tests.visual ?? {}) as Record<string, unknown>
   const ui = strings(visual.ui)
   return {
-    report,
+    report: readReport(flags, tests),
     designs: designs.length ? designs : strings(visual.designs),
     threshold: readThreshold(flags, visual),
     base: list(flags.base)[0],
