@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { capture, type Driver } from '../../src/walkthrough/capture'
-import { buildPage, checkPage, newPage, renderSteps } from '../../src/walkthrough/page'
+import { buildPage, checkPage, newPage, renderSteps, TODO_FLOW } from '../../src/walkthrough/page'
 import {
   playwrightDriver,
   type DriverOptions,
@@ -314,6 +314,10 @@ describe('the page of a walkthrough with each part', () => {
     const file = join(page, 'index.html')
     const html = readFileSync(file, 'utf8')
     expect(html).toContain('T &amp; &lt;b&gt;')
+    const both = newPage(dir(), { ...o, audience: 'both' })
+    const SWITCH = 'The switch shows the text for reviewers or for end users.'
+    expect(readFileSync(join(both, 'index.html'), 'utf8')).toContain(SWITCH)
+    expect(html).not.toContain(SWITCH)
     const flows = [{ id: 'f', title: 'F' }]
     const steps = [step({ flow: 'f' })]
     const save = (more: object) => {
@@ -334,6 +338,10 @@ describe('the page of a walkthrough with each part', () => {
       'step "a": no screenshot shots/phone/01-a.png; run `skillsaw walkthrough capture`',
       'shots/phone/failed-01-a.png is the screenshot of a failed capture; run the capture again until it passes, or delete the file',
     ])
+    save({ flows: [{ id: 'f', title: TODO_FLOW.title }] })
+    expect(checkPage(page, root)).toContain(
+      'steps.json flows[0] has the placeholder text of `new`: write the real flow',
+    )
     save({ audience: 'qa' })
     expect(checkPage(page, root).join()).not.toContain('the help guide needs it')
     const check = (from: RegExp, to = '') => {
