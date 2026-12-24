@@ -125,6 +125,16 @@ describe('markdownBlocks', () => {
     expect(markdownBlocks(md)).toEqual([{ where: 'line 5', text: 'Use a table, not prose.' }])
   })
 
+  it('reads the text between two horizontal rules: front matter is only at the start', () => {
+    const text = '---\nname: x\n---\nOne\n\n---\n\nTwo\n\n---\n\nThree\n'
+    expect(markdownBlocks(text).filter(b => b.text !== '---')).toEqual([
+      { where: 'line 4', text: 'One' },
+      { where: 'line 8', text: 'Two' },
+      { where: 'line 12', text: 'Three' },
+    ])
+    expect(markdownBlocks('One\n\n---\nTwo\n---\n').map(b => b.text)).toContain('Two')
+  })
+
   it('makes one block of each table cell, and skips the separator row', () => {
     expect(markdownBlocks('| A | B |\n|---|:--|\n| one | two |').map(b => b.text)).toEqual([
       'A',

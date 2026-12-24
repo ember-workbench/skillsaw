@@ -144,7 +144,7 @@ function lineBlocks(line: string, where: string): Block[] {
  */
 export function markdownBlocks(text: string): Block[] {
   const clean = text
-    .replace(/^---\n[\s\S]*?\n---$/m, blank)
+    .replace(/^---\n[\s\S]*?\n---(?=\n|$)/, blank)
     .replace(/<!--[\s\S]*?-->/g, blank)
     .replace(/^([ \t]*)(```|~~~)[\s\S]*?^\1\2[^\n]*$/gm, blank)
     .replace(/`[^`\n]*`/g, MARK)
