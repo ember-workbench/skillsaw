@@ -1,0 +1,79 @@
+import { chromium, type Browser, type Page } from 'playwright'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { openWith, pageUrl, type PageData, type Runtime } from './page-helpers'
+
+// How the page and the row of a reviewer on claude.ai stay the same, also when a part is slow or fails.
+describe('the design review page and its row on claude.ai', { timeout: 60_000 }, () => {
+  let browser: Browser
+  beforeAll(async () => {
+    browser = await chromium.launch()
+  }, 60_000)
+  afterAll(() => browser?.close(), 60_000)
+
+  const ROW = 'responses/u_ana'
+  const at = (day: number) => `2026-12-0${day}T10:00:00.000Z`
+  const row = (round: number, answers: object) => ({
+    reviewer: 'u_ana',
+    role: 'design',
+    rounds: { [round]: { answers, updated: at(3) } },
+  })
+  const signedIn = { 'role:u_ana': 'design' }
+  const open = (runtime: Runtime, saved = {}, data: PageData = {}, hash = '') =>
+    openWith(browser, pageUrl({}, data) + hash, runtime, { ...signedIn, ...saved })
+  const answers = (page: Page, round: number) =>
+    page.evaluate(
+      `(__rt.docs['${ROW}']?.rounds[${round}] || { answers: null }).answers`,
+    ) as Promise<Record<string, { value: string; note: string }> | null>
+  const start = async (page: Page) => {
+    await page.click('#start')
+    await page.waitForSelector('.dr-step')
+  }
+  const text = (page: Page, selector: string) => page.innerText(selector)
+
+  it('does not write before it has the row, so the answers of the last round stay', async () => {
+    const old = { words: { value: 'Old words', note: '', time: at(1) } }
+    const { page } = await open({ hold: true, docs: { [ROW]: row(1, old) } }, {}, { round: 2 })
+    await start(page)
+    await page.keyboard.press('1')
+    expect(await page.evaluate('__rt.sets')).toEqual([])
+    await page.evaluate('__rt.release()')
+    await page.waitForFunction('__rt.sets.length > 0')
+    expect(await answers(page, 1)).toEqual(old)
+    expect((await answers(page, 2))!.shelf!.value).toBe('proposed')
+  })
+
+  it('sends the answers that only this browser has, and keeps the newest answer of each step', async () => {
+    const theirs = {
+      shelf: { value: 'worse', note: 'Theirs', time: at(1) },
+      words: { value: 'Theirs', note: '', time: at(4) },
+    }
+    const mine = {
+      shelf: { value: 'better', note: 'Mine', time: at(2) },
+      words: { value: 'Mine', note: '', time: at(3) },
+    }
+    const { page } = await open(
+      { docs: { [ROW]: row(1, theirs) } },
+      { 'r1:u_ana': mine },
+      {},
+      '#summary',
+    )
+    await page.waitForFunction('__rt.sets.length > 0')
+    const saved = (await answers(page, 1))!
+    expect(saved.shelf!.note).toBe('Mine')
+    expect(saved.words!.value).toBe('Theirs')
+    expect(await text(page, '.dr-mine')).toContain('Theirs')
+  })
+
+  it('writes nothing when the row has each answer', async () => {
+    const same = { shelf: { value: 'better', note: '', time: at(2) } }
+    const { page } = await open(
+      { docs: { [ROW]: row(1, same) } },
+      { 'r1:u_ana': same },
+      {},
+      '#summary',
+    )
+    await page.waitForSelector('.dr-mine')
+    await page.waitForTimeout(200)
+    expect(await page.evaluate('__rt.sets')).toEqual([])
+  })
+})

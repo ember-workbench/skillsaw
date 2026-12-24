@@ -42,6 +42,7 @@
     status: R.status, me: null, answers: {}, otherRounds: {}, at: -1, variant: {},
     db: null, user: null, downloads: null, owner: false, rows: null, names: {},
     results: null, save: 'local', pick: '',
+    loaded: false, // the page has the reviewer's own row
   };
 
   // ---------- small helpers ----------
@@ -99,7 +100,8 @@
   let writing = false;
   let dirty = false;
   async function flush() {
-    if (!S.db || !S.me || !S.me.id) return;
+    // A write replaces the full row, so the page must have the row first: it has the other rounds.
+    if (!S.db || !S.me || !S.me.id || !S.loaded) return;
     if (writing) { dirty = true; return; }
     writing = true;
     try {
@@ -513,9 +515,24 @@
     }
     draw();
   }
+  // The newest answer of each step wins. Gives true when this browser has an answer that the row does not have.
+  function mergeAnswers(theirs) {
+    const isNew = (a, b) => !b || String(a.time || '') > String(b.time || '');
+    for (const [id, a] of Object.entries(theirs)) if (a && isNew(a, S.answers[id])) S.answers[id] = a;
+    store.set(answersKey(), S.answers);
+    return Object.entries(S.answers).some(([id, a]) => a && isNew(a, theirs[id]));
+  }
   function onMine(doc) {
+    if (doc.metadata.hasPendingWrites) return;
+    const first = !S.loaded;
+    S.loaded = true;
     const d = doc.exists ? doc.data() : null;
-    if (!d || doc.metadata.hasPendingWrites) return;
+    const mine = d && d.rounds && d.rounds[ROUND];
+    const unsent = first && !closed() && mergeAnswers((mine && mine.answers) || {});
+    if (d) takeRow(d);
+    if (unsent) flush();
+  }
+  function takeRow(d) {
     S.otherRounds = Object.assign({}, d.rounds || {});
     const mine = S.otherRounds[ROUND];
     delete S.otherRounds[ROUND];
