@@ -12,7 +12,6 @@ const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const make = (tag, cls) => Object.assign(document.createElement(tag), { className: cls });
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-// ---------- colours ----------
 function colourSection() {
   // Resolve a CSS token to #rrggbb: Mermaid's colour maths and classDef syntax both reject `rgb(a b c)`.
   const probe = document.createElement('span');
@@ -59,7 +58,7 @@ const { token, mermaidConfig } = colourSection();
 
 // ---------- diagrams ----------
 const DIFF = ['added', 'changed', 'removed'];
-// Diagram types whose every element must carry an explanation (the same list as EXTRACTORS in src/prd/diagrams.ts).
+// Each element of these types needs an explanation (EXTRACTORS in src/prd/diagrams.ts has the same list).
 const ENFORCED = /^(flowchart|graph|classDiagram|erDiagram|stateDiagram(-v2)?|sequenceDiagram|gantt)$/;
 
 function dedent(text) {
@@ -88,8 +87,7 @@ function withDiffClasses(code) {
 
 // ---------- sources ----------
 // skillsaw:pure
-// The declaration line of a diagram type that takes classDef diff colours. The word must end at whitespace or the
-// line's end, so a `flowchart:` key inside Mermaid's YAML front matter is not mistaken for it.
+// The first line of a diagram type that takes classDef colours. A `flowchart:` key of the front matter is not one.
 const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$).*$/m;
 
 // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
@@ -97,9 +95,8 @@ const DIFF_TYPES = /^\s*(flowchart|graph|stateDiagram(-v2)?|classDiagram)(?=\s|$
 // The source with no YAML front matter: `title: One` there is not a class with a member.
 const withoutFrontMatter = (code) => code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '');
 
-// ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
-// reliably, so compare the two sources. An element only in the proposed source is added, one whose body
-// (attributes or members) differs is changed, one only in the current source is removed.
+// ER diagrams take no diff classes, and the classes of a class diagram do not colour reliably, so diagramDiff
+// compares the two sources: a name can be added or removed, or its body (attributes or members) can change.
 const WORD = '[A-Za-z_][\\w-]*';
 const CLASS_LINK = '(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)';
 const matches = (code, re) => code.matchAll(new RegExp(re, 'gm'));
@@ -141,13 +138,13 @@ function diagramDiff(type, current, proposed) {
   };
 }
 
-// Work items as a Mermaid gantt: one section per team, each bar as long as its days, starting after
-// the items it depends on. The dates are arbitrary; the page hides the axis because a PRD has no schedule.
+// Work items as a Mermaid gantt: a section for each team, and a bar as long as its days after the items it
+// depends on. The page hides the axis: a PRD has no schedule, so the dates mean nothing.
 const ganttLabel = (t) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim();
 function workGantt(items) {
   const gid = (id) => id.toLowerCase().replace(/[^a-z0-9]/g, '');
   const teams = [...new Set(items.map((i) => i.team || 'Unassigned'))];
-  // Bars are as long as their days, too short for titles: label them by id; hover and the cards carry the rest.
+  // A bar is too short for its title, so its label is the id.
   const lines = [
     '---', 'config:', '  gantt:', '    barHeight: 22', '    barGap: 6', '    fontSize: 13', '    sectionFontSize: 13',
     '    leftPadding: 110', '    rightPadding: 40', '    topPadding: 36', '    useWidth: 1100', '---',
@@ -164,7 +161,6 @@ function workGantt(items) {
 }
 // /skillsaw:pure
 
-// ---------- figure data ----------
 function dataSection() {
   // The key of a message in a sequence is its number.
   const isStep = (key) => /^\d+$/.test(key);
@@ -184,7 +180,6 @@ function dataSection() {
     }
   }
 
-  // The name of a requirement on this page: its heading with no id.
   const reqName = (r) => document.getElementById(r)?.querySelector('h3')?.textContent.replace(r, '').trim() || '';
   function reqChip(r) {
     // In an ADR the requirement is in the linked PRD, so the link goes to that page.
@@ -192,6 +187,7 @@ function dataSection() {
     const name = reqName(r);
     return `<li><a href="${esc(prd)}#${esc(r)}"><code>${esc(r)}</code></a>${name ? ` ${esc(name)}` : ''}</li>`;
   }
+  const button = (key, value, text, label) => `<button type="button" data-${key}="${value}"${label ? ` aria-label="${label}"` : ''}>${text}</button>`;
   const textHtml = (body) => String(body || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
   function panelHtml(key, d, steps) {
     const line = (title) => `<div class="overline">${title}</div>`;
@@ -206,11 +202,10 @@ function dataSection() {
     );
   }
 
-  return { isStep, sourcesOf, detailsOf, reqName, panelHtml };
+  return { isStep, sourcesOf, detailsOf, reqName, button, panelHtml };
 }
-const { isStep, sourcesOf, detailsOf, reqName, panelHtml } = dataSection();
+const { isStep, sourcesOf, detailsOf, reqName, button, panelHtml } = dataSection();
 
-// ---------- elements ----------
 function elementSection() {
   const messagesOf = (svg) => ({ lines: [...svg.querySelectorAll('.messageLine0, .messageLine1')], texts: [...svg.querySelectorAll('text.messageText')] });
   const FINDERS = new Map([
@@ -236,7 +231,7 @@ function elementSection() {
     Object.keys(d.details).forEach((key) => { if (!out.has(key)) addExplained(d, out, key); });
     return out;
   }
-  // The id that the author gave: Mermaid puts the id of the render before it, and a kind and a number around it.
+  // The id that the author gave, with no id of the render before it.
   function localId(d, g) {
     const pre = `${d.renderId}-`;
     return g.id.startsWith(pre) ? g.id.slice(pre.length) : g.id;
@@ -324,7 +319,6 @@ function elementSection() {
 }
 const { collectElements, messageSteps } = elementSection();
 
-// ---------- figures ----------
 function figureSection() {
   let renderSeq = 0;
   let queue = Promise.resolve();
@@ -380,7 +374,7 @@ function figureSection() {
     }
     stateBar(bar) {
       const name = (s) => (s === 'current' ? 'Current' : s === 'proposed' ? 'Proposed' : esc(s));
-      const html = this.sources.map(({ state: s }) => `<button type="button" data-state="${esc(s)}">${name(s)}</button>`).join('');
+      const html = this.sources.map(({ state: s }) => button('state', esc(s), name(s))).join('');
       return this.group(bar, html, (b) => {
         if (b.dataset.state === this.state) return;
         this.state = b.dataset.state;
@@ -391,7 +385,7 @@ function figureSection() {
     stepBar(bar) {
       const g = this.group(
         bar,
-        '<button type="button" data-step="first" aria-label="First step">⏮</button><button type="button" data-step="prev" aria-label="Previous step">◀</button><button type="button" data-step="next" aria-label="Next step">▶</button><button type="button" data-step="all">All</button>',
+        button('step', 'first', '⏮', 'First step') + button('step', 'prev', '◀', 'Previous step') + button('step', 'next', '▶', 'Next step') + button('step', 'all', 'All'),
         (b) => { if (this.steps.length) this.moveStep(b.dataset.step); }
       );
       g.hidden = true;
@@ -400,7 +394,7 @@ function figureSection() {
     zoomBar(bar) {
       this.group(
         bar,
-        '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="full" aria-label="Toggle fullscreen">⛶</button>',
+        button('z', 'out', '−', 'Zoom out') + button('z', 'fit', 'Fit') + button('z', 'in', '+', 'Zoom in') + button('z', 'full', '⛶', 'Toggle fullscreen'),
         (b) => {
           if (b.dataset.z === 'in') this.zoomCenter(1.25);
           if (b.dataset.z === 'out') this.zoomCenter(0.8);
@@ -449,7 +443,7 @@ function figureSection() {
       this.view.innerHTML = `<div class="uml-error">This diagram did not render. Mermaid said:\n${esc(e.message || e)}</div>`;
       this.svg = null;
       document.querySelectorAll(`#d${this.renderId}, #${this.renderId}`).forEach((n) => n.remove());
-      // The previous render's elements are gone: drop its steps, hits, panel and legend so nothing points at them.
+      // The elements of the last render are gone, so nothing can point at them.
       this.hits = new Map();
       this.steps = [];
       this.stepGroup.hidden = this.stepLabel.hidden = this.panel.hidden = true;
@@ -467,7 +461,7 @@ function figureSection() {
       return this.selected && this.hits.has(this.selected) && !isStep(this.selected);
     }
 
-    // Colour ER entities and classes by comparing this figure's current and proposed sources (see diagramDiff).
+    // The colours of the ER entities and classes (see diagramDiff).
     markDiff() {
       const cur = this.sources.find((s) => s.state === 'current');
       const prop = this.sources.find((s) => s.state === 'proposed');
@@ -494,8 +488,8 @@ function figureSection() {
       const full = this.isFull();
       const vw = this.view.clientWidth || this.fig.clientWidth;
       if (full) this.view.style.height = '';
-      // Inline: fit both the width and the screen height (less the toolbar and legend), never upscaling, so the
-      // whole diagram is visible at rest. Fullscreen: fill the screen, up to 3x.
+      // Inline: the whole diagram is visible (the screen less the toolbar and legend), never larger than 1x.
+      // Fullscreen: it fills the screen, up to 3x.
       this.k = Math.min(full ? 3 : 1, vw / this.w, this.maxHeight(full) / this.h);
       this.minK = Math.min(0.2, this.k); // a huge diagram fits below 0.2; zooming out must never enlarge it
       if (!full) this.view.style.height = `${Math.max(160, this.h * this.k)}px`;
@@ -800,7 +794,6 @@ function addFacts(el, html) {
   (el.querySelector('.more-body') || el).insertAdjacentHTML('beforeend', `<dl class="work-meta">${html}</dl>`);
 }
 
-// ---------- work items ----------
 function workSection() {
   // The title of a card: the h3 with no id chip, status pill or points (cardTitle in src/core/html.ts).
   const isChip = (n) => n.classList && (n.classList.contains('work-id') || n.classList.contains('pts') || n.hasAttribute('data-status'));
@@ -821,7 +814,7 @@ function workSection() {
     if (!/^https:\/\//.test(issue)) return '<span class="work-new">No issue yet</span>';
     return `<a href="${esc(issue)}">${esc(issue.split(/[?#]/)[0].split('/').filter(Boolean).pop() || 'Issue')}</a>`;
   }
-  // The footer of a card, from its data-* attributes (the check command validates them).
+  // The footer of a card, from its data-* attributes.
   function workFacts(el) {
     const { state, team, issue } = el.dataset;
     // A card with a status pill shows its state there.
@@ -849,7 +842,7 @@ function workSection() {
       reqs,
     };
   }
-  // The explanations of the chart. Its elements are keyed by their visible task text and section name (see collectElements).
+  // The explanations of the chart, by the visible text of each task and section (see ganttElements).
   function chartDetails(code, items, data) {
     const details = {};
     code.split('\n').forEach((line) => {
@@ -883,7 +876,7 @@ function workSection() {
 const { buildWorkItems } = workSection();
 
 // ---------- future work and research ----------
-// Spikes and stretch goals carry their facts as data-* attributes, like work items; show them as a footer.
+// The footer of a spike or a stretch goal, from its data-* attributes.
 function futureFacts(el) {
   const { kind, timebox } = el.dataset;
   addFacts(el, fact('Kind', kind === 'spike' ? 'Spike' : 'Stretch goal') + (timebox ? fact('Time box', esc(timebox)) : '') +
