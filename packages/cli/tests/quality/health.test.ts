@@ -31,6 +31,21 @@ describe('fnHealth', () => {
     expect(fnHealth(fn({}), t).health).toBe(100)
   })
 
+  it('gives 100 to a parameter list within its limit, and the usual score above the limit', () => {
+    const { param } = t
+    expect(fnHealth(fn({ param: param - 1 }), t).health).toBe(100)
+    expect(fnHealth(fn({ param }), t).health).toBe(100)
+    expect(fnHealth(fn({ param: param + 1 }), t)).toEqual({
+      health: score(param + 1, param),
+      key: 'param',
+      value: param + 1,
+    })
+    expect(fnHealth(fn({ param: param * 2 }), t).health).toBe(0)
+    // The other metrics still lose points before their limit.
+    expect(fnHealth(fn({ cc: t.cc, param }), t)).toEqual({ health: 50, key: 'cc', value: t.cc })
+    expect(fnHealth(fn({ nest: t.nest }), t).health).toBe(50)
+  })
+
   it('leaves an exempt metric out of the score', () => {
     expect(fnHealth(fn({ cc: 12, param: 10, exempt: ['param'] }), t)).toEqual({
       health: 40,
