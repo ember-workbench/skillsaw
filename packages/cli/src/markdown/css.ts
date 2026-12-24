@@ -19,7 +19,8 @@ function unescapeCss(text: string): string {
     (_, hex?: string, ch?: string) => {
       if (hex === undefined) return ch === '\n' ? '' : ch!
       const code = Number.parseInt(hex, 16)
-      return code === 0 || code > 0x10ffff ? '�' : String.fromCodePoint(code)
+      const surrogate = code >= 0xd800 && code <= 0xdfff
+      return code === 0 || code > 0x10ffff || surrogate ? '�' : String.fromCodePoint(code)
     },
   )
 }
@@ -613,46 +614,48 @@ function later(a: number[], b: number[]): boolean {
 
 // ---------- the computed style ----------
 
-const UA_DISPLAY: Record<string, string> = {
-  li: 'list-item',
-  summary: 'list-item',
-  table: 'table',
-  caption: 'table-caption',
-  colgroup: 'table-column-group',
-  col: 'table-column',
-  thead: 'table-header-group',
-  tbody: 'table-row-group',
-  tfoot: 'table-footer-group',
-  tr: 'table-row',
-  td: 'table-cell',
-  th: 'table-cell',
-  button: 'inline-block',
-  input: 'inline-block',
-  select: 'inline-block',
-  textarea: 'inline-block',
-  meter: 'inline-block',
-  progress: 'inline-block',
-  ruby: 'ruby',
-  rt: 'ruby-text',
-  slot: 'contents',
-  // The root of a parsed page with no <html> element.
-  '#root': 'block',
-}
+const UA_DISPLAY = new Map<string, string>(
+  Object.entries({
+    li: 'list-item',
+    summary: 'list-item',
+    table: 'table',
+    caption: 'table-caption',
+    colgroup: 'table-column-group',
+    col: 'table-column',
+    thead: 'table-header-group',
+    tbody: 'table-row-group',
+    tfoot: 'table-footer-group',
+    tr: 'table-row',
+    td: 'table-cell',
+    th: 'table-cell',
+    button: 'inline-block',
+    input: 'inline-block',
+    select: 'inline-block',
+    textarea: 'inline-block',
+    meter: 'inline-block',
+    progress: 'inline-block',
+    ruby: 'ruby',
+    rt: 'ruby-text',
+    slot: 'contents',
+    // The root of a parsed page with no <html> element.
+    '#root': 'block',
+  }),
+)
 for (const tag of 'address article aside blockquote body center dd details dialog dir div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr html legend listing main menu nav ol optgroup p plaintext pre search section ul xmp'.split(
   ' ',
 ))
-  UA_DISPLAY[tag] = 'block'
+  UA_DISPLAY.set(tag, 'block')
 for (const tag of 'area base datalist head link meta noembed noframes param rp script style template title'.split(
   ' ',
 ))
-  UA_DISPLAY[tag] = 'none'
+  UA_DISPLAY.set(tag, 'none')
 
 /** The display of the browser style sheet, when no rule of the page sets one. */
 function uaDisplay(n: Node): string {
   if (n.attrs.hidden !== undefined && n.attrs.hidden !== 'until-found') return 'none'
   if (n.tag === 'dialog' && n.attrs.open === undefined) return 'none'
   if (n.tag === 'input' && n.attrs.type?.toLowerCase() === 'hidden') return 'none'
-  return UA_DISPLAY[n.tag] ?? 'inline'
+  return UA_DISPLAY.get(n.tag) ?? 'inline'
 }
 
 /** The display of a child of a flex or grid box, or of a box out of the flow: a block. */
