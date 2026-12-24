@@ -155,8 +155,7 @@ function mockupError(article: Node, dir: string | undefined): string[] {
   const frames = uiPages(article.findAll('iframe'), 'src')
   const links = [...frames, ...uiPages(article.findAll('a'), 'href')]
   // A link can have a query or a hash: a state or a section of the mock-up.
-  const gone = (href: string) =>
-    !!dir && !existsSync(join(dir, href.replace(/[?#].*$/, '')))
+  const gone = (href: string) => !!dir && !existsSync(join(dir, href.replace(/[?#].*$/, '')))
   // The page shows the mock-up itself: a link alone makes the reader leave the page.
   const shown = frames.length > 0 || article.findAll('img', 'shot').length > 0
   return [
