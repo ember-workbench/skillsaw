@@ -3,7 +3,7 @@
 // `updateIndex` calls `refreshTree`, so each `new` and `build` of a kind updates them.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { join, posix, relative, resolve } from 'node:path'
+import { dirname, join, posix, relative, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { loadConfig, type Config } from '../core/config'
 import { setCrumbs } from '../core/crumbs'
