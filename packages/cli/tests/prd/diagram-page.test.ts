@@ -87,5 +87,19 @@ describe('the diagrams of a PRD in a browser', { timeout: 60_000 }, () => {
       await page.click('text.sectionTitle')
       expect(await texts(page, '.uml-panel p')).toEqual(['WI-1 One'])
     })
+
+    it('does not drag after the button is up outside the diagram', async () => {
+      const page = await show(figure('f', 'flowchart LR\n  A --> B'))
+      const at = (await page.locator('.uml-view').boundingBox())!
+      const transform = () =>
+        page.evaluate(`document.querySelector('.uml-view svg').style.transform`)
+      const before = await transform()
+      await page.mouse.move(at.x + 20, at.y + 1)
+      await page.mouse.down()
+      await page.mouse.move(at.x + 20, at.y - 30)
+      await page.mouse.up()
+      await page.mouse.move(at.x + 60, at.y + 40)
+      expect(await transform()).toBe(before)
+    })
   })
 })

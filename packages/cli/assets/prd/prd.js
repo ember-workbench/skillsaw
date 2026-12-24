@@ -401,6 +401,7 @@
       });
       v.addEventListener('pointermove', (e) => {
         if (!start || e.pointerId !== start.id) return;
+        if (!e.buttons) { start = null; return; } // the button went up outside the view
         const dx = e.clientX - start.x;
         const dy = e.clientY - start.y;
         if (!start.moved && Math.hypot(dx, dy) < 4) return;
