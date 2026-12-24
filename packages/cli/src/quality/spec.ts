@@ -143,7 +143,7 @@ export function thresholdsFor(spec: Spec, language: string, quality: unknown): T
   }
   for (const [key, value] of Object.entries(team)) {
     if (isScalar(value)) continue
-    if (!spec.languages[key])
+    if (!Object.hasOwn(spec.languages, key))
       throw new UsageError(`.skillsaw/config.json: quality.thresholds.${key} is not a language`)
     if (key === language) putLanguageThresholds(spec, out, key, value as object)
   }
