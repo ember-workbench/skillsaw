@@ -357,6 +357,12 @@ describe('a video with a browser and an ffmpeg that are fakes', () => {
     } as unknown as Playwright
   }
 
+  /** The audio of a text: 4 seconds for the intro, 6 for the outro, 0.1 for a step. */
+  function audio(text: string) {
+    const seconds = ({ 'Hello.': 4, 'Bye.': 6 } as Record<string, number>)[text]
+    return seconds ? pcmToWav(Buffer.alloc(16000 * seconds), 8000) : WAV
+  }
+
   async function make(cards: boolean, title = 'My flow', fails = false) {
     const root = folder()
     const video = { engine: 'system', cards, pause: 0, aids: { pointer: false, zoom: false } }
@@ -389,7 +395,8 @@ describe('a video with a browser and an ffmpeg that are fakes', () => {
     const d = {
       run: async (cmd: string, args: string[]) => {
         calls.push([cmd.split('/').at(-1)!, ...args])
-        if (cmd.endsWith('espeak-ng')) writeFileSync(args[3]!, WAV)
+        if (cmd.endsWith('espeak-ng'))
+          writeFileSync(args[3]!, audio(readFileSync(args[5]!, 'utf8')))
         else if (!fails)
           writeFileSync(
             args.find(a => a.endsWith('.mp4'))!,
@@ -470,11 +477,12 @@ describe('a video with a browser and an ffmpeg that are fakes', () => {
       'Do b.',
       'Bye.',
     ])
-    // The title card has its narration at 0.4 s, and is 3 s long.
-    expect(timeline.cues[0]).toMatchObject({ start: 0.4, end: 0.5 })
-    expect(timeline.chapters[0].at).toBe(3)
+    // A card is as long as its narration, with 0.4 s before it.
+    expect(timeline.cues[0]).toMatchObject({ start: 0.4, end: 4.4 })
+    expect(timeline.chapters[0].at).toBe(4.4)
+    expect(timeline.cues[3].start).toBeCloseTo(timeline.seconds - 6)
     expect(v.read('captions.vtt')).toMatch(
-      /^WEBVTT\n\n1\n00:00:00\.400 --> 00:00:00\.500\nHello\.\n/,
+      /^WEBVTT\n\n1\n00:00:00\.400 --> 00:00:04\.400\nHello\.\n/,
     )
     const html = v.pages.join('\n')
     for (const text of [
