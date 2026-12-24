@@ -246,6 +246,10 @@ describe('the links of a page', () => {
     expect(at(plain, 'prd/p', true)).toBe('../p/index.html')
     expect(at(plain, 'adr/a')).toBe('../../adr/a/index.html')
     expect(at(plain, 'tree')).toBe('../../index.html')
+    for (const pagesUrl of ['h.dev', 'ftp://h.dev'])
+      expect(at(repo(pages, tree, { tracker: { pagesUrl } }), 'adr/a')).toBe(
+        '../../adr/a/index.html',
+      )
     expect(at(hosted, 'adr/a')).toBe('https://h.dev/k/docs/adr/a/index.html')
     const share = (root: string, key: string) =>
       shareData(readRepo(root), readTree(root, 'docs'), key)
@@ -369,6 +373,13 @@ describe('the knowledge base page', () => {
       'aria-label': 'Third, Draft, needs A title of more than twenty-eight, Second',
     })
     expect('data-locked' in nodes[3]!.attrs).toBe(false)
+    const places = nodes[3]!.findAll().map(n => [n.tag, n.attrs.x, n.attrs.y])
+    expect(places).toEqual([
+      ['title', undefined, undefined],
+      ['rect', '292', '76'],
+      ['text', '304', '99'],
+      ['text', '304', '118'],
+    ])
     expect(pane.findAll('svg')[0]!.attrs).toMatchObject({
       viewbox: '-2 -2 516 136',
       width: '516',
