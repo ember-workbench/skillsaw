@@ -252,6 +252,56 @@ describe('the output of a command', () => {
     expect(r.out).toContain('AGENTS.md: git tracks it, so it stays as it is.')
     expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe('# Mine\n')
   })
+
+  it('installs for one person only in a git repo, and keeps an old rule that git tracks there', async () => {
+    const none = repo()
+    const refused = await run(none, 'install', '--local')
+    expect(refused).toMatchObject({ code: 2, out: '' })
+    expect(existsSync(join(none, '.claude'))).toBe(false)
+
+    const old = '.claude/rules/skillsaw-interviews.md'
+    const make = () => {
+      const root = repo({ 'AGENTS.md': '# Mine\n', [old]: '# old\n' })
+      execFileSync('git', ['-C', root, 'init', '-q'])
+      execFileSync('git', ['-C', root, 'add', '-A'])
+      return root
+    }
+    const local = make()
+    expect((await run(local, 'install', '--local')).out).toContain(`Kept ${join(local, old)}: git`)
+    expect(existsSync(join(local, old))).toBe(true)
+    // The next install in a local repo needs no flag to keep it.
+    expect((await run(local, 'install')).out).toContain(`Kept ${join(local, old)}: git`)
+    const team = make()
+    expect((await run(team, 'install')).out).toContain(`Removed ${join(team, old)}`)
+    expect(readFileSync(join(team, 'AGENTS.md'), 'utf8')).toMatch(/^# Mine\n\n<!--/)
+  })
+
+  it('prints the own link and the link in the bundle of a page', async () => {
+    const root = repo(config({ tracker: { pagesUrl: 'https://pages.example.com/repo/' } }))
+    const page = 'docs/ideas/2026-12-01-a'
+    const words = ['--title', 'T', '--owner', 'O', '--date', '2026-12-01']
+    await run(root, 'idea', 'new', 'a', ...words)
+    const url = (...argv: string[]) => run(root, 'tracker', 'url', ...argv)
+    expect((await url(page, '--team')).err).toContain(`${page} has no claude.ai link: publish it`)
+    const own = 'https://claude.ai/code/artifact/own'
+    await run(root, 'tree', 'publish-record', page, '--url', own)
+    expect((await url(page, '--team')).out).toBe(own)
+    expect((await url(page)).out).toBe(`https://pages.example.com/repo/${page}/index.html`)
+
+    const first = (await run(root, 'publish', 'tree')).out
+    expect(first).toContain('  tree.json records no bundle: publish each file')
+    expect(JSON.parse((await run(root, 'publish', 'tree', '--json')).out)).toMatchObject({
+      pages: 1,
+    })
+    const bundle = 'https://claude.ai/code/artifact/all'
+    const recorded = await run(root, 'tree', 'publish-record', 'tree', '--url', bundle)
+    expect(recorded.out).toMatch(/^tree: published at \S+, 1 page, \d+ assets$/)
+    expect((await url(page, '--team')).out).toContain(`${bundle}#`)
+    expect((await run(root, 'publish', 'tree')).out).not.toContain('records no bundle')
+    expect((await url(page)).out).toMatch(
+      /^https:\/\/pages\.example\.com\/repo\/docs\/.*#.*2026-12-01-a/,
+    )
+  })
 })
 
 describe('quality doctor', () => {
@@ -263,7 +313,7 @@ describe('quality doctor', () => {
   })
 
   it('tells of a metric with no tool, for each language', async () => {
-    const files = ['a.rb', 'a.ts']
+    const files = ['a.rb', 'a.ts', 'a.sol']
     const all: Run = (cmd, args) => ({
       code: 0,
       stdout: args.includes('ls-files') ? files.join('\0') : `${cmd} 1.0`,
@@ -280,6 +330,10 @@ describe('quality doctor', () => {
       `  ${health}`,
       '  rubocop      present  CQ-BRANCH, CQ-SIMP',
       '  (no tool)    not measured  CQ-COUP. Ruby loads constants with no import statement, so no standard tool gives a file graph.',
+      'Solidity',
+      `  ${health}`,
+      '  (no tool)    not measured  CQ-BRANCH, CQ-SIMP. No linter of the list gives these metrics for Solidity.',
+      '  skillsaw     present  CQ-COUP',
       '',
       'All tools are present.',
     ])
