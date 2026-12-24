@@ -341,6 +341,15 @@ describe('the links and the files of a page', () => {
     )
   })
 
+  it('refuses a work item whose id is a path out of the folder of the items', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    const path = join(root, PRD, 'index.html')
+    const id = '../../../../../docs/out'
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll('id="WI-1"', `id="${id}"`))
+    expect(() => publishFolder(root, PRD)).toThrow(`the id "${id}" of a work item has a slash`)
+    expect(existsSync(join(root, 'docs/out.md'))).toBe(false)
+  })
+
   it('refuses a page that is not built, and a path that is not a page', () => {
     const { root } = example('prd', `${PRD}/index.html`)
     const path = join(root, PRD, 'index.html')

@@ -187,6 +187,10 @@ export function publishFolder(root: string, target: string): Published {
     .filter(a => a.classes().has('work') || a.classes().has('future'))
     .map(a => a.attrs.id ?? '')
     .filter(Boolean)
+  // The id is the name of a file. A slash in it writes the file out of the publish folder.
+  const outside = items.find(id => /[\\/]/.test(id))
+  if (outside !== undefined)
+    throw new UsageError(`${from}: the id "${outside}" of a work item has a slash`)
   if (markdown !== undefined) {
     put('index.md', markdown)
     for (const id of items) put(`items/${id}.md`, itemMarkdown(html, id, FULL_IN_ARTIFACT))
