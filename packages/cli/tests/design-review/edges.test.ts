@@ -88,3 +88,25 @@ describe('the check of a review', () => {
     )
   })
 })
+
+describe('review new', () => {
+  it('leaves no folder when a mock-up of the one-pager is missing, so that it can run again', () => {
+    const root = makeRepo()
+    plan(root)
+    const mock = join(root, 'docs/one-pagers/2026-12-01-shelf/ui/grid.html')
+    const text = readFileSync(mock, 'utf8')
+    rmSync(mock)
+    const make = () =>
+      newReview(root, {
+        slug: 'layout',
+        title: 'Shelf layout',
+        owner: 'Sam',
+        date: '2026-12-02',
+        fromOnePager: 'docs/one-pagers/2026-12-01-shelf',
+      })
+    expect(make).toThrow('ui/grid.html is missing')
+    expect(existsSync(join(root, 'docs/design-reviews/2026-12-02-layout'))).toBe(false)
+    writeFileSync(mock, text)
+    expect(existsSync(make())).toBe(true)
+  })
+})

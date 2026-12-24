@@ -1,5 +1,5 @@
 // `review new`: makes the folder of a design review, drafts its steps and links the pages back.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
@@ -120,8 +120,15 @@ export function newReview(root: string, o: NewReview): string {
   const review = draftReview(root, dir, o)
   const links = backLinks(root, dir, o, o.title)
   mkdirSync(dir, { recursive: true })
-  writeReview(dir, review)
-  const page = buildReview(root, dir)
+  let page: string
+  try {
+    writeReview(dir, review)
+    page = buildReview(root, dir)
+  } catch (e) {
+    // With no folder, the same command can run again after the fix.
+    rmSync(dir, { recursive: true, force: true })
+    throw e
+  }
   for (const [file, text] of links) writeFileSync(file, text)
   if (o.fromPrd) updateIndex(root, 'prd')
   if (o.fromOnePager) updateIndex(root, 'one-pager')
