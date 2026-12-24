@@ -118,7 +118,7 @@ export function checkInterview(doc: Node): string[] {
 function resolveKind(doc: Node): { kind: string; errors: string[] } {
   const kind =
     doc.findAll('meta').find(m => m.attrs.name === 'prd:kind')?.attrs.content ?? 'standard'
-  if (SECTIONS_BY_KIND[kind]) return { kind, errors: [] }
+  if (Object.hasOwn(SECTIONS_BY_KIND, kind)) return { kind, errors: [] }
   return {
     kind: 'standard',
     errors: [

@@ -34,6 +34,7 @@ function lineRangeError(
 ): string | undefined {
   const first = Number(from ?? 0)
   const last = Number(to ?? from ?? 0)
+  if (from !== undefined && first < 1) return `a cited line must be 1 or more: ${ref}`
   if (first > last) return `cited line range runs backwards: ${ref}`
   if (last && statSync(target).isFile()) {
     const lines = readFileSync(target, 'utf8')
@@ -155,7 +156,7 @@ function explanationErrors(
     if (!elements) return []
     const aliases = sequenceAliases(sc.text())
     const missing = [...elements]
-      .filter(k => !(k in details) && !((aliases.get(k) ?? '') in details))
+      .filter(k => !Object.hasOwn(details, k) && !Object.hasOwn(details, aliases.get(k) ?? ''))
       .sort()
     if (!missing.length) return []
     const names = missing.map(k => (/^\d+$/.test(k) ? `step ${k}` : k)).join(', ')
