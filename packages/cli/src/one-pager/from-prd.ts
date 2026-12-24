@@ -1,6 +1,6 @@
 // A release one-pager starts from a finished PRD: an approved PRD whose decisions are all closed.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { parse, type Node } from '../core/html'
@@ -76,20 +76,32 @@ export function newFromPrd(
   const prdFile = resolve(root, opts.prd, 'index.html')
   const file = newOnePager(root, opts)
   try {
-    const link = pageLink(root, opts.prd, file, 'PRD')
-    const text = buildPageText(addCellLink(readFileSync(file, 'utf8'), 'prd', link), root)
-    const linkBack = backLink(root, {
-      dir: opts.prd,
-      cell: 'one-pager',
-      to: file,
-      label: opts.title,
-      build: page => buildPage(page, root),
-    })
-    writeFileSync(file, text)
-    linkBack()
+    linkPages(root, opts, file)
   } catch (e) {
+    removePage(file)
     if (e instanceof UsageError) throw new UsageError(`${prdFile}: ${e.message}`)
     throw e
   }
   return file
+}
+
+/** Writes the link of each page in the other page. An error writes nothing. */
+function linkPages(root: string, opts: { prd: string; title: string }, file: string): void {
+  const link = pageLink(root, opts.prd, file, 'PRD')
+  const text = buildPageText(addCellLink(readFileSync(file, 'utf8'), 'prd', link), root)
+  const linkBack = backLink(root, {
+    dir: opts.prd,
+    cell: 'one-pager',
+    to: file,
+    label: opts.title,
+    build: page => buildPage(page, root),
+  })
+  writeFileSync(file, text)
+  linkBack()
+}
+
+/** Removes a new page, and its folder when nothing else is in it, so that a second try can run. */
+function removePage(file: string): void {
+  rmSync(file)
+  if (!readdirSync(dirname(file)).length) rmdirSync(dirname(file))
 }

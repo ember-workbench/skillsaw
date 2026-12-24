@@ -270,6 +270,23 @@ describe('newFromPrd', () => {
     return { root, prd: 'docs/prd/2026-02-01-hold-queue' }
   }
 
+  it('leaves no page when the PRD has no cell for the link', () => {
+    const { root, prd } = prdRepo(t => t.replace('data-meta="one-pager"', 'data-meta="other"'))
+    expect(() => newFromPrd(root, { ...page, prd })).toThrow(
+      /docs\/prd\/2026-02-01-hold-queue\/index\.html: the page has no dd\[data-meta="one-pager"\]/,
+    )
+    expect(existsSync(join(root, 'docs/one-pagers/2026-03-01-hold-queue'))).toBe(false)
+  })
+
+  it('keeps the files that were in the folder of the page', () => {
+    const { root, prd } = prdRepo(t => t.replace('data-meta="one-pager"', 'data-meta="other"'))
+    const dir = join(root, 'docs/one-pagers/2026-03-01-hold-queue')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'mine.txt'), 'x')
+    expect(() => newFromPrd(root, { ...page, prd })).toThrow(/has no dd/)
+    expect(readdirSync(dir)).toEqual(['mine.txt'])
+  })
+
   it('links the page of an approved PRD, and refuses no PRD and a PRD with no status', () => {
     const { root, prd } = prdRepo()
     expect(readFileSync(newFromPrd(root, { ...page, prd }), 'utf8')).toContain(
