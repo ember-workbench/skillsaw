@@ -76,20 +76,56 @@ function relink(html: string, from: string, root: string): string {
       },
     )
     .replace(RECORDS, (all, open: string, json: string, close: string) => {
-      let rows: unknown
-      try {
-        rows = JSON.parse(json)
-      } catch {
-        return all
-      }
-      if (!Array.isArray(rows)) return all
-      for (const row of rows as Record<string, unknown>[]) {
+      const rows = readRows(json)
+      if (!rows) return all
+      for (const row of rows) {
         const url = typeof row?.href === 'string' ? outside(row.href) : undefined
         if (url) row.href = url
       }
       return open + inlineJson(rows) + close
     })
 }
+
+/** The rows of a kind index, or undefined when the text is not a JSON list. */
+function readRows(json: string): Record<string, unknown>[] | undefined {
+  try {
+    const rows: unknown = JSON.parse(json)
+    return Array.isArray(rows) ? rows : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The path in the folder of the page of a reference at `at`, or undefined: it cannot be decoded. */
+function pathOf(ref: string, at: string): string | undefined {
+  try {
+    return posix.normalize(posix.join(at, decodeURIComponent(ref)))
+  } catch {
+    return undefined
+  }
+}
+
+/** True for a path that never goes: out of the folder, the page itself, or data. */
+function neverGoes(rel: string): boolean {
+  const parts = rel.split('/')
+  return (
+    rel.startsWith('..') ||
+    rel === 'index.html' ||
+    parts.some(p => p.startsWith('.')) ||
+    /\.json$/i.test(rel) ||
+    parts[0] === 'responses'
+  )
+}
+
+/** The path of the file that a quoted string names, or undefined: it names no file of the folder. */
+function fileRef(quoted: string, at: string): string | undefined {
+  const ref = quoted.split('#')[0]!.split('?')[0]!
+  if (!ref || SCHEME.test(ref) || ref.startsWith('/')) return undefined
+  const rel = pathOf(ref, at)
+  return rel === undefined || neverGoes(rel) ? undefined : rel
+}
+
+const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
 
 /**
  * The files in the folder of the page that the page uses: each attribute value or quoted string
@@ -104,19 +140,10 @@ export function ownFiles(
   at = '',
 ): Set<string> {
   for (const m of html.matchAll(/(["'])([^"'\s<>{}()]+?)\1/g)) {
-    const ref = m[2]!.split('#')[0]!.split('?')[0]!
-    if (!ref || SCHEME.test(ref) || ref.startsWith('/') || ref.startsWith('//')) continue
-    let rel: string
-    try {
-      rel = posix.normalize(posix.join(at, decodeURIComponent(ref)))
-    } catch {
-      continue
-    }
-    const hidden = rel.split('/').some(p => p.startsWith('.'))
-    if (rel.startsWith('..') || rel === 'index.html' || hidden) continue
-    if (/\.json$/i.test(rel) || rel.split('/')[0] === 'responses') continue
+    const rel = fileRef(m[2]!, at)
+    if (rel === undefined || found.has(rel)) continue
     const file = join(dir, ...rel.split('/'))
-    if (found.has(rel) || !existsSync(file) || !statSync(file).isFile()) continue
+    if (!isFile(file)) continue
     found.add(rel)
     if (/\.html?$/i.test(rel)) ownFiles(dir, readFileSync(file, 'utf8'), found, posix.dirname(rel))
   }
@@ -134,29 +161,27 @@ function pointer(items: string[]): string {
   )
 }
 
-/**
- * Writes the publish folder of a page, a kind index or the knowledge base into
- * `.skillsaw/publish/<key>/`, and removes the files of an earlier publish there.
- *
- * @param target a key (`prd/2026-12-01-slug`, `prd/index`, `tree`), a page folder or a page file.
- * @throws UsageError when the target is not a page of the tree, or when the page is not built.
- */
-export function publishFolder(root: string, target: string): Published {
-  const repo = readRepo(root)
-  const key = keyOf(repo, target)
-  if (key === TREE_KEY)
-    throw new UsageError('the knowledge base goes to claude.ai as one bundle: run `publish tree`')
-  const from = repo.files.get(key)!
-  const file = join(root, from)
-  const source = readFileSync(file, 'utf8')
+/** The page text. Throws when the runtime blocks are empty: `build` did not run. */
+function readBuilt(root: string, from: string, kind: string): string {
+  const source = readFileSync(join(root, from), 'utf8')
   const script = SCRIPT.exec(source)?.[0] ?? ''
-  if (!STYLE.test(source) || !script.includes('<script')) {
-    const kind = key.split('/')[0]
+  if (!STYLE.test(source) || !script.includes('<script'))
     throw new UsageError(
       `${from} is not built: run \`skillsaw ${kind} build ${posix.dirname(from)}\``,
     )
-  }
+  return source
+}
 
+/** A publish folder that is open for writing. */
+interface Folder {
+  dir: string
+  /** The path of each file that it has now. */
+  written: Set<string>
+  put(as: string, data: string | Buffer): void
+}
+
+/** Makes the publish folder of a key empty. */
+function openFolder(root: string, key: string): Folder {
   const base = join(root, PUBLISH_DIR)
   const dir = join(base, ...key.split('/'))
   mkdirSync(base, { recursive: true })
@@ -170,19 +195,22 @@ export function publishFolder(root: string, target: string): Published {
     writeFileSync(path, data)
     written.add(as)
   }
+  return { dir, written, put }
+}
 
-  const html = relink(source, from, root)
-  const pageDir = dirname(file)
-
-  // The Markdown, from the page with its styles: a quality report has no text with no browser.
-  let markdown: string | undefined
+/** The Markdown of the page, from the page with its styles. A quality report has none with no browser. */
+function markdownOf(html: string): string | undefined {
   try {
-    markdown = pageMarkdown(html)
+    return pageMarkdown(html)
   } catch (e) {
     if (!(e instanceof UsageError)) throw e
+    return undefined
   }
-  const doc = parse(html)
-  const items = doc
+}
+
+/** The ids of the work items of the page. */
+function itemIds(html: string, from: string): string[] {
+  const items = parse(html)
     .findAll('article')
     .filter(a => a.classes().has('work') || a.classes().has('future'))
     .map(a => a.attrs.id ?? '')
@@ -191,68 +219,110 @@ export function publishFolder(root: string, target: string): Published {
   const outside = items.find(id => /[\\/]/.test(id))
   if (outside !== undefined)
     throw new UsageError(`${from}: the id "${outside}" of a work item has a slash`)
-  if (markdown !== undefined) {
-    put('index.md', markdown)
-    for (const id of items) put(`items/${id}.md`, itemMarkdown(html, id, FULL_IN_ARTIFACT))
-  }
+  return items
+}
 
-  // The styles and the scripts of the runtime, as files. A vendor file in ../_assets goes to assets/.
+/** Writes index.md and the file of each work item. Returns the pointer to them for the page. */
+function putMarkdown(folder: Folder, html: string, from: string): string {
+  const markdown = markdownOf(html)
+  const items = itemIds(html, from)
+  if (markdown === undefined) return ''
+  folder.put('index.md', markdown)
+  for (const id of items) folder.put(`items/${id}.md`, itemMarkdown(html, id, FULL_IN_ARTIFACT))
+  return pointer(items)
+}
+
+/** Moves the head script and the styles of the style block into files. */
+const moveStyle = (block: string, folder: Folder): string =>
+  block
+    .replace(/<script>\n([\s\S]*?)<\/script>/, (_all, js: string) => {
+      // The embed mark of the head (embed-head.js) stays in the head: it runs before the body.
+      folder.put('assets/skillsaw-head.js', js)
+      return '<script src="assets/skillsaw-head.js"></script>'
+    })
+    .replace(/<style>\n([\s\S]*?)<\/style>/, (_all, css: string) => {
+      folder.put('assets/skillsaw.css', css)
+      return '<link rel="stylesheet" href="assets/skillsaw.css">'
+    })
+
+/** Copies a vendor file of `../_assets` and its licence to `assets/`. False: the file is not there. */
+function putVendor(folder: Folder, assets: string, name: string): boolean {
+  const vendor = join(assets, name)
+  if (!existsSync(vendor)) return false
+  folder.put(`assets/${name}`, readFileSync(vendor))
+  const licence = name.replace(/\.min\.js$/, '.LICENSE.txt')
+  const notice = join(assets, licence)
+  if (licence !== name && existsSync(notice)) folder.put(`assets/${licence}`, readFileSync(notice))
+  return true
+}
+
+/** Moves each script of the script block into a file, in the same order. */
+function moveScripts(block: string, folder: Folder, assets: string): string {
   let n = 0
+  return block
+    .replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) => {
+      const as = `assets/skillsaw-${++n}.js`
+      folder.put(as, js)
+      return `<script src="${as}"></script>`
+    })
+    .replace(/\.\.\/_assets\/([\w.-]+)/g, (all, name: string) =>
+      putVendor(folder, assets, name) ? `assets/${name}` : all,
+    )
+}
+
+/** Copies the files of the folder of the page that the page uses: mock-ups, screenshots, data. */
+function copyOwn(folder: Folder, pageDir: string, source: string): void {
+  for (const rel of ownFiles(pageDir, source)) {
+    if (folder.written.has(rel)) continue
+    const to = join(folder.dir, ...rel.split('/'))
+    mkdirSync(dirname(to), { recursive: true })
+    copyFileSync(join(pageDir, ...rel.split('/')), to)
+    folder.written.add(rel)
+  }
+}
+
+const FIRST = ['index.html', 'index.md']
+const rank = (as: string) => (FIRST.includes(as) ? FIRST.indexOf(as) : FIRST.length)
+
+/** index.html, index.md, then the other files in the order of their path. */
+function byRank(a: string, b: string): number {
+  if (rank(a) !== rank(b)) return rank(a) - rank(b)
+  return a < b ? -1 : 1
+}
+
+/**
+ * Writes the publish folder of a page, a kind index or the knowledge base into
+ * `.skillsaw/publish/<key>/`, and removes the files of an earlier publish there.
+ *
+ * @param target a key (`prd/2026-12-01-slug`, `prd/index`, `tree`), a page folder or a page file.
+ * @throws UsageError when the target is not a page of the tree, or when the page is not built.
+ */
+export function publishFolder(root: string, target: string): Published {
+  const repo = readRepo(root)
+  const key = keyOf(repo, target)
+  if (key === TREE_KEY)
+    throw new UsageError('the knowledge base goes to claude.ai as one bundle: run `publish tree`')
+  const from = repo.files.get(key)!
+  const source = readBuilt(root, from, key.split('/')[0]!)
+  const folder = openFolder(root, key)
+  const pageDir = dirname(join(root, from))
+
+  const html = relink(source, from, root)
+  const hint = putMarkdown(folder, html, from)
+  // The styles and the scripts of the runtime, as files. A vendor file in ../_assets goes to assets/.
   const page = html
-    .replace(STYLE, block =>
-      block
-        .replace(/<script>\n([\s\S]*?)<\/script>/, (_all, js: string) => {
-          // The embed mark of the head (embed-head.js) stays in the head: it runs before the body.
-          put('assets/skillsaw-head.js', js)
-          return '<script src="assets/skillsaw-head.js"></script>'
-        })
-        .replace(/<style>\n([\s\S]*?)<\/style>/, (_all, css: string) => {
-          put('assets/skillsaw.css', css)
-          return '<link rel="stylesheet" href="assets/skillsaw.css">'
-        }),
-    )
-    .replace(SCRIPT, block =>
-      block
-        .replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) => {
-          const as = `assets/skillsaw-${++n}.js`
-          put(as, js)
-          return `<script src="${as}"></script>`
-        })
-        .replace(/\.\.\/_assets\/([\w.-]+)/g, (all, name: string) => {
-          const vendor = join(pageDir, '..', '_assets', name)
-          if (!existsSync(vendor)) return all
-          put(`assets/${name}`, readFileSync(vendor))
-          const licence = name.replace(/\.min\.js$/, '.LICENSE.txt')
-          const notice = join(pageDir, '..', '_assets', licence)
-          if (licence !== name && existsSync(notice)) put(`assets/${licence}`, readFileSync(notice))
-          return `assets/${name}`
-        }),
-    )
+    .replace(STYLE, block => moveStyle(block, folder))
+    .replace(SCRIPT, block => moveScripts(block, folder, join(pageDir, '..', '_assets')))
   // After the doctype, the <html> and <head> tags and the charset: a tag before the doctype puts
   // the page in quirks mode, and the charset must stay in the first bytes.
-  const at = TOP.exec(page)?.[0].length ?? 0
-  const hint = markdown === undefined ? '' : pointer(items)
-  put('index.html', page.slice(0, at) + hint + page.slice(at))
+  const at = TOP.exec(page)![0].length
+  folder.put('index.html', page.slice(0, at) + hint + page.slice(at))
+  if (!key.endsWith('/index')) copyOwn(folder, pageDir, source)
 
-  // The files of the folder of the page that the page uses: mock-ups, screenshots, data.
-  if (key !== TREE_KEY && !key.endsWith('/index'))
-    for (const rel of ownFiles(pageDir, source))
-      if (!written.has(rel)) {
-        const to = join(dir, ...rel.split('/'))
-        mkdirSync(dirname(to), { recursive: true })
-        copyFileSync(join(pageDir, ...rel.split('/')), to)
-        written.add(rel)
-      }
-
-  const first = ['index.html', 'index.md']
-  const files = [...written]
-    .sort((a, b) => {
-      const [i, j] = [first.indexOf(a), first.indexOf(b)]
-      if (i !== j) return (i < 0 ? 9 : i) - (j < 0 ? 9 : j)
-      return a < b ? -1 : a > b ? 1 : 0
-    })
-    .map(as => ({ as, path: join(dir, ...as.split('/')) }))
-  return { key, dir, files }
+  const files = [...folder.written]
+    .sort(byRank)
+    .map(as => ({ as, path: join(folder.dir, ...as.split('/')) }))
+  return { key, dir: folder.dir, files }
 }
 
 /** The total size of the files, in bytes. */
