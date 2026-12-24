@@ -220,6 +220,64 @@ describe('runErrors', () => {
     expect(e).toContain('the run is done but ACME-1, ACME-2 are pending or decided')
   })
 
+  it('gives one line for each bad field of an item, in order', () => {
+    const bad = item(
+      {
+        type: 'task' as Item['type'],
+        title: ' ',
+        url: undefined as unknown as string,
+        state: 'new' as Item['state'],
+        verdict: { kind: 'maybe', reason: '' } as unknown as Item['verdict'],
+        applied: [{ action: 'mail', date: '1 Dec', detail: '' }] as unknown as Item['applied'],
+      },
+      {
+        updated: 'now',
+        description: 'long',
+        owner: null,
+        targetDate: 'soon',
+        openIssues: 1.5,
+        doneIssues: -1,
+      } as unknown as Item['signals'],
+    )
+    expect(errs([bad])).toEqual([
+      'ACME-1: type must be project or epic',
+      'ACME-1: title is empty',
+      'ACME-1: url must be an absolute http(s) URL',
+      'ACME-1: signals.updated must be YYYY-MM-DD',
+      'ACME-1: signals.description must be none, short or ok',
+      'ACME-1: signals.owner must be a string ("" for no owner)',
+      'ACME-1: signals.targetDate must be YYYY-MM-DD',
+      'ACME-1: signals.openIssues must be a whole number',
+      'ACME-1: signals.doneIssues must be a whole number',
+      'ACME-1: state must be one of pending, decided, applied, skipped',
+      'ACME-1: the verdict kind must be one of prd, describe, close, keep, merge, split, defer',
+      'ACME-1: the verdict needs a reason',
+      'ACME-1: applied 1: action must be one of comment, status, description, move, create, label',
+      'ACME-1: applied 1: date must be YYYY-MM-DD',
+      'ACME-1: applied 1: detail is empty',
+    ])
+    expect(errs([item({ signals: 'x' as unknown as Item['signals'] }), item({ id: '' })])).toEqual([
+      'ACME-1: it needs signals',
+      'an item has no id',
+    ])
+    const good = (verdict: Item['verdict']) => errs([item({ state: 'decided', verdict })])
+    expect(good({ kind: 'prd', reason: 'Big.', prd: 'later' })).toEqual([])
+    expect(good({ kind: 'split', reason: 'Two.', parts: ['One', 'Two'] })).toEqual([])
+    expect(
+      good({ kind: 'merge', reason: 'Same.', into: { id: 'A', url: 'https://x.example.com' } }),
+    ).toEqual([])
+    expect(good({ kind: 'merge', reason: 'Same.', into: { id: 'A', url: 'x' } })).toHaveLength(1)
+  })
+
+  it('flags a bad link of the published page and an empty changelog', () => {
+    const published = { url: 'x', date: RUN_DATE }
+    const changelog = [{ date: RUN_DATE, author: '', change: 'x' }]
+    expect(errs([], { published, changelog })).toEqual([
+      'triage.json: published.url must be an http(s) URL',
+      'triage.json: changelog needs one row or more of date, author and change',
+    ])
+  })
+
   it('flags a bad header', () => {
     const e = runErrors(run({ title: '', date: '1 Dec', status: 'shut' as Run['status'] }))
     expect(e).toEqual([

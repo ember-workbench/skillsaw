@@ -210,6 +210,42 @@ describe('skillsaw triage', () => {
     }
   })
 
+  it('shows each part of a verdict, the target date and a writer with no link', async () => {
+    const root = await started()
+    const r = read(root)
+    r.items[0] = {
+      ...r.items[0]!,
+      state: 'applied',
+      verdict: {
+        kind: 'prd',
+        reason: 'Big.',
+        prd: 'inline',
+        prdPage: 'docs/prd/a',
+        until: '2027-01-01',
+      },
+      applied: [{ action: 'comment', date: '2026-12-01', detail: 'Posted <it>.' }],
+      interview: [{ question: 'Why?', answer: 'Money.', source: 'User' }],
+    }
+    r.items[0].signals.targetDate = '2026-12-24'
+    write(root, r)
+    expect((await run(root, 'triage', 'build', DIR)).code).toBe(0)
+    const html = page(root)
+    expect(html).toContain(
+      '<div class="tr-verdict"><p><span class="tag">prd</span> Big.</p>\n<p>PRD: inline</p>\n<p>Page: <code>docs/prd/a</code></p>\n<p>Look again on 2027-01-01</p></div>',
+    )
+    expect(html).toContain(
+      '<li>2026-12-01 <strong>comment</strong>: Posted &lt;it&gt;.</li></ul>\n</article>',
+    )
+    expect(html).toContain(
+      'Updated 2026-11-20 · Description: ok · Owner: Sam · Target 2026-12-24 · Issues: 2 open, 1 done',
+    )
+    expect(html).toContain('<tr><td>ACME-1: Why?</td><td>Money.</td><td>User</td></tr>')
+    expect(html).toContain(
+      '<p class="tr-signals">Updated 2026-05-01 · Description: none · Owner: none · Issues: 0 open, 0 done</p>\n<ul class="tr-reasons">',
+    )
+    expect((await run(root, 'triage', 'publish-record', DIR, '--url', 'http://x')).code).toBe(2)
+  })
+
   it('next gives a decided item first, with the reason to continue its writes', async () => {
     const root = makeRepo()
     await run(
