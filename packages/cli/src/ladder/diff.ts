@@ -35,9 +35,15 @@ function lineCount(root: string, path: string): number {
   } catch {
     return 0
   }
-  if (text.slice(0, 8000).includes('\0')) return 0
-  if (!text) return 0
+  if (!text || text.slice(0, 8000).includes('\0')) return 0
   return text.split('\n').length - (text.endsWith('\n') ? 1 : 0)
+}
+
+/** One record of `git diff --numstat -z`: the added lines, the removed lines and the path. */
+function readRecord(record: string): FileChange {
+  const [added, removed, ...rest] = record.split('\t')
+  // A binary file shows `-` for its lines.
+  return { path: rest.join('\t'), lines: (Number(added) || 0) + (Number(removed) || 0) }
 }
 
 /**
@@ -48,17 +54,16 @@ export function branchChange(exec: Exec, root: string, base: string): FileChange
   const numstat = git(exec, root, ['diff', '--numstat', '--no-renames', '-z', base])
   if (numstat === undefined)
     throw new UsageError(`git cannot compare ${base} with the working tree`)
-  const files: FileChange[] = []
-  for (const record of numstat.split('\0').filter(Boolean)) {
-    const [added, removed, ...rest] = record.split('\t')
-    const path = rest.join('\t')
-    if (!path) continue
-    // A binary file shows `-` for its lines.
-    files.push({ path, lines: (Number(added) || 0) + (Number(removed) || 0) })
-  }
   const untracked = git(exec, root, ['ls-files', '--others', '--exclude-standard', '-z']) ?? ''
-  for (const path of untracked.split('\0').filter(Boolean)) {
-    files.push({ path, lines: lineCount(root, path) })
-  }
-  return files.sort((a, b) => a.path.localeCompare(b.path))
+  return [
+    ...numstat
+      .split('\0')
+      .filter(Boolean)
+      .map(readRecord)
+      .filter(f => f.path),
+    ...untracked
+      .split('\0')
+      .filter(Boolean)
+      .map(path => ({ path, lines: lineCount(root, path) })),
+  ].sort((a, b) => a.path.localeCompare(b.path))
 }
