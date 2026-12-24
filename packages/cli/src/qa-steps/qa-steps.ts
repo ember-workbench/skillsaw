@@ -8,7 +8,6 @@ import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
 import { updateIndex } from '../core/index-page'
-import type { Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
 import { buildQaText, changelogErrors, headerErrors, pageKind } from '../note/note'
 import { proseErrors } from '../prose/prose'
@@ -38,13 +37,39 @@ export interface NewQaSteps extends NewPage {
   loom?: string
 }
 
+/** The kinds of the pages that a new page can link, with the flag that names each one. */
+const LINKED = {
+  'one-pager': { flag: '--one-pager', what: 'a one-pager' },
+  prd: { flag: '--prd', what: 'a PRD' },
+}
+
 /** The folder `dir` as the index.html of a page of `kind`, else a UsageError. */
-function pageOf(root: string, dir: string, kind: Kind, flag: string, what: string): string {
+function pageOf(root: string, dir: string, kind: keyof typeof LINKED): string {
   const file = resolve(root, dir, 'index.html')
+  const { flag, what } = LINKED[kind]
   if (!existsSync(file) || pageKind(root, file) !== kind)
     throw new UsageError(`${flag} ${dir} is not ${what}: give the folder of the page`)
   return file
 }
+
+/** The links of the header of a new page at `path`, and the link of its chips to the PRD. */
+function pageLinks(root: string, { onePager, prd }: NewQaSteps, path: string) {
+  const links: string[] = []
+  if (onePager) {
+    pageOf(root, onePager, 'one-pager')
+    links.push(pageLink(root, onePager, path, 'one-pager'))
+  }
+  let prdHref = '{{The link to the index.html of the PRD, relative to this page}}'
+  if (prd) {
+    const file = pageOf(root, prd, 'prd')
+    links.push(pageLink(root, prd, path, 'PRD'))
+    prdHref = relative(dirname(path), file).split(sep).join('/')
+  }
+  return { related: links.join(' ') || 'None', prdHref }
+}
+
+const videoHtml = (loom: string) =>
+  `<p class="qa-video">The video of the test: <a class="loom" href="${escapeHtml(loom)}">${escapeHtml(loom)}</a></p>`
 
 /**
  * Makes `<docs folder>/<date>-<slug>/index.html` from the template, with empty runtime blocks, and
@@ -66,26 +91,13 @@ export function newQaSteps(root: string, opts: NewQaSteps): string {
     'index.html',
   )
   if (existsSync(path)) throw new UsageError(`${relative(root, path)} exists`)
-  const links: string[] = []
-  if (opts.onePager) {
-    pageOf(root, opts.onePager, 'one-pager', '--one-pager', 'a one-pager')
-    links.push(pageLink(root, opts.onePager, path, 'one-pager'))
-  }
-  let prdHref = '{{The link to the index.html of the PRD, relative to this page}}'
-  if (opts.prd) {
-    const file = pageOf(root, opts.prd, 'prd', '--prd', 'a PRD')
-    links.push(pageLink(root, opts.prd, path, 'PRD'))
-    prdHref = relative(dirname(path), file).split(sep).join('/')
-  }
-  const video = opts.loom
-    ? `<p class="qa-video">The video of the test: <a class="loom" href="${escapeHtml(opts.loom)}">${escapeHtml(opts.loom)}</a></p>`
-    : ''
+  const { related, prdHref } = pageLinks(root, opts, path)
   const text = readFileSync(assetDir('qa-steps', 'template.html'), 'utf8')
     .replaceAll('{{TITLE}}', () => escapeHtml(opts.title))
     .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
     .replaceAll('{{DATE}}', opts.date)
-    .replace('{{RELATED}}', () => links.join(' ') || 'None')
-    .replace('{{VIDEO}}', () => video)
+    .replace('{{RELATED}}', () => related)
+    .replace('{{VIDEO}}', () => (opts.loom ? videoHtml(opts.loom) : ''))
     .replaceAll('{{PRD}}', () => prdHref)
   buildQaText(text, root) // before mkdir: an error leaves no folder
   mkdirSync(dirname(path), { recursive: true })
@@ -128,39 +140,66 @@ function terms(card: Node): Map<string, string> {
   return out
 }
 
-/** The result buttons and the note field: live on a ready check, disabled on a check that waits. */
+const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
+
+/** The controls of a check that waits are disabled, and its h3 has a pill. */
+function waitErrors(card: Node, id: string, controls: Node[]): string[] {
+  const out: string[] = []
+  if (controls.some(c => !('disabled' in c.attrs)))
+    out.push(
+      `${id} is not ready (data-ready="no"), so each result button and its note field must be disabled`,
+    )
+  const pill = card
+    .findAll('h3')[0]
+    ?.findAll('span')
+    .find(s => s.attrs['data-status'])
+  if (!text0(pill?.findAll('span', 'tag')[0]))
+    out.push(
+      `${id} is not ready: put the pill <span data-status="planned"><span class="tag">Not ready yet</span></span> in its h3`,
+    )
+  return out
+}
+
+/** The controls agree with `data-ready`: live on a ready check, disabled on a check that waits. */
+function readyErrors(card: Node, id: string, controls: Node[]): string[] {
+  const ready = card.attrs['data-ready']
+  if (ready === 'no') return waitErrors(card, id, controls)
+  if (ready !== undefined) return [`${id}: data-ready must be "no", or the check has no data-ready`]
+  return controls.some(c => 'disabled' in c.attrs)
+    ? [
+        `${id} is ready, so its controls must not be disabled; give data-ready="no" to a check that waits`,
+      ]
+    : []
+}
+
+/** The result buttons and the note field of a card. */
 function stateErrors(card: Node, id: string): string[] {
   const buttons = card.findAll('button').filter(b => b.attrs['data-result'])
+  const results = buttons.map(b => b.attrs['data-result']).sort()
+  return [
+    ...(results.join() === RESULTS.join()
+      ? []
+      : [
+          `${id} needs the result buttons pass, fail and blocked (button[data-result]), one of each`,
+        ]),
+    ...readyErrors(card, id, [...buttons, ...card.findAll('input', 'qa-note')]),
+  ]
+}
+
+/** `data-covers` and the chips of `p.covers` name the same requirements. */
+function coverErrors(card: Node, id: string): string[] {
   const out: string[] = []
-  if (
-    buttons
-      .map(b => b.attrs['data-result'])
-      .sort()
-      .join() !== RESULTS.join()
-  )
+  const covers = (card.attrs['data-covers'] ?? '').split(/\s+/).filter(Boolean)
+  if (!covers.length || covers.some(r => !REQ.test(r)))
+    out.push(`${id}: data-covers must list the requirement IDs that it tests, such as "FR-1 NFR-2"`)
+  const chips = card
+    .findAll('p', 'covers')
+    .flatMap(p => p.findAll('a', 'chip'))
+    .map(a => flat(a.text()))
+  const same = (names: string[]) => [...new Set(names)].sort().join()
+  if (same(chips) !== same(covers))
     out.push(
-      `${id} needs the result buttons pass, fail and blocked (button[data-result]), one of each`,
-    )
-  const ready = card.attrs['data-ready']
-  if (ready !== undefined && ready !== 'no')
-    return [...out, `${id}: data-ready must be "no", or the check has no data-ready`]
-  const controls = [...buttons, ...card.findAll('input', 'qa-note')]
-  if (ready === 'no') {
-    if (controls.some(c => !('disabled' in c.attrs)))
-      out.push(
-        `${id} is not ready (data-ready="no"), so each result button and its note field must be disabled`,
-      )
-    const pill = card
-      .findAll('h3')[0]
-      ?.findAll('span')
-      .find(s => s.attrs['data-status'])
-    if (!flat(pill?.findAll('span', 'tag')[0]?.text() ?? ''))
-      out.push(
-        `${id} is not ready: put the pill <span data-status="planned"><span class="tag">Not ready yet</span></span> in its h3`,
-      )
-  } else if (controls.some(c => 'disabled' in c.attrs))
-    out.push(
-      `${id} is ready, so its controls must not be disabled; give data-ready="no" to a check that waits`,
+      `${id}: data-covers "${covers.join(' ')}" and the chips of p.covers (${chips.join(' ') || 'none'}) must name the same requirements`,
     )
   return out
 }
@@ -170,59 +209,49 @@ function cardErrors(card: Node): string[] {
   const id = card.attrs.id ?? ''
   if (!/^QA-\d+$/.test(id)) return [`check id "${id}" must look like QA-n`]
   const out: string[] = []
-  if (flat(card.findAll('span', 'qa-id')[0]?.text() ?? '') !== id)
+  if (text0(card.findAll('span', 'qa-id')[0]) !== id)
     out.push(`${id}: span.qa-id in the h3 must say ${id}`)
-  if (!flat(card.findAll('span', 'qa-title')[0]?.text() ?? ''))
+  if (!text0(card.findAll('span', 'qa-title')[0]))
     out.push(`${id}: span.qa-title in the h3 is missing or empty`)
   const t = terms(card)
   if (!t.get('Do') || !t.get('Expect'))
     out.push(`${id} needs a Do and an Expect: a dt with each word and a dd with its text`)
-  out.push(...stateErrors(card, id))
-  const covers = (card.attrs['data-covers'] ?? '').split(/\s+/).filter(Boolean)
-  if (!covers.length || covers.some(r => !REQ.test(r)))
-    out.push(`${id}: data-covers must list the requirement IDs that it tests, such as "FR-1 NFR-2"`)
-  const chips = card
-    .findAll('p', 'covers')
-    .flatMap(p => p.findAll('a', 'chip'))
-    .map(a => flat(a.text()))
-  if ([...new Set(chips)].sort().join() !== [...new Set(covers)].sort().join())
-    out.push(
-      `${id}: data-covers "${covers.join(' ')}" and the chips of p.covers (${chips.join(' ') || 'none'}) must name the same requirements`,
-    )
-  return out
+  return [...out, ...stateErrors(card, id), ...coverErrors(card, id)]
+}
+
+/** The ids of the elements of each page. It reads each file one time. */
+function idReader(): (file: string) => Set<string> {
+  const ids = new Map<string, Set<string>>()
+  return file => {
+    const known = ids.get(file)
+    if (known) return known
+    const all = parse(readFileSync(file, 'utf8')).findAll()
+    const found = new Set(all.map(n => n.attrs.id ?? ''))
+    ids.set(file, found)
+    return found
+  }
 }
 
 /** Each requirement chip links a requirement of a PRD page of the repo. */
 function chipErrors(main: Node, path: string, root: string): string[] {
   const prdDir = resolve(root, docsDir(loadConfig(root), 'prd'))
-  const ids = new Map<string, Set<string>>()
-  const idsOf = (file: string) => {
-    if (!ids.has(file))
-      ids.set(
-        file,
-        new Set(
-          parse(readFileSync(file, 'utf8'))
-            .findAll()
-            .map(n => n.attrs.id ?? ''),
-        ),
-      )
-    return ids.get(file)!
-  }
-  const out = new Set<string>()
-  for (const chip of main.findAll('a', 'chip')) {
+  const idsOf = idReader()
+  const isPrd = (file: string) =>
+    dirname(dirname(file)) === prdDir && file.endsWith(`${sep}index.html`)
+  const errorOf = (chip: Node): string | undefined => {
     const href = chip.attrs.href ?? ''
     const req = flat(chip.text())
     const file = linkedFile(href, path, root)
-    if (!file || dirname(dirname(file)) !== prdDir || !file.endsWith(`${sep}index.html`)) {
-      out.add(`the requirement link ${href} does not point to the index.html of a PRD`)
-      continue
-    }
+    if (!file || !isPrd(file))
+      return `the requirement link ${href} does not point to the index.html of a PRD`
     if ((href.split('#')[1] ?? '') !== req)
-      out.add(`the requirement link ${href} must end with #${req}`)
-    else if (!idsOf(file).has(req))
-      out.add(`the PRD ${href.split('#')[0]} has no requirement ${req}`)
+      return `the requirement link ${href} must end with #${req}`
+    return idsOf(file).has(req)
+      ? undefined
+      : `the PRD ${href.split('#')[0]} has no requirement ${req}`
   }
-  return [...out]
+  const errors = main.findAll('a', 'chip').map(errorOf)
+  return [...new Set(errors.filter(e => e !== undefined))]
 }
 
 /** The Loom video link is optional: one `a.loom` with a Loom share link. */
