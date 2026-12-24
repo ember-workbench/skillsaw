@@ -110,6 +110,38 @@ describe('quality gate', () => {
     expect((await gate(repo({ ignore: ['packages/bad/sr'] }))).code).toBe(1)
   })
 
+  describe('a package in a folder with the name of a test folder', () => {
+    const fns: Fns = {
+      ...FNS,
+      'packages/test/src/t.ts': [['knot', 10, 10]],
+      'packages/test/tests/t.test.ts': [['giant', 10, 40]],
+    }
+    const withTest = (config: unknown) => {
+      const root = repo(config, Object.keys(fns))
+      write(root, 'packages/test/package.json', '{}')
+      execFileSync('git', ['-C', root, 'add', '-A'])
+      return root
+    }
+
+    it('has no score, and the result says so', async () => {
+      const root = withTest({ min: 75 })
+      const r = await gate(root, [], lizardOf(fns))
+      expect(r.code).toBe(0)
+      expect(r.out).toContain('Not measured, because the folder has the name of a test folder:')
+      expect(r.out).toContain('  packages/test')
+      const json = JSON.parse((await gate(root, ['--json'], lizardOf(fns))).out)
+      expect(json.notMeasured).toEqual(['packages/test'])
+    })
+
+    it('has a score when the config names it, without its own tests', async () => {
+      const root = withTest({ min: 75, packages: { 'packages/test': 95 } })
+      const r = await gate(root, [], lizardOf(fns))
+      expect(r.out).toMatch(/packages\/test +50 +95 +BELOW/)
+      expect(r.out).not.toContain('giant')
+      expect(r.out).not.toContain('Not measured')
+    })
+  })
+
   it('measures the root when it is the only package', async () => {
     const root = mkdtempSync(join(tmpdir(), 'skillsaw-gate-'))
     execFileSync('git', ['-C', root, 'init', '-q', '-b', 'main'])

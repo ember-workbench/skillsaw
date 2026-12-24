@@ -35,6 +35,8 @@ The minimums are in `.skillsaw/config.json`:
   gemspec, `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle` or a `.csproj` file. A file is in
   the nearest package above it. In a repo with packages, the files at the root have no score.
 - **The files** are the files that git tracks. The tests are not in the score.
+- **A package in a folder with the name of a test folder**, for example `packages/test`, has no
+  score, and the result names it. To measure it, give its minimum in `packages`.
 - **The score** is the health of the report: the same limits, the same exempt metrics and the
   same whole number.
 - **A failure** gives the functions that cost the package the most points, with the metric to

@@ -34,6 +34,8 @@ export interface GateResult {
   ok: boolean
   margin: number
   packages: PackageHealth[]
+  /** The packages that have the name of a test folder, such as `packages/test`. */
+  notMeasured: string[]
 }
 
 const MANIFEST =
@@ -58,17 +60,33 @@ function packageOf(folders: Set<string>, file: string): string | undefined {
 const ignored = (cfg: GateConfig, file: string) =>
   cfg.ignore.some(path => file === path || file.startsWith(`${path}/`))
 
+/**
+ * True for a test file. A package that the config names is product code, so the name of its folder
+ * does not count: `packages/test/src/index.ts` is then not a test.
+ */
+function isTestOf(cfg: GateConfig, folder: string, file: string): boolean {
+  return isTest(cfg.packages.has(folder) ? posix.relative(folder, file) : file)
+}
+
 /** Each file of product code, in the list of its package. */
 function filesOf(root: string, tracked: string[], folders: Set<string>, cfg: GateConfig) {
   const spec = loadSpec()
   const out = new Map<string, string[]>()
   for (const file of tracked) {
-    if (!languageOf(spec, file) || isTest(file) || ignored(cfg, file)) continue
     const folder = packageOf(folders, file)
-    if (folder === undefined || !existsSync(join(root, file))) continue
+    if (folder === undefined || !languageOf(spec, file)) continue
+    if (isTestOf(cfg, folder, file) || ignored(cfg, file) || !existsSync(join(root, file))) continue
     out.set(folder, [...(out.get(folder) ?? []), file])
   }
   return out
+}
+
+/** The packages whose own folder has the name of a test folder. A folder in a package is its tests. */
+function testNamed(folders: Set<string>, cfg: GateConfig): string[] {
+  return [...folders]
+    .filter(f => isTest(`${f}/x`) && !isTest(`${posix.dirname(f)}/x`))
+    .filter(f => !cfg.packages.has(f) && packageOf(folders, f) === undefined)
+    .sort()
 }
 
 function functionsOf(root: string, run: Run, spec: Spec, files: string[], quality: unknown) {
@@ -152,7 +170,12 @@ export function gate(root: string, run: Run = realRun): GateResult {
       })
       return judge(path, scored, cfg)
     })
-  return { ok: packages.every(p => p.ok), margin: cfg.margin, packages }
+  return {
+    ok: packages.every(p => p.ok),
+    margin: cfg.margin,
+    packages,
+    notMeasured: testNamed(folders, cfg),
+  }
 }
 
 const METRIC: Record<FnKey, string> = {
@@ -177,6 +200,14 @@ export function gateLines(r: GateResult): string[] {
       row(p.path, String(p.health ?? '-'), String(p.min), p.ok ? 'ok' : 'BELOW'),
     ),
     '',
+    ...(r.notMeasured.length
+      ? [
+          'Not measured, because the folder has the name of a test folder:',
+          ...r.notMeasured.map(p => `  ${p}`),
+          'To measure one, give its minimum in "quality.gate.packages".',
+          '',
+        ]
+      : []),
     ...failed.flatMap(p => [
       `${p.path}: health ${p.health}, minimum ${p.min}. Its worst functions:`,
       ...p.worst.map(worstLine),
