@@ -90,36 +90,36 @@ export function redactText(text: string): { text: string; count: number } {
   return { text: out, count }
 }
 
+/** Removes a text of a JSON value when its name is secret, else each secret in the text. */
+function redactField(text: string, secret: boolean): { text: string; count: number } {
+  if (!secret) return redactText(text)
+  return text && text !== REMOVED ? { text: REMOVED, count: 1 } : { text, count: 0 }
+}
+
+/** True when `value` of an object is secret: a cookie, or a header or a query item by its name. */
+const hasSecretValue = (obj: Record<string, unknown>, key: string): boolean =>
+  typeof obj.name === 'string' && (key === 'cookies' || SECRET_NAME.test(obj.name))
+
 /**
  * Removes the secret values of a JSON value, such as a HAR file: the value of each header, query
- * item or field with a secret name, each cookie value, and each secret in a string. Changes the
- * value in place, and returns the count of the values it removed.
+ * item or field with a secret name, each text in a list with a secret name, each cookie value, and
+ * each secret in a string. Changes the value in place, and returns the count of the values it removed.
  */
 function redactJson(value: unknown, key = ''): number {
   if (typeof value !== 'object' || value === null) return 0
+  const list = Array.isArray(value)
+  const obj = value as Record<string, unknown>
+  const named = !list && hasSecretValue(obj, key)
   let count = 0
-  const entries: [string | number, unknown][] = Array.isArray(value)
-    ? value.map((v, i) => [i, v])
-    : Object.entries(value)
-  const obj = value as Record<string | number, unknown>
-  const pair =
-    !Array.isArray(value) && typeof obj.name === 'string' && typeof obj.value === 'string'
-  if (pair && obj.value && (key === 'cookies' || SECRET_NAME.test(obj.name as string))) {
-    obj.value = REMOVED
-    count++
-  }
-  for (const [k, v] of entries) {
-    if (pair && k === 'value') continue
-    if (typeof v === 'string') {
-      if (!Array.isArray(value) && SECRET_NAME.test(String(k)) && v && v !== REMOVED) {
-        obj[k] = REMOVED
-        count++
-        continue
-      }
-      const r = redactText(v)
-      obj[k] = r.text
-      count += r.count
-    } else count += redactJson(v, Array.isArray(value) ? key : String(k))
+  for (const [k, v] of Object.entries(obj)) {
+    const name = list ? key : k
+    if (typeof v !== 'string') {
+      count += redactJson(v, name)
+      continue
+    }
+    const r = redactField(v, SECRET_NAME.test(name) || (named && k === 'value'))
+    obj[k] = r.text
+    count += r.count
   }
   return count
 }

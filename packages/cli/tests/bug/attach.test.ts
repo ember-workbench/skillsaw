@@ -201,6 +201,36 @@ describe('a JSON file with secret values', () => {
     return { value: JSON.parse(text) as unknown, err: r.err, text }
   }
 
+  it('removes each secret of a list, and a secret in the value of a header with a plain name', async () => {
+    const r = await attach({
+      headers: { 'set-cookie': ['sid=s3cret; Path=/', 'b=s3cret'], accept: ['text/html'] },
+      list: [
+        { name: 'Referer', value: 'https://x.test/?token=s3cret' },
+        { name: 'X-Token', value: 's3cret', note: 'kept' },
+        { name: 'X-Token', value: 3 },
+        null,
+        'password=s3cret',
+        7,
+      ],
+      token: { nested: 'kept', secret: '' },
+      password: '[removed]',
+    })
+    expect(r.value).toEqual({
+      headers: { 'set-cookie': ['[removed]', '[removed]'], accept: ['text/html'] },
+      list: [
+        { name: 'Referer', value: 'https://x.test/?token=[removed]' },
+        { name: 'X-Token', value: '[removed]', note: 'kept' },
+        { name: 'X-Token', value: 3 },
+        null,
+        'password=[removed]',
+        7,
+      ],
+      token: { nested: 'kept', secret: '' },
+      password: '[removed]',
+    })
+    expect(r.err).toContain('removed 5 secret values from run.json')
+  })
+
   it('copies a file with no secret as it is, and reads a file that is not JSON as text', async () => {
     const r = await attach({ a: [1, 'x'] })
     expect([r.text, r.err]).toEqual(['{"a":[1,"x"]}', ''])
