@@ -179,6 +179,11 @@ describe('the links and the files of a page', () => {
     )![1]!
     expect(JSON.parse(records).map((r: { href: string }) => r.href)).toEqual([url])
     expect(read(prds.dir, 'index.md')).toContain(`](${url})`)
+    // An index has no files of its own: the pages that it lists stay out of the folder.
+    expect(prds.files.filter(f => !f.as.startsWith('assets/')).map(f => f.as)).toEqual([
+      'index.html',
+      'index.md',
+    ])
     // The ADR has no claude.ai link, so its row keeps the relative link.
     const adrs = read(publishFolder(root, 'adr/index').dir, 'index.html')
     expect(adrs).toContain('"href":"0001-export-jobs-on-the-queue/index.html"')
@@ -249,6 +254,34 @@ describe('the links and the files of a page', () => {
       'ui/img/a b.png',
       'ui/place-hold.html',
     ])
+  })
+
+  it('copies the licence of a vendor file that the page does not name', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    const assets = join(root, 'docs/prd/_assets')
+    for (const f of ['lib.min.js', 'lib.LICENSE.txt', 'bare.js']) writeFileSync(join(assets, f), f)
+    const path = join(root, PRD, 'index.html')
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replace(
+        '<!-- /skillsaw:script -->',
+        '<script src="../_assets/lib.min.js"></script><script src="../_assets/bare.js"></script>$&',
+      ),
+    )
+    const out = publishFolder(root, PRD)
+    expect(read(out.dir, 'assets/lib.LICENSE.txt')).toBe('lib.LICENSE.txt')
+    expect(read(out.dir, 'assets/bare.js')).toBe('bare.js')
+  })
+
+  it('keeps its own index.md when the page names a file with that name', () => {
+    const page = onePager()
+    const root = dirname(dirname(dirname(dirname(page))))
+    writeFileSync(join(dirname(page), 'index.md'), 'mine')
+    writeFileSync(
+      page,
+      readFileSync(page, 'utf8').replace('</main>', '<a href="index.md">x</a></main>'),
+    )
+    expect(read(publishFolder(root, dirname(page)).dir, 'index.md')).not.toBe('mine')
   })
 
   it('leaves the script path of a vendor file that is not there', () => {
@@ -355,6 +388,7 @@ describe('the links and the files of a page', () => {
     const path = join(root, PRD, 'index.html')
     writeFileSync(path, readFileSync(path, 'utf8').replace(SCRIPT_BLOCK, EMPTY_SCRIPT))
     expect(() => publishFolder(root, PRD)).toThrow(/is not built: run `skillsaw prd build/)
+    expect(() => publishFolder(root, 'tree')).toThrow(/run `publish tree`/)
     expect(() => publishFolder(root, 'docs/nothing')).toThrow(/is not a page of the tree/)
   })
 })
