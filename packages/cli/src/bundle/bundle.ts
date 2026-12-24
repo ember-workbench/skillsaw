@@ -436,8 +436,21 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   put('llms.txt', map)
 
   warnings.push(...precheck(files))
-  const dir = opts.out ? resolve(root, opts.out) : join(root, BUNDLE_DIR)
-  return { dir, mode, cli, files, data, warnings }
+  return { dir: outDir(root, repo.dir, opts.out), mode, cli, files, data, warnings }
+}
+
+/**
+ * The folder of the bundle. `writePlan` removes all that is in it, so it cannot be the folder of
+ * the knowledge base or a folder above it: the sources of the pages are there.
+ */
+function outDir(root: string, kb: string, out: string | undefined): string {
+  if (!out) return join(root, BUNDLE_DIR)
+  const dir = resolve(root, out)
+  if (!relative(dir, join(root, kb)).startsWith('..'))
+    throw new UsageError(
+      `--out ${out} has the pages of the repo in it, and the bundle replaces the full folder: give a different folder`,
+    )
+  return dir
 }
 
 /** Each file under a folder, as a path in the folder with forward slashes. */

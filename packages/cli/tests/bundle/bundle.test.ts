@@ -414,6 +414,22 @@ describe('publish tree: the options and the checks', () => {
     expect(listed.every(f => f.changed && f.path === join(root, OUT, f.as))).toBe(true)
   })
 
+  it('refuses an --out that has the repo or the pages in it, and removes nothing', async () => {
+    // The repo is in a folder of its own: with no check, `--out ..` removes that folder.
+    const root = join(mkdtempSync(join(tmpdir(), 'skillsaw-bundle-')), 'repo')
+    cpSync(fixture, root, { recursive: true })
+    const before = listFiles(root)
+    for (const out of ['.', '..', 'docs', root, join(root, 'docs')]) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect(res, out).toMatchObject({
+        code: 2,
+        err: `error: --out ${out} has the pages of the repo in it, and the bundle replaces the full folder: give a different folder`,
+      })
+    }
+    expect(listFiles(root)).toEqual(before)
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/public')).code).toBe(0)
+  })
+
   it('takes the mode from bundle.assets of tree.json, and refuses a wrong --assets', async () => {
     const root = copy(fixture)
     const tree = JSON.parse(readFileSync(join(root, 'docs/tree.json'), 'utf8'))
