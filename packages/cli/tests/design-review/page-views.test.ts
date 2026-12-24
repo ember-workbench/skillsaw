@@ -293,12 +293,13 @@ describe('the views of the design review page', { timeout: 60_000 }, () => {
         signedIn: true,
         answers: { p: { value: 'y', note: '', time } },
       }),
+      response('u_2', { round: 1, role: 'other', signedIn: true, answers: {} }),
     ]
 
     it('shows the counts, the texts, the notes and one reviewer', async () => {
       const page = await open(steps(list, { responses, review: { status: 'closed' } }), '#p')
       expect([await view(page), page.url().split('#')[1]]).toEqual(['results', 'p'])
-      expect(await texts(page, '.dr-results > h2')).toEqual(['2 reviewers · 1 split'])
+      expect(await texts(page, '.dr-results > h2')).toEqual(['3 reviewers · 1 split'])
       expect(await attrs(page, '.dr-result', 'class')).toEqual([
         'dr-result card split',
         'dr-result card',
@@ -332,6 +333,7 @@ describe('the views of the design review page', { timeout: 60_000 }, () => {
       expect(await texts(page, '#reviewer option')).toEqual([
         'Ana (Design, round 1)',
         'Signed-in reviewer 1 (Product, round 1)',
+        'Signed-in reviewer 2 (Other, round 1)',
       ])
       await page.selectOption('#reviewer', '1')
       expect(await texts(page, '.dr-each td')).toEqual([
@@ -426,6 +428,41 @@ describe('the views of the design review page', { timeout: 60_000 }, () => {
       )
       expect(await page.evaluate('__rt.sets')).toEqual([])
     })
+  })
+
+  it('names each step, and has no variant bar for one variant', async () => {
+    const page = await open(
+      steps([stage('a', { kind: 'text', text: 'x' }), step('b', 'text')]),
+      '#a',
+    )
+    const names = async () => [
+      ...(await page.locator('.dr-crumbs').allTextContents()),
+      ...(await texts(page, '.dr-nav button')),
+    ]
+    expect(await names()).toEqual(['☰ StepsStep 1 of 2 · S', '← Back', 'Next →'])
+    expect(await page.locator('.dr-seg').count()).toBe(0)
+    await page.keyboard.press('ArrowRight')
+    expect(await names()).toEqual(['☰ StepsStep 2 of 2 · S', '← Back', 'Your answers →'])
+  })
+
+  it('gives the theme to the mock-up, and fits it when the size of the window changes', async () => {
+    const page = await open({}, '#shelf')
+    const frame = page.frames().find(f => f !== page.mainFrame())!
+    await frame.evaluate(
+      `addEventListener('message', e => { window.__theme = e.data.skillsawTheme })`,
+    )
+    const theme = async (set: string) => {
+      await page.evaluate(`${set}; document.dispatchEvent(new Event('skillsaw:theme'))`)
+      await page.waitForTimeout(100)
+      return frame.evaluate('window.__theme')
+    }
+    expect(await theme(`document.documentElement.dataset.theme = 'dark'`)).toBe('dark')
+    expect(await theme(`delete document.documentElement.dataset.theme`)).toBe('light')
+    const height = () => page.evaluate(`parseInt(document.querySelector('.dr-frame').style.height)`)
+    const wide = (await height()) as number
+    await page.setViewportSize({ width: 500, height: 800 })
+    await page.waitForTimeout(200)
+    expect(await height()).toBeLessThan(wide)
   })
 
   it('takes the height of the mock-up, in the limits', async () => {
