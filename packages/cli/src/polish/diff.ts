@@ -7,22 +7,19 @@ function newPath(header: string): string | undefined {
   return p === '/dev/null' ? undefined : p.replace(/^b\//, '')
 }
 
+/** The byte of each escape of git that is not an octal number, as in C. */
+const ESCAPES = new Map(
+  Object.entries({ a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, '\\': 92 }),
+)
+
 /** Decodes a path that git quotes: `\303\251` is the UTF-8 bytes of "é". */
 export function unquote(s: string): string {
-  const named: Record<string, number> = { n: 10, t: 9, '"': 34, '\\': 92 }
-  const bytes: number[] = []
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] !== '\\') {
-      bytes.push(...Buffer.from(s[i]!))
-    } else if (/[0-7]/.test(s[i + 1] ?? '')) {
-      bytes.push(parseInt(s.slice(i + 1, i + 4), 8))
-      i += 3
-    } else {
-      bytes.push(named[s[i + 1]!] ?? s.charCodeAt(i + 1))
-      i += 1
-    }
-  }
-  return Buffer.from(bytes).toString('utf8')
+  const parts = [...s.matchAll(/\\([0-7][\s\S]{0,2})|\\([\s\S]?)|[^\\]+/g)].map(m => {
+    if (m[1] !== undefined) return Buffer.from([parseInt(m[1], 8)])
+    if (m[2] !== undefined) return Buffer.from([ESCAPES.get(m[2]) ?? m[2].charCodeAt(0)])
+    return Buffer.from(m[0])
+  })
+  return Buffer.concat(parts).toString('utf8')
 }
 
 interface Hunk {
