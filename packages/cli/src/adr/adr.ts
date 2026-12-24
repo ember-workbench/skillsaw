@@ -186,9 +186,10 @@ function checkLinks(meta: Map<string, Node>, path: string, root: string): string
     !!file && inside(file, join(root, docsDir(config, kind)))
   const hrefs = (cell: Node) => cell.findAll('a').map(a => a.attrs.href ?? '')
   const status = meta.get('status')
+  const replaces = (file: string | undefined) => within(file, 'adr') && file !== resolve(path)
   if (
     status?.attrs['data-status'] === 'superseded' &&
-    !hrefs(status).some(h => within(linkedFile(h, path, root), 'adr'))
+    !hrefs(status).some(h => replaces(linkedFile(h, path, root)))
   ) {
     errors.push('a superseded ADR links the ADR that replaced it in the status cell')
   }

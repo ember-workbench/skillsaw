@@ -265,6 +265,16 @@ describe('adr check', () => {
     expect(check(by)).toEqual([])
   })
 
+  it('refuses a superseded ADR that links itself', () => {
+    const self = base.replace(
+      'data-status="proposed"><span class="tag">Proposed</span>',
+      'data-status="superseded"><span class="tag">Superseded</span> by <a href="index.html">this</a>',
+    )
+    expect(check(self)).toEqual([
+      'a superseded ADR links the ADR that replaced it in the status cell',
+    ])
+  })
+
   it('gives one line for each broken rule of the options, in order', () => {
     const errors = (from: string | RegExp, to: string) => check(base.replace(from, to))
     expect(errors(/<ol class="drivers">[\s\S]*?<\/ol>/, '<ol class="drivers"></ol>')).toEqual([
