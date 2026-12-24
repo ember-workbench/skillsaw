@@ -262,7 +262,8 @@
     const msg = problem(step);
     const needed = /note is necessary/.test(msg);
     const area = h('textarea', { id: 'note', rows: isText ? 5 : 3, placeholder: isText ? 'Your answer' : needed ? 'Necessary: what must change, and why?' : 'Optional' });
-    area.value = isText ? (a.value || '') : (a.note || '');
+    // The saved text is the default value, so keepNote knows a text that is not saved.
+    area.defaultValue = isText ? (a.value || '') : (a.note || '');
     area.addEventListener('change', () => answer(step.id, isText ? { value: area.value } : { note: area.value }));
     const label = isText ? 'Your answer' : needed ? 'Note (necessary)' : 'Note (optional)';
     return h('div', { class: 'dr-note' + (needed ? ' needed' : '') }, h('label', { for: 'note' }, label), area,
@@ -444,10 +445,24 @@
     const make = { intro: introView, results: resultsView, mine: mineView, step: () => stepView(S.at) }[view];
     app.replaceChildren(make());
   }
+  function keepNote() {
+    const note = document.getElementById('note');
+    if (note && note.value !== note.defaultValue) note.dispatchEvent(new Event('change'));
+  }
+  // Draws the view again while the reviewer possibly types: the text and the cursor of the note stay.
+  function redraw() {
+    const old = document.getElementById('note');
+    const typing = old && document.activeElement === old;
+    keepNote();
+    draw();
+    const note = typing && document.getElementById('note');
+    if (!note) return;
+    note.focus({ preventScroll: true });
+    note.setSelectionRange(old.selectionStart, old.selectionEnd);
+  }
   function canAnswer() { return S.me && S.me.role && (S.me.id || S.me.name); }
   function go(i) {
-    const note = document.getElementById('note');
-    if (note && S.at >= 0 && S.at < STEPS.length && note.value !== (note.defaultValue || '')) note.dispatchEvent(new Event('change'));
+    keepNote();
     if (i >= 0 && i < STEPS.length && closed()) i = STEPS.length;
     if (i >= 0 && i < STEPS.length && !canAnswer()) i = -1;
     S.at = Math.max(-1, Math.min(STEPS.length, i));
@@ -513,7 +528,7 @@
       await resolveNames([...new Set(S.results.map((r) => r.reviewer))]);
       if (S.at >= 0) S.at = STEPS.length;
     }
-    draw();
+    redraw();
   }
   // The newest answer of each step wins. Gives true when this browser has an answer that the row does not have.
   function mergeAnswers(theirs) {
@@ -525,11 +540,14 @@
   function onMine(doc) {
     if (doc.metadata.hasPendingWrites) return;
     const first = !S.loaded;
+    const step = STEPS[S.at];
+    const shown = step && S.answers[step.id];
     S.loaded = true;
     const d = doc.exists ? doc.data() : null;
     const mine = d && d.rounds && d.rounds[ROUND];
     const unsent = first && !closed() && mergeAnswers((mine && mine.answers) || {});
     if (d) takeRow(d);
+    if (step && S.answers[step.id] !== shown) redraw();
     if (unsent) flush();
   }
   function takeRow(d) {
@@ -558,12 +576,12 @@
     const [user, db, downloads] = await Promise.all([use('user'), use('db'), use('downloads')]);
     S.user = user; S.db = db; S.downloads = downloads;
     if (user) await signIn(user);
-    if (!db) return draw();
+    if (!db) return redraw();
     const fail = () => { S.save = S.me && S.me.id ? 'failed' : 'local'; drawSave(); };
     db.doc('meta/state').onSnapshot(onState, fail);
     if (S.me && S.me.id) { db.doc('responses/' + S.me.id).onSnapshot(onMine, fail); S.save = 'db'; }
     if (S.owner) db.collection('responses').onSnapshot(onRows, fail);
-    draw();
+    redraw();
   }
 
   loadIdentity();

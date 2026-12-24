@@ -64,6 +64,22 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     expect(await text(page, '.dr-mine')).toContain('Theirs')
   })
 
+  it('shows the newer answer of a different browser on the step that is open', async () => {
+    const theirs = { shelf: { value: 'now', note: '', time: at(4) } }
+    const { page } = await open(
+      { slow: true, hold: true, docs: { [ROW]: row(1, theirs) } },
+      { me: { name: 'Ana', role: 'design' } },
+      {},
+      '#shelf',
+    )
+    await page.waitForSelector('.dr-choices')
+    await page.evaluate('__rt.connect()')
+    await page.waitForFunction(`document.getElementById('save').textContent.includes('claude.ai')`)
+    await page.evaluate('__rt.release()')
+    await page.waitForSelector('.dr-choices [aria-pressed="true"]')
+    expect(await page.innerText('.dr-choices [aria-pressed="true"]')).toMatch(/now/i)
+  })
+
   it('writes nothing when the row has each answer', async () => {
     const same = { shelf: { value: 'better', note: '', time: at(2) } }
     const { page } = await open(
@@ -75,5 +91,21 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     await page.waitForSelector('.dr-mine')
     await page.waitForTimeout(200)
     expect(await page.evaluate('__rt.sets')).toEqual([])
+  })
+
+  it('keeps the text of a note when the connection starts, and the cursor in the note', async () => {
+    const { page } = await open(
+      { slow: true },
+      { me: { name: 'Ana', role: 'design' } },
+      {},
+      '#words',
+    )
+    await page.waitForSelector('.dr-step')
+    await page.focus('#note')
+    await page.keyboard.type('Half a')
+    await page.evaluate('__rt.connect()')
+    await page.waitForFunction(`document.getElementById('save').textContent.includes('claude.ai')`)
+    await page.keyboard.type(' word')
+    expect(await page.inputValue('#note')).toBe('Half a word')
   })
 })
