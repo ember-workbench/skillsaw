@@ -244,6 +244,16 @@ describe('the narration of a file', () => {
 })
 
 describe('the parts of the video', () => {
+  it.each([null, 1, []])('refuses a section of the config that is %j', value => {
+    const config = (key: string) => {
+      const root = folder()
+      write(root, '.skillsaw/config.json', JSON.stringify({ walkthrough: { [key]: value } }))
+      return () => loadVideo(root)
+    }
+    expect(config('video')).toThrow('walkthrough.video must be an object')
+    expect(config('pronunciations')).toThrow('walkthrough.pronunciations must be an object')
+  })
+
   it('reads the header of a WAV file with other chunks', () => {
     const chunk = (id: string, data: Buffer, size = data.length) => {
       const head = Buffer.alloc(8)
