@@ -223,6 +223,21 @@ describe('skillsaw triage', () => {
     ])
   })
 
+  it('add refuses signals that are not an object, and then writes nothing', async () => {
+    const root = await started()
+    const before = readFileSync(join(root, DIR, 'triage.json'), 'utf8')
+    for (const signals of [[], null, 'x']) {
+      writeFileSync(join(root, 'bad.json'), JSON.stringify([{ ...ITEMS[0], id: 'N', signals }]))
+      const res = await run(root, 'triage', 'add', DIR, '--file', 'bad.json')
+      expect(res).toMatchObject({ code: 2, err: 'error: bad.json: the item N needs signals' })
+    }
+    writeFileSync(join(root, 'bad.json'), '{}')
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).err).toContain(
+      'must be a JSON list of items',
+    )
+    expect(readFileSync(join(root, DIR, 'triage.json'), 'utf8')).toBe(before)
+  })
+
   it('shows each part of a verdict, the target date and a writer with no link', async () => {
     const root = await started()
     const r = read(root)
