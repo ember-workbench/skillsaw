@@ -302,6 +302,24 @@ describe('the output of deploy', () => {
     ])
   })
 
+  it('runs no step after the first step that fails', async () => {
+    const r = await deploy(repo(), ['run', 'web', '--yes', '--rung', 'fix'], {
+      rules: { ...passing, build: { ok: false, out: 'broken' } },
+    })
+    expect(r.code).toBe(2)
+    expect(r.out).toContain('The step build failed.')
+    expect(r.calls).not.toContain('push v1.4.0')
+  })
+
+  it('shows and runs each record command', async () => {
+    const root = repo(withWeb({ record: ['rec {tag}', 'rec two'] }))
+    expect((await deploy(root, ['show', 'web'])).out).toContain('\nRecord: rec v1.4.0; rec two')
+    const r = await deploy(root, ['release', 'web', '--rung', 'fix'], {
+      rules: { ...passing, rec: PASS },
+    })
+    expect(r.calls.slice(-2)).toEqual(['rec v1.4.0', 'rec two'])
+  })
+
   it('stops with exit 2 when a record command fails, and runs no command after it', async () => {
     const root = repo(withWeb({ record: ['rec one', 'rec two'] }))
     const r = await deploy(root, ['release', 'web', '--rung', 'fix'], {
@@ -448,7 +466,12 @@ describe('what deploy reads', () => {
     const { owner: _owner, ...rest } = CONFIG.deploy
     expect((await deploy(repo({ deploy: rest }), argv)).err).toContain('deploy.owner is not set')
     expect((await deploy(repo(), argv)).err).toContain('you are unknown')
-    expect((await deploy(repo(), argv, { env: { CI: '1' } })).err).toContain('you are unknown')
+    // In CI the gh login is not the user, because it can be the login of a bot.
+    const rules = { ...passing, 'gh api user --jq .login': { ok: true, out: 'sam' } }
+    expect((await deploy(repo(), argv, { rules })).err).toBe('')
+    expect((await deploy(repo(), argv, { rules, env: { CI: '1' } })).err).toContain(
+      'you are unknown',
+    )
   })
 })
 
