@@ -481,6 +481,14 @@ describe('the driver, with a browser that is a fake', () => {
       resourceType: () => 'image',
     })
     await expect(d.act(ready)).rejects.toThrow('the stylesheet /b.css did not load (no response)')
+    const absent = fake([{ late: '', links: ['/c.css'] }])
+    const act = (await absent.driver).act
+    absent.handlers.get('response')!({
+      url: () => '/c.css',
+      status: () => 404,
+      request: () => request,
+    })
+    await expect(act(ready)).rejects.toThrow('the stylesheet /c.css answered HTTP 404')
   })
 })
 
@@ -524,4 +532,14 @@ describe('the profile and the start command', () => {
       'did not answer in 400 ms',
     )
   }, 30_000)
+
+  it('stops an app that ignores the first signal', async () => {
+    const port = 45000 + Math.floor(Math.random() * 2000)
+    const url = `http://127.0.0.1:${port}/`
+    const server = `process.on('SIGTERM', () => {})
+require('http').createServer((q, s) => s.end('ok')).listen(${port})`
+    const stop = await startApp([process.execPath, '-e', server], root(), url, 10_000)
+    await stop()
+    await expect(fetch(url)).rejects.toThrow()
+  }, 20_000)
 })

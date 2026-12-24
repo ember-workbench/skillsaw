@@ -45,6 +45,9 @@ const answers = (url: string): Promise<boolean> =>
     () => false,
   )
 
+/** How long the app has to stop after the first signal, in milliseconds. */
+const STOP_LIMIT = 5000
+
 /** The process of the app. */
 interface App {
   /** The end of the process. */
@@ -68,8 +71,9 @@ function run([program, ...args]: string[], cwd: string, url: string): App {
     if (!child.pid) return
     // The direct child can be gone while its children (the real server) still run: signal the group.
     signalTree(child.pid, 'SIGTERM', group)
-    await exit
-    if (!answered || (await portFree(url, 5000))) return
+    // An app can ignore the signal: then the process does not end, and SIGKILL stops it.
+    const gone = await Promise.race([exit.then(() => true), sleep(STOP_LIMIT).then(() => false)])
+    if (gone && (!answered || (await portFree(url, STOP_LIMIT)))) return
     signalTree(child.pid, 'SIGKILL', group)
     await portFree(url, 2000)
   }
