@@ -47,4 +47,44 @@ describe('the build of a review with an unusual review.json', () => {
       'shelf: the variant key "a/../../../../x" must have no slash',
     )
   })
+
+  it('checks and builds a step with no list of variants', () => {
+    const root = makeRepo()
+    const review = sample()
+    delete (review.steps[1] as Partial<Step>).variants
+    const dir = writeSample(root, review)
+    buildReview(root, dir)
+    expect(checkReview(root, dir).errors).toEqual([])
+    delete (review.steps[0] as Partial<Step>).variants
+    writeSample(root, review)
+    expect(checkReview(root, dir).errors).toContain('shelf: a compare step needs 1 to 4 variants')
+  })
+})
+
+describe('the check of a review', () => {
+  it('names the list of review.json that is not a list', () => {
+    const root = makeRepo()
+    const dir = writeSample(root, sample({ steps: {} as Step[] }))
+    expect(() => checkReview(root, dir)).toThrow('review.json: steps must be a list')
+  })
+
+  it('counts the last line of a file with no newline at its end', () => {
+    const root = makeRepo()
+    writeFileSync(join(root, 'src/app.ts'), 'one\ntwo')
+    const errors = (ref: string) => {
+      const dir = writeSample(root, withStep({ evidence: [{ ref }] }))
+      buildReview(root, dir)
+      return checkReview(root, dir).errors
+    }
+    expect(errors('src/app.ts:2')).toEqual([])
+    expect(errors('src/app.ts:3')).toEqual(['shelf: src/app.ts:3: the file has 2 lines'])
+  })
+
+  it('finds a verdict set that is not there, also when its name is constructor', () => {
+    const root = makeRepo()
+    const dir = writeSample(root, withStep({ verdicts: 'constructor' }))
+    expect(checkReview(root, dir).errors).toContain(
+      'shelf: the verdict set "constructor" is not there',
+    )
+  })
 })

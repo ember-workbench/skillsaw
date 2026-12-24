@@ -132,7 +132,7 @@ export const DEFAULT_VERDICTS: Record<string, Choice[]> = {
 /** The name of the verdict set of a compare step. */
 export function setName(step: Step): string {
   if (step.verdicts) return step.verdicts
-  const keys = step.variants.map(v => v.key)
+  const keys = (step.variants ?? []).map(v => v.key)
   if (keys.includes('now') || keys.includes('proposed')) return 'now-proposed'
   if (keys.length === 1 && keys[0] === 'proposal') return 'proposal'
   return 'options'
@@ -145,7 +145,7 @@ export function choicesFor(review: Review, step: Step): Choice[] {
   if (step.type !== 'compare') return []
   const name = setName(step)
   if (name === 'options') {
-    const opts = step.variants.map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }))
+    const opts = (step.variants ?? []).map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }))
     return [...opts, { id: 'none', label: 'None of these' }]
   }
   if (review.verdicts && own(review.verdicts, name)) return review.verdicts[name]!
@@ -535,7 +535,7 @@ function stepMarkdown(
 ): string[] {
   const out = [`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`]
   if (step.reason) out.push(`**Reason:** ${step.reason}`)
-  for (const v of step.variants) {
+  for (const v of step.variants ?? []) {
     out.push(`#### ${v.key}: ${v.label}`)
     const stage = stageMarkdown(v.stage)
     if (stage) out.push(stage)

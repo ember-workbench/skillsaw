@@ -43,13 +43,15 @@ export function readReview(dir: string): Review {
     throw new UsageError(`${join(dir, 'review.json')} must be a JSON object`)
   }
   const r = value as Review
-  return {
-    ...r,
+  const lists = {
     rounds: r.rounds ?? [],
     steps: r.steps ?? [],
     interview: r.interview ?? [],
     changelog: r.changelog ?? [],
   }
+  const bad = Object.entries(lists).find(([, list]) => !Array.isArray(list))
+  if (bad) throw new UsageError(`${join(dir, 'review.json')}: ${bad[0]} must be a list`)
+  return { ...r, ...lists }
 }
 
 export function writeReview(dir: string, review: Review): void {

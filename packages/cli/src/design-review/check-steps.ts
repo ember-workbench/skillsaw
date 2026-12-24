@@ -107,10 +107,8 @@ function evidenceErrors(c: StepCtx, step: Step): string[] {
     if (m) {
       const file = join(c.root, m[1]!)
       if (!existsSync(file) || !statSync(file).isFile()) return [`${step.id}: ${ref}: no such file`]
-      const lines = readFileSync(file, 'utf8').split('\n').length - 1
-      return Number(m[2]) > Math.max(lines, 1)
-        ? [`${step.id}: ${ref}: the file has ${lines} lines`]
-        : []
+      const lines = readFileSync(file, 'utf8').replace(/\n$/, '').split('\n').length
+      return Number(m[2]) > lines ? [`${step.id}: ${ref}: the file has ${lines} lines`] : []
     }
     if (!PRD_ID.test(ref)) return []
     if (!c.prdIds) return [`${step.id}: ${ref}: links.prd names no PRD, so the id cannot be found`]
@@ -139,7 +137,8 @@ function compareErrors(c: StepCtx, step: Step): string[] {
   }
   if (!step.reason?.trim()) out.push(`${step.id}: a proposed change needs a reason`)
   const name = setName(step)
-  if (name !== 'options' && !c.review.verdicts?.[name] && !DEFAULT_VERDICTS[name]) {
+  const sets = { ...DEFAULT_VERDICTS, ...c.review.verdicts }
+  if (name !== 'options' && !Object.hasOwn(sets, name)) {
     out.push(`${step.id}: the verdict set "${name}" is not there`)
   }
   return out

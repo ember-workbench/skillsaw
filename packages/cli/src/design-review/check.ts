@@ -60,7 +60,7 @@ function proseOfReview(review: Review): string[] {
       [`${at} title`, s.title],
       [`${at} prompt`, s.prompt],
       [`${at} reason`, s.reason],
-      ...s.variants.map(v => [`${at} variant ${v.key}`, v.label]),
+      ...(s.variants ?? []).map(v => [`${at} variant ${v.key}`, v.label]),
     ] as [string, string | undefined][]
   })
   return fieldErrors([

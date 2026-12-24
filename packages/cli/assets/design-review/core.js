@@ -25,7 +25,7 @@ const DEFAULT_VERDICTS = {
 function setName(step) {
     if (step.verdicts)
         return step.verdicts;
-    const keys = step.variants.map(v => v.key);
+    const keys = (step.variants ?? []).map(v => v.key);
     if (keys.includes('now') || keys.includes('proposed'))
         return 'now-proposed';
     if (keys.length === 1 && keys[0] === 'proposal')
@@ -42,7 +42,7 @@ function choicesFor(review, step) {
         return [];
     const name = setName(step);
     if (name === 'options') {
-        const opts = step.variants.map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
+        const opts = (step.variants ?? []).map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
         return [...opts, { id: 'none', label: 'None of these' }];
     }
     if (review.verdicts && own(review.verdicts, name))
@@ -369,7 +369,7 @@ function stepMarkdown(review, step, sum, nameOf) {
     const out = [`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`];
     if (step.reason)
         out.push(`**Reason:** ${step.reason}`);
-    for (const v of step.variants) {
+    for (const v of step.variants ?? []) {
         out.push(`#### ${v.key}: ${v.label}`);
         const stage = stageMarkdown(v.stage);
         if (stage)
