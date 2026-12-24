@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -218,6 +219,72 @@ describe('the links and the files of a page', () => {
     expect(names).toContain('shot.png')
     expect(names).not.toContain('notes.json')
     expect(names).not.toContain('responses/sam.json')
+  })
+
+  it('follows a page of the folder to its own files, and leaves the paths that are not in it', () => {
+    const page = onePager()
+    const root = dirname(dirname(dirname(dirname(page))))
+    const dir = dirname(page)
+    const put = (f: string, text = 'x') => {
+      mkdirSync(dirname(join(dir, f)), { recursive: true })
+      writeFileSync(join(dir, f), text)
+    }
+    put('ui/deep.html', '<img src="img/a%20b.png"><a href="deep.html#top"></a><a href="../b.txt">')
+    for (const f of ['ui/img/a b.png', 'b.txt', '.hidden/x.txt', '../out.txt', 'sub/y.txt']) put(f)
+    const refs = ['ui/deep.html?x=1#y', '.hidden/x.txt', '../out.txt', 'sub', 'data:x', '%zz', '#a']
+    writeFileSync(
+      page,
+      readFileSync(page, 'utf8').replace(
+        '</main>',
+        `${refs.map(r => `<a href="${r}"></a>`).join('')}</main>`,
+      ),
+    )
+    const names = publishFolder(root, dir).files.map(f => f.as)
+    expect(names.filter(n => !n.startsWith('assets/'))).toEqual([
+      'index.html',
+      'index.md',
+      'b.txt',
+      'ui/deep.html',
+      'ui/hold-shelf.html',
+      'ui/img/a b.png',
+      'ui/place-hold.html',
+    ])
+  })
+
+  it('leaves the script path of a vendor file that is not there', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    rmSync(join(root, 'docs/prd/_assets'), { recursive: true })
+    const out = publishFolder(root, PRD)
+    expect(read(out.dir, 'index.html')).toContain('../_assets/mermaid.min.js')
+    expect(out.files.map(f => f.as)).not.toContain('assets/mermaid.min.js')
+  })
+
+  it('keeps the anchor of a link that gets a link outside the repo', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    addAdr(root, ADR)
+    publishRecord(root, ADR, 'https://claude.ai/artifact/AdrLink')
+    const path = join(root, PRD, 'index.html')
+    const link = 'href="../../adr/0001-export-jobs-on-the-queue/index.html'
+    writeFileSync(path, readFileSync(path, 'utf8').replace(`${link}"`, `${link}#decision"`))
+    expect(read(publishFolder(root, PRD).dir, 'index.html')).toContain(
+      'href="https://claude.ai/artifact/AdrLink#decision"',
+    )
+  })
+
+  it('leaves the records of an index that are not a list', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    updateIndex(root, 'prd')
+    const path = join(root, 'docs/prd/index.html')
+    for (const records of ['not json', '[{"href":3}]']) {
+      const text = readFileSync(path, 'utf8').replace(
+        /(id="records">)[\s\S]*?(<\/script>)/,
+        (_, a, b) => `${a}${records}${b}`,
+      )
+      writeFileSync(path, text)
+      expect(read(publishFolder(root, 'prd/index').dir, 'index.html')).toContain(
+        `id="records">${records}</script>`,
+      )
+    }
   })
 
   it('gives a design review its stages and its Markdown, and not review.json or the responses', () => {
