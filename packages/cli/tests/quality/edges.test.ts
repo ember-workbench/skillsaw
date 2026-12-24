@@ -11,7 +11,7 @@ import { goGraph } from '../../src/quality/imports-go'
 import { measure } from '../../src/quality/measure'
 import { couplingOf } from '../../src/quality/measure-coupling'
 import { lizard, overallSide, side } from '../../src/quality/measure-stats'
-import { parseGraph, parseLint, parseLintConfig } from '../../src/quality/parse'
+import { parseGraph, parseLint, parseLintConfig, parseLizard } from '../../src/quality/parse'
 import {
   checkReport,
   readAccepted,
@@ -172,6 +172,8 @@ describe('git in a measurement', () => {
     expect(resolveBase('/r', run)).toEqual({ ref: 'origin/dev', sha: 'tip' })
     const odd = fake({ 'gh pr view': 'a b\n', ' main^': 'm\n', 'merge-base m': 'x\n' })
     expect(resolveBase('/r', odd, undefined, '-x')).toEqual({ ref: 'main', sha: 'x' })
+    const two = fake({ ' dev^': 'd\n', ' main^': 'm\n' })
+    expect(resolveBase('/r', two, 'dev', 'main')).toEqual({ ref: 'dev', sha: 'd' })
   })
 
   it('refuses a base that git does not know, and a repo with no base', () => {
@@ -205,6 +207,13 @@ describe('git in a measurement', () => {
 })
 
 describe('the readers of the tools', () => {
+  it('stops at the table of the warnings of lizard', () => {
+    const line = '='.repeat(30)
+    const row = (n: number, file: string) => `  ${n}  1.0 1.0 9.0  2   ${file}`
+    const text = ['1 file analyzed.', line, row(3, 'a.ts'), line, row(9, 'late.ts')].join('\n')
+    expect(parseLizard(text).loc).toEqual({ 'a.ts': 3 })
+  })
+
   it('reads a finding with no line, and leaves out a file that is not in the repo', () => {
     const eslint = JSON.stringify([
       { filePath: '/r/a.ts', messages: [{ ruleId: 'x', message: 'm' }, { message: 'no rule' }] },
