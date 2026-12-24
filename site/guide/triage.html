@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,18 +52,33 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html" aria-current="page">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -73,7 +92,11 @@
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -92,7 +115,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A tracker becomes old. Projects have no description, no owner and no end. Epics stay open after
   the work shipped or after nobody wants it. Nobody reads the board, because the board is wrong.
@@ -100,7 +123,7 @@
   tracker shows.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <ol>
   <li><strong>Collect.</strong> The agent reads the projects and epics in the scope. The CLI ranks them worst first: no update, no description, no owner, a past target date.</li>
   <li><strong>Read.</strong> For each item, the agent reads the description, the comments and the child tickets. It also reads the linked pull requests and the pages of the repo.</li>
@@ -110,7 +133,7 @@
 </ol>
 <p>A run can stop and continue in a later session. To write a new ticket, use <a href="ticket.html"><code>ticket</code></a>.</p>
 
-<h2 id="verdicts">The verdicts</h2>
+<h2 id="verdicts"><a class="anchor" href="#verdicts">The verdicts</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The verdicts of triage">
   <table>
     <thead><tr><th>Verdict</th><th>When</th><th>What the tracker gets</th></tr></thead>
@@ -126,7 +149,7 @@
   </table>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
@@ -139,7 +162,7 @@
 </table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="tickets.html" rel="prev"><span>Before</span>tickets</a>
-<a class="pager-next" href="code-quality.html" rel="next"><span>Next</span>code-quality</a>
+<a class="pager-next" href="quick.html" rel="next"><span>Next</span>quick</a>
 </nav>
 </main>
 </div>
@@ -150,7 +173,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

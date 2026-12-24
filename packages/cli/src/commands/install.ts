@@ -1,13 +1,15 @@
-import { resolve } from 'node:path'
+import { rmSync } from 'node:fs'
+import { relative, resolve } from 'node:path'
 import { flag, parseArgs } from '../core/args'
 import type { Command } from '../core/command'
-import { install } from '../core/install'
-import { assertGitRepo, isTracked, makeLocal } from '../core/local'
+import { install, movedRules } from '../core/install'
+import { assertGitRepo, isLocal, isTracked, makeLocal, refreshLocal } from '../core/local'
 
 const USAGE = `skillsaw install [--repo DIR] [--local] [--dry-run]
 
-  Copy the skills into .claude/skills and .agents/skills, the rules into .claude/rules and
-  .agents/rules, and the agents into .claude/agents. Write the skillsaw block into AGENTS.md.
+  Copy the skills, the rules and the procedures into .claude/ and .agents/, and the agents into
+  .claude/agents. Write the skillsaw block into AGENTS.md. Remove the procedures that an older
+  version put in the rules folders.
 
   --repo DIR   The repo to install into. Default: the repo of the current folder.
   --local      Install for you only. Mark the repo local in .skillsaw/config.json, and write
@@ -20,7 +22,7 @@ export const command: Command = {
   name: 'install',
   usage: USAGE,
   summary:
-    'Copy the skills and rules into this repo (.claude/ and .agents/). Options: --repo DIR, --local, --dry-run',
+    'Copy the skills, rules and procedures into this repo (.claude/ and .agents/). Options: --repo DIR, --local, --dry-run',
   run(argv, io) {
     const args = parseArgs(argv, { booleans: ['dry-run', 'local'] })
     const repo = resolve(io.cwd, flag(args, 'repo') ?? '.')
@@ -29,9 +31,22 @@ export const command: Command = {
     // Fail before the copy when a local install cannot hide its files.
     if (local) assertGitRepo(repo)
     const keepAgents = local && isTracked(repo, 'AGENTS.md')
+    // In a local repo, git must show no change: a copy that the team tracks stays.
+    const hidden = local || isLocal(repo)
+    const moved = movedRules(repo)
+    const kept = moved.filter(path => hidden && isTracked(repo, relative(repo, path)))
+    const old = moved.filter(path => !kept.includes(path))
     const written = install(repo, { dryRun, keepAgents })
     for (const path of written) io.out(path)
+    for (const path of old) {
+      // `force`: the two rules folders can be one folder, through a symlink.
+      if (!dryRun) rmSync(path, { force: true })
+      io.out(`${dryRun ? 'Would remove' : 'Removed'} ${path}`)
+    }
+    for (const path of kept)
+      io.out(`Kept ${path}: git tracks it. It is not in use now, and it loads in each session.`)
     io.out(`${dryRun ? 'Would write' : 'Wrote'} ${written.length} files.`)
+    if (!dryRun) refreshLocal(repo)
     if (local && !dryRun) {
       io.out(`Local install: git does not show these files. The list is in ${makeLocal(repo)}.`)
       if (keepAgents)

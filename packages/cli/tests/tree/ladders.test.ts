@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { RoundFinding } from '../../src/polish/record'
 import { treeErrors, type Ladder, type Page, type TreeFile } from '../../src/tree/core'
 import {
   findParent,
@@ -12,8 +13,10 @@ import {
   resolveParent,
   rollText,
   rollUp,
+  rungFindings,
   rungLabel,
   rungOf,
+  FINDING_CHARS,
   type PageRef,
 } from '../../src/tree/ladders'
 
@@ -27,12 +30,28 @@ const round = (n = 2, over: Record<string, unknown> = {}) => ({
   report: URL1,
   score: { before: 71, after: 74 },
   findings: [
-    { severity: 'Important', state: 'fixed' },
-    { severity: 'Important', state: 'accepted' },
-    { severity: 'Nit', state: 'not-fixed' },
+    finding({ severity: 'Important', state: 'fixed', line: 42 }),
+    finding({ severity: 'Important', state: 'accepted', id: 'CQ-CC', file: 'src/jobs/queue.ts' }),
+    finding({ severity: 'Nit', state: 'not-fixed', pass: 'Code quality' }),
   ],
   ...over,
 })
+
+/** One finding of a round record, with the fields that the rung does not keep. */
+function finding(over: Partial<RoundFinding> = {}): RoundFinding {
+  return {
+    pass: 'Code review',
+    severity: 'Important',
+    file: 'src/jobs/retry.ts',
+    finding: 'The retry count does not go back to zero after a success.',
+    remediation: '`finish()` now sets the count to zero.',
+    state: 'fixed',
+    reason: 'a reason',
+    sha: '3f9c2ab',
+    anchor: { symbol: 'finish' },
+    ...over,
+  }
+}
 
 const AT = { date: '2026-12-02', author: 'Dana Okafor (agent)' }
 
@@ -85,7 +104,80 @@ describe('a rung', () => {
       head: '3f9c2ab',
       health: [71, 74],
       open: { Nit: 1 },
+      findings: rungFindings(round()),
     })
+  })
+
+  it('keeps pass, severity, ID, file, line, state and finding of each finding, in record order (FR-1)', () => {
+    expect(rungOf(round(), AT).findings).toEqual([
+      {
+        pass: 'Code review',
+        severity: 'Important',
+        file: 'src/jobs/retry.ts',
+        line: 42,
+        state: 'fixed',
+        finding: 'The retry count does not go back to zero after a success.',
+      },
+      {
+        pass: 'Code review',
+        severity: 'Important',
+        id: 'CQ-CC',
+        file: 'src/jobs/queue.ts',
+        state: 'accepted',
+        finding: 'The retry count does not go back to zero after a success.',
+      },
+      {
+        pass: 'Code quality',
+        severity: 'Nit',
+        file: 'src/jobs/retry.ts',
+        state: 'not-fixed',
+        finding: 'The retry count does not go back to zero after a success.',
+      },
+    ])
+  })
+
+  it('has an empty findings list for a round with no finding (FR-1)', () => {
+    expect(rungOf(round(1, { findings: [] }), AT).findings).toEqual([])
+  })
+
+  it('cuts a finding to 160 characters, with one space for each run of white space (FR-1)', () => {
+    const [short, long, astral] = rungFindings({
+      findings: [
+        finding({ finding: '  The count\n\tstays   high. ' }),
+        finding({ finding: 'a'.repeat(600) }),
+        finding({ finding: `${'b'.repeat(FINDING_CHARS - 2)}😀😀😀` }),
+      ],
+    })
+    expect(FINDING_CHARS).toBe(160)
+    expect(short!.finding).toBe('The count stays high.')
+    expect(long!.finding).toBe(`${'a'.repeat(FINDING_CHARS - 1)}…`)
+    expect([...astral!.finding]).toHaveLength(FINDING_CHARS)
+    expect(astral!.finding).toBe(`${'b'.repeat(FINDING_CHARS - 2)}😀…`)
+    const exact = rungFindings({ findings: [finding({ finding: 'c'.repeat(FINDING_CHARS) })] })
+    expect(exact[0]!.finding).toBe('c'.repeat(FINDING_CHARS))
+  })
+
+  it('grows by 10 KB or less with 20 findings of 600 characters (NFR-4)', () => {
+    const many = Array.from({ length: 20 }, (_, i) =>
+      finding({
+        id: 'CQ-CC',
+        line: 1000 + i,
+        file: `src/jobs/a-long-folder-name/file-${i}.ts`,
+        finding: 'x'.repeat(600),
+      }),
+    )
+    const rung = rungOf(round(2, { findings: many }), AT)
+    const { findings: _, ...bare } = rung
+    const tree = (r: object): TreeFile => ({
+      title: 'Knowledge base',
+      owner: 'Dana',
+      groups: [],
+      place: {},
+      published: {},
+      artifacts: { 'polish/a': { ...ladder(), rungs: [r as Ladder['rungs'][number]] } },
+    })
+    const size = (r: object) => Buffer.byteLength(JSON.stringify(tree(r), null, 2))
+    expect(size(rung) - size(bare)).toBeLessThanOrEqual(10 * 1024)
   })
 
   it('has null health when the record has no score', () => {
@@ -116,7 +208,9 @@ describe('a rung', () => {
     })
     let l = ladder()
     const before = JSON.stringify(tree(l), null, 2).length
-    for (let n = 2; n <= 50; n++) l = putRung(l, rungOf(round(n), AT))
+    // The findings list has its own limit (NFR-4 of the insights PRD), so this test leaves it out.
+    const { findings: _, ...base } = rungOf(round(2), AT)
+    for (let n = 2; n <= 50; n++) l = putRung(l, { ...base, round: n })
     expect(JSON.stringify(tree(l), null, 2).length - before).toBeLessThanOrEqual(49 * 450)
   })
 })

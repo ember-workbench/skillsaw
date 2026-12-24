@@ -1,6 +1,6 @@
 // The section of the quality report for one polish round: the parts that the review comment
 // does not show when the report is published (the table, the checks, the notes, the gates).
-import { escapeHtml as e } from '../core/html'
+import { escapeHtml as e, fold } from '../core/html'
 import type { RoundRecord } from './record'
 import { passTexts, roundTitle, sortFindings, stateText, verifyLine } from './review'
 
@@ -48,5 +48,11 @@ export function roundSection(r: RoundRecord | undefined): string {
     )
   if (r.verify)
     parts.push('<h3>Verify</h3>', `<p>${rich(verifyLine(r.verify).replace(/^Verify: /, ''))}</p>`)
-  return `<section id="round">\n${parts.join('\n')}\n</section>`
+  // The title stays. One line, then a fold with the parts of the round.
+  const [title, ...body] = parts
+  const count = r.findings.length
+  return (
+    `<section id="round">\n${title}\n<p>${count} ${count === 1 ? 'finding' : 'findings'} in the round.</p>\n` +
+    `${fold('Show the round', `\n${body.join('\n')}\n`)}\n</section>`
+  )
 }

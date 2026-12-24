@@ -151,7 +151,7 @@ describe('links.json of tree build (FR-1 of the Kiln links PRD, FR-7 of the Kiln
       ...fields,
     })
     expect(links(root)).toEqual({
-      version: 2,
+      version: 3,
       tracker: null,
       issues: {
         'LAT-42': [`${PRD_KEY}#WI-1`, `${PRD_KEY}#WI-4`],

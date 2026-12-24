@@ -1,6 +1,6 @@
 # Interview: e2e-tests
 
-The method is in `skillsaw-interviews.md`. One feature is a medium task: 4 to 10 questions.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. One feature is a medium task: 4 to 10 questions.
 
 ## Sources to read first
 

@@ -19,19 +19,25 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { highlight, highlightBlocks } from './highlight.mjs'
+import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
-const GITHUB = 'https://github.com/joegaudet/skillsaw'
+const GITHUB = 'https://github.com/ember-workbench/skillsaw'
 const NPM = 'https://www.npmjs.com/package/@skillsaw/cli'
 
 // The guide, in reading order. A group is one heading of the side menu.
 const GUIDE = [
-  ['Start', ['index', 'configure', 'tree']],
-  ['Plan', ['idea', 'prd', 'adr', 'design-review']],
-  ['Track', ['ticket', 'tickets', 'triage']],
+  ['Start', ['index', 'configure', 'feature', 'quick-win', 'bug', 'next', 'tree', 'publish']],
+  ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
+  ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
+  [
+    'Build',
+    ['quick', 'repro', 'implement', 'build-component', 'build-backend', 'build-integration'],
+  ],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
-  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests', 'one-pager']],
+  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
+  ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
 ]
 const GUIDE_PAGES = GUIDE.flatMap(([, names]) => names)
@@ -58,7 +64,36 @@ export function inline(text) {
     )
     .replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')
     .replace(/&lt;br&gt;/g, '<br>')
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
+    .replace(
+      /\u0000(\d+)\u0000/g,
+      (_, i) => `<code>${code[i].replace(/^(\.\.\/)+(?=procedures\/)/, '')}</code>`,
+    )
+}
+
+/**
+ * Each h2 and h3 of a guide page gets an id and a link to itself (BRAND.md section 12). The link
+ * holds the heading text, so the search index and a screen reader get the text with no "#".
+ */
+export function anchorHeadings(html) {
+  const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]))
+  const unique = base => {
+    let id = base
+    for (let n = 2; ids.has(id); n++) id = `${base}-${n}`
+    ids.add(id)
+    return id
+  }
+  return html.replace(
+    /<h([23])((?: id="([^"]+)")?)>([\s\S]*?)<\/h\1>/g,
+    (all, level, attr, id, text) => {
+      const slug = text
+        .replace(/<[^>]+>/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+      id ??= unique(slug || 'section')
+      return `<h${level} id="${id}"><a class="anchor" href="#${id}">${text}</a></h${level}>`
+    },
+  )
 }
 
 // The cells of one Markdown table row. A `|` in backticks is not a cell border.
@@ -725,6 +760,8 @@ function head(page, up) {
 <link rel="stylesheet" href="${up}site.css">
 <link rel="stylesheet" href="${up}workbench-footer.css">
 <script src="${up}site.js"></script>
+<link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css">
+<script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
 </head>`
 }
 
@@ -734,8 +771,10 @@ const nav = up => `<nav class="site-nav" aria-label="Site">
 <ul>
 <li class="wide-only"><a href="${up}index.html#why">Why</a></li>
 <li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="${up}index.html#workflows">Workflows</a></li>
 <li><a href="${up}guide/index.html">Guide</a></li>
-<li><a href="${GITHUB}">GitHub</a></li>
+<li class="narrow-hide"><a href="${GITHUB}">GitHub</a></li>
+<li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -827,6 +866,7 @@ function directivesOf(root) {
     review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
+    lifecycle: form => lifecycleView(root, form),
     datauri: path => dataUri(path, readFileSync(join(root, 'site', path))),
   }
 }
@@ -919,7 +959,7 @@ ${nav('../')}
 <div class="container guide-shell">
 ${guideMenu(pages, name)}
 <main id="main" class="doc">
-${expand(page.body).trim()}
+${anchorHeadings(expand(page.body).trim())}
 ${pager(pages, name)}
 </main>
 </div>

@@ -75,6 +75,10 @@ A contract entry is one thing that an upper pull request uses from a lower one. 
 open. Examples: a route, a response shape, an event, a header, an error code, a flag, an
 exported function, a database column, a config key, a CSS class.
 
+The stack of a PRD has a layer for each ticket. The contracts between the layers are the reason
+for its polish. Start from the list "What the next layer uses" in the body of each back-end pull
+request, and from the inputs and the events of each component.
+
 Find the map before round 1:
 
 1. For each pull request, read `git diff <base>...<branch>`: what it adds and what it changes.

@@ -12,6 +12,10 @@ round records of each pull request and git. It changes no branch.
 | Rounds       | The loops that reviewed, the heads that moved, the fix commits, and a restored round.        |
 | Reviews      | One row for each round record, with the reviewer lab and the author labs.                    |
 
+The page opens small. The end state is open. Each pull request is one row, and each table has
+one line and a `Show …` control. The messages are open while a message is open or a decision
+waits for the user. A health value shows the meaning of the metric on hover.
+
 A loop reviewed in a round when it has a round record for that round. A section with no data
 shows an empty state: the command does not fail.
 
@@ -25,7 +29,7 @@ the top branch, and before the commit of that branch.
   ledger. Stage the folder of the page and the quality index in the commit of the top branch.
 - **With `report=artifact`:** run `npx @skillsaw/cli polish stack report --out <dir>`. `<dir>`
   is a new temporary folder outside the repo (`mktemp -d`). Read the page, and publish it as a
-  new claude.ai artifact, as step 8.4 of `polish-once` says. Then run
+  new claude.ai artifact, as "Round record, then the report" of `polish-once` says. Then run
   `npx @skillsaw/cli polish stack report --link <url>`. It writes the link into `report` of
   the ledger.
 - **With no tool to publish:** give the user the path of the page, and say so in the result.

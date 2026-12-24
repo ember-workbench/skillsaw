@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,18 +52,33 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -73,7 +92,11 @@
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -97,7 +120,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A stack is a chain of pull requests, each one on the branch of the one below it. A large
   feature is easier to review as a stack. But a review of one pull request sees only its own
@@ -109,8 +132,14 @@
   code. Before a fix changes what a different pull request uses, the agent asks you. The stack
   never has branches from different rounds, and the skill never pushes.
 </p>
+<p>
+  One PRD is one stack: the components and the data model at the bottom, then the endpoints, then
+  the integrations. The polish runs one time, when the last layer has its pull request. The
+  contract map has what each layer uses from the layers below it, and the seam reviewer reads the
+  two sides.
+</p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when the branch or the pull request is a part of a stack. Give one pull request or one
   branch of the stack, for example <code>/skillsaw:polish-stack pr=23</code>. The skill polishes
@@ -146,7 +175,7 @@
   </table>
 </div>
 
-<h2 id="wave">The wave: one round of the stack</h2>
+<h2 id="wave"><a class="anchor" href="#wave">The wave: one round of the stack</a></h2>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The seven phases of a wave">
   <table>
     <thead><tr><th>Phase</th><th>What occurs</th></tr></thead>
@@ -179,7 +208,7 @@
   </table>
 </div>
 
-<h2 id="example">A worked example</h2>
+<h2 id="example"><a class="anchor" href="#example">A worked example</a></h2>
 <p class="callout">
   <strong>This is an invented example.</strong> Shelfmark is an invented library app. No run
   made this text. The commands and the form of each output are those of the current CLI. Each
@@ -194,7 +223,7 @@
   <pre><code><span class="tok-cmd">/skillsaw:polish-stack</span> pr=23 comments=yes</code></pre>
 </div>
 
-<h3 id="example-stack">1. The detected stack</h3>
+<h3 id="example-stack"><a class="anchor" href="#example-stack">1. The detected stack</a></h3>
 <p>
   <code>npx @skillsaw/cli polish stack --pr 23</code> goes down to <code>main</code> and up to
   the top. The stack has no fork, so the agent asks nothing about an arm.
@@ -215,7 +244,7 @@
   is <code>.skillsaw/polish/stack-holds-filter/ledger.json</code>.
 </p>
 
-<h3 id="example-contracts">2. The contract map</h3>
+<h3 id="example-contracts"><a class="anchor" href="#example-contracts">2. The contract map</a></h3>
 <p>
   The agent reads the diff of each pull request and finds what the upper ones use from the
   lower ones. It shows this table and asks: "Is this contract map correct?" The user adds C-4,
@@ -233,7 +262,7 @@
   </table>
 </div>
 
-<h3 id="example-finding">3. A finding that an upper loop sends to its owner</h3>
+<h3 id="example-finding"><a class="anchor" href="#example-finding">3. A finding that an upper loop sends to its owner</a></h3>
 <p>
   In round 1, the loop of #24 reads the filter. The filter is correct, but the list is wrong
   on page 2: the route drops the <code>status</code> parameter when it makes the next page.
@@ -265,7 +294,7 @@
 </li>
 </ol>
 
-<h3 id="example-contract">4. A contract change, with the question to the user</h3>
+<h3 id="example-contract"><a class="anchor" href="#example-contract">4. A contract change, with the question to the user</a></h3>
 <p>
   In the same round, the area review of #22 finds a break of its guide. <code>next</code> of
   the response is a page number, so a list that changes can show a hold two times. The fix
@@ -294,7 +323,7 @@
   the record of #22 as "Not fixed", with the reason.
 </p>
 
-<h3 id="example-wave">5. The wave of round 1</h3>
+<h3 id="example-wave"><a class="anchor" href="#example-wave">5. The wave of round 1</a></h3>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The wave of round 1 of the example">
   <table>
     <thead><tr><th>Phase</th><th>In this example</th></tr></thead>
@@ -315,7 +344,7 @@
   callers of C-2 and close M-2. Round 2 changes no file, so the stack is stable.
 </p>
 
-<h2 id="review">The reviews and the stack summary</h2>
+<h2 id="review"><a class="anchor" href="#review">The reviews and the stack summary</a></h2>
 <p>
   With <code>comments=yes</code>, each pull request gets one review for each round, from
   <a href="pr.html#review"><code>polish review</code></a>: the findings on its own lines. The
@@ -361,7 +390,7 @@
   The CLI refuses a post when the pull request does not have the local head.
 </p>
 
-<h2 id="report">The stack report</h2>
+<h2 id="report"><a class="anchor" href="#report">The stack report</a></h2>
 <p>
   The stack report is one page for the whole stack. Each pull request has its own quality
   report, and the stack report shows them together. <code>polish stack report</code> writes it
@@ -405,7 +434,7 @@
   <iframe src="../examples/polish-stack/stack-report/index.html" title="The stack report of the invented Shelfmark stack: four pull requests, stable after round 2" loading="lazy"></iframe>
 </figure>
 
-<h2 id="push">The push command</h2>
+<h2 id="push"><a class="anchor" href="#push">The push command</a></h2>
 <p>
   The skill never pushes. Each round makes local commits. At the end,
   <code>polish stack status</code> prints one command for all the branches, and you run it. In
@@ -427,7 +456,7 @@
 <span class="tok-cmd">npx</span> @skillsaw/cli polish stack summary <span class="tok-flag">--post</span></code></pre>
 </div>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <p>These are the CLI commands that the skill runs. No command pushes.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The polish stack commands">
   <table>
@@ -446,13 +475,13 @@
   </table>
 </div>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code> and <code>polish-stack</code>.</td><td>Agent: <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
@@ -472,7 +501,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

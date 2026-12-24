@@ -243,4 +243,53 @@ describe('the stack report page', () => {
     expect(fill.REVIEWS).toContain('The run has no round record.')
     expect(fill.LEAD).toContain('no round ran')
   })
+
+  it('shows one row for each pull request: the title, the health and the fixed findings, with the facts in a fold', () => {
+    const rows = page(data()).doc('STACK').findAll('article')
+    expect(rows.map(r => r.attrs.id)).toEqual(['pr-11', 'pr-12', 'pr-13', 'pr-14'])
+    const api = rows[1]!
+    const kids = api.elements().map(k => k.tag)
+    // The fold is directly after the title: the base runtime opens such a row from its title.
+    expect(kids.slice(kids.indexOf('h3'), kids.indexOf('h3') + 2)).toEqual(['h3', 'details'])
+    expect(api.findAll('p', 'ps-sum')[0]!.text()).toBe('Health 71 → 78 · 2 fixed')
+    expect(api.findAll('p', 'ps-sum')[0]!.findAll('span')[0]!.attrs).toMatchObject({
+      'data-tip': 'tip-health',
+      tabindex: '0',
+    })
+    expect(api.findAll('details')[0]!.findAll('dl', 'q-facts')).toHaveLength(1)
+    expect(rows[3]!.findAll('p', 'ps-sum')).toEqual([])
+  })
+
+  it('has one line, then a closed fold, for each table and for the push command', () => {
+    const { fill, doc } = page(data())
+    const part = (key: string) => ({
+      line: doc(key).findAll('p')[0]!.text(),
+      fold: doc(key).findAll('details', 'more')[0]!,
+    })
+    expect(part('CONTRACTS').line).toBe('1 contract entry. Changed in this run: C-1.')
+    expect(part('ROUNDS').line).toBe('1 round.')
+    expect(part('REVIEWS').line).toBe('2 round records. 4 findings, 2 fixed.')
+    for (const key of ['CONTRACTS', 'ROUNDS', 'REVIEWS']) {
+      expect('open' in part(key).fold.attrs, key).toBe(false)
+      expect(part(key).fold.findAll('table'), key).toHaveLength(1)
+    }
+    const push = parse(fill.END!).findAll('details', 'more')[0]!
+    expect(push.findAll('summary')[0]!.text()).toBe('Show the push command')
+    expect(push.findAll('pre')).toHaveLength(1)
+    expect(parse(fill.END!).findAll('div', 'callout')[0]!.text()).toContain('Stopped')
+  })
+
+  it('keeps the messages open while a message or a decision is open, and closed after that', () => {
+    const closed = page(data()).doc('MESSAGES')
+    expect(closed.findAll('p')[0]!.text()).toBe('1 message, 0 open. 0 decisions wait for the user.')
+    expect('open' in closed.findAll('details', 'more')[0]!.attrs).toBe(false)
+    const d = data()
+    d.ledger.messages[0]!.state = 'open'
+    const open = page(d).doc('MESSAGES')
+    expect(open.findAll('p')[0]!.text()).toBe('1 message, 1 open. 0 decisions wait for the user.')
+    expect('open' in open.findAll('details', 'more')[0]!.attrs).toBe(true)
+    const pending = data()
+    pending.ledger.decisions[0]!.state = 'pending'
+    expect('open' in page(pending).doc('MESSAGES').findAll('details', 'more')[0]!.attrs).toBe(true)
+  })
 })

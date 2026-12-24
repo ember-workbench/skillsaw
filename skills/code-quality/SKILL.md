@@ -1,19 +1,21 @@
 ---
 name: code-quality
-description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust with metric IDs, open tools and an HTML quality report. Use when you plan, write or review code, when the user asks for a quality report or "how did quality change", and before a pull request.
+description: Plan, write and review code in TypeScript, JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity with metric IDs, open tools and an HTML quality report. Use when you plan, write or review code, when the user asks for a quality report or "how did quality change", and before a pull request.
 ---
 
 # Code quality
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
 Roles: **Plan**, **Code** and **Review** (section 6). All output is advice.
 
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
+
 ## 1. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`, before the work.
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`, before the work.
 When a caller (for example `polish-once`) gives the role and the base, ask nothing.
 
 ## 2. Rules first
@@ -39,10 +41,10 @@ only.
 | CQ-FLOC | Code lines of a function | ≤ 50; ≤ 150 for a template | lizard (NLOC) |
 | CQ-PARAM | Parameters of a function | ≤ 5 | lizard (PARAM) |
 | CQ-NEST | Nested control structures of a function | ≤ 5 | lizard -ENS (NS) |
-| CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the defaults of the linter | the linter of the language |
+| CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the limits of the linter | the linter of the language |
 | CQ-SIMP | Simplification smells | 0 new findings | the linter of the language |
 | CQ-LOC | Code lines of a file | a file does not grow past 400 | lizard (file NLOC) |
-| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | skillsaw for TypeScript and JavaScript, else the dependency tool of the language |
+| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | skillsaw for TypeScript, JavaScript, Go, Rust and Solidity, else the dependency tool of the language |
 | CQ-LCOM4 | Cohesion of a class | a class does one job | review |
 | SM-RULE | State machine rule | 0 new breaks | review, with rules/state-machines.md |
 | CQ-ENUM | String comparison where an enum is necessary | 0 new | review, with rules/enum-comparisons.md |
@@ -54,11 +56,12 @@ only.
 | TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | skillsaw |
 | Python (`python`) | 10 | 50 | 5 | 5 | 400 | ruff: CQ-BRANCH, CQ-SIMP | ruff |
 | Ruby (`ruby`) | 10 | 25 | 5 | 5 | 400 | rubocop: CQ-BRANCH, CQ-SIMP | not measured |
-| Go (`go`) | 15 | 60 | 5 | 5 | 400 | staticcheck: CQ-SIMP | go |
+| Go (`go`) | 15 | 60 | 5 | 5 | 400 | staticcheck: CQ-SIMP; gocognit: CQ-BRANCH | skillsaw |
 | Java (`java`) | 10 | 50 | 5 | 5 | 400 | pmd: CQ-BRANCH, CQ-SIMP | not measured |
 | Kotlin (`kotlin`) | 15 | 60 | 6 | 5 | 400 | detekt: CQ-BRANCH, CQ-SIMP | not measured |
 | C# (`csharp`) | 10 | 50 | 5 | 5 | 400 | dotnet: CQ-SIMP | not measured |
-| Rust (`rust`) | 15 | 60 | 7 | 5 | 400 | clippy: CQ-BRANCH, CQ-SIMP | not measured |
+| Rust (`rust`) | 15 | 60 | 7 | 5 | 400 | clippy: CQ-BRANCH, CQ-SIMP | skillsaw |
+| Solidity (`solidity`) | 10 | 50 | 5 | 5 | 400 | not measured | skillsaw |
 <!-- metrics:end -->
 
 - **CQ-COUP "not measured"**: review the imports of the diff by hand.
@@ -67,6 +70,10 @@ only.
 - Team thresholds go in `quality.thresholds` of `.skillsaw/config.json`, for example
   `{ "cc": 12, "go": { "floc": 80 } }`. The keys are `cc`, `floc`, `param`, `nest`, `loc`,
   `coupDelta` and `coupImporters`.
+- A parameter list that a framework sets is exempt from CQ-PARAM. That includes the route
+  handlers of the usual web frameworks, and each decorator in `quality.exempt.decorators`. A
+  `skillsaw-exempt` comment exempts one metric of one function: `reference/exempt.md`. In a
+  review, each such comment that the change adds is a finding.
 
 ## 4. Tools
 
@@ -141,7 +148,7 @@ Do not change source files (`polish-once` fixes the findings).
 4. Report 10 `Nit` findings or fewer, each with evidence. Report a smell only when it makes the
    change harder to read, change or make correct.
 5. Write the findings file (`reference/findings.md`), with the earlier accepted findings.
-6. Before the first report of a repo, do sections 6 and 7 of `skillsaw-interviews.md` (with a
+6. Before the first report of a repo, do the livery and folder procedures of `../../procedures/skillsaw-setup.md` (with a
    caller, ask nothing). Run `quality report --findings <file>`.
 7. Paste its summary into the reply and the pull request comment. Add three sentences or
    fewer: the verdict, the files that went DOWN, and what was not measured or read by hand.

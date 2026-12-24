@@ -598,3 +598,87 @@ describe('skillsaw tree', () => {
     expect((await run(root, 'docs', 'set', '--tree', '../out')).code).toBe(2)
   })
 })
+
+describe('skillsaw tree: the tech tree of the ideas', () => {
+  const B = 'docs/ideas/2026-11-02-qr-upload'
+
+  /** Two ideas; the second one needs the first one. */
+  async function ideas(): Promise<string> {
+    const root = makeRepo()
+    await run(
+      root,
+      'idea',
+      'new',
+      'camera',
+      '--title',
+      'Camera',
+      '--owner',
+      'Sam',
+      '--date',
+      '2026-11-01',
+    )
+    await run(
+      root,
+      'idea',
+      'new',
+      'qr-upload',
+      '--title',
+      'QR upload',
+      '--owner',
+      'Sam',
+      '--date',
+      '2026-11-02',
+    )
+    return root
+  }
+  const need = (root: string, href: string) =>
+    writeFileSync(
+      join(root, B, 'index.html'),
+      read(root, `${B}/index.html`).replace(
+        '<dd data-meta="needs">None</dd>',
+        `<dd data-meta="needs"><a href="${href}">Camera</a></dd>`,
+      ),
+    )
+
+  it('gives a new idea a Needs cell, and shows no tech tree while no idea needs an idea', async () => {
+    const root = await ideas()
+    expect(read(root, `${B}/index.html`)).toContain('<dd data-meta="needs">None</dd>')
+    expect(parse(read(root, 'docs/index.html')).byId('tech-tree')).toBeUndefined()
+  })
+
+  it('draws one node for each idea and one line for each need, in a pane of the knowledge base', async () => {
+    const root = await ideas()
+    need(root, '../2026-11-01-camera/index.html')
+    expect((await run(root, 'tree', 'build')).code).toBe(0)
+    const pane = parse(read(root, 'docs/index.html')).byId('tech-tree')!
+    expect(pane.attrs.class).toBe('kb-pane')
+    const nodes = pane.findAll('a', 'kb-tt-node')
+    expect(nodes.map(n => n.attrs.href)).toEqual([
+      'ideas/2026-11-01-camera/index.html',
+      'ideas/2026-11-02-qr-upload/index.html',
+    ])
+    expect(nodes.map(n => n.attrs['data-locked'])).toEqual([undefined, ''])
+    expect(nodes[1]!.attrs['aria-label']).toBe('QR upload, Draft, needs Camera')
+    expect(pane.findAll('path', 'kb-tt-edge')).toHaveLength(1)
+    expect(pane.findAll('ol', 'kb-tt-list')[0]!.text()).toBe(
+      'Tier 1: Camera (Draft)Tier 2: QR upload (Draft, locked, needs Camera)',
+    )
+    expect((await run(root, 'tree', 'check')).out).toContain('ok')
+  })
+
+  it('accepts a Needs link with a query, and an ideas folder with a slash at the end', async () => {
+    const root = await ideas()
+    await run(root, 'docs', 'set', '--idea', 'docs/ideas/')
+    need(root, '../2026-11-01-camera/index.html?v=2')
+    expect((await run(root, 'idea', 'check', B)).out).not.toContain('not an idea page')
+  })
+
+  it('fails the check of an idea whose Needs cell links no idea page', async () => {
+    const root = await ideas()
+    need(root, '../2026-11-09-gone/index.html')
+    const { out } = await run(root, 'idea', 'check', B)
+    expect(out).toContain(
+      'dd[data-meta="needs"] links ../2026-11-09-gone/index.html, but that is not an idea page',
+    )
+  })
+})

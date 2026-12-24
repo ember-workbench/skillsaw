@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 
 import { check, KINDS } from './workbench-footer/footer.mjs'
 import {
+  anchorHeadings,
   build,
   chatView,
   configKeys,
@@ -29,6 +30,29 @@ import {
 const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+describe('anchorHeadings', () => {
+  it('makes the text of each h2 and h3 a link to the heading, and keeps the ids', () => {
+    assert.equal(
+      anchorHeadings('<h2 id="install">Install</h2>\n<h3>With <code>npm</code>, for you</h3>'),
+      '<h2 id="install"><a class="anchor" href="#install">Install</a></h2>\n' +
+        '<h3 id="with-npm-for-you"><a class="anchor" href="#with-npm-for-you">With <code>npm</code>, for you</a></h3>',
+    )
+  })
+
+  it('gives a new id that no other element of the page has', () => {
+    assert.equal(
+      anchorHeadings('<h3>Why</h3><p id="why">x</p><h3>Why</h3>'),
+      '<h3 id="why-2"><a class="anchor" href="#why-2">Why</a></h3><p id="why">x</p>' +
+        '<h3 id="why-3"><a class="anchor" href="#why-3">Why</a></h3>',
+    )
+  })
+
+  it('does not change an h1 or an h4', () => {
+    const html = '<h1>Start</h1><h4>Note</h4>'
+    assert.equal(anchorHeadings(html), html)
+  })
+})
 
 describe('inline', () => {
   it('escapes HTML and makes code from backticks', () => {
@@ -387,14 +411,14 @@ describe('footer', () => {
     }
     assert.deepEqual(names(html), [
       'Guide guide/index.html',
-      'GitHub https://github.com/joegaudet/skillsaw',
+      'GitHub https://github.com/ember-workbench/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt llms.txt',
     ])
     assert.deepEqual(names(guide), [
       'Home ../index.html',
       'Guide ../guide/index.html',
-      'GitHub https://github.com/joegaudet/skillsaw',
+      'GitHub https://github.com/ember-workbench/skillsaw',
       'npm https://www.npmjs.com/package/@skillsaw/cli',
       'llms.txt ../llms.txt',
     ])
@@ -431,18 +455,37 @@ describe('build', () => {
     assert.deepEqual([...build(root)], [...first])
   })
 
+  it('keeps the bar in 320 px: a narrow phone shows Guide, the search and the theme only', () => {
+    const bar = first.get('index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0]
+    assert.match(
+      bar,
+      /<li class="narrow-hide"><a href="https:\/\/github\.com\/[^"]+">GitHub<\/a><\/li>/,
+    )
+    const css = readFileSync(join(root, 'site/site.css'), 'utf8')
+    assert.match(css, /@media \(max-width: 399px\) \{\s*\.narrow-hide \{\s*display: none;/)
+  })
+
   it('makes the marketing page, one guide page for each skill, and the site files', () => {
     for (const name of [
       'index.html',
       'guide/index.html',
       'guide/code-quality.html',
       'guide/idea.html',
+      'guide/tech-tree.html',
       'guide/one-pager.html',
       'guide/design-review.html',
       'guide/prd.html',
       'guide/adr.html',
       'guide/configure.html',
       'guide/ticket.html',
+      'guide/bug-report.html',
+      'guide/repro.html',
+      'guide/quick.html',
+      'guide/implement.html',
+      'guide/build-component.html',
+      'guide/build-backend.html',
+      'guide/build-integration.html',
+      'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
       'guide/review-guide.html',
@@ -467,6 +510,45 @@ describe('build', () => {
     const url = 'https://ember-workbench.dev/skillsaw/guide/review-guide.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [review-guide](${url}): `))
+  })
+
+  it('puts one-pager, deploy and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
+    const page = first.get('guide/index.html')
+    assert.match(
+      page,
+      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="deploy\.html">deploy<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
+    )
+    assert.match(first.get('guide/deploy.html'), /<p class="eyebrow">Rollout<\/p>/)
+    assert.doesNotMatch(/<li><p>Plan<\/p><ul>[\s\S]*?<\/ul><\/li>/.exec(page)[0], /one-pager/)
+    assert.match(first.get('guide/one-pager.html'), /<p class="eyebrow">Rollout<\/p>/)
+    assert.match(first.get('guide/release-checklist.html'), /<p class="eyebrow">Rollout<\/p>/)
+    const url = 'https://ember-workbench.dev/skillsaw/guide/release-checklist.html'
+    assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
+    assert.ok(first.get('llms.txt').includes(`- [release-checklist](${url}): `))
+  })
+
+  it('puts bug-report in Track, and quick and repro in a Build group', () => {
+    const page = first.get('guide/index.html')
+    assert.match(
+      page,
+      /<li><p>Track<\/p><ul>\n<li><a href="bug-report\.html">bug-report<\/a><\/li>/,
+    )
+    assert.match(
+      page,
+      /<li><p>Build<\/p><ul>\n<li><a href="quick\.html">quick<\/a><\/li>\n<li><a href="repro\.html">repro<\/a><\/li>/,
+    )
+    assert.match(first.get('guide/quick.html'), /<p class="eyebrow">Build<\/p>/)
+  })
+
+  it('names the Rollout and Measure phases in the chain of the guide', () => {
+    const chain = /<h2 id="chain">[\s\S]*?<\/table>/.exec(first.get('guide/index.html'))[0]
+    assert.match(chain, /<td>Rollout<\/td><td><a href="one-pager\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td><a href="deploy\.html">/)
+    assert.match(chain, /<td>Track<\/td><td><a href="bug-report\.html">/)
+    assert.match(chain, /<td>Build<\/td><td><a href="quick\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td><a href="release-checklist\.html">/)
+    assert.match(chain, /<td>Rollout<\/td><td>Feature flags/)
+    assert.match(chain, /<td>Measure<\/td><td>On the bench/)
   })
 
   it('puts polish-stack after polish-loop, and links it from the pages that name a stack', () => {
@@ -745,7 +827,10 @@ describe('build', () => {
     assert.match(page, /<h3 id="nested-example">/)
     assert.match(page, /services\/billing\/REVIEW\.md/)
     assert.match(page, /Guide: services\/billing \(repo\)/)
-    assert.match(page, /<h3 id="copy">How to copy a starter<\/h3>/)
+    assert.match(
+      page,
+      /<h3 id="copy"><a class="anchor" href="#copy">How to copy a starter<\/a><\/h3>/,
+    )
     assert.match(page, /id="iv-review-guide-starter-tab-0"/)
     assert.match(page, /id="iv-review-guide-tab-0"/, 'the first interview stays')
     assert.match(page, /\/skillsaw:review-guide starter=django/)
@@ -787,9 +872,18 @@ describe('build', () => {
     for (const [name, html] of first) {
       if (!name.endsWith('.html')) continue
       const blocks = [...html.matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => m[1])
-      for (const block of blocks) assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
+      // A `text` block is a file, for example a Markdown file: it has no tokens.
+      for (const block of blocks.filter(b => !b.startsWith('<code data-lang="text">')))
+        assert.match(block, /<span class="tok-cmd">/, `${name}: ${block}`)
+      if (name === 'guide/release-checklist.html')
+        assert.ok(
+          blocks.some(b => b.startsWith('<code data-lang="text">---\napp: web')),
+          name,
+        )
       const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="([^"]*)"/g)].map(m => m[1])
-      assert.deepEqual(scripts, [`${name.includes('/') ? '../' : ''}site.js`], name)
+      const up = name.includes('/') ? '../' : ''
+      // site.js and the Scribe palette of the header: no highlighter.
+      assert.deepEqual(scripts, [`${up}site.js`, `${up}vendor/scribe-palette/palette.js`], name)
     }
   })
 
@@ -815,6 +909,15 @@ describe('build', () => {
       first.get('index.html'),
       /<code data-livery-command><span class="tok-cmd">npx<\/span> @skillsaw\/cli livery set <span class="tok-flag">--name<\/span> <span class="tok-str">"Acme"<\/span> <span class="tok-flag">--accent<\/span> <span class="tok-str">"#0ea5e9"<\/span><\/code>/,
     )
+  })
+
+  it('gives each h2 and h3 of a guide page an id and a link to it (BRAND.md section 12)', () => {
+    for (const [name, html] of first) {
+      if (!name.startsWith('guide/')) continue
+      const main = /<main[\s\S]*?<\/main>/.exec(html)[0]
+      for (const [h] of main.matchAll(/<h[23]\b[\s\S]*?<\/h[23]>/g))
+        assert.match(h, /^<h[23] id="([^"]+)"><a class="anchor" href="#\1">/, `${name}: ${h}`)
+    }
   })
 
   it('puts the same footer on the marketing page and on each guide page', () => {

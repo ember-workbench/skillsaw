@@ -29,7 +29,7 @@ import { buildText, inlineJs, inlineJson } from '../core/runtime'
 import { itemMarkdown, pageMarkdown } from '../markdown/page'
 import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
 import { pageLink } from '../share/links'
-import { maintenanceReports, TREE_KEY, type Page, type TreeNode } from '../tree/core'
+import { maintenanceReports, techTree, TREE_KEY, type Page, type TreeNode } from '../tree/core'
 import {
   kbPath,
   linkedKey,
@@ -402,6 +402,9 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
             prs: ladders.maintenance,
           },
         }
+      : {}),
+    ...(techTree(repo.pages.filter(p => !exclude.has(p.key))).tiers.length
+      ? { techTree: true as const }
       : {}),
     indexes,
   }

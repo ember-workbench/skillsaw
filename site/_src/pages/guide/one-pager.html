@@ -3,7 +3,7 @@ title: one-pager
 nav: one-pager
 description: The one-pager skill writes the release one-pager of a feature from its finished PRD, in your own words. A free-text interview asks one question for each section of the release template.
 -->
-<p class="eyebrow">Plan</p>
+<p class="eyebrow">Rollout</p>
 <h1><code>one-pager</code></h1>
 <p class="lead">The release plan of one feature, in your words, with the facts that the agent found.</p>
 <ul class="jump">
@@ -29,7 +29,9 @@ description: The one-pager skill writes the release one-pager of a feature from 
   Use it last, after the <a href="prd.html"><code>prd</code></a> is approved and each of its
   <a href="adr.html">ADRs</a> is accepted or rejected. The order is
   <a href="idea.html"><code>idea</code></a>, then one PRD or more with their ADRs, then this
-  page. Run <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>.
+  page. Run <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>. After the approval, the
+  <a href="release-checklist.html"><code>release-checklist</code></a> skill checks each
+  application before each release.
 </p>
 <ol>
   <li><strong>Find the finished PRD.</strong> <code>one-pager new --prd</code> refuses a PRD that is not approved, or that has a proposed ADR.</li>

@@ -354,6 +354,35 @@
     draw();
   }
 
+  // The steps of the process of an idea or a bug report, and the step to do next. The CLI finds
+  // the state of each step from the pages, the tickets and the pull requests (src/tree/steps.ts).
+  function stepRow() {
+    const top = document.querySelector('main.sheet > header');
+    if (!top || !navData || !navData.steps) return;
+    const WORD = { done: 'done', current: 'the next step', todo: 'not started', skipped: 'not necessary' };
+    const row = make('nav', 'sk-steps');
+    row.setAttribute('aria-label', 'The steps of this work');
+    row.dataset.md = 'skip';
+    const list = make('ol');
+    for (const s of navData.steps) {
+      const li = make('li');
+      li.dataset.state = s.state;
+      if (s.state === 'current') li.setAttribute('aria-current', 'step');
+      const name = make(s.href ? 'a' : 'span', 'sk-step', s.title);
+      if (s.href) name.href = s.href;
+      // The state is also in words, so the colour is not the only sign.
+      name.title = s.title + ': ' + WORD[s.state] + (s.note ? '. ' + s.note : '');
+      li.append(name, make('span', 'sk-step-state', WORD[s.state]));
+      list.append(li);
+    }
+    row.append(list);
+    const next = navData.steps.find((s) => s.id === navData.next);
+    row.append(make('p', 'sk-steps-next', next
+      ? 'Next: ' + next.title + (next.note ? ' (' + next.note + ')' : '') + '. Run /skillsaw:next on this page.'
+      : 'Each step is done.'));
+    top.append(row);
+  }
+
   // The documents of the feature of this page, as a row of chips that a reader can collapse.
   function featureBar() {
     const top = document.querySelector('main.sheet > header');
@@ -420,11 +449,52 @@
     }, true);
     document.addEventListener('click', (e) => {
       const h = e.target.closest && e.target.closest('main.sheet article > h3');
-      if (!h || e.target.closest('a, button, summary')) return;
+      if (!h || e.target.closest('a, button, summary, [data-tip]')) return;
       const d = h.parentElement.querySelector(':scope > h3 + details.more');
       if (d) d.open = !d.open;
     });
     for (const d of document.querySelectorAll('main.sheet details.more[open]')) label(d);
+  }
+
+  // The hover card. An element with data-tip="<id>" shows a copy of the hidden element with that
+  // id: on hover, on focus and on a tap. The card is on the right of the element, or below it
+  // when the right has no space. Escape, or a tap out of the element, closes it.
+  function tips() {
+    let card = null, shown = null;
+    const place = () => {
+      const r = shown.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+      const right = r.right + 8 + w <= innerWidth - 8;
+      card.style.left = (right ? r.right + 8 : Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+      card.style.top = Math.max(8, Math.min(right ? r.top : r.bottom + 6, innerHeight - h - 8)) + 'px';
+    };
+    const show = (t) => {
+      const from = document.getElementById(t.dataset.tip);
+      if (!from) return;
+      if (!card) {
+        card = make('div', 'sk-tip');
+        card.id = 'sk-tip';
+        card.setAttribute('role', 'tooltip');
+        document.body.append(card);
+      }
+      card.replaceChildren(...from.cloneNode(true).childNodes);
+      card.hidden = false;
+      shown = t;
+      t.setAttribute('aria-describedby', 'sk-tip');
+      place();
+    };
+    const hide = () => { if (card) card.hidden = true; shown = null; };
+    const target = (e) => e.target.closest && e.target.closest('[data-tip]');
+    const enter = (e) => { const t = target(e); if (t && t !== shown) show(t); };
+    const leave = (e) => { const t = target(e); if (t && !(e.relatedTarget && t.contains(e.relatedTarget))) hide(); };
+    document.addEventListener('mouseover', enter);
+    document.addEventListener('mouseout', leave);
+    document.addEventListener('focusin', enter);
+    document.addEventListener('focusout', leave);
+    document.addEventListener('click', (e) => { const t = target(e); if (!t) hide(); else if (t !== shown) show(t); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    // The card stays beside its element while the page moves.
+    addEventListener('scroll', () => { if (shown) place(); }, true);
+    addEventListener('resize', hide);
   }
 
   // The layout modes of the page: one group of icon buttons in the top bar. Each choice is on the
@@ -453,7 +523,8 @@
     root.dataset[attr] = v;
     for (const b of document.querySelectorAll('.sk-modes [data-attr="' + attr + '"] button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
     if (attr === 'density') {
-      for (const f of document.querySelectorAll('main.sheet details.more')) {
+      // A page with data-folds="keep" (a report) keeps each optional part closed in Compact too.
+      for (const f of document.querySelectorAll('main.sheet:not([data-folds="keep"]) details.more')) {
         if (v === 'compact' && !f.open) { f.open = true; f.dataset.skOpened = '1'; }
         if (v === 'airy' && f.dataset.skOpened) { f.open = false; delete f.dataset.skOpened; }
       }
@@ -522,6 +593,9 @@
     const onKb = navData.here === 'tree';
     const pairs = onKb ? [] : sectionLinks();
     const list = make('ul', 'sk-tree');
+    // Each plan folds. Only the plan of the page is open, so the page is near the top of a long
+    // tree. A search shows the matches of a closed plan; an empty search closes the plan again.
+    const folds = [];
     for (const g of navData.groups) {
       const gi = make('li', 'sk-group');
       const head = make('div', 'sk-group-title', g.title);
@@ -555,7 +629,19 @@
             docs.append(di);
           }
         }
-        pi.append(pa, docs);
+        const twist = make('button', 'sk-twist');
+        twist.type = 'button';
+        docs.id = 'sk-plan-' + (folds.length + 1);
+        twist.setAttribute('aria-controls', docs.id);
+        twist.setAttribute('aria-label', 'Pages of ' + p.title);
+        const set = (open) => {
+          docs.hidden = !open;
+          twist.setAttribute('aria-expanded', String(open));
+        };
+        set(p.docs.some((d) => d.key === navData.here));
+        twist.addEventListener('click', () => set(twist.getAttribute('aria-expanded') !== 'true'));
+        folds.push({ twist, docs });
+        pi.append(twist, pa, docs);
         projects.append(pi);
       }
       gi.append(head, projects);
@@ -565,12 +651,24 @@
     const feed = make('a', 'sk-project-link', "What's new");
     feed.href = (onKb ? '' : navData.kb) + '#whats-new';
     more.append(feed);
+    if (navData.techTree) {
+      const tech = make('a', 'sk-project-link', 'Tech tree');
+      tech.href = (onKb ? '' : navData.kb) + '#tech-tree';
+      more.append(tech);
+    }
     list.append(more);
     nav.append(list);
     railSpy(pairs);
+    // The rail scrolls, not the page: show the page when its row is under the fold of the rail.
+    const here = nav.querySelector('a[aria-current="page"]');
+    if (here) {
+      const below = here.getBoundingClientRect().bottom - nav.getBoundingClientRect().bottom;
+      if (below > 0) nav.scrollTop += below + nav.clientHeight / 3;
+    }
     if (!search) return;
     search.addEventListener('input', () => {
       const t = search.value.trim().toLowerCase();
+      for (const f of folds) f.docs.hidden = !t && f.twist.getAttribute('aria-expanded') !== 'true';
       for (const p of nav.querySelectorAll('li.sk-project')) {
         let any = false;
         for (const d of p.querySelectorAll('li.sk-doc')) {
@@ -726,9 +824,11 @@
     if (embed) embedMode();
     else contents(search);
     tabs();
+    stepRow();
     featureBar();
     onPage();
     folds();
+    tips();
     modes();
     showcase();
     scrollRegions();

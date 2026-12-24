@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,18 +52,33 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -73,7 +92,11 @@
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -95,7 +118,7 @@
   <li><a href="#config">Config keys</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   One review round is not always sufficient. A fix can make a new problem. A large function that
   the agent splits can still be too large. But "repeat until it is good" has no end, and
@@ -103,7 +126,7 @@
   conditions. You know why it stopped.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when you want to polish a change until it is stable. The
   <a href="pr.html"><code>pr</code></a> skill calls it by default. The loop works on one
@@ -127,7 +150,7 @@
 </div>
 <p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step. It also has each finding that is not fixed, with the reason.</p>
 
-<h2 id="interview">The interview from a real run</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The recommended round limit was 5. The maintainer chose 2, to keep the cost of the example
   low: each round reads 52 files.
@@ -203,7 +226,7 @@
 </div>
 </div>
 
-<h2 id="artifact">The artifact from that run</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">The artifact from that run</a></h2>
 <p>
   The loop has no page of its own. Its result is the score of each round and one record for
   each round. The quality score went from 64 to 69 to 74, against a base score of 63. Each
@@ -976,13 +999,13 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   <a href="code-quality.html#artifact"><code>code-quality</code></a> page.
 </p>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> diff <span class="tok-flag">--shortstat</span> origin/main...HEAD <span class="tok-op">&amp;&amp;</span> <span class="tok-cmd">git</span> status <span class="tok-flag">--short</span><span class="c">   # the scope check of polish-once, one time</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">skillsaw</span> quality measure <span class="tok-flag">--json</span> <span class="tok-flag">--base</span> origin/main<span class="c">   # baseline: score.after 64</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-once</span> round 1<span class="c">   # commit debe71e, score 64 to 69</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">polish-once</span> round 2<span class="c">   # commit 38a5b0f, score 69 to 74; stop: LIMIT (round 2 of 2)</span></code></pre>
 
-<h2 id="learned">What we learned from this run</h2>
+<h2 id="learned"><a class="anchor" href="#learned">What we learned from this run</a></h2>
 <ul class="learned">
   <li class="fixed">
     <b>Fixed: the first scores were 63, 68 and 74, and the direction changed with no reason.</b>
@@ -1013,13 +1036,13 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   </li>
 </ul>
 
-<h2 id="config">Config keys</h2>
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code> and <code>polish-stack</code>.</td><td>Agent: <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
@@ -1040,7 +1063,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

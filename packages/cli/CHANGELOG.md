@@ -1,5 +1,79 @@
 # @skillsaw/cli
 
+## 0.25.0
+
+### Minor Changes
+
+- 4d3d9e9: Three new skills build the three layers of a feature. `build-component` makes one reusable component with its harness and its design check. `build-backend` makes one unit of the back end, and the data model is always separate from the endpoints. `build-integration` joins them into one flow and proves it with Playwright through harnesses. `implement` reads the skill of the layer of its ticket. `tickets` and `prd` cut the work into these layers, small units first, and never put two layers in one ticket.
+- f7e5be2: `quality measure` gives the coupling of Go, Rust and Solidity with no toolchain: skillsaw reads the imports itself. A Go repo can have its `go.mod` in any folder, or more than one. Solidity is a new language, with the complexity and size limits and the remappings of Foundry. Go has a second linter, gocognit, for CQ-BRANCH. staticcheck runs in the folder of the nearest `go.mod`, and Clippy at the root of the Cargo workspace. A linter that fails with no finding now shows as "not measured", and not as 0 findings. A git submodule is not in an import graph.
+
+  The route handlers of the usual web frameworks are exempt from CQ-PARAM: NestJS, tsoa, TypeGraphQL, FastAPI, Flask, Litestar, Django REST, Spring, Micronaut, JAX-RS, ASP.NET Core, Actix Web, Rocket and axum. The interceptors of gRPC in Go and the functions of the ERC standards are also exempt. `quality.exempt.decorators` of the config adds the decorators of the team.
+
+- 46c0c47: One PRD is now one stack of pull requests. `implement` starts each ticket from the branch of the ticket before it. `pr` waits with the polish until the stack is complete, then runs `polish-stack` on all the layers as one change, with the contracts between them. The new `skillsaw polish ladder open` records a pull request before its first polish round. `skillsaw next` has a new Polish step between Build and Prove. The Build step is done when each work item has a pull request. Before, it waited for the merge.
+- 6450be9: `skillsaw e2e verify` fails when the branch changes a screen and no test compared a screen with a design. Before, a run with no design passed as backend work. `tests.visual.ui` of the config gives the globs of the screen files, and the default is the common UI file types. `--base` gives the branch below in a stack. `--no-design "<reason>"` accepts a change that needs no design, and the output shows the reason. The `pr` skill also runs the check when only `tests.report` is set.
+
+## 0.24.0
+
+### Minor Changes
+
+- 6c78d31: A repo has one doc target and one task target. `docs set --target claude|lumberyard|notion|linear`
+  sets where the team reads the pages, and `tracker set --kind` accepts `kiln`. The new `publish`
+  skill sends a page to Notion or Linear with its section emoji, grids and folds.
+
+  The idea page and the bug report show the steps of their process as a row at the top. The CLI
+  finds each step from the pages, the tickets and the pull requests. `skillsaw next [<page>]`
+  prints the steps and the next step, and the new `next` skill starts the skill of that step.
+
+- 78ae5b1: `skillsaw e2e verify` proves a feature end to end. It reads a Playwright JSON report and the Switchyard design page of each machine. It fails for a failed test, or a screen that differs from its design by more than 1% of a region. It also fails for a test that loosens the threshold, and for a state, a transition or a guard branch that no test ran. With no design, it checks the tests only. `tests.visual.designs` and `tests.visual.threshold` of the config give the design pages and the threshold. The `implement` skill runs it before the gate, and the `pr` skill does not open a pull request while it fails.
+- a9246b7: The health no longer counts a parameter list that the author cannot change. In Python, `self`, `cls`, `*args` and `**kwargs` do not count. The signatures that Express, Django, a context manager and ASGI set are exempt from CQ-PARAM. A `skillsaw-exempt CQ-PARAM: <reason>` comment above a function exempts the metric for that function. `quality measure` and the report list each exempt metric, and `quality.exempt` of the config sets the permitted metrics and the framework switch.
+- 8029108: Three new skills start the three types of work: `feature`, `quick-win` and `bug`. Each one makes sure that the work has the correct process, looks for open work with the same subject, and starts the first skill of the process.
+
+### Patch Changes
+
+- 32c9b1e: With the doc target `linear`, the `publish` skill writes an idea into the description of its Linear project. The PRD, the ADRs and the release one-pager are documents of that project.
+- 7a81e16: The code review of `polish-once` at `high` now lists each behaviour that the change gives to code outside the diff, and checks the consumers of each one. A review then finds a test or a rule that the change breaks in a file that the diff does not change.
+
+## 0.23.0
+
+### Minor Changes
+
+- 0a42742: Estimates are in days, not points. `links.json` is version 3: the three estimates of a work item (`min`, `median` and `max`) are the optimistic, likely and pessimistic calendar days from the start to Live. `prd check`, the PRD page and its Markdown view say days. The `ticket` and `tickets` skills give each ticket three times in days, and the PRD skill writes the work items in days. Kiln reads version 2 with no estimates, because its numbers are points. A work item can have no estimate: `data-estimate` is optional, and the page says "No estimate". The PRDs of this repo lose their old estimates in points.
+
+## 0.22.0
+
+### Minor Changes
+
+- 5d7f9d7: Add the change ladder and a checked rollout. `ladder check` and `ladder init` measure a diff
+  against the rungs Patch, Fix, Win and Feature. `deploy show`, `deploy check`, `deploy run`,
+  `deploy release` and `deploy init` run the deploy checklist, the steps and the release
+  checklist of each target in the `deploy` key, on a laptop and in CI. The new page kind `bug`
+  (`bug new`, `bug attach`, `bug status`, `build` and `check`) keeps a bug report with its
+  screenshots, recordings and logs. The new skills are `quick`, `repro`, `bug-report` and
+  `deploy`. The site shows three workflows: a feature, a quick win and a bug report.
+- d0bf826: Add the `implement` skill. It builds one ticket on a feature branch with a test first for each
+  acceptance criterion, and runs the full gate of the project before each push and before the pull
+  request. Each change that a user can see gets pictures in the PR media store of the new `pr.media`
+  key. The default chain of the rung Feature in `ladder init` is now `idea`, `prd`, `tickets`,
+  `implement`, `pr` and `one-pager`. The Feature workflow of the site has a Build stop for
+  `implement`.
+
+## 0.21.0
+
+### Minor Changes
+
+- 41ad109: Bug reports. The new `bug-report` skill writes one bug report and files it in the issue tracker of the team (Linear, GitHub Issues, Jira or other). It searches the open and closed tickets for the same bug first. An open ticket gets the new facts as a comment, and a closed ticket makes the bug a regression. It reproduces the bug when it can, and the report gives the result. The body has the steps, the expected and the actual result, the effect, the environment and the evidence. A suspected cause is marked as a guess. The ticket gets a severity from S1 to S4 and a priority, and the user approves them before the agent files. The skill removes secrets and personal data, stops for a security bug, and leaves the fix to the team.
+- 4bea489: The tech tree of the ideas. The header of an idea has a new Needs cell, `dd[data-meta="needs"]`, with one link to each idea that must come first. The `idea` skill asks for those ideas in its interview. When one idea or more needs an idea, the knowledge base shows a Tech tree pane, and the side tree and the viewer of the bundle link it. The pane shows each idea one tier after the last idea that it needs, with one line for each need. An idea is locked until each idea that it needs is accepted. `tree check` reports a loop of needs, and `idea check` fails for a Needs link that opens no idea page. An idea with no Needs cell stays correct. The new `tech-tree` skill goes through the ideas of the repo one at a time, asks which ideas each idea needs first, writes the Needs cells and builds the tree.
+- 41ad109: The quality report and the polish stack report now open small, as the one-pager does. The quality report shows the health and the metrics table. Each other part has one line and a `Show …` control: the points, the list of what was not measured, the commands, the round, the history, the coupling graph, the glossary, the interview record and the changelog. Each finding is one row that opens the code, the reason and the fix. A metric in the table, and a metric ID in a finding, shows a card with the meaning, the limit, the tool and the fix of the metric. The card opens on hover, on focus and on a tap, on the right of the metric. The stack report shows the end state and one row for each pull request. Each table has one line and a fold, and the messages stay open while a message is open or a decision waits for the user. The Compact density does not open the folds of the two reports. The base runtime has the hover card for each page kind: an element with `data-tip="<id>"` shows a copy of the hidden element with that id.
+
+## 0.20.0
+
+### Minor Changes
+
+- 53a82de: Release checklists. The new `release-checklist` skill writes the release checklist of one application: one Markdown file, `.skillsaw/release-checklists/<app>.md`, with the globs of the application, the items before, during and after the release, the items that block the release, and how the agent checks each item. Then it checks each release against the checklist of each application that the release changes. Each item gets a state with its proof, and each application gets a verdict: Ready or Not ready before the release, Done or Open after it. The skill reads the one-pager of the release. It never deploys and never changes a flag.
+- cdd65cc: `polish ladder add` copies the findings of the round record into the rung. Each item has `pass`, `severity`, `id`, `file`, `line`, `state` and `finding`. The finding text is cut at 160 characters, so 20 findings add 10 KB or less to `tree.json`. The command prints one more line with the count, for example `findings: 3 (1 fixed, 1 accepted, 1 not-fixed)`. A rung from before this change has no findings list, and `tree build` accepts it.
+- 875b74e: The side tree of each page folds. Each plan has a twist button, and only the plan of the page is open, so the page is near the top of a long tree. The rail scrolls to the page when its row is under the fold. A search shows the matches of a closed plan, and an empty search closes the plan again. On the knowledge base, each plan is closed.
+- cdd65cc: `links.json` is now version 2, for the story stick of Kiln. Each work item also has `min`, `median`, `max`, `team` and `state`. A work item card can have `data-estimate-min` and `data-estimate-max`: the 10th and the 90th percentile of its difficulty, in points, with `data-estimate` as the median. It can also have `data-state`, one of `triage`, `backlog`, `todo`, `started`, `review`, `done`, `in-release`, `live` and `canceled`. `prd check` refuses a range that is out of order, a range with one end only, and an unknown state. The facts of a work item card show the range and the state.
+
 ## 0.19.0
 
 ### Minor Changes

@@ -1,3 +1,9 @@
+---
+paths:
+  - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,gts,gjs,vue,svelte}'
+  - '**/*.{py,rb,go,java,kt,kts,cs,rs}'
+---
+
 ## State machines: make them explicit
 
 An implicit state machine is code that has states and permitted changes between them, but no
@@ -190,3 +196,15 @@ document says so explicitly:
 To find the implicit state machines in an area, ask an agent: "Find the implicit state
 machines in `<path>`. For each one, give its states, its transition table, and one invalid
 state or transition that the code can reach, with `file:line`."
+
+### Map each state to a UI test
+
+A machine that a user can see is tested end to end, state by state:
+
+- Each leaf state has a design screen, or no UI and a reason. In Switchyard, this is `screens`
+  in `design.ts`.
+- Each state that a user can see has a scenario that reaches it, checks the state and compares
+  the screen with its design.
+- Each transition, and both branches of each guard (allowed and blocked), has a scenario.
+- `npx @skillsaw/cli e2e verify` reports each state, transition and guard branch that no test
+  ran. `../procedures/skillsaw-tests.md`, section 6, gives the setup.

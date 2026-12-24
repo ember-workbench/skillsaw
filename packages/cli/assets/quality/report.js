@@ -75,8 +75,9 @@
         last ? el('p', { text: `${signed(sc.after - last.score)} from the last run of this branch (${last.score}).` }) : null, meter,
         el('p', { text: `${m.violations.length} ${m.violations.length === 1 ? 'limit' : 'limits'} broken by the changed code. ${m.files.length} ${m.files.length === 1 ? 'file' : 'files'} measured.${accepted ? ` ${accepted} accepted ${accepted === 1 ? 'finding' : 'findings'}.` : ''}` })));
     if (m.deductions.length) {
+      // The fold is in the template, hidden: a report with no deduction does not show it.
+      $('q-deductions').closest('details').hidden = false;
       $('q-deductions').append(
-        el('h3', { text: 'Where the points go' }),
         el('ol', {}, ...m.deductions.map((d) => el('li', {},
           el('code', { text: d.name }), ' in ', el('code', { text: `${d.file}:${d.line}` }), `: ${d.id} is ${d.value}, the limit is ${d.limit}. Score ${d.health}.`))));
     }
@@ -121,7 +122,8 @@
       el('th', { text: 'Metric' }), el('th', { class: 'all', text: 'Overall' }),
       ...m.files.map((f, i) => el('th', { class: 'col', title: f.path }, names[i], f.test ? el('span', { class: 'q-test', text: 'test' }) : null, f.added ? el('span', { class: 'q-test', text: 'new' }) : null)))));
     const body = el('tbody');
-    const head = (id, label) => el('th', { class: 'row', scope: 'row' }, id ? el('a', { class: 'id', href: `#g-${id}`, text: id }) : null, label);
+    // Each row shows the hover card of its metric (base.js). A row with no ID link takes the focus itself.
+    const head = (id, label) => el('th', { class: 'row', scope: 'row', 'data-tip': `tip-${id || label.toLowerCase()}`, tabindex: id ? undefined : 0 }, id ? el('a', { class: 'id', href: `#g-${id}`, text: id }) : null, label);
     body.append(
       el('tr', {}, head('', 'Direction'), el('td', { class: 'all' }, pill(m.score.direction)), ...m.files.map((f) => el('td', {}, pill(f.direction)))),
       el('tr', {}, head('CQ-HEALTH', 'Health'), pairCell(m.score.before, m.score.after, HIGHER, 'all'), ...m.files.map((f) => pairCell(f.health.before, f.health.after, HIGHER))));
@@ -158,17 +160,20 @@
     const select = el('select', { class: 'filter', 'aria-label': 'Filter by file' }, el('option', { value: '', text: `All files (${files.length})` }), ...files.map((f) => el('option', { value: f, text: f })));
     const cards = all.map((f) => {
       const lines = f.excerpt?.lines || [];
+      // One row: the title line, then a fold with the code, the reason and the fix. The base
+      // runtime opens the fold from the title. A metric ID shows the hover card of its metric.
       const card = el('article', { class: 'card q-card', 'data-level': group(f), 'data-file': f.file },
-        el('header', {},
+        el('h3', {},
           f.status ? el('span', { class: 'q-pill q-new', text: `Accepted (${f.level})` }) : el('span', { class: `q-pill ${TAG[f.level]}`, text: f.level }),
-          el('span', { class: 'id', text: f.id }),
+          el('span', document.getElementById(`tip-${f.id}`) ? { class: 'id', text: f.id, 'data-tip': `tip-${f.id}`, tabindex: 0 } : { class: 'id', text: f.id }),
           whereEl(f),
           f.measured ? el('span', { class: 'q-measured', text: f.measured }) : null),
-        lines.length ? el('pre', { class: 'q-excerpt' }, el('code', {}, ...lines.map((text, i) => el('span', { 'data-n': f.excerpt.start + i, class: f.excerpt.start + i === f.line ? 'hl' : undefined, text: text || ' ' })))) : null,
-        el('p', {}, el('span', { class: 'q-label', text: f.level === 'Good' ? 'What is good' : 'Reason' }), ...rich(f.evidence)),
-        f.fix && !f.status ? el('p', {}, el('span', { class: 'q-label', text: 'Fix' }), ...rich(f.fix)) : null,
-        f.status ? el('p', {}, el('span', { class: 'q-label', text: `Accepted by ${f.by}` }), ...rich(f.reason)) : null,
-        el('p', { class: 'q-na' }, f.source === 'tool' ? 'Found by a tool.' : 'Found in the review.'));
+        el('details', { class: 'more' }, el('summary', { text: 'Show the finding' }), el('div', { class: 'more-body' },
+          lines.length ? el('pre', { class: 'q-excerpt' }, el('code', {}, ...lines.map((text, i) => el('span', { 'data-n': f.excerpt.start + i, class: f.excerpt.start + i === f.line ? 'hl' : undefined, text: text || ' ' })))) : null,
+          el('p', {}, el('span', { class: 'q-label', text: f.level === 'Good' ? 'What is good' : 'Reason' }), ...rich(f.evidence)),
+          f.fix && !f.status ? el('p', {}, el('span', { class: 'q-label', text: 'Fix' }), ...rich(f.fix)) : null,
+          f.status ? el('p', {}, el('span', { class: 'q-label', text: `Accepted by ${f.by}` }), ...rich(f.reason)) : null,
+          el('p', { class: 'q-na' }, f.source === 'tool' ? 'Found by a tool.' : 'Found in the review.'))));
       return { f, card };
     });
     const empty = el('p', { class: 'q-empty', text: 'No finding matches the filters.', hidden: '' });

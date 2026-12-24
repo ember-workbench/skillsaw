@@ -24,7 +24,7 @@
 
 - [Architecture decision records](adr/index.md): index.html#adr
 - [Product requirements](prd/index.md): index.html#prd
-- [Feature one-pagers](one-pagers/index.md): index.html#one-pager
+- [Release one-pagers](one-pagers/index.md): index.html#one-pager
 - [Walkthroughs](walkthroughs/index.md): index.html#walkthrough
 - [Code quality reports](quality/index.md): index.html#quality
 - [Design reviews](design-reviews/index.md): index.html#design-review

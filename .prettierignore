@@ -16,6 +16,8 @@ site/workbench-footer.css
 # markers and placeholders byte for byte. The Switchyard copies are locked by
 # scripts/switchyard.lock.json. Assets include the generated payload/ copy.
 packages/cli/assets/
+evals/
+procedures/
 skills/
 rules/
 # Concatenated JSON stream, not valid for prettier
@@ -30,3 +32,6 @@ site/docs/
 # workflow that it writes from release-kit.json (node scripts/release-kit/release-kit.mjs).
 scripts/release-kit/
 .github/workflows/release.yml
+# The Scribe palette: a copy of the Scribe bundle and of buildIndex (scripts/scribe-palette/sync.mjs).
+site/vendor/
+scripts/scribe-palette/build-index.mjs

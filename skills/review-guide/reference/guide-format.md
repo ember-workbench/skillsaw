@@ -8,7 +8,7 @@ needs judgment.
 
 | File | Who reads it | Where it is |
 |------|--------------|-------------|
-| A rule | The agent, for each task. It is in the main context. | `.claude/rules/`, `.agents/rules/` |
+| A rule | The agent, for each task, or for the files of its `paths`. It is in the main context. | `.claude/rules/`, `.agents/rules/` |
 | The root `REVIEW.md` | The code-review pass, for each change. | The repo root |
 | A review guide | The reviewer of its area, when a change touches the area. Also the agent that edits a file of the area: `hints` names the guide after the edit. | The four levels of "The chain", or a nested `REVIEW.md` |
 

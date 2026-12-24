@@ -1,0 +1,51 @@
+<!--
+title: build-component
+nav: build-component
+description: The build-component skill builds one small reusable component with its harness, its states and its design check. It ships before a screen uses it.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>build-component</code></h1>
+<p class="lead">One reusable component, with its harness and each of its states, before a screen uses it.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#unit">One unit</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#next">The next layer</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  An agent that builds a screen writes its components in the same diff. They get the names and the
+  data of that screen, so no other screen can use them. The reviewer reads them all at one time.
+  This skill builds each component first and alone. The pull request is small, and no user sees
+  the component before a screen uses it.
+</p>
+
+<h2 id="unit">One unit</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="What is in a component ticket">
+  <table>
+    <thead><tr><th>In the ticket</th><th>In a different ticket</th></tr></thead>
+    <tbody>
+      <tr><td>The component, its inputs and its events</td><td>A call to the server: <a href="build-integration.html"><code>build-integration</code></a></td></tr>
+      <tr><td>Each state: empty, loading, error and full</td><td>The route or the screen: <a href="build-integration.html"><code>build-integration</code></a></td></tr>
+      <tr><td>The harness, in the test support of the package</td><td>An endpoint or a table: <a href="build-backend.html"><code>build-backend</code></a></td></tr>
+      <tr><td>A story or a test page that shows each state</td><td>A second component that can ship alone</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Look first.</strong> The agent searches your design system and your code. A component that is almost correct gets a new input.</li>
+  <li><strong>Agree on the interface.</strong> You confirm the inputs, the events and the states. The names say what the component is: <code>ProgressBar</code> has <code>value</code>, and it has no <code>exportJob</code>.</li>
+  <li><strong>Write the harness.</strong> Each action is a method and each value is a getter. The tests control the component only through it.</li>
+  <li><strong>Build each state.</strong> A test first, then the code. Each state is compared with its design, with 1% of each region as the limit.</li>
+  <li><strong>Prove it.</strong> <a href="implement.html#verify"><code>e2e verify</code></a>, then the full gate.</li>
+</ol>
+
+<h2 id="next">The next layer</h2>
+<p>
+  The inputs and the events are a contract. The screens above use them, and
+  <a href="polish-stack.html"><code>polish-stack</code></a> checks the two sides. <a href="implement.html"><code>implement</code></a> gives the steps, the commits and
+  the gate.
+</p>

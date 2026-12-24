@@ -4,6 +4,7 @@ import {
   emptyTree,
   layout,
   publishOrder,
+  techTree,
   treeErrors,
   whatsNew,
   type Page,
@@ -363,5 +364,53 @@ describe('tree core: initiatives from the tracker project', () => {
       place: { 'one-pager/a': { group: 'ops' } },
     })
     expect(outline(pages, f)).toEqual(['# Operations', '  one-pager/a'])
+  })
+})
+
+describe('tree core: the tech tree of the ideas', () => {
+  const idea = (name: string, needs: string[] = [], state = 'draft') =>
+    page(`idea/${name}`, { needs: needs.map(n => `idea/${n}`), state })
+
+  it('is empty when no idea needs an idea', () => {
+    expect(techTree([idea('a'), idea('b'), page('prd/x')]).tiers).toEqual([])
+  })
+
+  it('puts each idea one tier after the last idea that it needs', () => {
+    const t = techTree([idea('d', ['b', 'c']), idea('c', ['a']), idea('b'), idea('a'), idea('e')])
+    expect(t.tiers.map(tier => tier.map(n => n.page.key))).toEqual([
+      ['idea/a', 'idea/b', 'idea/e'],
+      ['idea/c'],
+      ['idea/d'],
+    ])
+    expect(t.edges).toEqual([
+      ['idea/a', 'idea/c'],
+      ['idea/b', 'idea/d'],
+      ['idea/c', 'idea/d'],
+    ])
+  })
+
+  it('locks an idea until each idea that it needs is accepted', () => {
+    const locked = (pages: Page[]) =>
+      techTree(pages)
+        .tiers.flat()
+        .filter(n => n.locked)
+        .map(n => n.page.key)
+    expect(locked([idea('a'), idea('b', ['a'])])).toEqual(['idea/b'])
+    expect(locked([idea('a', [], 'accepted'), idea('b', ['a'])])).toEqual([])
+  })
+
+  it('ignores a need that is not an idea of the repo, and the idea itself', () => {
+    const t = techTree([idea('a', ['a', 'gone']), idea('b', ['a']), page('prd/x')])
+    expect(t.edges).toEqual([['idea/a', 'idea/b']])
+  })
+
+  it('reports a loop of needs, and draws the tree without the link that closes it', () => {
+    const pages = [idea('a', ['c']), idea('b', ['a']), idea('c', ['b'])]
+    const t = techTree(pages)
+    expect(t.loops).toEqual([['idea/a', 'idea/c', 'idea/b', 'idea/a']])
+    expect(t.tiers.flat()).toHaveLength(3)
+    expect(treeErrors(pages, file())).toContain(
+      'needs: a loop of ideas: idea/a → idea/c → idea/b → idea/a',
+    )
   })
 })

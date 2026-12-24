@@ -1,7 +1,7 @@
 // The idea one-pager: the first page of a feature. The user writes each section in free text in
 // the interview, and the agent proposes a polished version. The PRD comes after it.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -12,6 +12,7 @@ import { authoredErrors, buildUiText, pageFile } from '../one-pager/one-pager'
 import { IDEA_END, linkErrors, PRD_IDEA_END } from '../prd/links'
 import { proseErrors } from '../prose/prose'
 import { applyFeedback, loadFeedback, readFeedback, unknownAnchors } from './feedback'
+import { linkedKey } from '../tree/tree'
 
 /** The life of an idea. A PRD starts from an accepted idea. */
 export const STATUSES = ['draft', 'in-review', 'accepted', 'rejected', 'superseded']
@@ -211,8 +212,24 @@ export function checkFile(root: string, path: string): string[] {
     .findAll('dd')
     .filter(dd => dd.attrs['data-meta'] === 'prd')
     .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
+  // The Needs cell is optional: an idea from before 2026-12 has none. It uses the rule of the tree.
+  const ideas = join(root, docsDir(loadConfig(root), 'idea'))
+  const repoPath = (f: string) => relative(root, f).split(sep).join('/')
+  const byPath = new Map(
+    (existsSync(ideas) ? readdirSync(ideas) : [])
+      .map(n => join(ideas, n, 'index.html'))
+      .filter(f => existsSync(f) && f !== file)
+      .map(f => [repoPath(f), f] as const),
+  )
+  const needs = parse(text)
+    .findAll('dd')
+    .filter(dd => dd.attrs['data-meta'] === 'needs')
+    .flatMap(dd => dd.findAll('a').map(a => a.attrs.href ?? ''))
+    .filter(href => !linkedKey(repoPath(file), href, byPath))
+    .map(href => `dd[data-meta="needs"] links ${href}, but that is not an idea page`)
   return [
     ...checkIdea(text, dirname(file)),
+    ...needs,
     ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END),
     ...feedbackProblems(text, dirname(file)),
   ]

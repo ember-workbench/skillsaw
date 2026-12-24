@@ -4,14 +4,19 @@ import { fileURLToPath } from 'node:url'
 import { UsageError, type Command, type IO } from './core/command'
 import { repoRoot } from './core/repo'
 import { command as adr } from './commands/adr'
+import { command as bug } from './commands/bug'
+import { command as deploy } from './commands/deploy'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
+import { command as e2e } from './commands/e2e'
 import { command as hints } from './commands/hints'
 import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
+import { command as ladder } from './commands/ladder'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
+import { command as next } from './commands/next'
 import { command as livery } from './commands/livery'
 import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
@@ -45,12 +50,17 @@ export const COMMANDS: Command[] = [
   hints,
   prose,
   walkthrough,
+  e2e,
   review,
   triage,
   note,
   qaSteps,
   tests,
+  bug,
+  ladder,
+  deploy,
   tree,
+  next,
   markdown,
   publish,
 ]

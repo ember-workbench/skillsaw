@@ -1,8 +1,9 @@
 // The import graph of the TypeScript and JavaScript files of a project. skillsaw reads the
 // imports itself, so the coupling needs no tool, and `.gts` files and tsconfig aliases are in it.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import type { Graph } from './parse'
+import { sourceFiles, textOf } from './sources'
 
 /** The name of skillsaw as the tool of a metric. */
 export const OWN = 'skillsaw'
@@ -16,23 +17,6 @@ const IMPORT =
 const { dirname, join } = posix
 
 const isSource = (name: string) => EXT.some(e => name.endsWith(e)) && !/\.d\.[cm]?ts$/.test(name)
-
-/** The source files below `dir`, as paths from the root. */
-function walk(root: string, dir: string, out: string[]): string[] {
-  let entries
-  try {
-    entries = readdirSync(join(root, dir), { withFileTypes: true })
-  } catch {
-    return out
-  }
-  for (const e of entries) {
-    const path = join(dir, e.name)
-    if (e.isDirectory()) {
-      if (!SKIP.has(e.name) && !e.name.startsWith('.')) walk(root, path, out)
-    } else if (e.isFile() && isSource(e.name)) out.push(path)
-  }
-  return out
-}
 
 interface Aliases {
   base: string
@@ -94,19 +78,13 @@ function resolve(known: Set<string>, path: string): string | undefined {
 
 /** Each source file below `root`, with the project files that it imports. */
 export function importGraph(root: string): Graph {
-  const files = walk(root, '.', []).sort()
+  const files = sourceFiles(root, { match: isSource, skip: SKIP })
   const known = new Set(files)
   const aliasesOf = aliasFinder(root)
   const deps: Graph['deps'] = {}
   for (const file of files) {
     const out = new Set<string>()
-    let source = ''
-    try {
-      source = readFileSync(join(root, file), 'utf8')
-    } catch {
-      // The file went away while the tools ran: it has no imports.
-    }
-    for (const m of source.matchAll(IMPORT)) {
+    for (const m of textOf(root, file).matchAll(IMPORT)) {
       const hit = targets((m[1] ?? m[2] ?? m[3])!, file, aliasesOf(dirname(file)))
         .map(t => resolve(known, t))
         .find(Boolean)

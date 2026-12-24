@@ -9,6 +9,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-2",
@@ -16,6 +19,8 @@
         "NFR-2",
         "NFR-3"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The publish folder"
     },
     "prd/2026-12-03-artifact-files#WI-2": {
@@ -23,9 +28,14 @@
       "decisions": [],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-3"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "A wider item text"
     },
     "prd/2026-12-03-artifact-files#WI-3": {
@@ -35,9 +45,14 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-5"
       ],
+      "state": null,
+      "team": "Runtime",
       "title": "Download .md through the viewer"
     },
     "prd/2026-12-03-artifact-files#WI-4": {
@@ -51,11 +66,16 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-2",
         "FR-6",
         "NFR-1"
       ],
+      "state": null,
+      "team": "Skills",
       "title": "The skills publish the folder"
     },
     "prd/2026-12-03-artifact-files#WI-5": {
@@ -67,10 +87,15 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-6"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "Release @skillsaw/cli"
     },
     "prd/2026-12-03-live-story-mockups#WI-1": {
@@ -81,11 +106,16 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-9",
         "FR-17"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Mock-up frame markup, lock file and check rules"
     },
     "prd/2026-12-03-live-story-mockups#WI-10": {
@@ -95,9 +125,14 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-13"
       ],
+      "state": null,
+      "team": "Switchyard",
       "title": "@switchyard-ts/react"
     },
     "prd/2026-12-03-live-story-mockups#WI-11": {
@@ -107,9 +142,14 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-14"
       ],
+      "state": null,
+      "team": "Switchyard",
       "title": "@switchyard-ts/vue"
     },
     "prd/2026-12-03-live-story-mockups#WI-12": {
@@ -117,9 +157,14 @@
       "decisions": [],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-15"
       ],
+      "state": null,
+      "team": "Switchyard",
       "title": "switchyard diagram --format details"
     },
     "prd/2026-12-03-live-story-mockups#WI-13": {
@@ -129,9 +174,14 @@
         "WI-12"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-15"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "prd diagram"
     },
     "prd/2026-12-03-live-story-mockups#WI-14": {
@@ -149,9 +199,14 @@
         "WI-13"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-16"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Skills, examples and guide"
     },
     "prd/2026-12-03-live-story-mockups#WI-2": {
@@ -159,10 +214,15 @@
       "decisions": [],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-2",
         "FR-3"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Framework detection, ui set and ui new"
     },
     "prd/2026-12-03-live-story-mockups#WI-3": {
@@ -178,6 +238,9 @@
         "WI-2"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-8",
@@ -185,6 +248,8 @@
         "NFR-3",
         "NFR-6"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "ui build: the Vite of the app, the plugin, stills and budget"
     },
     "prd/2026-12-03-live-story-mockups#WI-4": {
@@ -196,9 +261,14 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-5"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "React and Vue mount adapters"
     },
     "prd/2026-12-03-live-story-mockups#WI-5": {
@@ -210,9 +280,14 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-5"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Ember mount adapter"
     },
     "prd/2026-12-03-live-story-mockups#WI-6": {
@@ -224,10 +299,15 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-7"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Component links and the current check"
     },
     "prd/2026-12-03-live-story-mockups#WI-7": {
@@ -241,6 +321,9 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-8",
         "FR-11",
@@ -248,6 +331,8 @@
         "NFR-4",
         "NFR-5"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Page runtime: mock-up frame, component list and machine panel"
     },
     "prd/2026-12-03-live-story-mockups#WI-8": {
@@ -259,10 +344,15 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-10",
         "NFR-1"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "tree bundle and the new publish procedure"
     },
     "prd/2026-12-03-live-story-mockups#WI-9": {
@@ -272,10 +362,15 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-12",
         "NFR-5"
       ],
+      "state": null,
+      "team": "Switchyard",
       "title": "Core observe option and the frame reporter"
     },
     "prd/2026-12-04-kb-bundle#WI-1": {
@@ -288,12 +383,17 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-9",
         "NFR-2",
         "NFR-3"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "publish tree writes the bundle"
     },
     "prd/2026-12-04-kb-bundle#WI-2": {
@@ -305,11 +405,16 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-3",
         "FR-11",
         "NFR-5"
       ],
+      "state": null,
+      "team": "Runtime",
       "title": "Embed mode in base.js"
     },
     "prd/2026-12-04-kb-bundle#WI-3": {
@@ -324,6 +429,9 @@
         "WI-6"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-2",
         "FR-3",
@@ -333,6 +441,8 @@
         "NFR-3",
         "NFR-4"
       ],
+      "state": null,
+      "team": "Runtime",
       "title": "The viewer"
     },
     "prd/2026-12-04-kb-bundle#WI-4": {
@@ -342,9 +452,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-7"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The Markdown map and the files for agents"
     },
     "prd/2026-12-04-kb-bundle#WI-5": {
@@ -359,10 +474,15 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-8"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The bundle record and the change list"
     },
     "prd/2026-12-04-kb-bundle#WI-6": {
@@ -376,6 +496,9 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-5",
@@ -383,6 +506,8 @@
         "NFR-4",
         "NFR-5"
       ],
+      "state": null,
+      "team": "Runtime",
       "title": "Share links in the header of each page"
     },
     "prd/2026-12-04-kb-bundle#WI-7": {
@@ -400,12 +525,17 @@
         "WI-6"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "FR-4",
         "FR-7",
         "FR-8"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "Skills, rules, the guide and the release"
     },
     "prd/2026-12-04-kb-bundle#WI-8": {
@@ -415,9 +545,14 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-9"
       ],
+      "state": null,
+      "team": "Host repos",
       "title": "The bundle in each host repo"
     },
     "prd/2026-12-04-kiln-links-and-polish#WI-1": {
@@ -425,10 +560,15 @@
       "decisions": [],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "NFR-2"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "links.json in tree build"
     },
     "prd/2026-12-04-kiln-links-and-polish#WI-2": {
@@ -438,9 +578,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-2"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "links.json in the knowledge base bundle"
     },
     "prd/2026-12-04-kiln-links-and-polish#WI-3": {
@@ -452,11 +597,16 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-3",
         "FR-4",
         "NFR-3"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "Polish reports in the knowledge base"
     },
     "prd/2026-12-04-kiln-links-and-polish#WI-4": {
@@ -469,9 +619,14 @@
         "WI-3"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-5"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "The polish marker"
     },
     "prd/2026-12-04-kiln-links-and-polish#WI-5": {
@@ -481,11 +636,16 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-6",
         "FR-7",
         "NFR-1"
       ],
+      "state": null,
+      "team": "skillsaw",
       "title": "The Kiln option of polish app"
     },
     "prd/2026-12-04-polish-ladder#WI-1": {
@@ -496,10 +656,15 @@
       ],
       "depends": [],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-1",
         "NFR-3"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The artifacts section of tree.json and polish ladder add"
     },
     "prd/2026-12-04-polish-ladder#WI-2": {
@@ -511,9 +676,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-3"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "Find the parent of a ladder from the PR body and the ticket"
     },
     "prd/2026-12-04-polish-ladder#WI-3": {
@@ -525,9 +695,14 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-2"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "polish ladder sync"
     },
     "prd/2026-12-04-polish-ladder#WI-4": {
@@ -540,12 +715,17 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-4",
         "FR-6",
         "FR-8",
         "NFR-2"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "Ladders in the layout of the tree"
     },
     "prd/2026-12-04-polish-ladder#WI-5": {
@@ -558,12 +738,17 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-5",
         "FR-7",
         "NFR-1",
         "NFR-4"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The Polish row of the project pane"
     },
     "prd/2026-12-04-polish-ladder#WI-6": {
@@ -574,9 +759,14 @@
         "WI-4"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-9"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The crumbs and the rung strip of a polish report"
     },
     "prd/2026-12-04-polish-ladder#WI-7": {
@@ -588,10 +778,15 @@
         "WI-1"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-10",
         "FR-11"
       ],
+      "state": null,
+      "team": "CLI",
       "title": "The review body in the order of the report"
     },
     "prd/2026-12-04-polish-ladder#WI-8": {
@@ -604,13 +799,25 @@
         "WI-7"
       ],
       "issue": null,
+      "max": null,
+      "median": 0,
+      "min": null,
       "reqs": [
         "FR-12"
       ],
+      "state": null,
+      "team": "Skills",
       "title": "The polish and tree skills use the ladder"
     }
   },
   "pages": {
+    "adr/0001-publish-targets": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0001-publish-targets/index.html",
+      "title": "Publish Targets Are Renderers of One Source Page",
+      "tracker": null
+    },
     "one-pager/2026-12-03-artifact-files": {
       "kind": "one-pager",
       "onePager": null,
@@ -655,5 +862,5 @@
     }
   },
   "tracker": null,
-  "version": 1
+  "version": 3
 }

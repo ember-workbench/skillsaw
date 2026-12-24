@@ -1,0 +1,33 @@
+<!--
+title: repro
+nav: repro
+description: The repro skill writes one test that fails with the symptom of a bug before the fix. It reads the bug page, its screenshots, recordings and logs, and records the test on the page.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>repro</code></h1>
+<p class="lead">One test that fails for the reported reason, before anyone changes the code.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#fail">A test that passes</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A fix with no failing test is a guess. The defect can be in another place, and it can come back
+  with no red build. This skill writes the test first and sees it fail with the symptom of the bug
+  page. The symptom is the same wrong value, the same error text or the same missing element.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Read.</strong> The bug page, each screenshot and each log of its <code>media/</code> folder, and the tests nearest to the code.</li>
+  <li><strong>Interview.</strong> Required each time: the behavior that the test proves, the level of the test, and your yes for the failing test.</li>
+  <li><strong>Write.</strong> At the lowest level that shows the defect. The name says the expected behavior. The test calls no network.</li>
+  <li><strong>Fail.</strong> The failure must be the symptom of the page. A test that fails on its own setup proves nothing.</li>
+  <li><strong>Record.</strong> <code>bug status &lt;page&gt; reproduced --test &lt;path&gt;</code> puts the test in <code>#repro</code> of the page.</li>
+</ol>
+<p>Then <a href="quick.html"><code>quick</code></a> fixes the code at the rung Fix, until the test passes.</p>
+
+<h2 id="fail">When the test passes</h2>
+<p>The defect is not where the test looks. The skill does not change the test to make it fail. You choose: ask the reporter for more facts, try another level, or close the page with "Cannot reproduce" and each try.</p>

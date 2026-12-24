@@ -15,9 +15,11 @@ import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
+import { nextStep, stepsOf, type Step } from './steps'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
+  dateOf,
   emptyTree,
   layout,
   MAINTENANCE,
@@ -27,6 +29,7 @@ import {
   RANK,
   publishOrder,
   TREE_KEY,
+  techTree,
   treeErrors,
   whatsNew,
   type Change,
@@ -170,6 +173,13 @@ export function readRepo(root: string): Repo {
       date: DATE.test(date) ? date : '',
       changes: changesOf(r.doc),
       cites,
+      ...(r.kind === 'idea'
+        ? {
+            needs: (cell('needs')?.findAll('a') ?? [])
+              .map(a => linkedKey(r.path, a.attrs.href ?? '', byPath))
+              .filter((k): k is string => !!k),
+          }
+        : {}),
       replacedBy: cell('status')?.findAll('a')[0]?.attrs.href,
       project: projectOf(cells),
       facts: factsOf(r.kind, r.doc),
@@ -199,7 +209,8 @@ const goodRung = (r: unknown) =>
   Number.isInteger(r.round) &&
   ['date', 'author', 'url', 'head'].every(k => typeof r[k] === 'string') &&
   isHealth(r.health) &&
-  isObject(r.open)
+  isObject(r.open) &&
+  (r.findings === undefined || Array.isArray(r.findings))
 
 const goodLadder = (l: unknown) =>
   isObject(l) &&
@@ -282,12 +293,13 @@ export function ladderContext(root: string): {
 
 /**
  * Writes the ladders that `change` gives into `artifacts` of tree.json, in key order, then builds
- * the tree again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
+ * the tree again. The other keys of tree.json stay as they are. Returns the repo paths of the files
+ * that changed: tree.json, the knowledge base, and each page whose row of steps or frame changed.
  */
 export function writeLadders(
   root: string,
   change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
-): { json: string; kb?: string } {
+): { json: string; kb?: string; pages: string[] } {
   const dir = loadConfig(root).tree
   const json = join(root, dir, TREE_FILE)
   const tree = readTree(root, dir)
@@ -299,9 +311,17 @@ export function writeLadders(
   raw.artifacts = Object.fromEntries(Object.entries(ladders).sort(([a], [b]) => a.localeCompare(b)))
   mkdirSync(join(root, dir), { recursive: true })
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
+  const read = (path: string) => readFileSync(join(root, path), 'utf8')
+  const before = [...readRepo(root).files.values()].map(path => [path, read(path)] as const)
   refreshTree(root)
   const kb = kbPath(dir)
-  return { json: posix.join(dir, TREE_FILE), ...(existsSync(join(root, kb)) ? { kb } : {}) }
+  return {
+    json: posix.join(dir, TREE_FILE),
+    ...(existsSync(join(root, kb)) ? { kb } : {}),
+    pages: before
+      .filter(([path, text]) => path !== kb && read(path) !== text)
+      .map(([path]) => path),
+  }
 }
 
 // ---- links ----
@@ -389,6 +409,8 @@ interface Nav {
   here: string
   /** The knowledge base, relative to this page. */
   kb: string
+  /** The knowledge base has a tech tree pane (`#tech-tree`). */
+  techTree?: true
   groups: {
     title: string
     projects: {
@@ -404,6 +426,11 @@ interface Nav {
       }[]
     }[]
   }[]
+  /** An idea or a bug report: the steps of its process, which the runtime shows as a row. */
+  steps?: { id: string; title: string; state: string; note: string; href?: string }[]
+  /** The id of the step to do next, and the skill that does it. */
+  next?: string
+  nextSkill?: string
 }
 
 /** The ladders of the polish rounds: by page, and the ones with no parent. */
@@ -500,6 +527,7 @@ function navData(
   return {
     here: key,
     kb: onKb ? '#' : kb,
+    ...(techTree(repo.pages).tiers.length ? { techTree: true as const } : {}),
     groups: [
       ...groups
         .filter(g => g.id !== MAINTENANCE.id)
@@ -519,6 +547,26 @@ function navData(
         .filter(g => g.projects.length),
       ...maintenance,
     ],
+  }
+}
+
+/** The ladders of the polish rounds, which give the state of each pull request. */
+const laddersOf = (tree: TreeFile) => Object.values(tree.artifacts ?? {})
+
+/** The step row of an idea or a bug report, for its page data. Each other page gets nothing. */
+function stepData(repo: Repo, tree: TreeFile, n: TreeNode, from: string): Partial<Nav> {
+  const steps = stepsOf(n, laddersOf(tree), repo.pages)
+  if (!steps.length) return {}
+  const next = nextStep(steps)
+  return {
+    steps: steps.map(({ id, title, state, note, key }) => ({
+      id,
+      title,
+      state,
+      note,
+      ...(key && key !== n.key ? { href: hrefOf(repo, tree, key, from) } : {}),
+    })),
+    ...(next ? { next: next.id, nextSkill: next.skill } : {}),
   }
 }
 
@@ -569,7 +617,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
           readFileSync(file, 'utf8'),
           crumbBlock(
             [...top, ...kb(from), group, ...ancestors, here(label(n, up))],
-            navData(repo, tree, groups, from, n.key),
+            { ...navData(repo, tree, groups, from, n.key), ...stepData(repo, tree, n, from) },
             shareData(repo, tree, n.key),
           ),
         ),
@@ -782,6 +830,67 @@ ${rows}
 </section>`
 }
 
+const TT = { w: 220, h: 56, dx: 72, dy: 20 }
+
+// shortcut: a line that goes over two tiers or more can go behind a box between them; route
+// such lines when a real tree shows the problem.
+/**
+ * The tech tree pane: one box for each idea, in one column for each tier, and one line from each
+ * idea to an idea that needs it. The build gives each position, so the pane needs no script.
+ */
+function techTreePane(repo: Repo, tree: TreeFile, from: string, local: boolean): string {
+  const { tiers } = techTree(repo.pages)
+  if (!tiers.length) return ''
+  const at = new Map<string, { x: number; y: number }>()
+  tiers.forEach((tier, col) =>
+    tier.forEach((n, row) =>
+      at.set(n.page.key, { x: col * (TT.w + TT.dx), y: row * (TT.h + TT.dy) }),
+    ),
+  )
+  const cut = (text: string) => (text.length > 28 ? `${text.slice(0, 27)}…` : text)
+  const nodes = tiers.flat()
+  const edges = nodes.flatMap(n =>
+    n.needs.map(need => {
+      const a = at.get(need.key)!
+      const b = at.get(n.page.key)!
+      const [x1, y1, x2, y2] = [a.x + TT.w, a.y + TT.h / 2, b.x, b.y + TT.h / 2]
+      return `<path class="kb-tt-edge" d="M${x1} ${y1}C${x1 + TT.dx / 2} ${y1} ${x2 - TT.dx / 2} ${y2} ${x2} ${y2}"/>`
+    }),
+  )
+  const boxes = nodes.map(n => {
+    const { x, y } = at.get(n.page.key)!
+    const label = [
+      n.page.title,
+      n.page.status,
+      ...(n.needs.length ? [`needs ${n.needs.map(p => p.title).join(', ')}`] : []),
+    ].join(', ')
+    const href = hrefOf(repo, tree, n.page.key, from, local)
+    return `<a class="kb-tt-node" href="${esc(href ?? '#')}" aria-label="${esc(label)}" data-state="${esc(n.page.state)}"${n.locked ? ' data-locked' : ''}><title>${esc(n.page.title)}</title><rect x="${x}" y="${y}" width="${TT.w}" height="${TT.h}" rx="8"/><text x="${x + 12}" y="${y + 23}">${esc(cut(n.page.title))}</text><text class="kb-tt-status" x="${x + 12}" y="${y + 42}">${esc(n.locked ? `${n.page.status} · locked` : n.page.status)}</text></a>`
+  })
+  const list = tiers
+    .map(
+      (tier, i) =>
+        `<li>Tier ${i + 1}: ${tier
+          .map(n =>
+            [
+              esc(n.page.title),
+              ` (${esc(n.page.status)}${n.locked ? ', locked' : ''}`,
+              n.needs.length ? `, needs ${esc(n.needs.map(p => p.title).join(', '))})` : ')',
+            ].join(''),
+          )
+          .join('; ')}</li>`,
+    )
+    .join('')
+  const width = tiers.length * (TT.w + TT.dx) - TT.dx
+  const height = Math.max(...tiers.map(t => t.length)) * (TT.h + TT.dy) - TT.dy
+  return `<section class="kb-pane" id="tech-tree" aria-labelledby="tech-tree-h">
+          <h2 id="tech-tree-h">Tech tree</h2>
+          <p class="kb-note">Each idea, after the ideas that it needs. An idea is locked until each idea that it needs is accepted.</p>
+          <ol class="kb-tt-list">${list}</ol>
+          <div class="kb-tt"><svg viewBox="-2 -2 ${width + 4} ${height + 4}" width="${width + 4}" height="${height + 4}" role="group" aria-labelledby="tech-tree-h">${edges.join('')}${boxes.join('')}</svg></div>
+        </section>`
+}
+
 /**
  * The text of the knowledge base page. It writes nothing. `local`: each link to a page is relative,
  * for the bundle, which has each page in it.
@@ -805,11 +914,14 @@ function renderKb(repo: Repo, tree: TreeFile, groups: GroupNodes[], local = fals
     LEAD: esc(`${plural(repo.pages.length, 'page')} in ${plural(groups.length, 'group')}.`),
     OWNER: esc(tree.owner),
     PANES: [
+      techTreePane(repo, tree, from, local),
       ...groups
         .filter(g => g.id !== MAINTENANCE.id)
         .flatMap(g => g.nodes.map(n => paneHtml(repo, tree, g, n, from, ladders, local))),
       ...(ladders.maintenance.length ? [maintenancePane(ladders.maintenance, rung, reports)] : []),
-    ].join('\n'),
+    ]
+      .filter(Boolean)
+      .join('\n'),
     FEED: feed
       .map(
         r =>
@@ -1002,6 +1114,78 @@ export function showTree(root: string): string[] {
     walk(g.nodes, 1)
   }
   return out
+}
+
+/** One feature or one bug of the repo, with the steps of its process. */
+export interface Work {
+  /** The key and the repo path of its idea page or its bug report: the page that shows the status. */
+  key: string
+  path: string
+  title: string
+  owner: string
+  process: 'feature' | 'bug'
+  steps: (Step & { path?: string })[]
+  next?: Step & { path?: string }
+}
+
+const PROCESS: Record<string, Work['process']> = { idea: 'feature', bug: 'bug' }
+
+function workOfNode(repo: Repo, tree: TreeFile, n: TreeNode): Work {
+  const steps = stepsOf(n, laddersOf(tree), repo.pages).map(s => ({
+    ...s,
+    ...(s.key ? { path: repo.files.get(s.key) } : {}),
+  }))
+  const next = nextStep(steps)
+  return {
+    key: n.key,
+    path: repo.files.get(n.key)!,
+    title: n.page.title,
+    owner: n.page.owner,
+    process: PROCESS[n.page.kind]!,
+    steps,
+    ...(next ? { next } : {}),
+  }
+}
+
+/** Each idea and bug report of the tree, with the pages above it. */
+function workNodes(root: string): { repo: Repo; tree: TreeFile; nodes: [TreeNode, TreeNode[]][] } {
+  const repo = readRepo(root)
+  const tree = readTree(root, repo.dir)
+  const nodes: [TreeNode, TreeNode[]][] = []
+  const walk = (list: TreeNode[], up: TreeNode[]) => {
+    for (const n of list) {
+      nodes.push([n, up])
+      walk(n.children, [...up, n])
+    }
+  }
+  for (const g of layout(repo.pages, tree).groups) walk(g.nodes, [])
+  return { repo, tree, nodes }
+}
+
+/**
+ * The work of a page: the feature of its idea, or the bug of its bug report. `target` is a key, a
+ * folder or a file of each page of the feature.
+ *
+ * @throws UsageError when the page is in no feature and no bug.
+ */
+export function workOf(root: string, target: string): Work {
+  const { repo, tree, nodes } = workNodes(root)
+  const key = keyOf(repo, target)
+  const found = nodes.find(([n]) => n.key === key)
+  const owner = found && [found[0], ...[...found[1]].reverse()].find(n => n.page.kind in PROCESS)
+  if (!owner)
+    throw new UsageError(`${target} is in no feature and no bug: give an idea page or a bug report`)
+  return workOfNode(repo, tree, owner)
+}
+
+/** Each feature and each bug that has a next step, oldest first. */
+export function openWork(root: string): Work[] {
+  const { repo, tree, nodes } = workNodes(root)
+  return nodes
+    .filter(([n]) => n.page.kind in PROCESS && !OLD_STATES.includes(n.page.state))
+    .sort(([a], [b]) => dateOf(a.page).localeCompare(dateOf(b.page)) || a.key.localeCompare(b.key))
+    .map(([n]) => workOfNode(repo, tree, n))
+    .filter(w => w.next)
 }
 
 /** The path of tree.json and its problems. */

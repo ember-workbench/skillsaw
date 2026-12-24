@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,18 +52,33 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html" aria-current="page">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -73,7 +92,11 @@
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -95,7 +118,7 @@
   <li><a href="#commands">The commands</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   An idea that an agent writes up grows. It gets a goal, three personas and a roadmap that
   nobody asked for. This skill keeps the idea yours. You give the idea in your own words, then
@@ -103,7 +126,7 @@
   radius, and proposes a polish that keeps your voice.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it when you have an idea, before anyone plans it. Run <code>/skillsaw:idea</code>. The
   order of the pages of a feature is:
@@ -114,7 +137,7 @@
   <li><strong>The release one-pager</strong>: <code>/skillsaw:one-pager &lt;finished-prd&gt;</code>, when the PRD is approved and each ADR is closed.</li>
 </ol>
 
-<h2 id="questions">The questions</h2>
+<h2 id="questions"><a class="anchor" href="#questions">The questions</a></h2>
 <p>
   The agent asks one free-text question: the idea, in your own words. You can give it after the
   command. Then it asks rounds of real choices with its question tool. Each choice that you make
@@ -130,7 +153,7 @@
   <li><strong>Last:</strong> is there anything else to add?</li>
 </ol>
 
-<h2 id="polish">The polish</h2>
+<h2 id="polish"><a class="anchor" href="#polish">The polish</a></h2>
 <p>
   For each section, the agent shows the section name. Then it shows your words (A) and its polish
   (B) side by side, and the facts that it added. All of it is above the choice. The polish corrects the
@@ -150,7 +173,7 @@
   design system of your app. It draws only what you said: the layout and the main action.
 </p>
 
-<h2 id="artifact">An example</h2>
+<h2 id="artifact"><a class="anchor" href="#artifact">An example</a></h2>
 <p>
   This example idea is for an invented library app. The words in each section are the words of
   the user. The agent added one fact, with its source in the page. The page also shows the
@@ -161,7 +184,7 @@
   <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html" title="The idea one-pager of the bulk tags example" loading="lazy"></iframe>
 </figure>
 
-<h2 id="feedback">Feedback</h2>
+<h2 id="feedback"><a class="anchor" href="#feedback">Feedback</a></h2>
 <p>
   The idea page takes the comments of your team. A reviewer writes free text: there is no
   option to pick and no verdict. A comment is on one element of the page (a section, a
@@ -203,7 +226,7 @@
   and the comment stays in the record.
 </p>
 
-<h2 id="commands">The commands</h2>
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <div class="install" data-copy-block>
   <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli idea new bulk-tags <span class="tok-flag">--title</span> <span class="tok-str">"Tag many books at one time"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Sam Rivera"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker <span class="tok-flag">--title</span> <span class="tok-str">"The tag picker"</span>
@@ -216,8 +239,8 @@
 </div>
 <p>The key <code>docs.idea</code> of <code>.skillsaw/config.json</code> changes the folder. The default is <code>docs/ideas</code>.</p>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="tree.html" rel="prev"><span>Before</span>tree</a>
-<a class="pager-next" href="prd.html" rel="next"><span>Next</span>prd</a>
+<a class="pager-prev" href="publish.html" rel="prev"><span>Before</span>publish</a>
+<a class="pager-next" href="tech-tree.html" rel="next"><span>Next</span>tech-tree</a>
 </nav>
 </main>
 </div>
@@ -228,7 +251,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

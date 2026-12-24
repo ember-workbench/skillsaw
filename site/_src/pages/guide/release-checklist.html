@@ -1,0 +1,156 @@
+<!--
+title: release-checklist
+nav: release-checklist
+description: The release-checklist skill writes the release checklist of each application of a repo, one file for each application. Then it checks each release against the checklist of each application that the release changes, and gives a verdict, Ready or Not ready.
+-->
+<p class="eyebrow">Rollout</p>
+<h1><code>release-checklist</code></h1>
+<p class="lead">The release checklist of each application, and a check of each release against it.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#file">The checklist file</a></li>
+  <li><a href="#items">The items</a></li>
+  <li><a href="#check">A check</a></li>
+  <li><a href="#flags">Then the flags</a></li>
+  <li><a href="#interview">The interview</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  The release steps of a team are often in the head of one person. A step that the person
+  forgets goes to production: a migration with no rollback, a variable with no value, a flag
+  that is already on. Each application also has its own steps. A web app has a smoke test, a
+  service has migrations and alarms, and a mobile app has a store review.
+</p>
+<p>
+  So each application gets its own checklist, in one file in the repo. The team writes it one
+  time and changes it in a pull request, as code. Then the agent checks each release of the
+  application against it, item by item, with a proof for each item.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it after the <a href="one-pager.html"><code>one-pager</code></a> is approved, before each
+  release. Run <code>/skillsaw:release-checklist</code>. With <code>edit</code>, the skill writes
+  or changes the checklist of one application and checks no release.
+</p>
+<ol>
+  <li><strong>Find the release.</strong> The one-pager, the release pull request, or the commits since the last tag.</li>
+  <li><strong>Find the applications.</strong> Each application whose globs match a changed file of the release. An application with no checklist gets one first.</li>
+  <li><strong>Interview.</strong> Required each time: the release, the applications, the stage, and where the result goes.</li>
+  <li><strong>Check each item.</strong> The agent runs or reads the <code>Check:</code> of an item when it only reads. For each other item, it asks you.</li>
+  <li><strong>Give the verdict.</strong> Ready, or Not ready while a blocking item is not done. Only the owner of the checklist accepts a risk.</li>
+  <li><strong>Post the result.</strong> On the release pull request or the release ticket, after your yes.</li>
+</ol>
+<p class="callout">
+  The skill does not deploy, change a flag or change a system. It runs a command only when the
+  command reads and changes nothing.
+</p>
+
+<h2 id="file">The checklist file</h2>
+<p>
+  Each application has one file: <code>.skillsaw/release-checklists/&lt;app&gt;.md</code>. The
+  files are the configuration of the skill: it has no config key and no CLI command. A repo with
+  one application has one file.
+</p>
+<div class="install">
+  <pre><code data-lang="text">---
+app: web
+paths:
+  - 'apps/web/**'
+  - 'packages/ui/**'
+owner: '@acme/web-team'
+---
+
+# Release checklist: web
+
+## Before the release
+
+- [ ] **Blocking.** CI passes on the release commit. Check: `gh run list --commit &lt;sha&gt; --json conclusion`.
+- [ ] **Blocking.** Each migration can go back, or the one-pager names the point of no rollback. Only when: the release has a migration.
+- [ ] The flag of the one-pager is in each environment, and it is off. Only when: the one-pager names a flag.
+
+## The release
+
+- [ ] Deploy to staging, then run the smoke test.
+- [ ] Deploy to production.
+
+## After the release
+
+- [ ] The error rate stays at its usual level for 30 minutes. Check: the error dashboard.
+- [ ] Tell support what changed.</code></pre>
+</div>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The parts of a release checklist">
+  <table>
+    <thead><tr><th>Part</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td><code>app</code></td><td>The name of the application, in kebab-case. The file name is <code>&lt;app&gt;.md</code>.</td></tr>
+      <tr><td><code>paths</code></td><td>Globs from the repo root. A release changes the application when a changed file matches a glob. Put a shared package in the globs of each application that uses it.</td></tr>
+      <tr><td><code>owner</code></td><td>Optional. The person or the team that accepts a blocking item that is not done.</td></tr>
+      <tr><td>The sections</td><td>Before the release, The release, and After the release, in this order.</td></tr>
+      <tr><td><code>**Blocking.**</code></td><td>The release stops while this item is not done.</td></tr>
+      <tr><td><code>Check:</code></td><td>Optional. A command, a file or a page that shows the state of the item. With no <code>Check:</code>, a person answers.</td></tr>
+      <tr><td><code>Only when:</code></td><td>Optional. A condition. When it is false for the release, the item does not apply.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="items">The items that the agent proposes</h2>
+<p>The agent proposes an item only when the repo has its source, and it gives the source with the item.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The items that the agent proposes">
+  <table>
+    <thead><tr><th>The repo has</th><th>Item</th></tr></thead>
+    <tbody>
+      <tr><td>CI workflows</td><td>CI passes on the release commit. Blocking.</td></tr>
+      <tr><td>A migrations folder</td><td>Each migration can go back, or the one-pager names the point of no rollback. Blocking.</td></tr>
+      <tr><td>Flag code, or a flag service</td><td>The flag of the one-pager is in each environment, and it is off.</td></tr>
+      <tr><td>An example env file</td><td>Each new variable has a value in each environment.</td></tr>
+      <tr><td>A changelog or changesets</td><td>The changelog has an entry for each change.</td></tr>
+      <tr><td>A staging environment and a smoke test</td><td>Deploy to staging, then run the smoke test.</td></tr>
+      <tr><td>Alarms, dashboards or a runbook</td><td>The error rate and the alarms stay at their usual level for a time that you give.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="check">A check of a release</h2>
+<p>A check reads the items of one stage. Run it two times for each release: before the deploy, and after it.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The stages of a check">
+  <table>
+    <thead><tr><th>Stage</th><th>The check reads</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td><code>before</code></td><td>Before the release. The result lists the items of The release, in order, as the steps for the person who releases.</td><td>Ready, or Not ready while a blocking item is not done.</td></tr>
+      <tr><td><code>after</code></td><td>The release, and After the release.</td><td>Done, or Open with the items that stay.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>Each item gets one of three states. Done has its proof, and Does not apply has its reason. The third state is Not done. An accepted risk has the name of the person who accepted it and the reason.</p>
+<div class="install">
+  <pre><code data-lang="text">## Release checklist: web, before the release
+
+Verdict: **Ready**. Release `v2.4.0` (`a1b2c3d`).
+
+| Item | State | Proof or reason |
+|------|-------|-----------------|
+| **Blocking.** CI passes on the release commit. | Done | `gh run list`: success |
+| **Blocking.** Each migration can go back. | Does not apply | The release has no migration. |
+| The flag of the one-pager is in each environment, and it is off. | Done | User |</code></pre>
+</div>
+
+<h2 id="flags">Then the feature flags</h2>
+<p>
+  After a check with the verdict Ready, the team releases. Then it turns on the flag for each
+  group of users, in its own flag tool. That step has no skill. The
+  <a href="one-pager.html">one-pager</a> names the flag and who gets the feature first, and the
+  checklist makes sure that the flag is there and is off. To turn off the flag is the rollback of
+  each step.
+</p>
+
+<h2 id="interview">The interview</h2>
+<p>
+  The skill has two question banks. A new checklist is a medium task: 4 to 10 questions. Each
+  time, you confirm the application, its globs, the items and the items that block the release.
+  A check of a release is a small task. Each time, you confirm the release, the applications,
+  the stage and where the result goes. The agent then asks one question for each item that it
+  cannot check.
+</p>

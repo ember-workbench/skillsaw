@@ -45,7 +45,7 @@
   const indexes = data.indexes.map(i => Object.assign({ index: true, sections: [] }, i))
   const pages = docs.concat(indexes)
   // The anchors of the overview: the old links of the knowledge base page.
-  const anchors = new Set(['whats-new'])
+  const anchors = new Set(['whats-new', 'tech-tree'])
   for (const g of data.groups) {
     anchors.add('group-' + (g.id || 'not-placed'))
     for (const p of g.projects) anchors.add(p.pane)
@@ -313,6 +313,13 @@
     a.href = '#whats-new'
     news.append(a)
     top.append(li, news)
+    if (data.techTree) {
+      const tech = make('li')
+      const t = make('a', 'sk-project-link', 'Tech tree')
+      t.href = '#tech-tree'
+      tech.append(t)
+      top.append(tech)
+    }
     fixed.append(top)
     list.append(fixed)
     for (const g of data.groups) {

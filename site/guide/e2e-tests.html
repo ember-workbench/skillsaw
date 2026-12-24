@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../site.css">
 <link rel="stylesheet" href="../workbench-footer.css">
 <script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
 </head>
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
@@ -36,8 +38,10 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
 </div>
@@ -48,18 +52,33 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
 <li><a href="prd.html">prd</a></li>
 <li><a href="adr.html">adr</a></li>
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html">tickets</a></li>
 <li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -73,7 +92,11 @@
 <li><a href="walkthrough.html">walkthrough</a></li>
 <li><a href="qa-steps.html">qa-steps</a></li>
 <li><a href="e2e-tests.html" aria-current="page">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
 <li><a href="rules.html">The rules</a></li>
@@ -99,7 +122,7 @@
   <li><a href="#interview">The interview</a></li>
 </ul>
 
-<h2 id="why">Why this skill exists</h2>
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A PRD criterion has the form Given, When, Then. A Gherkin scenario has the same form. So the
   criterion and its test can use the same words, and a reader can compare them line by line.
@@ -108,7 +131,7 @@
   run.
 </p>
 
-<h2 id="when">When to use it</h2>
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it after the PRD, when you ask for e2e tests, acceptance tests, feature files, Gherkin
   scenarios or test harnesses. The <a href="qa-steps.html"><code>qa-steps</code></a> and
@@ -125,7 +148,7 @@
   <li><strong>Link the tests.</strong> Put the ref of each scenario on the PRD criterion, the Q/A check and the walkthrough step that it proves. Then build and check each page.</li>
 </ol>
 
-<h2 id="runners">The runners</h2>
+<h2 id="runners"><a class="anchor" href="#runners">The runners</a></h2>
 <p>The skill uses the Gherkin runner of the repo, with its adapter of Harnessed:</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The Gherkin runners">
   <table>
@@ -143,7 +166,7 @@
   a video of each test, so only Playwright gives the GIF of a Q/A check.
 </p>
 
-<h2 id="features">Feature files</h2>
+<h2 id="features"><a class="anchor" href="#features">Feature files</a></h2>
 <p>
   The skill writes one feature file for each area of the PRD, for example
   <code>e2e/features/holds.feature</code> and <code>e2e/features/check-in.feature</code>. An area
@@ -177,7 +200,7 @@
   <li><strong>A planned scenario.</strong> A criterion whose code is not there yet gets <code>@planned</code>. With playwright-bdd it also gets <code>@fixme</code>, so the runner skips it. With a different runner, add <code>not @planned</code> to the tags filter.</li>
 </ul>
 
-<h2 id="harnesses">Harnesses</h2>
+<h2 id="harnesses"><a class="anchor" href="#harnesses">Harnesses</a></h2>
 <p>
   A step never uses a raw selector. It uses a harness: a class with a method for each user action
   and a getter for each value. The skill writes a harness only for a component that has none.
@@ -200,7 +223,7 @@
 <span class="tok-cmd">}</span></code></pre>
 </div>
 
-<h2 id="steps">Step definitions</h2>
+<h2 id="steps"><a class="anchor" href="#steps">Step definitions</a></h2>
 <p>The skill writes one step file for each feature file, for example <code>e2e/steps/holds.steps.ts</code>.</p>
 <ul>
   <li>A step uses Cucumber expressions: <code>{string}</code>, <code>{int}</code>, <code>{word}</code>.</li>
@@ -219,7 +242,7 @@
   pass.
 </p>
 
-<h2 id="targets">The targets</h2>
+<h2 id="targets"><a class="anchor" href="#targets">The targets</a></h2>
 <p>
   One scenario runs on each target that it supports. A run has one of four targets.
   <code>sandbox</code> is a second name of <code>staging</code>. <code>local</code> is the
@@ -287,7 +310,7 @@
   </table>
 </div>
 
-<h2 id="smoke">Smoke scenarios</h2>
+<h2 id="smoke"><a class="anchor" href="#smoke">Smoke scenarios</a></h2>
 <p>
   A smoke scenario shows that the feature works after a release. The agent gives
   <code>@smoke</code> to 1 to 3 scenarios of each feature file. Each one obeys these rules:
@@ -311,7 +334,7 @@
   <button type="button" class="copy" data-copy aria-label="Copy the check command">Copy</button>
 </div>
 
-<h2 id="run">Run on a target</h2>
+<h2 id="run"><a class="anchor" href="#run">Run on a target</a></h2>
 <p>
   <code>E2E_TARGET</code> selects the target of a run. <code>pnpm e2e</code> is the test command
   of the repo, for example <code>bddgen &amp;&amp; playwright test</code>.
@@ -342,8 +365,28 @@
 <span class="tok-cmd">npx</span> @skillsaw/cli tests check
 <span class="tok-cmd">E2E_TARGET=production</span> pnpm e2e</code></pre>
 </div>
+<h2 id="design"><a class="anchor" href="#design">Each screen against its design</a></h2>
+<p>
+  Playwright with playwright-bdd comes first for a screen: only Playwright compares a screen with
+  its design. The walkthroughs of a Switchyard design become scenarios. Each step checks the
+  state and compares the screen with the design page of that state.
+</p>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> switchyard design gherkin docs/machines/order <span class="tok-flag">--subject</span> <span class="tok-str">'order card'</span> <span class="tok-flag">--out</span> e2e/features/order.feature
+<span class="tok-cmd">pnpm</span> playwright test <span class="tok-flag">--reporter</span>=json <span class="tok-op">&gt;</span> test-results/report.json
+<span class="tok-cmd">npx</span> @skillsaw/cli e2e verify</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the design test commands">Copy</button>
+</div>
+<p>
+  The shared steps come from <code>@harnessed-ts/playwright/design</code>:
+  <code>the "order card" is in the state "payment.declined"</code> and
+  <code>the "order card" matches the design "screens/order.html#payment=declined"</code>.
+  <code>e2e verify</code> names each state, transition and guard branch that no scenario ran. The
+  skill writes a scenario for each one. Backend work has no screen, so its scenarios have no
+  design step.
+</p>
 
-<h2 id="links">The links</h2>
+<h2 id="links"><a class="anchor" href="#links">The links</a></h2>
 <p>
   The ref of a scenario is the path of its feature file from the repo root, <code>#</code>, and
   the name of the scenario: <code>e2e/features/holds.feature#Place a hold on a title</code>.
@@ -377,7 +420,7 @@
   FR with a criterion that has no test.
 </p>
 
-<h2 id="interview">The interview</h2>
+<h2 id="interview"><a class="anchor" href="#interview">The interview</a></h2>
 <p>The question bank has 10 questions. The agent asks only the questions that the repo does not answer.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The questions of the e2e-tests interview">
   <table>
@@ -409,7 +452,7 @@
 <ul class="wb-links">
 <li><a href="../index.html">Home</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/joegaudet/skillsaw">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="../llms.txt">llms.txt</a></li>
 </ul>

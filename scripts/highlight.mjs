@@ -14,7 +14,8 @@
 //   num   a number of a ticket path
 //
 // The commands of the site are short and simple, so a small tokenizer is sufficient. It knows
-// two languages: `shell` (the default) and `tree`, the ticket path of the tickets skill.
+// three languages: `shell` (the default), `tree` (the ticket path of the tickets skill) and
+// `text` (a file with no tokens, for example a Markdown file).
 
 const escText = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -122,7 +123,7 @@ function treeTokens(text) {
   return tokens.filter(([, t]) => t)
 }
 
-const LANGUAGES = { shell: shellTokens, tree: treeTokens }
+const LANGUAGES = { shell: shellTokens, tree: treeTokens, text: text => [[null, text]] }
 
 /** The text of a code block, as HTML with one span for each token. */
 export function highlight(text, lang = 'shell') {

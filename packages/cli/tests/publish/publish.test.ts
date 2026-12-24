@@ -71,6 +71,7 @@ describe('publishFolder', () => {
       'items/WI-3.md',
       'items/WI-4.md',
       'items/WI-5.md',
+      'items/WI-6.md',
     ])
     for (const f of out.files) expect(f.path).toBe(join(out.dir, f.as))
     for (const f of out.files) expect(existsSync(f.path), f.as).toBe(true)
@@ -289,7 +290,7 @@ describe('skillsaw publish', () => {
     expect(text.code).toBe(0)
     const lines = text.out.split('\n')
     expect(lines[0]).toMatch(
-      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 18 files, \d+(\.\d)? MB$/,
+      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 19 files, \d+(\.\d)? MB$/,
     )
     expect(lines[1]).toBe('  index.html')
     // A small folder gives its size in KB.

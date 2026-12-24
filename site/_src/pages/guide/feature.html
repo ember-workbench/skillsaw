@@ -1,0 +1,55 @@
+<!--
+title: feature
+nav: feature
+description: The feature skill starts a new feature on the full process. It makes sure that the work is a feature and that no open idea covers it, then it starts the idea skill.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>feature</code></h1>
+<p class="lead">One command to start a feature.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#steps">The steps</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#other">The other types of work</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A feature has eight steps and many skills. A person who starts one must know that the idea comes first. This skill is the one entry: you say what you want, and the agent starts the correct first step.
+</p>
+<pre><code>/skillsaw:feature &lt;what you want, in your words&gt;</code></pre>
+
+<h2 id="steps">The steps of the process</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The steps of the process">
+  <table>
+    <thead><tr><th>Step</th><th>Skill</th><th>What it makes</th></tr></thead>
+    <tbody>
+      <tr><td>Idea</td><td><a href="idea.html"><code>idea</code></a></td><td>The idea one-pager, in your words</td></tr>
+      <tr><td>PRD</td><td><a href="prd.html"><code>prd</code></a></td><td>The requirements and the work items</td></tr>
+      <tr><td>Decisions</td><td><a href="adr.html"><code>adr</code></a></td><td>One record for each architecture decision</td></tr>
+      <tr><td>Tickets</td><td><a href="tickets.html"><code>tickets</code></a></td><td>One small ticket for each component, back-end unit and integration</td></tr>
+      <tr><td>Build</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td><td>One stack: a pull request for each ticket, each on the one before it</td></tr>
+      <tr><td>Polish</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td><td>The full stack, polished as one change, with the contracts between the layers checked</td></tr>
+      <tr><td>Prove</td><td><a href="qa-steps.html"><code>qa-steps</code></a>, <a href="walkthrough.html"><code>walkthrough</code></a></td><td>The checks of a tester, or a tour</td></tr>
+      <tr><td>Rollout</td><td><a href="one-pager.html"><code>one-pager</code></a>, then <a href="deploy.html"><code>deploy</code></a></td><td>The release plan and the release</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  This skill starts the first step. After that, <a href="next.html"><code>next</code></a>
+  continues the work, one step at a time.
+</p>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Sort.</strong> A bug goes to the <code>bug</code> skill. For a small change, the agent asks if you want a quick win.</li>
+  <li><strong>Look.</strong> The agent looks for an open feature with the same subject. If it finds one, it asks if you want to continue that one.</li>
+  <li><strong>Start.</strong> The agent starts the <code>idea</code> skill with your words. It does not ask for a yes first.</li>
+  <li><strong>Stop.</strong> After the idea, the agent gives you the link of the idea page and the next step. It does not start the PRD.</li>
+</ol>
+
+<h2 id="other">The other types of work</h2>
+<ul>
+  <li>A small change: <a href="quick-win.html"><code>quick-win</code></a>.</li>
+  <li>Something is broken: <a href="bug.html"><code>bug</code></a>.</li>
+</ul>

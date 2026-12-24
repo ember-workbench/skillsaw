@@ -1,0 +1,48 @@
+<!--
+title: tech-tree
+nav: tech-tree
+description: The tech-tree skill goes through the idea one-pagers of a repo and asks which ideas each idea needs first. The knowledge base then draws the ideas in tiers, and an idea is locked until each idea that it needs is accepted.
+-->
+<p class="eyebrow">Plan</p>
+<h1><code>tech-tree</code></h1>
+<p class="lead">The order of your ideas: which idea must come before which.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#pane">The pane</a></li>
+  <li><a href="#cell">The Needs cell</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A team has more ideas than it can build. Some ideas cannot start before a different idea is
+  done, and that order is usually only in the head of one person. The tech tree shows the order
+  on one page, so the team sees which idea to accept next and which ideas it opens.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Read.</strong> The agent reads each idea of the repo: its status, its blast radius and its open questions.</li>
+  <li><strong>Interview.</strong> One question for each idea, oldest first: which ideas must come before this idea? The agent recommends the ideas that the text names. You choose.</li>
+  <li><strong>Write.</strong> The agent writes your answers into the Needs cell of each idea, with one changelog row.</li>
+  <li><strong>Build and check.</strong> <code>tree build</code> draws the tree. <code>tree check</code> reports a loop of needs, and the agent asks which link is wrong.</li>
+  <li><strong>Publish.</strong> The tree goes to claude.ai with the knowledge base. See <a href="tree.html"><code>tree</code></a>.</li>
+</ol>
+
+<h2 id="pane">The Tech tree pane</h2>
+<ul>
+  <li><strong>Tiers.</strong> An idea with no need is in the first column. Each other idea is one column after the last idea that it needs.</li>
+  <li><strong>Lines.</strong> One line goes from each idea to each idea that needs it.</li>
+  <li><strong>Locked ideas.</strong> An idea has a dashed border until each idea that it needs is accepted. An accepted idea has the accent colour.</li>
+  <li><strong>Links.</strong> Each box opens its idea. The side tree and the viewer of the bundle link the pane, and its link is <code>#tech-tree</code>.</li>
+  <li><strong>No tree.</strong> The pane shows only when one idea or more needs an idea.</li>
+</ul>
+
+<h2 id="cell">The Needs cell</h2>
+<p>
+  The data of the tree is in the header of each idea: <code>dd[data-meta="needs"]</code>. The cell
+  has one relative link to each idea that must come first, or the text "None". The
+  <a href="idea.html"><code>idea</code></a> skill asks for the needs of one new idea.
+  <code>idea check</code> fails for a link that opens no idea page. An idea with no Needs cell
+  stays correct.
+</p>

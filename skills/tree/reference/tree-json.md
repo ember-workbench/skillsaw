@@ -27,7 +27,10 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
       "rungs": [
         {
           "round": 1, "rounds": 5, "date": "2026-12-02", "author": "Dana (agent)",
-          "url": "https://claude.ai/...", "head": "3f9c2ab", "health": [71, 74], "open": { "Nit": 1 }
+          "url": "https://claude.ai/...", "head": "3f9c2ab", "health": [71, 74], "open": { "Nit": 1 },
+          "findings": [
+            { "pass": "Code quality", "severity": "Nit", "file": "src/export.ts", "line": 3, "state": "not-fixed", "finding": "The docstring style is not the style of the package." }
+          ]
         }
       ]
     }
@@ -43,7 +46,7 @@ The CLI makes `tree.json` at the first `tree build` in a repo with pages. The ag
 | `published` | For each page key and `tree`: the claude.ai link and the hash of the published file. The record of the bundle (`tree`) also has the digest of each page (`pages`) and the names of its assets. It also has the digest of its root files, the CLI version and the mode. Write it only with `tree publish-record`. |
 | `up` | Optional. A page above this knowledge base, for example the knowledge base of a family of repos. Each page, each kind index and the knowledge base page get it as their first crumb. `url` must be an `http` or `https` URL. |
 | `bundle` | Optional. The settings of `publish tree`. `assets`: `cdn` (the default) loads the scripts and the styles from jsDelivr, and `files` puts them in the bundle. `exclude`: the page keys that stay out of the bundle. A link to an excluded page gets its public link, or becomes plain text. |
-| `artifacts` | The polish ladders: one for each branch, with one rung for each polish round. Each rung links the quality report of its round. `polish ladder add` writes a rung, and `polish ladder sync` writes the state of the pull request. Do not edit it by hand. |
+| `artifacts` | The polish ladders: one for each branch, with one rung for each polish round. Each rung links the quality report of its round. `polish ladder add` writes a rung, and `polish ladder sync` writes the state of the pull request. A rung also has `findings`: a short copy of each finding of its round, in record order, with the finding text cut at 160 characters. A rung from before this change has no `findings`. Do not edit it by hand. |
 
 ## How the CLI finds the parent
 

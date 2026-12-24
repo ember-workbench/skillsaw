@@ -8,7 +8,7 @@ import { today } from '../core/repo'
 import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import { guidesFor, type GuideHomes } from '../review-guide/match'
-import { ladderAdd, ladderSync } from '../polish/ladder'
+import { ladderAdd, ladderOpen, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
 import { postReview, resolveRepo, type PostInput } from '../polish/post'
@@ -152,6 +152,11 @@ const USAGE = `skillsaw polish <action>
                        --out, the page is DIR/index.html, for a claude.ai artifact. --link writes
                        the link of the published page into "report" of the ledger, and builds no
                        page.
+
+  ladder open [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
+                       Record the pull request of the current branch as a ladder with no round, then
+                       build the tree. Run it when the pull request opens: \`skillsaw next\` then
+                       knows that the layer is built. It finds the parent as \`ladder add\` does.
 
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
@@ -540,12 +545,13 @@ function appSet(args: Args, io: IO): number {
   return 0
 }
 
-/** `polish ladder add` or `polish ladder sync`. */
+/** `polish ladder open`, `polish ladder add` or `polish ladder sync`. */
 function ladder(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   const action = args.positionals[1]
+  if (action === 'open') return ladderOpen(exec, args, io)
   if (action === 'add') return ladderAdd(exec, args, io, deps.now)
   if (action === 'sync') return ladderSync(exec, args, io)
-  throw new UsageError('use `polish ladder add` or `polish ladder sync`')
+  throw new UsageError('use `polish ladder open`, `polish ladder add` or `polish ladder sync`')
 }
 
 /** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */

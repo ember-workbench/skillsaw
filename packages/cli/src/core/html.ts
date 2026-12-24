@@ -61,6 +61,13 @@ export function escapeHtml(text: string): string {
     .replace(/'/g, '&#39;')
 }
 
+/**
+ * A fold of the house style (`details.more` of base.css): a "Show …" control, then the body.
+ * It is closed, unless `open` is true for a part that the reader must see.
+ */
+export const fold = (label: string, body: string, open = false): string =>
+  `<details class="more"${open ? ' open' : ''}><summary>${escapeHtml(label)}</summary><div class="more-body">${body}</div></details>`
+
 export class Node {
   children: (Node | string)[] = []
   constructor(
