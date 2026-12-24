@@ -238,6 +238,16 @@ describe('skillsaw triage', () => {
     expect(readFileSync(join(root, DIR, 'triage.json'), 'utf8')).toBe(before)
   })
 
+  it('add takes items whose signals have no date, and check reports them', async () => {
+    const root = await started()
+    const { updated: _updated, ...signals } = ITEMS[0]!.signals
+    const items = ['N-1', 'N-2'].map(id => ({ ...ITEMS[0], id, signals }))
+    writeFileSync(join(root, 'items.json'), JSON.stringify(items))
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'items.json')).code).toBe(0)
+    const res = await run(root, 'triage', 'check', DIR)
+    expect(res.out).toContain('N-1: signals.updated must be YYYY-MM-DD')
+  })
+
   it('shows each part of a verdict, the target date and a writer with no link', async () => {
     const root = await started()
     const r = read(root)

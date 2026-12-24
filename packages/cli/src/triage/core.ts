@@ -137,11 +137,13 @@ export function score(item: Item, runDate: string): { score: number; reasons: st
 
 /** The items, worst first. A tie goes to the older update, then to the lower id. */
 export function byScore(items: Item[], runDate: string): Item[] {
+  // An update date that is not there sorts first: `runErrors` reports it, and the sort must not stop.
+  const updated = (item: Item) => String(item.signals.updated ?? '')
   const scored = items.map(item => ({ item, n: score(item, runDate).score }))
   scored.sort(
     (a, b) =>
       b.n - a.n ||
-      a.item.signals.updated.localeCompare(b.item.signals.updated) ||
+      updated(a.item).localeCompare(updated(b.item)) ||
       a.item.id.localeCompare(b.item.id),
   )
   return scored.map(s => s.item)
