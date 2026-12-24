@@ -66,3 +66,34 @@ skips it.
 file and has no suggested code. It gives a warning for each check or step with no ref, and for
 each FR with a criterion that has no ref, when the page has tests. A warning does not fail the
 check. A step of a scenario that matches no step definition shows in the Implementation tab.
+
+## 6. Visual checks
+
+An end-to-end test of a screen compares the screen with its design reference. The design
+reference is the Switchyard design page of the machine (`machine.html`), with a screen for each
+leaf state. The comparison is `toMatchDesign` of `@harnessed-ts/playwright/design`. It checks the
+place, the size and the text of each `data-region`, and allows 1% of the pixels of each region
+to differ. It attaches the design, the screen and the diff to the Playwright report.
+
+1. Put the design pages in the config:
+   `"tests": { "report": "test-results/report.json", "visual": { "designs": ["docs/machines/order"], "threshold": 0.01 } }`.
+2. In the app, call `exposeMachine` of `@switchyard-ts/test` in a test build. In an `afterEach`,
+   attach `globalThis.__switchyardTraces` to the test as `switchyard-trace`.
+3. Run `npx @skillsaw/cli e2e verify`. It prints each state with its result and the coverage of
+   the states, the transitions and the guard branches. Exit code 1 means that the feature is
+   not proved.
+
+A branch that changes a screen fails when no test compared a screen with a design. The files of a
+screen are the common UI file types, else the globs of `tests.visual.ui`. In a stack, give the
+branch below with `--base`. For a copy change that needs no design, give
+`--no-design "<reason>"`, and put the reason in the pull request.
+
+Do not loosen the threshold in a test. Do not mask a region to hide a change. Mask only a value
+that changes on each run, for example a date.
+
+Run the same check in CI after the end-to-end tests:
+
+```yaml
+- run: pnpm playwright test --reporter=json > test-results/report.json
+- run: npx @skillsaw/cli e2e verify
+```

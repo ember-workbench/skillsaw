@@ -189,27 +189,30 @@ describe('workflows', () => {
     )
   })
 
-  it('builds each ticket of a feature with implement, between tickets and pr', () => {
+  it('builds each ticket of a feature with implement and the skill of its layer, small parts first', () => {
     const n = names('feature')
-    assert.deepEqual(n.slice(n.indexOf('tickets'), n.indexOf('tickets') + 3), [
+    assert.deepEqual(n.slice(n.indexOf('tickets'), n.indexOf('tickets') + 6), [
       'tickets',
       'implement',
+      'build-component',
+      'build-backend',
+      'build-integration',
       'pr',
     ])
     const build = flow('feature').phases.find(p => p.id === 'build')
     assert.deepEqual(
       build.skills.map(s => s.name),
-      ['implement'],
+      ['implement', 'build-component', 'build-backend', 'build-integration'],
     )
     assert.match(build.skills[0].lead, /full gate/)
   })
 
-  it('polishes after pr: a loop on each pull request of a feature, then the stack; one round for a win or a fix', () => {
+  it('polishes after pr: the full stack of a feature, and one round for a win or a fix', () => {
     const review = id =>
       flow(id)
         .phases.find(p => p.id === 'review')
         .skills.map(s => s.name)
-    assert.deepEqual(review('feature'), ['pr', 'polish-loop', 'polish-stack', 'remediate-comments'])
+    assert.deepEqual(review('feature'), ['pr', 'polish-stack', 'remediate-comments'])
     assert.deepEqual(review('quick-win'), ['pr', 'polish-once'])
     assert.deepEqual(review('bug'), ['pr', 'polish-once'])
   })
@@ -239,13 +242,15 @@ describe('workflows', () => {
     const review = flow('feature').phases.find(p => p.id === 'review')
     assert.deepEqual(
       review.skills.map(s => s.name),
-      ['pr', 'polish-loop', 'polish-stack', 'remediate-comments'],
+      ['pr', 'polish-stack', 'remediate-comments'],
     )
     assert.match(review.skills.at(-1).lead, /commit/)
   })
 
-  it('starts the bug report with the report, then the failing test, then the ladder', () => {
-    assert.deepEqual(names('bug').slice(0, 3), ['bug-report', 'repro', 'quick'])
+  it('starts the bug with its start skill, then the report, the failing test and the ladder', () => {
+    assert.deepEqual(names('bug').slice(0, 4), ['bug', 'bug-report', 'repro', 'quick'])
+    assert.equal(names('feature')[0], 'feature')
+    assert.equal(names('quick-win')[0], 'quick-win')
   })
 
   it('ends each workflow with the deploy checklist, the deploy and the release checklist', () => {
@@ -258,12 +263,20 @@ describe('workflows', () => {
   })
 
   it('puts each stop in its phase of the map, and keeps the order and the number of the map', () => {
-    assert.deepEqual(phases('feature'), ['plan', 'track', 'build', 'review', 'prove', 'rollout'])
-    assert.deepEqual(phases('quick-win'), ['build', 'review', 'rollout'])
-    assert.deepEqual(phases('bug'), ['track', 'build', 'review', 'rollout'])
+    assert.deepEqual(phases('feature'), [
+      'start',
+      'plan',
+      'track',
+      'build',
+      'review',
+      'prove',
+      'rollout',
+    ])
+    assert.deepEqual(phases('quick-win'), ['start', 'build', 'review', 'rollout'])
+    assert.deepEqual(phases('bug'), ['start', 'track', 'build', 'review', 'rollout'])
     assert.deepEqual(
       flow('bug').phases.map(p => p.n),
-      [3, 4, 5, 7],
+      [1, 3, 4, 5, 7],
     )
     for (const f of flows)
       for (const p of f.phases) {
@@ -293,12 +306,12 @@ describe('workflows', () => {
     }
     assert.equal(
       (html.match(/<button type="button" class="lc-pick[^"]*" data-phase=/g) ?? []).length,
-      6 + 3 + 4,
+      7 + 4 + 5,
     )
     // The first phase of each map is open, with its number on the skills map.
     assert.match(
       html,
-      /data-phase="track" aria-pressed="true"><span class="lc-n">3<\/span><b>Track/,
+      /data-phase="start" aria-pressed="true"><span class="lc-n">1<\/span><b>Start/,
     )
     assert.match(html, /<h3 id="workflow-bug-title">A bug report<\/h3>/)
     assert.match(html, /<header><h4>bug-report<a class="section-link" href="#lc-bug-bug-report"/)

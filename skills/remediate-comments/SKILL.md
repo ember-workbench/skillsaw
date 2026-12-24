@@ -62,7 +62,7 @@ Find the case before the interview, and tell the user.
 
 ### 1. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. Skip each
+Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. Skip each
 question that an argument or the config answers.
 
 ### 2. Check the scope
@@ -74,7 +74,7 @@ question that an argument or the config answers.
 3. In case (a), run `npx @skillsaw/cli polish stack`. If it lists two or more pull requests,
    the branch is a part of a stack: a fix can be the property of a different branch. Tell the
    user to run `polish-stack`, and stop.
-4. Find the author labs as `cross-lab-review.md` says. They go in each reply.
+4. Find the author labs as `../../procedures/cross-lab-review.md` says. They go in each reply.
 
 ### 3. Read the queue
 
@@ -104,7 +104,7 @@ For each thread with the verdict Fix, in the order of the queue:
 3. Run the gates: `polish.gates`, else the commands of the agent instructions, manifest
    scripts or CI config. Fix the cause of each failure. Do not commit with a gate that fails.
 4. With `reviewer` not `self`, send the comment and the diff of the fix to that lab as
-   `cross-lab-review.md` says, with this question: "Does this change do what the comment asks,
+   `../../procedures/cross-lab-review.md` says, with this question: "Does this change do what the comment asks,
    with no new defect?" Each line of the answer is a claim. Fix the real ones.
 5. Stage each changed path by name and make one commit, in the style of
    `git log --oneline -10`. The body says: "Addresses the review comment of `<author>` on

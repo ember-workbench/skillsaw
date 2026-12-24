@@ -15,9 +15,11 @@ import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
+import { nextStep, stepsOf, type Step } from './steps'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
+  dateOf,
   emptyTree,
   layout,
   MAINTENANCE,
@@ -291,12 +293,13 @@ export function ladderContext(root: string): {
 
 /**
  * Writes the ladders that `change` gives into `artifacts` of tree.json, in key order, then builds
- * the tree again. The other keys of tree.json stay as they are. Returns the repo path of tree.json.
+ * the tree again. The other keys of tree.json stay as they are. Returns the repo paths of the files
+ * that changed: tree.json, the knowledge base, and each page whose row of steps or frame changed.
  */
 export function writeLadders(
   root: string,
   change: (ladders: Record<string, Ladder>) => Record<string, Ladder>,
-): { json: string; kb?: string } {
+): { json: string; kb?: string; pages: string[] } {
   const dir = loadConfig(root).tree
   const json = join(root, dir, TREE_FILE)
   const tree = readTree(root, dir)
@@ -308,9 +311,17 @@ export function writeLadders(
   raw.artifacts = Object.fromEntries(Object.entries(ladders).sort(([a], [b]) => a.localeCompare(b)))
   mkdirSync(join(root, dir), { recursive: true })
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
+  const read = (path: string) => readFileSync(join(root, path), 'utf8')
+  const before = [...readRepo(root).files.values()].map(path => [path, read(path)] as const)
   refreshTree(root)
   const kb = kbPath(dir)
-  return { json: posix.join(dir, TREE_FILE), ...(existsSync(join(root, kb)) ? { kb } : {}) }
+  return {
+    json: posix.join(dir, TREE_FILE),
+    ...(existsSync(join(root, kb)) ? { kb } : {}),
+    pages: before
+      .filter(([path, text]) => path !== kb && read(path) !== text)
+      .map(([path]) => path),
+  }
 }
 
 // ---- links ----
@@ -415,6 +426,11 @@ interface Nav {
       }[]
     }[]
   }[]
+  /** An idea or a bug report: the steps of its process, which the runtime shows as a row. */
+  steps?: { id: string; title: string; state: string; note: string; href?: string }[]
+  /** The id of the step to do next, and the skill that does it. */
+  next?: string
+  nextSkill?: string
 }
 
 /** The ladders of the polish rounds: by page, and the ones with no parent. */
@@ -534,6 +550,26 @@ function navData(
   }
 }
 
+/** The ladders of the polish rounds, which give the state of each pull request. */
+const laddersOf = (tree: TreeFile) => Object.values(tree.artifacts ?? {})
+
+/** The step row of an idea or a bug report, for its page data. Each other page gets nothing. */
+function stepData(repo: Repo, tree: TreeFile, n: TreeNode, from: string): Partial<Nav> {
+  const steps = stepsOf(n, laddersOf(tree), repo.pages)
+  if (!steps.length) return {}
+  const next = nextStep(steps)
+  return {
+    steps: steps.map(({ id, title, state, note, key }) => ({
+      id,
+      title,
+      state,
+      note,
+      ...(key && key !== n.key ? { href: hrefOf(repo, tree, key, from) } : {}),
+    })),
+    ...(next ? { next: next.id, nextSkill: next.skill } : {}),
+  }
+}
+
 function crumbBlock(items: string[], nav?: Nav, share?: ShareData): string {
   const data =
     (nav ? `<script type="application/json" class="sk-nav">${inlineJson(nav)}</script>` : '') +
@@ -581,7 +617,7 @@ function writeCrumbs(repo: Repo, tree: TreeFile, groups: GroupNodes[]): void {
           readFileSync(file, 'utf8'),
           crumbBlock(
             [...top, ...kb(from), group, ...ancestors, here(label(n, up))],
-            navData(repo, tree, groups, from, n.key),
+            { ...navData(repo, tree, groups, from, n.key), ...stepData(repo, tree, n, from) },
             shareData(repo, tree, n.key),
           ),
         ),
@@ -1078,6 +1114,78 @@ export function showTree(root: string): string[] {
     walk(g.nodes, 1)
   }
   return out
+}
+
+/** One feature or one bug of the repo, with the steps of its process. */
+export interface Work {
+  /** The key and the repo path of its idea page or its bug report: the page that shows the status. */
+  key: string
+  path: string
+  title: string
+  owner: string
+  process: 'feature' | 'bug'
+  steps: (Step & { path?: string })[]
+  next?: Step & { path?: string }
+}
+
+const PROCESS: Record<string, Work['process']> = { idea: 'feature', bug: 'bug' }
+
+function workOfNode(repo: Repo, tree: TreeFile, n: TreeNode): Work {
+  const steps = stepsOf(n, laddersOf(tree), repo.pages).map(s => ({
+    ...s,
+    ...(s.key ? { path: repo.files.get(s.key) } : {}),
+  }))
+  const next = nextStep(steps)
+  return {
+    key: n.key,
+    path: repo.files.get(n.key)!,
+    title: n.page.title,
+    owner: n.page.owner,
+    process: PROCESS[n.page.kind]!,
+    steps,
+    ...(next ? { next } : {}),
+  }
+}
+
+/** Each idea and bug report of the tree, with the pages above it. */
+function workNodes(root: string): { repo: Repo; tree: TreeFile; nodes: [TreeNode, TreeNode[]][] } {
+  const repo = readRepo(root)
+  const tree = readTree(root, repo.dir)
+  const nodes: [TreeNode, TreeNode[]][] = []
+  const walk = (list: TreeNode[], up: TreeNode[]) => {
+    for (const n of list) {
+      nodes.push([n, up])
+      walk(n.children, [...up, n])
+    }
+  }
+  for (const g of layout(repo.pages, tree).groups) walk(g.nodes, [])
+  return { repo, tree, nodes }
+}
+
+/**
+ * The work of a page: the feature of its idea, or the bug of its bug report. `target` is a key, a
+ * folder or a file of each page of the feature.
+ *
+ * @throws UsageError when the page is in no feature and no bug.
+ */
+export function workOf(root: string, target: string): Work {
+  const { repo, tree, nodes } = workNodes(root)
+  const key = keyOf(repo, target)
+  const found = nodes.find(([n]) => n.key === key)
+  const owner = found && [found[0], ...[...found[1]].reverse()].find(n => n.page.kind in PROCESS)
+  if (!owner)
+    throw new UsageError(`${target} is in no feature and no bug: give an idea page or a bug report`)
+  return workOfNode(repo, tree, owner)
+}
+
+/** Each feature and each bug that has a next step, oldest first. */
+export function openWork(root: string): Work[] {
+  const { repo, tree, nodes } = workNodes(root)
+  return nodes
+    .filter(([n]) => n.page.kind in PROCESS && !OLD_STATES.includes(n.page.state))
+    .sort(([a], [b]) => dateOf(a.page).localeCompare(dateOf(b.page)) || a.key.localeCompare(b.key))
+    .map(([n]) => workOfNode(repo, tree, n))
+    .filter(w => w.next)
 }
 
 /** The path of tree.json and its problems. */

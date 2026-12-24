@@ -4,7 +4,7 @@ The CLI of [skillsaw](https://ember-workbench.dev/skillsaw/): skills for AI codi
 an adaptive interview and an HTML artifact in the livery of your repo.
 
 ```sh
-npx @skillsaw/cli install     # copy the skills and rules into this repo
+npx @skillsaw/cli install     # copy the skills, rules and procedures into this repo
 npx @skillsaw/cli help        # list the commands
 ```
 

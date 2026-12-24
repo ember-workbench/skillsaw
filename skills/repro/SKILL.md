@@ -16,6 +16,8 @@ rung Fix.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
+
 ## Procedure
 
 ### 1. Read
@@ -31,7 +33,7 @@ rung Fix.
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One defect is a
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One defect is a
 small task: 0 to 3 gaps.
 
 ### 3. Write the test

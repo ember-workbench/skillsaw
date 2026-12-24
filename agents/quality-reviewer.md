@@ -14,7 +14,7 @@ Use the code-quality skill in the **Review** role. Follow its sections "Intervie
 first" and "Review". This file adds no method: the skill is the source.
 
 When the caller gives `reviewer` (not `self`), send the Review role to that lab as
-`cross-lab-review.md` says, then check each claim yourself. Name the reviewer in your reply.
+`cross-lab-review.md` says (in `.claude/procedures/`, or in `${CLAUDE_PLUGIN_ROOT}/procedures/`), then check each claim yourself. Name the reviewer in your reply.
 
 You do not change source files. Write only the findings file, and let
 `npx @skillsaw/cli quality report` write the report, the history and the index.

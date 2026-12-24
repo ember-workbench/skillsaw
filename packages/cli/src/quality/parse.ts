@@ -132,6 +132,15 @@ const LINT: Record<
       end: i.end?.line || undefined,
       rule: i.code,
       message: i.message,
+      ...(i.code === 'compile' ? { fatal: true as const } : {}),
+    })),
+  // `gocognit -over N -json`: one entry for each function above N. Go writes an empty list as null.
+  'gocognit-json': out =>
+    ((JSON.parse(out) as Json[] | null) ?? []).map(f => ({
+      file: f.Pos.Filename,
+      line: f.Pos.Line,
+      rule: 'gocognit',
+      message: `\`${f.FuncName}\` has a cognitive complexity of ${f.Complexity}.`,
     })),
   'pmd-json': out =>
     ((JSON.parse(out) as Json).files as Json[]).flatMap(f =>
@@ -159,8 +168,10 @@ const LINT: Record<
   'cargo-jsonl': out =>
     lines(out).flatMap(i => {
       const span = (i.message?.spans as Json[] | undefined)?.find(s => s.is_primary)
-      const rule = i.message?.code?.code as string | undefined
-      if (i.reason !== 'compiler-message' || !span || !rule) return []
+      const rule = (i.message?.code?.code ?? '') as string
+      // An error of the compiler has a code such as E0425, or no code. A lint has a name.
+      const fatal = i.message?.level === 'error' && /^(?:E\d+)?$/.test(rule)
+      if (i.reason !== 'compiler-message' || !span || !(rule || fatal)) return []
       return [
         {
           file: span.file_name,
@@ -168,6 +179,7 @@ const LINT: Record<
           end: span.line_end,
           rule,
           message: i.message.message,
+          ...(fatal ? { fatal: true as const } : {}),
         },
       ]
     }),
@@ -214,28 +226,14 @@ export function parseLintConfig(format: string, stdout: string): Set<string> | u
   }
 }
 
-const GRAPH: Record<string, (out: string, root: string) => Graph> = {
+const GRAPH: Record<string, (out: string) => Graph> = {
   'ruff-graph': out => ({ byFolder: false, deps: JSON.parse(out) as Record<string, string[]> }),
-  'go-list': (out, root) => {
-    // `go list -json` prints one JSON object after the other, with no separator.
-    const pkgs = JSON.parse(`[${out.replace(/\}\s*\n\{/g, '},{')}]`) as Json[]
-    const dirs = new Map(pkgs.map(p => [p.ImportPath as string, rel(root, p.Dir) || '.']))
-    return {
-      byFolder: true,
-      deps: Object.fromEntries(
-        pkgs.map(p => [
-          dirs.get(p.ImportPath)!,
-          ((p.Imports ?? []) as string[]).flatMap(i => (dirs.has(i) ? [dirs.get(i)!] : [])),
-        ]),
-      ),
-    }
-  },
 }
 
 /** The dependency graph in the output of a tool, or `undefined` when the output is not readable. */
-export function parseGraph(format: string, stdout: string, root: string): Graph | undefined {
+export function parseGraph(format: string, stdout: string): Graph | undefined {
   try {
-    const graph = GRAPH[format]?.(stdout, root)
+    const graph = GRAPH[format]?.(stdout)
     return graph && typeof graph.deps === 'object' && graph.deps !== null ? graph : undefined
   } catch {
     return undefined

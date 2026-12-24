@@ -18,6 +18,8 @@ In `reference/`, `interview.md` has the questions, `ledger.md` the ledger with t
 map, the messages and the decisions, `wave.md` the phases of a round, the prompts of the
 reviewers and the report pass, and `stack-report.md` the stack report.
 
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
+
 ## Safety rules
 
 The safety rules of `polish-once` apply, with these changes:
@@ -69,7 +71,7 @@ to files. The skill posts them only after the user pushed the stack (step 6). Wi
 
 ### 2. Interview
 
-Do the interview one time, as `skillsaw-interviews.md` says, with `reference/interview.md`.
+Do the interview one time, as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`.
 An argument or a config value gives the first option. When a caller (`pr`) gives the
 arguments, ask only the questions of the fork and of the contract map.
 
@@ -104,7 +106,7 @@ A round is a wave. Do the seven phases of `reference/wave.md` in each round:
 Each loop does the area review: one read-only reviewer for each review guide that matches the
 changed files of its pull request (`polish-once/reference/area-review.md`). An area is what a
 review guide gives: a repo can have many servers and many clients. With `reviewer` not `self`,
-the loop reviews, the area reviews and the seam review obey `cross-lab-review.md`.
+the loop reviews, the area reviews and the seam review obey `../../procedures/cross-lab-review.md`.
 
 After each round, run `npx @skillsaw/cli polish stack status`. Stop at the first condition
 that is true:

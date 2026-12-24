@@ -12,7 +12,7 @@ CLI. The CLI writes `docs/adr/index.html` and `docs/adr/_assets/` (Mermaid); do 
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
 | File | Contents |
 |------|----------|
@@ -22,6 +22,8 @@ CLI. The CLI writes `docs/adr/index.html` and `docs/adr/_assets/` (Mermaid); do 
 
 A page with empty runtime blocks (`<!-- skillsaw:style --><!-- /skillsaw:style -->` and
 `<!-- skillsaw:script --><!-- /skillsaw:script -->`) is a valid source; `build` fills them.
+
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## An ADR is not a PRD
 
@@ -44,11 +46,11 @@ For a product design decision, recommend the `prd` skill.
    the same command. If an ADR covers it, supersede that ADR (step 6); do not write a second one.
 3. Read the code that the decision touches, and collect `path:line` references.
 4. Read `.skillsaw/config.json` (`docs.adr` and `docs.prd` can change the folders).
-5. Do the livery and folder procedures of `skillsaw-interviews.md` (sections 6 and 7).
+5. Do the livery and folder procedures of `../../procedures/skillsaw-setup.md`.
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One decision is a
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One decision is a
 medium task: 4 to 10 questions.
 
 ### 3. Make the page
@@ -66,7 +68,7 @@ between `<header>` and `<p class="foot">`, then build again.
 |--------|----------|--------|
 | `--prd <dir>` | The ADR is for a PRD. | Links the PRD in the *PRD* cell, adds this ADR to *Related* of the PRD and builds the PRD. Do not edit these cells by hand: `adr check` fails if a direction is missing. |
 | `--decision DEC-n` | With `--prd`, the ADR records a decision card. | Writes `<p class="adr">Recorded in ADR-NNNN.</p>` on the card. Then set `tr.chosen` of the card to the chosen option, and add a changelog row to the PRD. |
-| `--epic <url>`, `--project <url>` | The decision is for a tracker epic or project. | Adds the header cell `dd[data-meta="tracker"]`. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first. |
+| `--epic <url>`, `--project <url>` | The decision is for a tracker epic or project. | Adds the header cell `dd[data-meta="tracker"]`. Do the tracker procedure of `../../procedures/skillsaw-setup.md` first. |
 
 After `--epic` or `--project`, link the other direction: when the user agrees, add the ADR link
 (`npx @skillsaw/cli tracker url <dir>`) to the epic or project with the tracker tool, or give
@@ -108,7 +110,7 @@ the matrix or the consequences: the reader must see them. Do not type an emoji i
 | `#consequences` | One sentence, then `ul.consequences`, each `li` with `data-kind`: `good`, `bad` or `neutral`. |
 | `#confirmation` | One sentence, then the tests, lint rules, review checks or metrics. A fold holds the code that does the decision, and when to revisit the ADR. |
 | `#interview` | One sentence ("5 questions made this ADR."), then `table.interview` in a closed fold "Show the questions": question, answer and source for each question. |
-| `#changelog` | One sentence with the last change, then the table in a closed fold: date, author and change. An agent row has the owner name and "(agent)" (`skillsaw-interviews.md`, section 5). |
+| `#changelog` | One sentence with the last change, then the table in a closed fold: date, author and change. An agent row has the owner name and "(agent)" (`../../procedures/skillsaw-interviews.md`, section 5). |
 
 An open decision of a feature lives in the open questions of the PRD or in an ADR, never in the
 one-pager. When the ADR is Proposed, the callout gives the recommended option.

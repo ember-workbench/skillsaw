@@ -1,6 +1,6 @@
 # Interview: remediate-comments
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 One pull request is a small task: 0 to 3 questions before the queue. The queue of step 3 can
 cause more questions: one for each thread that you cannot sort.
 

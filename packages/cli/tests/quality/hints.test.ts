@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { hints, hookOutput } from '../../src/quality/hints'
@@ -15,6 +16,16 @@ describe('hints', () => {
     expect(text).toContain(
       'sample.py:24 CQ-SIMP RET505 Unnecessary `else` after `return` statement',
     )
+  })
+
+  it('gives no hint for the parameters of a route handler, and keeps the other hints', () => {
+    const api = pyRepo()
+    const lines = readFileSync(join(api, 'sample.py'), 'utf8').split('\n')
+    lines[6] = '@router.get("/x")'
+    write(api, 'sample.py', lines.join('\n'))
+    const text = hints(api, ['sample.py'], fakeRun(api))
+    expect(text).not.toContain('CQ-PARAM')
+    expect(text).toContain('sample.py:8 CQ-CC tangled: CC 12 > 10')
   })
 
   it('gives no hint for a function that the edit did not touch', () => {

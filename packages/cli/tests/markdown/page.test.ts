@@ -138,7 +138,7 @@ describe(`the Markdown view of a page in a browser${reason}`, () => {
       expect(text).toContain('Elements of the diagram:')
       // The work items chart: prd.js makes its Mermaid source from the cards.
       expect(text).toContain('\ngantt\n  dateFormat YYYY-MM-DD\n')
-      expect(text).toContain('- **Estimate:** 3 pts')
+      expect(text).toContain('- **Estimate:** 3 days')
       expect(text).toMatch(/\| filled \[Chosen\] \| filled \|/)
       expect(text).toContain('### FR-1 filled')
       // Not the controls, the contents rail, the drawn SVG or the view itself.

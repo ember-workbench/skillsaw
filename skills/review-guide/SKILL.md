@@ -12,7 +12,7 @@ A review guide has what the reviewers of one area of responsibility know: the co
 traps and the reasons. Only the reviewer of that area reads it, in the area review of
 `polish-once` (`polish-once/reference/area-review.md`). So a long guide adds nothing to the main
 context of the agent. With `reviewer` not `self`, the CLI of a different AI lab does that
-review (`cross-lab-review.md`).
+review (`../../procedures/cross-lab-review.md`).
 
 | File | Contents |
 |------|----------|
@@ -29,6 +29,8 @@ This skill writes one file. It has no CLI command and no config key.
 | `paths` | Globs from the repo root, with a comma between them | The globs that you propose from the code |
 | `starter` | The name of a starter, or `list` | None. The interview offers each starter that matches the repo. |
 
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
+
 ## Procedure
 
 ### 1. Read
@@ -43,7 +45,7 @@ This skill writes one file. It has no CLI command and no config key.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
+Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
 gives the first option.
 
 ### 3. Write

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists. For the review comments of a pull request that exists, use `remediate-comments`.
+description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists: `remediate-comments` answers its review comments.
 argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
 ---
 
@@ -9,8 +9,9 @@ argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-firs
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 The main path: open the pull request, then run `polish-loop` with comments. Each round makes
-one commit and one review: each finding inline on its line, and a reply with its remediation. This skill has no passes of its
-own.
+one commit and one review: each finding inline on its line, and a reply with its remediation. 
+
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Safety rules
 
@@ -73,12 +74,12 @@ git diff <base>...HEAD
 Read each commit. Find the case. In case (a), if `gh pr view` finds a pull request, do not
 open a second one: tell the user, and go to step 6.
 
-If the base is the commit of `HEAD`, or the diff is empty, find a different base as step 2 of
+If the base is the commit of `HEAD`, or the diff is empty, find a different base as "Check the scope" of
 `polish-once` says.
 
 ### 2. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
+Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
 or a config value gives the first option.
 
 ### 3. Confirm
@@ -88,6 +89,13 @@ title, draft or ready, the polish, the level, the round limit, the order, and th
 no pull request opens, and give the file path. Wait for the answer. Do not skip this step.
 
 ### 4. Commit and push the work
+
+When `.skillsaw/config.json` has `tests.visual`, or a `tests.report` that is a `.json` file, run
+`npx @skillsaw/cli e2e verify --base <base>` first. A ticket of the back-end layer skips it. With
+no report of this code, run the end-to-end tests before it (`tests.run`). While it fails, do not
+open the pull request. Tell the user each gap that it prints, and go back to
+"Prove each state" of the `implement` skill. For a copy change with no design, add `--no-design "<reason>"`.
+Put the summary lines of a passing verify in the test plan.
 
 With `order=polish-first`, do step 6 first.
 
@@ -109,7 +117,17 @@ With `order=polish-first`, do step 6 first.
   below it. Print the two in code blocks. Tell the user the path, and the remote URL if the
   branch is on a remote.
 
+- For a work item of a PRD, link it in the description (`<PRD folder>/index.html#WI-n`). Then run
+  `npx @skillsaw/cli polish ladder open --parent <PRD folder>#WI-n`, commit the files that it
+  names, and push.
+
 ### 6. Polish
+
+**A layer of a PRD waits for its stack.** Run `npx @skillsaw/cli next <PRD folder>`. While the
+next step is Build, do no polish: tell the user how many layers are left. With exit code 2 (the
+PRD has no idea), compare its work items with the pull requests. When the next step is Polish, the
+stack is complete: run `polish-stack` (below). The table is for each other pull request, and for a
+PRD with one pull request.
 
 The polish skills ask no questions when this skill calls them.
 
@@ -123,18 +141,18 @@ The polish skills ask no questions when this skill calls them.
   one review (`polish-once/reference/round-comment.md`).
 - `pr-first` with `comments=no`: the changes stay in the working tree. Ask the user before you
   commit and push them.
-- A stack of pull requests (`npx @skillsaw/cli polish stack` lists two or more): run
+- A complete stack (`npx @skillsaw/cli polish stack` lists two or more pull requests): run
   `polish-stack` with `branch`, `level`, `reviewer`, `rounds` and `comments`, in place of
   `polish-once` and `polish-loop`. With `polish=once`, give `rounds=1`. It does not push:
   give the user its push command.
 - `polish-first` with `comments=yes`: after step 5, post one review for each round record.
   First set its `commit` to the SHA of step 4 and its `head` to the pull request head. In
   case (b), write each review to its `round-<n>.json` and `round-<n>.md`. Only the report page of the last round shows the committed code.
-- Each round saves its own report (`polish-once`, step 7). This skill saves no report. For
+- Each round saves its own report (`polish-once`, "Round record"). For
   other numbers, read the summary of the last round or run
   `npx @skillsaw/cli quality report --no-save`.
 
-If the polish stops with findings that are not fixed, show them to the user.
+Show the user each finding that is not fixed.
 
 ### 7. Result
 

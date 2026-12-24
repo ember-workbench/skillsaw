@@ -1,0 +1,88 @@
+<!--
+title: next
+nav: next
+description: The next skill continues a feature, a bug or a quick win from the step where it is. It reads the status from the idea page, the bug report or the pull request, names the next step and starts the skill of that step.
+-->
+<p class="eyebrow">Start</p>
+<h1><code>next</code></h1>
+<p class="lead">Where the work is, and the skill of the next step.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#direction">The direction</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#facts">The facts</a></li>
+  <li><a href="#cli">The command</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A feature has many pages and many steps, and a person must remember which skill comes next.
+  A status that a person sets by hand is frequently wrong. With this skill, one page shows the
+  status of the work, and one command continues it.
+</p>
+
+<h2 id="direction">The direction of each process</h2>
+<p>
+  Each process goes in one direction. One page shows its status as a row of steps at the top.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The three processes">
+  <table>
+    <thead><tr><th>Process</th><th>The page that shows the status</th><th>The steps, in order</th></tr></thead>
+    <tbody>
+      <tr><td>Feature</td><td>The idea page</td><td>Idea, PRD, Decisions, Tickets, Build, Polish, Prove, Rollout</td></tr>
+      <tr><td>Bug</td><td>The bug report</td><td>Report, Repro, Fix, Release</td></tr>
+      <tr><td>Quick win</td><td>The pull request, with the label of its rung</td><td>Change, Pull request, Polish, Deploy</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  Each skill ends its report with the link of that page, the next step and its skill.
+</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Point.</strong> Run <code>/skillsaw:next</code> with an idea page, a bug report or a pull request. A different page of the feature works too.</li>
+  <li><strong>Status.</strong> The agent tells you the steps that are done and the next step, in two lines or fewer.</li>
+  <li><strong>Start.</strong> The agent starts the skill of the next step immediately. The interview of that skill is the place where you stop or change the step.</li>
+  <li><strong>Stop.</strong> After one step, the agent tells you the new status and the step after it. It does not start a second step.</li>
+</ol>
+<p>
+  With no page, the agent lists each feature and each bug that has a next step. Your work comes
+  first: the pages that you own, and the work with a ticket of yours.
+</p>
+
+<h2 id="facts">The facts that move a step</h2>
+<p>
+  No skill writes a step. The CLI finds each step from the facts of the repo, each time it
+  builds a page. A skill that stops early leaves no wrong status.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The steps of a feature and of a bug">
+  <table>
+    <thead><tr><th>Step</th><th>The fact that makes it done</th><th>Skill</th></tr></thead>
+    <tbody>
+      <tr><td>Idea</td><td>The idea has the status Accepted, or it has a PRD.</td><td><a href="idea.html"><code>idea</code></a></td></tr>
+      <tr><td>PRD</td><td>The PRD has the status Approved, Building or Shipped.</td><td><a href="prd.html"><code>prd</code></a></td></tr>
+      <tr><td>Decisions</td><td>No ADR of the feature has the status Proposed. With no ADR, the step is not necessary.</td><td><a href="adr.html"><code>adr</code></a></td></tr>
+      <tr><td>Tickets</td><td>Each work item of the PRD has a ticket.</td><td><a href="tickets.html"><code>tickets</code></a></td></tr>
+      <tr><td>Build</td><td>Each work item has a pull request, open or merged, or the PRD is Shipped.</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td></tr>
+      <tr><td>Polish</td><td>The pull request of each work item is merged or has a polish round.</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td></tr>
+      <tr><td>Prove</td><td>The feature has a Q/A steps page or a walkthrough.</td><td><a href="qa-steps.html"><code>qa-steps</code></a>, <a href="walkthrough.html"><code>walkthrough</code></a></td></tr>
+      <tr><td>Rollout</td><td>The PRD has the status Shipped. The release one-pager comes first.</td><td><a href="one-pager.html"><code>one-pager</code></a>, then <a href="deploy.html"><code>deploy</code></a></td></tr>
+      <tr><td>Report, Repro, Fix, Release</td><td>The status of the bug report.</td><td><a href="bug-report.html"><code>bug-report</code></a>, <a href="repro.html"><code>repro</code></a>, <a href="quick.html"><code>quick</code></a>, <a href="deploy.html"><code>deploy</code></a></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The Build step reads the pull requests from the polish ladders of the knowledge base. A pull
+  request that names its work item counts for that work item. <code>pr</code> records each one
+  when it opens, with <code>polish ladder open</code>.
+</p>
+
+<h2 id="cli">The command</h2>
+<pre><code>npx @skillsaw/cli next docs/ideas/2026-12-01-billing-export
+npx @skillsaw/cli next --json</code></pre>
+<p>
+  The first command prints the steps of one feature and its next step. The second command lists
+  the open work as JSON, for an agent. See <a href="tree.html"><code>tree</code></a> for the
+  knowledge base that holds the pages.
+</p>

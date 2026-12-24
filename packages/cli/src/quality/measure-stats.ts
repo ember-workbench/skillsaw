@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { copies, copyExt, templateFns } from './embedded'
 import { type Range } from './git'
 import { type Fn, type FnKey } from './health'
@@ -26,9 +28,30 @@ export const round2 = (n: number) => Math.round(n * 100) / 100
 export const whole = (n: number | undefined) => (n === undefined ? null : Math.round(n))
 
 /** Runs lizard on the files, in `cwd`. `undefined` when lizard gives no output. */
-export function lizard(run: Run, bin: string, cwd: string, files: string[]) {
+/** Corrects the functions of one file from its source text. `exempt.ts` gives the corrections. */
+export type Tune = (file: string, source: string, fns: Fn[]) => Fn[]
+
+function sourceOf(cwd: string, file: string): string | undefined {
+  try {
+    return readFileSync(join(cwd, file), 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
+/** The functions of each file, after `tune`. A file that is not readable keeps its functions. */
+function tuned(cwd: string, fns: Record<string, Fn[]>, tune: Tune | undefined): void {
+  if (!tune) return
+  for (const [file, list] of Object.entries(fns)) {
+    const source = sourceOf(cwd, file)
+    if (source !== undefined) fns[file] = tune(file, source, list)
+  }
+}
+
+export function lizard(run: Run, bin: string, cwd: string, files: string[], tune?: Tune) {
   const embedded = files.filter(copyExt)
   const out = lizardRun(run, bin, cwd, embedded.length ? files.filter(f => !copyExt(f)) : files)
+  if (out) tuned(cwd, out.fns, tune)
   if (!out || !embedded.length) return out
   // lizard reads a copy of each file with no template. The templates are counted here.
   const c = copies(cwd, embedded)
@@ -43,7 +66,8 @@ export function lizard(run: Run, bin: string, cwd: string, files: string[]) {
   for (const [file, source] of Object.entries(c.sources)) {
     const copy = file + copyExt(file)
     const templates = templateFns(source)
-    out.fns[file] = [...(part.fns[copy] ?? []), ...templates]
+    const own = part.fns[copy] ?? []
+    out.fns[file] = [...(tune ? tune(file, source, own) : own), ...templates]
     out.loc[file] = (part.loc[copy] ?? 0) + templates.reduce((sum, t) => sum + t.floc, 0)
   }
   return out

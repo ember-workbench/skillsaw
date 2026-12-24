@@ -52,7 +52,7 @@ description: The polish-once skill runs one polish round on the current diff: si
     <tbody>
       <tr><td><code>low</code></td><td>The changed lines</td><td>Critical</td></tr>
       <tr><td><code>medium</code></td><td>Each changed file in full</td><td>Critical and Important</td></tr>
-      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, and their tests</td><td>Critical, Important and Nit</td></tr>
+      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, their tests, and the consumers of each changed behaviour</td><td>Critical, Important and Nit</td></tr>
     </tbody>
   </table>
 </div>
@@ -163,7 +163,7 @@ description: The polish-once skill runs one polish round on the current diff: si
   the value as an argument or in <code>polish.reviewer</code>. Each reviewer CLI runs read-only.
   If a file changes in the run, the round stops. The round record, the review and the commit
   name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
-  it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
+  it. <a href="rules.html#cross-lab">The procedure</a> lists the command for each lab.
 </p>
 <h3 id="reviewer-config">How to configure it</h3>
 <ol>

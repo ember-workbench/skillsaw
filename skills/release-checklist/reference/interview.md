@@ -1,6 +1,6 @@
 # Interview: release-checklist
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 A checklist for one application is a medium task: 4 to 10 questions. A check of a release is a
 small task: 0 to 3 gaps, and one question for each item that the agent cannot check.
 

@@ -25,7 +25,7 @@ file of the formatter (for example `.prettierignore`), if one exists, and tell t
 | ---------- | ------------------------------------------------------------------------------------------------ |
 | `round`    | The round number.                                                                                |
 | `agent`    | The agent that made the fixes, for example `Claude Code` or `Codex`. Do not write the name of a different agent. |
-| `authors`  | The author labs (`cross-lab-review.md`), for example `["anthropic"]`.                            |
+| `authors`  | The author labs (`../../../procedures/cross-lab-review.md`), for example `["anthropic"]`.                            |
 | `reviewer` | Optional. The `<lab>/<model>` of the cross-lab check, when `reviewer` is not `self`.            |
 | `replies`  | A list. One entry for each thread that gets a reply.                                             |
 
@@ -87,7 +87,7 @@ The CLI writes it: the state, your text, the author line and a hidden marker.
 - The author line names the agent and its labs. With a reviewer, it also says
   ", reviewed by `<lab>/<model>`". The account of the user posts the reply when no review
   account is configured, so the line tells a reader who wrote the text.
-- The marker is the marker of `cross-lab-review.md`, with the round, the thread and the
+- The marker is the marker of `../../../procedures/cross-lab-review.md`, with the round, the thread and the
   state. `remediate threads` reads it: a thread whose last comment has it is not in the queue,
   and gets no second reply. When the reviewer writes after the reply, the thread comes back.
   The marker counts only from a bot, from the author of the pull request or from a person

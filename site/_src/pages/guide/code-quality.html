@@ -51,7 +51,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
       <tr><td><code>CQ-NEST</code></td><td>Nested control structures</td><td>5</td><td>lizard</td></tr>
       <tr><td><code>CQ-LOC</code></td><td>Code lines of a file</td><td>A file does not grow past 400</td><td>lizard</td></tr>
       <tr><td><code>CQ-BRANCH</code>, <code>CQ-SIMP</code></td><td>Branches and simplification smells</td><td>0 new findings</td><td>The linter of the language</td></tr>
-      <tr><td><code>CQ-COUP</code></td><td>Coupling of a module</td><td>Instability goes up by 0.05 or less</td><td>The dependency tool of the language</td></tr>
+      <tr><td><code>CQ-COUP</code></td><td>Coupling of a module</td><td>Instability goes up by 0.05 or less</td><td>skillsaw, or the dependency tool of the language</td></tr>
       <tr><td><code>SM-RULE</code>, <code>CQ-ENUM</code>, <code>CQ-N1</code>, <code>CQ-COV</code>, <code>CQ-LCOM4</code></td><td>State machines, enums, query counts, tests, cohesion</td><td>0 new</td><td>The agent, by review</td></tr>
     </tbody>
   </table>
@@ -67,12 +67,13 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 
 <h2 id="limits">The limits of the measurement</h2>
 <ul>
-  <li>The thresholds cover 8 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
-  <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. The tools are ESLint, ruff, RuboCop and Clippy.</li>
-  <li>We did not verify the linter step against a real tool run for Go, Java, Kotlin and C#. The tools of the first three are staticcheck, PMD and detekt.</li>
-  <li>The CLI measures coupling for TypeScript and JavaScript, Python and Go only. For the other languages the agent reviews the imports by hand.</li>
+  <li>The thresholds cover 9 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
+  <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. The tools are ESLint, ruff, RuboCop, staticcheck, gocognit and Clippy.</li>
+  <li>We did not verify the linter step against a real tool run for Java, Kotlin and C#. Java has PMD, and Kotlin has detekt. Solidity has no linter in the list.</li>
+  <li>The CLI measures coupling for TypeScript and JavaScript, Python, Go, Rust and Solidity only. For the other languages the agent reviews the imports by hand.</li>
   <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by hand only, and the report says so.</li>
   <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
+  <li>A parameter list within its limit scores 100, because a change of the list breaks the callers. The other metrics start to lose points at half of their limit.</li>
 </ul>
 
 <h2 id="interview">The interview from a real run</h2>
@@ -154,7 +155,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
   </li>
 </ul>
 <p>
-  Two problems are still open. We did not verify the linter step for Go, Java, Kotlin and C#
+  Two problems are still open. We did not verify the linter step for Java, Kotlin and C#
   against a real tool run. A finding of the level Good can replace a measured limit in the report.
 </p>
 

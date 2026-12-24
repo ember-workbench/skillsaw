@@ -23,7 +23,7 @@ export const PHASES = [
     'start',
     'Start',
     'Configure the repo one time, then find each page in one place.',
-    ['configure', 'tree'],
+    ['configure', 'feature', 'quick-win', 'bug', 'next', 'tree', 'publish'],
   ],
   [
     'plan',
@@ -41,7 +41,15 @@ export const PHASES = [
     'build',
     'Build',
     'Write the code: a test first for each criterion, and rules that the agent follows each time.',
-    ['quick', 'repro', 'implement', 'rules'],
+    [
+      'quick',
+      'repro',
+      'implement',
+      'build-component',
+      'build-backend',
+      'build-integration',
+      'rules',
+    ],
   ],
   [
     'review',
@@ -85,6 +93,11 @@ const SKILLS = {
     'The livery, the folders, the tracker and the design system of the mock-ups.',
   ],
   tree: ['tree', 'One knowledge base of all the pages, with a tree and a breadcrumb.'],
+  feature: ['feature', 'Start a feature: the check that it is one, then the idea.'],
+  'quick-win': ['quick-win', 'Start a small change on the change ladder.'],
+  bug: ['bug', 'Start a bug: the report, then the test that fails.'],
+  next: ['next', 'The status of a feature or a bug, and the skill of its next step.'],
+  publish: ['publish', 'One page as a Notion page or a Linear document, with a link back.'],
   idea: ['idea', 'The idea in your words, with the blast radius and rough mock-ups.'],
   'tech-tree': ['tech-tree', 'The ideas in tiers: which idea must come before which.'],
   prd: ['prd', 'The requirements, the criteria, the diagrams and the work items.'],
@@ -112,6 +125,18 @@ const SKILLS = {
   implement: [
     'implement',
     'Each acceptance criterion with a test first. The full gate before each push.',
+  ],
+  'build-component': [
+    'build-component',
+    'One reusable component with its harness and each of its states.',
+  ],
+  'build-backend': [
+    'build-backend',
+    'One unit of the back end. The data model is separate from the endpoints.',
+  ],
+  'build-integration': [
+    'build-integration',
+    'One flow of the user, proved through harnesses from the screen to the database.',
   ],
   ticket: ['tickets', 'One ticket: build, decision or tracking, with size and priority.'],
   tickets: ['tickets', 'A set of tickets from a PRD, in one epic, in dependency order.'],
@@ -264,7 +289,7 @@ const esc = text =>
 /** Markdown of one table cell to HTML: code and bold only. */
 const md = text =>
   esc(text)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/`(?:(?:\.\.\/)+(?=procedures\/))?([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
 
 /** The cells of one table row. A `\|` stays in its cell. */
@@ -427,16 +452,22 @@ const FLOWS = [
     'Feature',
     'The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.',
     [
+      ['feature', 'One command starts the feature. It looks for open work first.'],
       ['idea', 'The idea in your words. The change is too large for the ladder.'],
       ['prd', 'The requirements and the work items, from the idea.'],
-      ['tickets', 'One ticket for each work item, in dependency order.'],
+      ['tickets', 'One small ticket for each component, back-end unit and integration.'],
       [
         'implement',
         'A failing test, the code and a commit for each criterion. The full gate before each push.',
       ],
+      ['build-component', 'The small reusable parts first. No screen uses them yet.'],
+      ['build-backend', 'The data model, then the contract, then each operation.'],
+      ['build-integration', 'One flow that joins the parts, compared with its design.'],
       ['pr', 'One pull request for each ticket, on the branch of the ticket before it.'],
-      ['polish-loop', 'Rounds on each pull request, until its diff is stable.'],
-      ['polish-stack', 'All the pull requests of the feature, polished as one change.'],
+      [
+        'polish-stack',
+        'The full stack as one change, with the contracts between the layers checked.',
+      ],
       [
         'remediate-comments',
         'One commit and one reply for each review comment of the team. You approve the push.',
@@ -455,6 +486,10 @@ const FLOWS = [
     'Win',
     'A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.',
     [
+      [
+        'quick-win',
+        'One command starts the change. A bug or a large change goes to its own process.',
+      ],
       ['quick', 'The ladder says Win: 120 lines in 4 files, and no rule moves it up.'],
       ['pr', 'The pull request, with the label rung:win.'],
       ['polish-once', 'One round at medium.'],
@@ -469,6 +504,7 @@ const FLOWS = [
     'Fix',
     'From the words and the files of the reporter to a test that fails, the fix and the deploy.',
     [
+      ['bug', 'One command starts the bug. It looks for a report of the same bug first.'],
       [
         'bug-report',
         'Thirteen free-text questions. Each answer can be a screenshot, a video or a log.',
