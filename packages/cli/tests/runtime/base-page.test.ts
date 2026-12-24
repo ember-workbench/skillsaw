@@ -117,7 +117,7 @@ describe('base.js in a page', { timeout: 60_000 }, () => {
     it('has what a script drew, the own text of a kind, and the closed label of a fold', async () => {
       const page = await open({
         body: sheet(`<style>.b::before{content:"[" attr(id) "]"}.a::after{content:" \\"end\\""}</style>
-<h1>Title</h1><p class="b" id="i">Before</p><p class="a">After</p><p><span style="display:inline-block;margin-right:4px">FR-1</span>text</p>
+<h1>Title</h1><p class="b" id="i">Before</p><p class="a">After</p><p><span style="display:inline-block;margin-right:4px">FR-1</span>text</p><p>a<span style="display:inline-block;margin-left:4px">left</span><span style="display:inline-block;margin:0 4px">both</span>b</p>
 <div data-md="skip">No</div><div id="own">x</div><div id="bad">Bad</div>
 <svg aria-label="Chart"><title>T</title></svg><svg><title>Only title</title></svg>
 <details class="more" open><summary>Show it</summary><p>In</p></details><p style="display:none">Gone</p><pre class="a">code</pre>`),
@@ -133,6 +133,8 @@ describe('base.js in a page', { timeout: 60_000 }, () => {
         After ["end"]
 
         FR-1 text
+
+        a left both b
 
         **own**
 
@@ -487,6 +489,30 @@ describe('base.js in a page', { timeout: 60_000 }, () => {
     expect(await isOpen()).toBe(true)
     await page.evaluate(`document.querySelector('${dialog}').click()`)
     expect(await isOpen()).toBe(false)
+  })
+
+  it('takes only a part and a layout that it knows from the viewer', async () => {
+    const page = await open({ body: sheet('x') })
+    const url = page.url()
+    await page.setContent(`<iframe style="width:900px;height:300px"></iframe>`)
+    await page.evaluate(`document.querySelector('iframe').src = ${JSON.stringify(url)} + '?kb=1'`)
+    await page.waitForFunction(`document.querySelector('iframe').src.includes('kb=1')`)
+    const frame = page.frames()[1]!
+    await frame.waitForSelector('.sk-top', { state: 'attached' })
+    const send = async (m: object) => {
+      await page.evaluate(`frames[0].postMessage(${JSON.stringify({ skillsawKb: 1, ...m })}, '*')`)
+      await page.waitForTimeout(80)
+    }
+    await frame.evaluate(`document.body.style.height = '3000px'; scrollTo(0, 500)`)
+    await send({ go: 'none' })
+    expect(await frame.evaluate('scrollY')).toBe(500)
+    await send({ mode: { attr: 'density', v: 'odd' } })
+    await send({ mode: { attr: 'odd', v: 'airy' } })
+    expect(await frame.evaluate('({ ...document.documentElement.dataset }).density')).toBe('airy')
+    await send({ mode: { attr: 'density', v: 'compact' } })
+    expect(await frame.evaluate('document.documentElement.dataset.density')).toBe('compact')
+    await send({ go: '' })
+    await frame.waitForFunction('scrollY === 0')
   })
 
   it('shows one panel of a tab group, and lets the keyboard reach a table', async () => {
