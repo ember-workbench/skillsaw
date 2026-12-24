@@ -86,6 +86,9 @@
 
   // Pure helpers, tested by tests/prd/diagrams.test.ts: keep them free of the DOM.
 
+  // The source with no YAML front matter: `title: One` there is not a class with a member.
+  const withoutFrontMatter = (code) => code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '');
+
   // ER and class diagrams: Mermaid's ER diagrams take no diff classes and class-diagram classes don't colour
   // reliably, so compare the two sources. An element only in the proposed source is added, one whose body
   // (attributes or members) differs is changed, one only in the current source is removed.
@@ -111,8 +114,8 @@
       }
       return { names, bodies };
     };
-    const c = parse(current);
-    const p = parse(proposed);
+    const c = parse(withoutFrontMatter(current));
+    const p = parse(withoutFrontMatter(proposed));
     const out = { added: [], changed: [], removed: [] };
     p.names.forEach((n) => {
       if (!c.names.has(n)) out.added.push(n);
@@ -256,7 +259,7 @@
       if (this.stateGroup) this.stateGroup.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.state === this.state)));
       const { code, used } = withDiffClasses(src.code);
       this.renderId = `uml-svg-${++renderSeq}`;
-      const first = code.replace(/^\s*---[\s\S]*?\n\s*---\s*\n/, '').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
+      const first = withoutFrontMatter(code).split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '';
       this.type = (first.match(/^[\w-]+/) || [''])[0];
       // participant id -> label, so details can be keyed by either
       this.aliases = new Map([...code.matchAll(/^\s*(?:participant|actor)\s+(\S+)\s+as\s+(.+)$/gm)].map((m) => [m[2].trim(), m[1]]));
