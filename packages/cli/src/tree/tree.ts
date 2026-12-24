@@ -1142,13 +1142,19 @@ export function buildTree(root: string): Built | undefined {
     )
   const json = join(root, repo.dir, TREE_FILE)
   const tree = readTree(root, repo.dir)
-  if (!existsSync(json)) writeFileSync(json, JSON.stringify(tree, null, 2) + '\n')
+  if (!existsSync(json)) writeTreeFile(json, tree)
   const { groups } = layout(repo.pages, tree)
   writeIfChanged(kb, renderKb(repo, tree, groups))
   writeCrumbs(repo, tree, groups)
   const links = writeLinks(repo)
   const built = { path, pages: repo.pages.length, groups: groups.length }
   return links ? { ...built, links } : built
+}
+
+/** Writes tree.json. Its folder can be absent: `docs set --tree DIR` does not make it. */
+function writeTreeFile(json: string, tree: object): void {
+  mkdirSync(dirname(json), { recursive: true })
+  writeFileSync(json, JSON.stringify(tree, null, 2) + '\n')
 }
 
 let building = false
@@ -1332,7 +1338,7 @@ export function publishRecord(root: string, target: string, url: string): string
     unknown
   >
   raw.published = { ...(raw.published as object | undefined), [key]: { url, hash: sha256(file) } }
-  writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
+  writeTreeFile(json, raw)
   buildTree(root)
   return key
 }

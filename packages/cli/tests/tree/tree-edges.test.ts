@@ -771,3 +771,17 @@ describe('the actions', () => {
     expect(buildTree(root)).toEqual({ path: 'docs/index.html', pages: 1, groups: 1 })
   })
 })
+
+describe('a folder of the knowledge base that is not there', () => {
+  it('is made by a build and by a publish record', () => {
+    for (const use of [
+      (root: string) => buildTree(root),
+      (root: string) => publishRecord(root, 'idea/i', `${CLAUDE}i`),
+    ]) {
+      const root = repo({ 'idea/i': {} }, {}, { docs: { tree: 'site/kb' } })
+      use(root)
+      expect(existsSync(join(root, 'site/kb/index.html'))).toBe(true)
+      expect(existsSync(join(root, 'site/kb/tree.json'))).toBe(true)
+    }
+  })
+})
