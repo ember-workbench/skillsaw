@@ -39,6 +39,11 @@ describe('adr new', () => {
     expect(create('log-choice')).toContain('0008-log-choice')
   })
 
+  it('counts a folder whose slug has a form that the CLI does not write', () => {
+    mkdirSync(join(root, 'docs/adr/0009-OAuth_Flow'))
+    expect(create('log-choice')).toContain('0010-log-choice')
+  })
+
   it('uses the docs folder of the config', () => {
     mkdirSync(join(root, '.skillsaw'))
     writeFileSync(

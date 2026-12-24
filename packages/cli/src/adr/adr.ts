@@ -46,7 +46,8 @@ export function newAdr(
     throw new UsageError('--decision names a decision card of a PRD, so it needs --prd')
   const dir = join(root, docsDir(loadConfig(root), 'adr'))
   const numbers = existsSync(dir)
-    ? readdirSync(dir).map(name => Number(FOLDER.exec(name)?.[1] ?? 0))
+    ? // Each number counts, also of a folder with a slug that the check refuses.
+      readdirSync(dir).map(name => Number(/^(\d{4})-/.exec(name)?.[1] ?? 0))
     : []
   const number = String(Math.max(0, ...numbers) + 1).padStart(4, '0')
   const path = join(dir, `${number}-${opts.slug}`, 'index.html')
