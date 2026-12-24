@@ -5,6 +5,7 @@ import { decoratorsOf } from '../../src/quality/decorators'
 import { exemptConfig, tune, DEFAULT_EXEMPT } from '../../src/quality/exempt'
 import { changedRanges, fileLines, resolveBase, treeWarning } from '../../src/quality/git'
 import type { Fn } from '../../src/quality/health'
+import { hints } from '../../src/quality/hints'
 import { importGraph } from '../../src/quality/imports'
 import { goGraph } from '../../src/quality/imports-go'
 import { measure } from '../../src/quality/measure'
@@ -290,6 +291,36 @@ describe('the readers of the tools', () => {
   })
 })
 
+describe('the hints of a linter', () => {
+  it('leaves out a finding of a different file, of no metric and on a line that did not change', () => {
+    const root = repoOf({ 'a.ts': 'one\ntwo\nthree\n' }, { 'a.ts': 'one\n2\nthree\n' })
+    write(root, 'node_modules/.bin/eslint', '')
+    const m = (line: number, ruleId: string | null, over = {}) => ({
+      line,
+      ruleId,
+      message: `at ${line}`,
+      ...over,
+    })
+    const messages = [
+      m(2, 'max-statements'),
+      m(3, 'max-statements'),
+      m(2, 'semi'),
+      m(2, null, { fatal: true }),
+    ]
+    const out = JSON.stringify([
+      { filePath: join(root, 'a.ts'), messages },
+      { filePath: join(root, 'b.ts'), messages },
+    ])
+    const inner = fakeRun(root, [])
+    const run: Run = (cmd, args, opts) =>
+      cmd.endsWith('eslint') ? { code: 1, stdout: out } : inner(cmd, args, opts)
+    const lines = hints(root, ['a.ts'], run)
+      .split('\n')
+      .filter(l => l.startsWith('a.ts'))
+    expect(lines).toEqual(['a.ts:2 CQ-BRANCH max-statements at 2'])
+  })
+})
+
 describe('the import graphs', () => {
   it('reads an alias with no star, and a module with no name', () => {
     const paths = { '@one': ['./one.ts'], '@two': ['./two.ts'], '~/*': ['./*'] }
@@ -426,6 +457,19 @@ describe('the files of a report', () => {
       'quality-data: finding 1 has no file, evidence',
       'quality-data: finding 1 has a level that is not Important, Nit, Good',
     ])
+    const noFiles = data('{"schema":1,"m":{"score":{}},"history":[],"findings":[]}')
+    expect(noFiles).toEqual(['quality-data: the measurement has no score or no files'])
+  })
+
+  it('says that the health is not measured when no tool gives it', () => {
+    const root = pyRepo()
+    const run = fakeRun(root, [])
+    const { path } = writeReport(root, measure(root, { run }), undefined, { run })
+    const page = readFileSync(path, 'utf8')
+    expect(page).toContain('<span class="tag">Not measured</span>')
+    expect(page).toContain('0 runs of this branch.')
+    expect(page).not.toContain('The health now is')
+    expect(checkReport(path)).toEqual([])
   })
 
   it('gives the next number of a folder, and refuses a history that is not a list', () => {

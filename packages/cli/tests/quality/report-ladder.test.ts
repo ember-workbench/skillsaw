@@ -155,6 +155,9 @@ describe('the report of a polish round with a ladder', () => {
         .findAll('a')
         .map(a => flat(a)),
     ).toEqual(['PRD', 'WI-3', '#219'])
+    // A page in the quality folder gets its place from the build of the tree, not from the ladder.
+    const inRepo = writeReport(root, m, undefined, { round: record() as RoundRecord })
+    expect(cell(parse(readFileSync(inRepo.path, 'utf8')), 'plan')).toBeUndefined()
   })
 })
 
