@@ -72,8 +72,13 @@ function versionOf(root: string, file: string | undefined): string | undefined {
     throw new UsageError(`cannot read the version file ${file}`)
   }
   if (!file.endsWith('.json')) return text.trim() || undefined
-  const version = (JSON.parse(text) as { version?: unknown }).version
-  return typeof version === 'string' ? version : undefined
+  let data: { version?: unknown } | null
+  try {
+    data = JSON.parse(text) as typeof data
+  } catch {
+    throw new UsageError(`the version file ${file} is not JSON`)
+  }
+  return typeof data?.version === 'string' ? data.version : undefined
 }
 
 /** The variables of the commands and the titles. */

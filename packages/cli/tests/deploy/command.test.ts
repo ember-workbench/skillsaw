@@ -423,6 +423,14 @@ describe('what deploy reads', () => {
     expect(gone.err).toContain('cannot read the version file VERSION')
   })
 
+  it('refuses a version file that is not JSON, and takes no version from other JSON', async () => {
+    const show = (text: string) => deploy(repo(CONFIG, { 'package.json': text }), ['show'])
+    const bad = await show('{"version": 1.4.0}')
+    expect([bad.code, bad.err]).toEqual([3, 'error: the version file package.json is not JSON'])
+    for (const text of ['null', '3', '{}', '{"version": 2}'])
+      expect((await show(text)).out).toContain('The web app at {tag}')
+  })
+
   it('refuses an accept with no owner, and says who the user is', async () => {
     const argv = ['check', 'web', '--accept', 'x', '--reason', 'r']
     const { owner: _owner, ...rest } = CONFIG.deploy
