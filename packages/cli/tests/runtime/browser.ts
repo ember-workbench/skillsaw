@@ -10,6 +10,7 @@ export const reason = found ? '' : ' (SKIPPED: cannot resolve `playwright`)'
 
 export interface Page {
   goto(url: string): Promise<unknown>
+  reload(): Promise<unknown>
   click(selector: string): Promise<void>
   fill(selector: string, value: string): Promise<void>
   press(selector: string, key: string): Promise<void>
