@@ -169,6 +169,62 @@ describe('checkIdea', () => {
     )
   })
 
+  it('finds the file of a mock-up link that has a hash or a query', () => {
+    const { dir } = exampleRepo()
+    const link = (href: string) =>
+      checkIdea(
+        swap('<a href="ui/tag-picker.html">', `<a href="${href}">`).replace(
+          'src="ui/tag-picker.html"',
+          `src="${href}"`,
+        ),
+        dir,
+      )
+    expect(link('ui/tag-picker.html#empty')).toEqual([])
+    expect(link('ui/tag-picker.html?state=empty')).toEqual([])
+    const missing = 'the mock-up "tag-picker" links ui/gone.html#empty, but that file is missing'
+    expect(link('ui/gone.html#empty')).toEqual([missing, missing])
+  })
+
+  it('refuses a mock-up in a section with data-ui="none", and a mock-up with no text', () => {
+    expect(
+      problems(swap('<section id="mockups">', '<section id="mockups" data-ui="none">')),
+    ).toEqual(['section#mockups has data-ui="none", but it has article.mockup'])
+    expect(problems(swap(/<p class="viewer-say">[\s\S]*?<\/p>/, ''))).toEqual([
+      'the mock-up "tag-picker" has no .viewer-say that says what the screen shows',
+    ])
+    expect(problems(swap(' data-mockup="tag-picker"', '').replace(/<iframe[^>]*>/g, ''))).toEqual([
+      'the mock-up "mockup" has no iframe of its ui/ page and no img.shot',
+    ])
+  })
+
+  it('names each missing part of the header, in order', () => {
+    const bare = example.replace(/<header[\s\S]*?<\/header>/, '')
+    expect(problems(bare).slice(0, 5)).toEqual([
+      'the header has no h1',
+      'the header has no p.lead with the idea in one sentence',
+      'dd[data-meta="status"] must have a span.tag and a data-status from: draft, in-review, accepted, rejected, superseded',
+      'dd[data-meta="owner"] is missing or empty',
+      'dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the idea',
+    ])
+    expect(problems(swap(/<span class="tag">[^<]*<\/span>/, ''))[0]).toContain('span.tag')
+  })
+
+  it('wants the sections in order, each with an h2', () => {
+    const scope = /<section id="scope">[\s\S]*?<\/section>/.exec(example)![0]
+    const moved = example.replace(scope, '').replace('<section id="idea">', `${scope}$&`)
+    expect(problems(moved)).toEqual(['section#scope must come after #success'])
+    expect(problems(swap(/(<section id="scope">\s*)<h2>[\s\S]*?<\/h2>/, '$1'))).toEqual([
+      'section#scope has no h2',
+    ])
+  })
+
+  it('wants a row in the interview and in the change log', () => {
+    expect(problems(example.replace(/<td>/g, '<th>').replace(/<\/td>/g, '</th>'))).toEqual([
+      'section#interview needs one row or more of question, answer and source',
+      'section#changelog needs one row or more of date, author and change',
+    ])
+  })
+
   it('wants the header contract and a status of the kind', () => {
     const errors = problems(swap('data-status="in-review"', 'data-status="building"'))
     expect(errors.some(e => e.includes('data-status'))).toBe(true)

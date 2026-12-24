@@ -158,8 +158,9 @@ function mockupErrors(doc: Node, dir: string | undefined): string[] {
     // The page shows the mock-up itself: a link alone makes the reader leave the page.
     if (!frames.length && !a.findAll('img', 'shot').length)
       out.push(`the mock-up "${name}" has no iframe of its ui/ page and no img.shot`)
+    // A link can have a query or a hash: a state or a section of the mock-up.
     for (const href of links)
-      if (dir && !existsSync(join(dir, href)))
+      if (dir && !existsSync(join(dir, href.replace(/[?#].*$/, ''))))
         out.push(`the mock-up "${name}" links ${href}, but that file is missing`)
     return out
   })
