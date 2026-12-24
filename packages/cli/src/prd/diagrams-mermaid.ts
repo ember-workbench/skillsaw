@@ -41,28 +41,33 @@ export const DIFF_MARK =
 export const braces = (line: string) =>
   (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0)
 
+/** The source with no front matter. A front matter with no end hides all of the source. */
+function withoutFrontMatter(code: string): string {
+  const lines = code.split('\n')
+  const isMark = (l: string) => l.trim() === '---'
+  const start = lines.findIndex(l => l.trim())
+  if (start === -1 || !isMark(lines[start]!)) return code
+  const end = lines.findIndex((l, i) => i > start && isMark(l))
+  return end === -1 ? '' : lines.slice(end + 1).join('\n')
+}
+
+/** The lines of the source that are not empty, after front matter, with no `%%` comments. */
+const statements = (code: string): string[] =>
+  withoutFrontMatter(code)
+    .split('\n')
+    .filter(l => l.trim() && !l.trim().startsWith('%%'))
+
 /** The diagram type: the first word of the source, after front matter and `%%` comments. */
 export function firstKeyword(code: string): string {
-  let lines = code
-    .split('\n')
-    .map(l => l.trim())
-    .filter(Boolean)
-  if (lines[0] === '---') {
-    const end = lines.indexOf('---', 1)
-    lines = end === -1 ? [] : lines.slice(end + 1)
-  }
-  const line = lines.find(l => !l.startsWith('%%'))
-  return line ? line.split(/\s+/)[0]!.replace(/;+$/, '') : ''
+  const [line = ''] = statements(code)
+  return line.trim().split(/\s+/)[0]!.replace(/;+$/, '')
 }
 
 /** The source lines after the line of the diagram type, with no empty lines and no `%%` comments. */
 export function bodyLines(code: string): string[] {
-  const lines = code.split('\n').filter(l => l.trim() && !l.trim().startsWith('%%'))
-  const kw = firstKeyword(code)
-  while (lines.length && !lines[0]!.trim().startsWith(kw)) lines.shift()
-  if (!lines.length) return []
-  const rest = lines[0]!.split(';').slice(1).join(';') // the one-line form: `graph TD; A-->B`
-  return [...(rest.trim() ? [rest] : []), ...lines.slice(1)]
+  const [first = '', ...lines] = statements(code)
+  const rest = first.split(';').slice(1).join(';') // the one-line form: `graph TD; A-->B`
+  return [...(rest.trim() ? [rest] : []), ...lines]
 }
 
 export function flowchartElements(lines: string[]): Set<string> {
@@ -265,7 +270,8 @@ export function diagramBodies(
     names.add(n)
     if (body !== undefined) bodies.set(n, [bodies.get(n), body].filter(Boolean).join(' '))
   }
-  const all = (source: string) => code.matchAll(new RegExp(source, 'gm'))
+  const text = withoutFrontMatter(code)
+  const all = (source: string) => text.matchAll(new RegExp(source, 'gm'))
   if (type === 'erDiagram') {
     for (const m of all(`^\\s*(${WORD})\\s+[|}{o.\\-]+\\s+(${WORD})\\s*:`)) (add(m[1]!), add(m[2]!))
     for (const m of all(`^\\s*(${WORD})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`))
