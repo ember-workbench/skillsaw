@@ -10,6 +10,8 @@ const WRITES: Record<string, string[]> = {
 }
 const TEXT_FLAGS = new Set(['--title', '-t', '--body', '-b', '--comment', '-c'])
 const FILE_FLAGS = new Set(['--body-file', '-F'])
+// `gh pr review --comment` is the kind of the review: the flag has no value. The text is in --body.
+const REVIEW_KINDS = new Set(['--comment', '-c'])
 // A token that ends one command: the next command can use the same flags.
 const END = ';'
 const HOLE = '\u0000'
@@ -109,9 +111,11 @@ function parse(command: string): Parsed {
 /** The text of the flags of one gh command, from the word after its action to the end of the command. */
 function flagTexts(tokens: string[], from: number, read: Reader): string[] {
   const out: string[] = []
+  const review = tokens[from - 1] === 'review'
   for (let i = from; i < tokens.length && tokens[i] !== END; i++) {
     const [flag, inline] = tokens[i]!.startsWith('--') ? tokens[i]!.split(/=(.*)/s) : [tokens[i]!]
     if (!TEXT_FLAGS.has(flag!) && !FILE_FLAGS.has(flag!)) continue
+    if (review && REVIEW_KINDS.has(flag!)) continue
     const value = inline ?? tokens[++i]
     if (value === undefined || value === END) break
     const text = FILE_FLAGS.has(flag!) ? read(value) : value

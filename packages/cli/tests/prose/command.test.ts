@@ -194,6 +194,13 @@ describe('ghTexts', () => {
     ])
   })
 
+  it('reads the body of gh pr review --comment, a flag with no value', () => {
+    expect(ghTexts('gh pr review 7 --comment --body "One."', '/')).toEqual(['One.'])
+    expect(ghTexts('gh pr review 7 -c -b "Two."', '/')).toEqual(['Two.'])
+    expect(ghTexts('gh pr close 7 --comment "Three."', '/')).toEqual(['Three.'])
+    expect(ghTexts('gh issue close 7 -c "Four."', '/')).toEqual(['Four.'])
+  })
+
   it('reads the words of a shell command: escapes, line ends, pipes and flags with no value', () => {
     const cases: [string, string[]][] = [
       ['gh pr create \\\n  --title A\\ B \\\n  --body C', ['A B', 'C']],
