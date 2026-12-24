@@ -78,7 +78,7 @@ export interface PlanSource {
  */
 export function issueId(value: string): string {
   if (ISSUE_ID.test(value)) return value
-  if (!HTTP.test(value)) return value
+  if (!HTTP.test(value) || !URL.canParse(value)) return value
   const url = new URL(value)
   const parts = url.pathname.split('/').filter(Boolean)
   if (
@@ -130,6 +130,8 @@ export function linksOf(
     items: {},
     pages: {},
   }
+  // A map and not an object: an issue can have a name such as `constructor`.
+  const issues = new Map<string, string[]>()
   for (const { page, path, doc } of sources) {
     if (!PLAN_KINDS.has(page.kind)) continue
     const cell = (name: string) => doc.findAll('dd').find(d => d.attrs['data-meta'] === name)
@@ -178,10 +180,13 @@ export function linksOf(
         team: flat(card.attrs['data-team'] ?? ''),
         state: flat(card.attrs['data-state'] ?? '') || null,
       }
-      if (issue !== null) (links.issues[issueId(issue)] ??= []).push(key)
+      if (issue !== null) {
+        const issueKey = issueId(issue)
+        issues.set(issueKey, [...(issues.get(issueKey) ?? []), key])
+      }
     }
   }
-  for (const keys of Object.values(links.issues)) keys.sort()
+  links.issues = Object.fromEntries([...issues].map(([id, keys]) => [id, keys.sort()]))
   return links
 }
 

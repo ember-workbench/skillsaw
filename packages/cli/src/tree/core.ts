@@ -222,6 +222,18 @@ const HTTP_URL = /^https?:\/\/[^\s"'<>]+$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const DAY = 86_400_000
 
+/** True for a date of the calendar: a page can have a text such as 2026-13-01. */
+const isDate = (d: string): boolean => DATE_RE.test(d) && !Number.isNaN(Date.parse(d))
+
+/** The text of a part of a URL. A part that is not URL-encoded stays as it is. */
+function decoded(part: string): string {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+
 export function emptyTree(): TreeFile {
   return { title: 'Knowledge base', owner: 'skillsaw', groups: [], place: {}, published: {} }
 }
@@ -352,7 +364,7 @@ export function projectName(p: { title: string; url: string }): string {
       .replace(/\/+$/, '')
       .split('/')
       .at(-1) ?? ''
-  const words = decodeURIComponent(last)
+  const words = decoded(last)
     .replace(/-[0-9a-f]{6,}$/i, '')
     .replace(/[-_]+/g, ' ')
     .trim()
@@ -539,9 +551,9 @@ export interface FeedRow extends Change {
 export function whatsNew(list: Page[], days = 30, max = 50, more: FeedRow[] = []): FeedRow[] {
   const rows = [
     ...list.flatMap(p =>
-      p.changes.filter(c => DATE_RE.test(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
+      p.changes.filter(c => isDate(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
     ),
-    ...more.filter(r => DATE_RE.test(r.date)).map((row, i) => ({ row, i })),
+    ...more.filter(r => isDate(r.date)).map((row, i) => ({ row, i })),
   ]
   const newest = rows
     .map(r => r.row.date)
