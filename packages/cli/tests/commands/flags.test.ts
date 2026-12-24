@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { parseDeployArgs } from '../../src/commands/deploy'
 
 /** A repo folder with the given files. */
 function repo(files: Record<string, string> = {}) {
@@ -22,6 +23,13 @@ async function run(cwd: string, ...argv: string[]) {
 }
 
 describe('the flags of a command', () => {
+  it('takes a word such as constructor as the target of a deploy', () => {
+    expect(parseDeployArgs('check', ['constructor', '--ci'])).toMatchObject({
+      target: 'constructor',
+      ci: true,
+    })
+  })
+
   it('reads the design of `e2e verify --design=PATH`, as with a space', async () => {
     const root = repo({ 'r.json': '{"config":{},"suites":[]}' })
     const spaced = await run(root, 'e2e', 'verify', '--report', 'r.json', '--design', 'no-page')

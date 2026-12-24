@@ -46,12 +46,12 @@ Exit codes: 0 done (or no change for the target), 1 a checklist is not ready or 
 2 a step or the record failed, 3 a usage error.`
 
 const ACTIONS: readonly string[] = ['show', 'check', 'run', 'release']
-const BOOLEANS: Record<string, 'ci' | 'yes' | 'json' | 'dryRun'> = {
-  '--ci': 'ci',
-  '--yes': 'yes',
-  '--json': 'json',
-  '--dry-run': 'dryRun',
-}
+const BOOLEANS = new Map<string, 'ci' | 'yes' | 'json' | 'dryRun'>([
+  ['--ci', 'ci'],
+  ['--yes', 'yes'],
+  ['--json', 'json'],
+  ['--dry-run', 'dryRun'],
+])
 
 /** Reads the arguments after the action. */
 export function parseDeployArgs(action: Action, argv: string[]): DeployOptions {
@@ -73,7 +73,7 @@ export function parseDeployArgs(action: Action, argv: string[]): DeployOptions {
       if (v === undefined) throw new UsageError(`${arg} needs a value`)
       return v
     }
-    const bool = BOOLEANS[arg]
+    const bool = BOOLEANS.get(arg)
     if (bool) opts[bool] = true
     else if (arg === '--rung') {
       const rung = next()
