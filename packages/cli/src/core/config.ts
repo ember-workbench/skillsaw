@@ -188,11 +188,13 @@ export function checkDesign(value: unknown): Design {
   }
 }
 
+/** `docs/adr/` is the folder `docs/adr`: with the slash, its parent folder is a different one. */
+const noSlash = (path: string) => path.replace(/[\\/]+$/, '')
+
 function checkInside(key: string, path: string): string {
   const clean = normalize(path)
   if (isAbsolute(clean) || clean.startsWith('..')) fail(key, 'must be a path inside the repo')
-  // `docs/adr/` is the folder `docs/adr`: with the slash, its parent folder is a different one.
-  return clean.replace(/[\\/]+$/, '')
+  return noSlash(clean)
 }
 
 function readRaw(root: string): Record<string, unknown> | undefined {
@@ -230,19 +232,20 @@ function commonParent(dirs: string[]): string {
  */
 function docsFolders(
   given: Record<string, string>,
+  inside: (key: string, path: string) => string = checkInside,
 ): Pick<Config, 'docs' | 'docsSource' | 'tree' | 'treeSource'> {
   const kinds = Object.keys(KINDS) as Kind[]
-  const set = kinds.filter(k => given[k]).map(k => checkInside(`docs.${k}`, given[k]!))
+  const set = kinds.filter(k => given[k]).map(k => inside(`docs.${k}`, given[k]!))
   const parent = commonParent(set)
   const pick = (k: Kind): [string, DocsSource] => {
-    if (given[k]) return [checkInside(`docs.${k}`, given[k]), 'config']
+    if (given[k]) return [inside(`docs.${k}`, given[k]), 'config']
     const name = KINDS[k].dir.split('/').at(-1)!
     return parent ? [`${parent}/${name}`, 'parent'] : [KINDS[k].dir, 'default']
   }
   const picked = kinds.map(k => [k, pick(k)] as const)
   const common = commonParent(picked.map(([, v]) => v[0]))
   const tree: [string, DocsSource] = given.tree
-    ? [checkInside('docs.tree', given.tree), 'config']
+    ? [inside('docs.tree', given.tree), 'config']
     : common
       ? [common, 'parent']
       : ['docs', 'default']
@@ -252,6 +255,29 @@ function docsFolders(
     tree: tree[0],
     treeSource: tree[1],
   }
+}
+
+/**
+ * A warning for each folder that an earlier version used and that no command reads now. That version
+ * put the other kinds and tree.json into a kind folder that the config gives with a slash at its end.
+ */
+export function movedFolders(root: string): string[] {
+  const given = strings(readRaw(root)?.docs)
+  const now = docsFolders(given)
+  const before = docsFolders(given, (_, path) => normalize(path))
+  const warning = (key: string, from: string, file: string, to: string): string[] =>
+    noSlash(from) === to || !existsSync(join(root, file))
+      ? []
+      : [
+          `${file} is not read: the ${key} folder is ${to} now. Move it, or run \`skillsaw docs set --${key} ${from}\``,
+        ]
+  return [
+    ...Object.entries(now.docs).flatMap(([kind, to]) => {
+      const from = before.docs[kind as Kind]
+      return warning(kind, from, from, to)
+    }),
+    ...warning('tree', before.tree, `${before.tree}/tree.json`, now.tree),
+  ]
 }
 
 /** Checks the doc target of the `publish` section. Its other keys belong to other commands. */

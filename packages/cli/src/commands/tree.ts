@@ -1,6 +1,7 @@
 import { parseArgs, required, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
+import { movedFolders } from '../core/config'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { BUNDLE_DIR, BUNDLE_MARK } from '../bundle/bundle'
@@ -114,6 +115,7 @@ export const command: Command = {
     const [action, ...rest] = args.positionals
     const handler = ACTIONS.get(action)
     if (!handler) throw new UsageError(HINT)
+    for (const w of movedFolders(io.cwd)) io.err(`warning: ${w}`)
     return handler({ args, rest, io })
   },
 }
