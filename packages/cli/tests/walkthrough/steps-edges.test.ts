@@ -13,6 +13,7 @@ import {
 import { loadProfile, saveProfile } from '../../src/walkthrough/profile'
 import { startApp } from '../../src/walkthrough/server'
 import { loadSteps, parseSteps, type Target } from '../../src/walkthrough/steps'
+import { freePort } from './free-port'
 
 describe('the message of a step that failed', () => {
   it('has no part of a secret that starts with a different secret', async () => {
@@ -542,7 +543,7 @@ describe('the profile and the start command', () => {
   }, 30_000)
 
   it('stops an app that ignores the first signal', async () => {
-    const port = 45000 + Math.floor(Math.random() * 2000)
+    const port = await freePort()
     const url = `http://127.0.0.1:${port}/`
     const server = `process.on('SIGTERM', () => {})
 require('http').createServer((q, s) => s.end('ok')).listen(${port})`
