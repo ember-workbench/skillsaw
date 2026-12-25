@@ -279,6 +279,7 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   const repo = readRepo(root)
   if (!repo.pages.length)
     throw new UsageError('the repo has no pages: the bundle needs one or more')
+  const dir = outDir(repo, opts.out)
   const tree = readTree(root, repo.dir)
   const mode = opts.assets ?? tree.bundle?.assets ?? 'cdn'
   const b = startBuild(root, repo, tree, mode)
@@ -294,7 +295,7 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   b.put('llms.txt', map)
   warnings.push(...precheck(b.files))
   const { cli } = b.assets
-  return { dir: outDir(repo, opts.out), mode, cli, files: b.files, data, warnings }
+  return { dir, mode, cli, files: b.files, data, warnings }
 }
 
 /** The path with each link followed. A part that is not there stays as it is. */
@@ -326,10 +327,9 @@ function outDir(repo: Repo, out: string | undefined): string {
   const dir = resolve(root, out)
   const real = realPath(dir)
   const has = (path: string) => isIn(real, realPath(join(root, path)))
-  const folders = pageFolders(repo).filter(folder => existsSync(join(root, folder)))
   if (
     has(repo.dir) ||
-    folders.some(folder => has(folder) || isIn(realPath(join(root, folder)), real))
+    pageFolders(repo).some(folder => has(folder) || isIn(realPath(join(root, folder)), real))
   )
     throw new UsageError(
       `--out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,

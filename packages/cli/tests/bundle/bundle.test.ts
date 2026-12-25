@@ -443,12 +443,22 @@ describe('publish tree: the options and the checks', () => {
     writeFileSync(join(root, 'docs/ideas/2026-12-03-broken/index.html'), '<p>Not a page yet</p>')
     symlinkSync(join(root, 'docs'), join(root, 'link'))
     const before = listFiles(root)
-    const outs = ['docs/prd', 'docs/adr/', PRD, `${PRD}/out`, 'docs/prd/public', 'docs/ideas']
+    const outs = [
+      'docs/prd',
+      'docs/adr/',
+      PRD,
+      `${PRD}/out`,
+      'docs/prd/public',
+      'docs/prd/.out',
+      'docs/ideas',
+    ]
     for (const out of [
       ...outs,
       'docs/ideas/2026-12-03-broken',
       'link',
       'link/prd',
+      'link/prd/new/public',
+      'docs/notes',
       join(root, ADR),
     ]) {
       const res = await run(root, 'publish', 'tree', '--out', out)
@@ -465,6 +475,31 @@ describe('publish tree: the options and the checks', () => {
     for (const out of ['docs/site', 'docs/site/docs', 'docs/prd-site', 'out/x', OUT, OUT])
       expect(await run(root, 'publish', 'tree', '--out', out), out).toMatchObject({ code: 0 })
     expect(listFiles(join(root, 'docs/prd')).length).toBeGreaterThan(1)
+  })
+
+  it('refuses the folder of the knowledge base and of the pages when they are apart', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { tree: 'kb' } }))
+    mkdirSync(join(root, 'kb'))
+    expect(await run(root, 'tree', 'build')).toMatchObject({ code: 0 })
+    for (const out of ['kb', 'docs', 'docs/adr']) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect([res.code, res.err]).toEqual([
+        2,
+        expect.stringContaining(`--out ${out} has the pages`),
+      ])
+    }
+    expect(existsSync(join(root, 'kb/tree.json'))).toBe(true)
+  })
+
+  it('refuses a folder between the knowledge base and a folder of pages', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { adr: 'docs/decisions/adr', prd: 'docs/prd' } }))
+    mkdirSync(join(root, 'docs/decisions'))
+    renameSync(join(root, 'docs/adr'), join(root, 'docs/decisions/adr'))
+    const res = await run(root, 'publish', 'tree', '--out', 'docs/decisions')
+    expect([res.code, res.err]).toEqual([2, expect.stringContaining('--out docs/decisions has')])
+    expect(existsSync(join(root, 'docs/decisions/adr/0001-example/index.html'))).toBe(true)
   })
 
   it('writes next to the pages of a kind that has the docs folder itself', async () => {
