@@ -220,6 +220,71 @@ describe('redactText', () => {
     expect(clean(String.raw`"token": "a\"s3cret" x`)).toBe('"token": "[removed]" x')
   })
 
+  it('keeps no value of the next line or of the next field after a scheme', () => {
+    expect(clean('token_type: bearer\nrefresh_token: s3cret')).toBe(
+      'token_type: [removed]\nrefresh_token: [removed]',
+    )
+    expect(clean('api_key: basic\npassword: s3cret')).toBe(
+      'api_key: [removed]\npassword: [removed]',
+    )
+    expect(clean('session: basic password: s3cret')).not.toContain('s3cret')
+  })
+
+  it('reads the value on the next line, and the next field when a field has no value', () => {
+    expect(clean('password:\r\napi_key: s3cret')).not.toContain('s3cret')
+    expect(clean('password:\n"api_key": "my s3cret"')).not.toContain('s3cret')
+    expect(clean('X-Auth-Token:\n Bearer s3cret')).toBe('X-Auth-Token:\n [removed]')
+    expect(clean('"password":\n  "my s3cret"')).toBe('"password":\n  "[removed]"')
+  })
+
+  it('removes the rest of a header line after a quoted text', () => {
+    expect(clean('Cookie: "a"; sid=s3cret; other=s3cret')).toBe('Cookie: [removed]')
+    expect(clean('> Cookie: "a"; sid=s3cret')).toBe('> Cookie: "[removed]')
+    expect(clean('> Cookie: "a" ; sid=s3cret')).toBe('> Cookie: "[removed]')
+    expect(clean('> Cookie: "a"b, sid=s3cret')).toBe('> Cookie: "[removed]')
+    expect(clean(`x-api-key: 'k' s3cret`)).toBe('x-api-key: [removed]')
+    expect(redactText('Authorization: "" s3cret')).toEqual({
+      text: 'Authorization: [removed]',
+      count: 1,
+    })
+  })
+
+  it('removes the value of each field when a quote is not closed', () => {
+    const cut = 'body={"token":"s3cret... status=200 password="s3cret"'
+    expect(clean(cut)).not.toContain('s3cret')
+    expect(clean(`secret='s3cret password='s3cret`)).not.toContain('s3cret')
+  })
+
+  it('removes one place when two patterns find it, and reads the places in their order', () => {
+    expect(redactText('secret="my token=a s3cret"')).toEqual({
+      text: 'secret="[removed]"',
+      count: 1,
+    })
+    expect(clean('> Cookie: s3cret\ntoken=s3cret')).toBe('> Cookie: [removed]\ntoken=[removed]')
+  })
+
+  it('does not read a header value as the name of the next field', () => {
+    expect(clean('Cookie: token=\n"GET /a"')).toBe('Cookie: [removed]\n"GET /a"')
+    expect(clean('Cookie: token:\npassword="s3cret"')).toBe(
+      'Cookie: [removed]\npassword="[removed]"',
+    )
+  })
+
+  it('removes the value of a field with an arrow, as a Ruby hash has', () => {
+    expect(redactText('{"password"=>"my s3cret", "user"=>"ann"}')).toEqual({
+      text: '{"password"=>"[removed]", "user"=>"ann"}',
+      count: 1,
+    })
+    expect(clean(String.raw`{"m":"password=\"my s3cret\" x"}`)).toBe(
+      String.raw`{"m":"password=\"[removed]\" x"}`,
+    )
+    expect(clean('{"password" => "s3cret"}')).toBe('{"password" => "[removed]"}')
+    expect(clean('{:api_key=>s3cret, :a=>1}')).toBe('{:api_key=[removed], :a=>1}')
+    expect(clean('{"Cookie"=>"a=s3cret; b=s3cret", "a"=>1}')).toBe(
+      '{"Cookie"=>"[removed]", "a"=>1}',
+    )
+  })
+
   it('removes the password of a URL', () => {
     expect(clean('connect postgres://app:s3cret@db.test:5432/app')).toBe(
       'connect postgres://app:[removed]@db.test:5432/app',
@@ -227,6 +292,35 @@ describe('redactText', () => {
     expect(clean('GET https://x.test:8080/a?token=s3cret&b=2')).toBe(
       'GET https://x.test:8080/a?token=[removed]&b=2',
     )
+    expect(clean('redis://:s3@cret@db.test, redis://:s3cret@db2.test')).toBe(
+      'redis://:[removed]@db.test, redis://:[removed]@db2.test',
+    )
+  })
+
+  it('removes the user of a web URL, because it can be a token', () => {
+    expect(clean('clone https://s3cret@git.test/a.git')).toBe(
+      'clone https://[removed]@git.test/a.git',
+    )
+    expect(clean('https://s3cret:x-oauth-basic@git.test/a')).toBe(
+      'https://[removed]:[removed]@git.test/a',
+    )
+    const plain =
+      'ssh://git@git.test/a https://x.test/@ann https://x.test?by=ann@x.test <https://x.test>,<ann@x.test>'
+    expect(redactText(plain)).toEqual({ text: plain, count: 0 })
+  })
+
+  it('removes a quoted value of ten million characters', () => {
+    const long = 's'.repeat(10_000_000)
+    expect(clean(`"token":"${long}"`)).toBe('"token":"[removed]"')
+    expect(clean(String.raw`\"token\":\"${long}\"`)).toBe(String.raw`\"token\":\"[removed]\"`)
+  })
+
+  it('reads a long text with no space in a short time', () => {
+    const start = Date.now()
+    for (const part of ['a.', 'a-', '\n', '://', 'token="', 'x://a:'])
+      redactText(part.repeat(60_000 / part.length))
+    redactText('secret-'.repeat(600))
+    expect(Date.now() - start).toBeLessThan(1500)
   })
 
   it('keeps a text with no secret, and counts nothing on a second run', () => {
@@ -247,7 +341,7 @@ describe('a JSON file with secret values', () => {
     return { value: JSON.parse(text) as unknown, err: r.err, text }
   }
 
-  it('removes each secret of a list, and a secret in the value of a header with a plain name', async () => {
+  it('removes each secret of a list, a secret number, and a secret in the value of a header with a plain name', async () => {
     const r = await attach({
       headers: { 'set-cookie': ['sid=s3cret; Path=/', 'b=s3cret'], accept: ['text/html'] },
       list: [
@@ -258,23 +352,25 @@ describe('a JSON file with secret values', () => {
         'password=s3cret',
         7,
       ],
-      token: { nested: 'kept', secret: '' },
+      token: { nested: 'kept', secret: '', on: true },
       password: '[removed]',
+      pin: { password: 123456, tries: 3, secret: null },
     })
     expect(r.value).toEqual({
       headers: { 'set-cookie': ['[removed]', '[removed]'], accept: ['text/html'] },
       list: [
         { name: 'Referer', value: 'https://x.test/?token=[removed]' },
         { name: 'X-Token', value: '[removed]', note: 'kept' },
-        { name: 'X-Token', value: 3 },
+        { name: 'X-Token', value: '[removed]' },
         null,
         'password=[removed]',
         7,
       ],
-      token: { nested: 'kept', secret: '' },
+      token: { nested: 'kept', secret: '', on: true },
       password: '[removed]',
+      pin: { password: '[removed]', tries: 3, secret: null },
     })
-    expect(r.err).toContain('removed 5 secret values from run.json')
+    expect(r.err).toContain('removed 7 secret values from run.json')
   })
 
   it('copies a file with no secret as it is, and reads a file that is not JSON as text', async () => {

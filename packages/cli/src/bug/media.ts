@@ -50,51 +50,107 @@ export function isHttps(value: string): boolean {
 
 /** A name of a header or a field that holds a secret. */
 const SECRET_NAME = /authorization|cookie|token|secret|passw(or)?d|api[-_]?key|session|credential/i
+/** A header line with a secret value: the rest of the line goes. */
+const HEADER_LINE =
+  /^([^\S\r\n]*(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key)\s*:\s*)(.+)$/gim
+/** A full name with a secret word in it. It starts only at the start of a name, so it is fast. */
+const NAME = String.raw`(?<![\w-])(?=[\w-]*(?:token|secret|passw(?:or)?d|api[-_]?key|session|credential))[\w-]+\b`
+/** A key and a value, as key=value, key: value or "key": "value". The value has no space in it. */
+const KEY_VALUE = new RegExp(String.raw`(${NAME}["']?\s*[:=]\s*["']?)([^\s"'&,;]+)`, 'gi')
 /**
  * A quoted text with its quotes. The quotes can have a backslash: a JSON text in a string of a log.
+ * Each part that repeats is one set of characters, because a value can have millions of them.
  */
-const QUOTED = String.raw`\\"(?:(?!\\")[^\n])*\\"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'`
-/** The end of a name and the sign before its value: `": `, `=` and so on. */
-const IS = String.raw`(?:\\?["'])?\s*[:=]\s*`
-/**
- * A header with a secret value, also after a prefix such as `> ` or as a field of a JSON text. A
- * value with no quotes is the rest of the line.
- */
-const SECRET_HEADER = new RegExp(
-  String.raw`(\b(?:(?:proxy-)?authorization|(?:set-)?cookie|x-api-key)${IS})(${QUOTED}|.+)`,
-  'gi',
-)
-/** A key and a value, as key=value, key: value or "key": "value". */
-const SECRET_PAIR = new RegExp(
-  String.raw`(\b[\w-]*(?:token|secret|passw(?:or)?d|api[-_]?key|session|credential)[\w-]*\b${IS})` +
-    String.raw`(${QUOTED}|(?:(?:bearer|basic)\s+)?["']?[^\s"'&,;]+)`,
-  'gi',
-)
-/** The password of a URL, such as postgres://user:password@host. */
-const URL_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@"']*:)([^\s/@"']+)(?=@)/gi
+const QUOTED = [
+  String.raw`\\"[^\\\n]*(?:\\(?!")[^\\\n]*)*\\"`,
+  String.raw`"[^"\\\n]*(?:\\.[^"\\\n]*)*"`,
+  String.raw`'[^'\\\n]*(?:\\.[^'\\\n]*)*'`,
+].join('|')
+/** The end of a name and the sign before its value: `":`, `=`, `=>` and so on. */
+const IS = String.raw`(?:\\?["'])?\s*(?:=>|[:=])`
+/** The space before a value. The value is not on the next line when that line starts with a name. */
+const TO_VALUE = String.raw`(?:[ \t]*|\s*(?!["']?[\w-]+["']?\s*[:=]))`
+/** The patterns that find more than the two patterns above. The last group of each is the value. */
+const MORE_SECRETS = [
+  // A header after a prefix such as `> `, or as a field of a JSON text. A value with no quotes, or
+  // with more parts after a quoted one, is the rest of the line.
+  new RegExp(
+    String.raw`(\b(?:(?:proxy-)?authorization|(?:set-)?cookie|x-api-key)${IS}\s*)((?:${QUOTED})(?!\s*;|[^\s,}\])\\])|[^\r\n]+)`,
+    'gi',
+  ),
+  // A key with a full quoted value, or with a scheme before the value.
+  new RegExp(
+    String.raw`(${NAME}${IS}${TO_VALUE})(${QUOTED}|(?:(?:bearer|basic)[ \t]+)?["']?[^\s"'&,;]+)`,
+    'gi',
+  ),
+  // The user of a web URL: it can be a token.
+  /(\bhttps?:\/\/)([^\s/:@"'?#<>&,;]+)(?=(?::[^\s/"']*)?@)/gi,
+  // The password of a URL, such as postgres://user:password@host.
+  /(:\/\/[^\s/:@"']*:)([^\s/"']+)(?=@)/g,
+]
+/** The values that stay: no text, a value that went before, the end of `=>` and the start of `\"`. */
+const NO_SECRET = new Set(['', REMOVED, '>', '\\'])
 
-/** Removes the secret values of a text. Returns the text and the count of the values it removed. */
-export function redactText(text: string): { text: string; count: number } {
-  let count = 0
-  const swap = (all: string, head: string, value: string) => {
-    const quote = /^\\?["']/.exec(value)?.[0] ?? ''
-    const end = quote && value.length > quote.length && value.endsWith(quote) ? quote : ''
-    const inner = value.slice(quote.length, value.length - end.length)
-    if (!inner || inner === REMOVED) return all
-    count++
-    return head + quote + REMOVED + end
+/** The start and the end of a value in a text. */
+type Place = [start: number, end: number]
+
+/** The place of each value that `secret` finds, without its quotes when `inQuotes`. */
+function places(text: string, secret: RegExp, inQuotes = false): Place[] {
+  const out: Place[] = []
+  for (const m of text.matchAll(secret)) {
+    const value = m[2]!
+    const end = m.index + m[0].length
+    const start = end - value.length
+    const quote = inQuotes ? (/^\\?["']/.exec(value)?.[0] ?? '') : ''
+    const closed = quote && value.length > quote.length && value.endsWith(quote)
+    out.push([start + quote.length, closed ? end - quote.length : end])
   }
-  const out = [SECRET_HEADER, SECRET_PAIR, URL_PASSWORD].reduce(
-    (t, secret) => t.replace(secret, swap),
-    text,
-  )
-  return { text: out, count }
+  return out
 }
 
-/** Removes a text of a JSON value when its name is secret, else each secret in the text. */
-function redactField(text: string, secret: boolean): { text: string; count: number } {
-  if (!secret) return redactText(text)
-  return text && text !== REMOVED ? { text: REMOVED, count: 1 } : { text, count: 0 }
+/**
+ * Removes the secret values of a text. Returns the text and the count of the values it removed. The
+ * value of a header line goes in full, so the other patterns do not read it. Each of them reads all
+ * the rest, so one pattern cannot hide a value from another one.
+ */
+export function redactText(text: string): { text: string; count: number } {
+  const rest = text.replace(
+    HEADER_LINE,
+    (_, head: string, value: string) => head + '['.repeat(value.length),
+  )
+  const found = [
+    ...places(text, HEADER_LINE),
+    ...places(rest, KEY_VALUE),
+    ...MORE_SECRETS.flatMap(secret => places(rest, secret, true)),
+  ]
+    .filter(([start, end]) => !NO_SECRET.has(text.slice(start, end)))
+    .sort((a, b) => a[0] - b[0])
+  let out = ''
+  let last = 0
+  let count = 0
+  for (const [start, end] of found) {
+    if (start > last) {
+      out += text.slice(last, start) + REMOVED
+      count++
+    }
+    last = Math.max(last, end)
+  }
+  return { text: out + text.slice(last), count }
+}
+
+/** True for a JSON value that can be a secret. */
+const isValue = (v: unknown): v is string | number => typeof v === 'string' || typeof v === 'number'
+
+/** Removes a JSON value when its name is secret, else each secret in its text. */
+function redactField(
+  value: string | number,
+  secret: boolean,
+): { text: string | number; count: number } {
+  if (secret)
+    return value === '' || value === REMOVED
+      ? { text: value, count: 0 }
+      : { text: REMOVED, count: 1 }
+  return typeof value === 'string' ? redactText(value) : { text: value, count: 0 }
 }
 
 /** True when `value` of an object is secret: a cookie, or a header or a query item by its name. */
@@ -103,7 +159,7 @@ const hasSecretValue = (obj: Record<string, unknown>, key: string): boolean =>
 
 /**
  * Removes the secret values of a JSON value, such as a HAR file: the value of each header, query
- * item or field with a secret name, each text in a list with a secret name, each cookie value, and
+ * item or field with a secret name, each item of a list with a secret name, each cookie value, and
  * each secret in a string. Changes the value in place, and returns the count of the values it removed.
  */
 function redactJson(value: unknown, key = ''): number {
@@ -114,7 +170,7 @@ function redactJson(value: unknown, key = ''): number {
   let count = 0
   for (const [k, v] of Object.entries(obj)) {
     const name = list ? key : k
-    if (typeof v !== 'string') {
+    if (!isValue(v)) {
       count += redactJson(v, name)
       continue
     }
