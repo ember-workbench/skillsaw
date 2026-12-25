@@ -30,6 +30,20 @@ describe('the flags of a command', () => {
     })
   })
 
+  it.each(['constructor', 'toString', '__proto__'])(
+    'refuses the deploy target %s when the config does not have it',
+    async target => {
+      const steps = [{ id: 's', title: 'S', run: 'true' }]
+      const config = { deploy: { owner: 'joe', targets: { app: { steps } } } }
+      const root = repo({ '.skillsaw/config.json': JSON.stringify(config) })
+      for (const action of ['show', 'check', 'run', 'release']) {
+        const r = await run(root, 'deploy', action, target)
+        expect(r.err).toContain(`deploy has no target ${target}; the targets are app`)
+        expect(r.code).toBe(3)
+      }
+    },
+  )
+
   it('reads the design of `e2e verify --design=PATH`, as with a space', async () => {
     const root = repo({ 'r.json': '{"config":{},"suites":[]}' })
     const spaced = await run(root, 'e2e', 'verify', '--report', 'r.json', '--design', 'no-page')
