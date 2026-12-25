@@ -60,7 +60,7 @@ export function loadDesign(root: string): Design {
   return config.design
 }
 
-/** The text between `start` and `end`, with the markers, or undefined. */
+/** The range of the text from `start` to `end`, with the markers, or undefined. */
 function between(html: string, start: string, end: string): [number, number] | undefined {
   const at = html.indexOf(start)
   const to = at === -1 ? -1 : html.indexOf(end, at + start.length)
@@ -82,6 +82,27 @@ function designBlock(root: string, design: Design, titleHtml: string | undefined
   return [...lines, BLOCK_END].join('\n')
 }
 
+const HEAD_END = /<\/head\s*>/i
+
+/** The page without the first title of its head. With no head, the head is the text before the slot. */
+function dropTitle(html: string): string {
+  const headEnd = html.search(HEAD_END)
+  const head = html.slice(0, headEnd === -1 ? html.indexOf(SLOT) : headEnd)
+  const title = /<title\b[^>]*>[\s\S]*?<\/title\s*>\n?/i.exec(head)
+  return title ? html.slice(0, title.index) + html.slice(title.index + title[0].length) : html
+}
+
+/** The page with the design block at the end of its head. A page with no head gets one. */
+function placeBlock(html: string, block: string): string {
+  const end = html.search(HEAD_END)
+  if (end !== -1) return `${html.slice(0, end)}${block}\n${html.slice(end)}`
+  const head = `<head>\n${block}\n</head>`
+  const open = /<html\b[^>]*>|<!doctype[^>]*>/i.exec(html)
+  if (!open) return `${head}\n${html}`
+  const cut = open.index + open[0].length
+  return `${html.slice(0, cut)}\n${head}${html.slice(cut)}`
+}
+
 /**
  * Builds a mock-up from the current chrome and tokens. `content` goes between the content
  * markers as it is. `titleHtml` (already escaped) replaces the title of the chrome.
@@ -94,20 +115,9 @@ export function buildMockup(
 ): string {
   const shell = design.chrome ? readChrome(root, design.chrome) : PAGE
   const at = shell.indexOf(SLOT)
-  let html = shell.slice(0, at) + SLOT + content + CONTENT_END + shell.slice(at + SLOT.length)
-  const headEnd = html.search(/<\/head\s*>/i)
-  if (titleHtml !== undefined) {
-    const head = html.slice(0, headEnd === -1 ? html.indexOf(SLOT) : headEnd)
-    const title = /<title\b[^>]*>[\s\S]*?<\/title\s*>\n?/i.exec(head)
-    if (title) html = html.slice(0, title.index) + html.slice(title.index + title[0].length)
-  }
-  const block = designBlock(root, design, titleHtml)
-  const end = html.search(/<\/head\s*>/i)
-  if (end !== -1) return `${html.slice(0, end)}${block}\n${html.slice(end)}`
-  const open = /<html\b[^>]*>|<!doctype[^>]*>/i.exec(html)
-  const cut = open ? open.index + open[0].length : 0
-  const sep = open ? '\n' : ''
-  return `${html.slice(0, cut)}${sep}<head>\n${block}\n</head>${open ? '' : '\n'}${html.slice(cut)}`
+  const html = shell.slice(0, at) + SLOT + content + CONTENT_END + shell.slice(at + SLOT.length)
+  const page = titleHtml === undefined ? html : dropTitle(html)
+  return placeBlock(page, designBlock(root, design, titleHtml))
 }
 
 /** A new mock-up, with a TODO for the agent in the content slot. */
@@ -133,26 +143,33 @@ export function refreshMockup(root: string, design: Design, html: string): strin
 
 export const NOT_MADE = 'no content markers: the file was not made with `design mockup`'
 
+/** The design block of a page with its markers, or undefined. */
+function blockOf(html: string): string | undefined {
+  const at = between(html, BLOCK, BLOCK_END)
+  return at && html.slice(...at)
+}
+
+/** The problems of the design block and of the chrome, against the page that the CLI makes now. */
+function shellErrors(html: string, expected: string): string[] {
+  const block = blockOf(html)
+  // With no block the rest can differ in the head only, and the missing block says enough.
+  if (!block) return ['the design block is missing: run `design refresh`']
+  const now = blockOf(expected)!
+  const errors: string[] = []
+  if (block !== now)
+    errors.push(
+      'the design block is not current with the config (tokens or fonts changed): run `design refresh`',
+    )
+  if (html.replace(block, '') !== expected.replace(now, ''))
+    errors.push('the chrome around the content is not the current chrome: run `design refresh`')
+  return errors
+}
+
 /** The problems of a mock-up. */
 export function checkMockup(root: string, design: Design, html: string): string[] {
   const p = parts(html)
   if (!p) return [NOT_MADE]
-  const expected = buildMockup(root, design, p.content, p.titleHtml)
-  const errors: string[] = []
-  const blockOf = (h: string) => {
-    const b = between(h, BLOCK, BLOCK_END)
-    return b && h.slice(...b)
-  }
-  const block = blockOf(html)
-  if (!block) errors.push('the design block is missing: run `design refresh`')
-  else if (block !== blockOf(expected))
-    errors.push(
-      'the design block is not current with the config (tokens or fonts changed): run `design refresh`',
-    )
-  const rest = (h: string) => h.replace(blockOf(h) ?? '', '')
-  // With no block the rest can differ in the head only, and the missing block says enough.
-  if (block && rest(html) !== rest(expected))
-    errors.push('the chrome around the content is not the current chrome: run `design refresh`')
+  const errors = shellErrors(html, buildMockup(root, design, p.content, p.titleHtml))
   if (p.content.includes('TODO:')) errors.push('the content has a `TODO:`: write the screen')
   return errors
 }

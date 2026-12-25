@@ -2,6 +2,7 @@ import { isAbsolute, join } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
+import { gate, gateLines } from '../quality/gate'
 import { measure } from '../quality/measure'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
 import { OWN } from '../quality/imports'
@@ -17,11 +18,13 @@ const USAGE = `skillsaw quality <action>
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
                                             Its last line is the page key of the report (quality/<folder>), for "report" of a round record.
+  gate [--json]                             Measure each package of the repo. Exit code 1 when one is below its minimum health
+                                            ("quality.gate" of .skillsaw/config.json: min, margin, packages, ignore). For CI.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the
                    pull request, origin/main, origin/master, main, then master. A ref with no commit before HEAD is not used.
-  --json           Print the measurement as JSON.
+  --json           Print the measurement, or the result of the gate, as JSON.
   --findings FILE  The findings file of the review, as JSON.
   --accepted FILE  A JSON file with an "accepted" list: the findings that the team keeps, each with a reason.
   --record FILE    The round record of a polish round. The page gets a section with its findings, notes and gates.
@@ -30,7 +33,7 @@ const USAGE = `skillsaw quality <action>
   --no-save        Print the summary only. Write no page, no index and no history point.`
 
 const HINT =
-  'use `quality doctor`, `measure`, `report` or `check <file>`; run `skillsaw quality --help` for the arguments'
+  'use `quality doctor`, `measure`, `report`, `gate` or `check <file>`; run `skillsaw quality --help` for the arguments'
 
 /** The languages of the files that git tracks. */
 function languagesOf(spec: Spec, io: IO, run: Run): string[] {
@@ -129,19 +132,28 @@ function check(file: string | undefined, io: IO): number {
   return printCheck(io, file, checkReport(inRepo(io, file))) ? 1 : 0
 }
 
+/** Prints the health of each package. Exit code 1 when a package is below its minimum. */
+function runGate(args: Args, io: IO, run: Run): number {
+  const result = gate(io.cwd, run)
+  if (args.flags.json) io.out(JSON.stringify(result, null, 2))
+  else gateLines(result).forEach(io.out)
+  return result.ok ? 0 : 1
+}
+
 /** The `quality` command with a given tool runner. Tests give recorded tool output. */
 export function qualityCommand(run: Run): Command {
   return {
     name: 'quality',
     usage: USAGE,
     summary:
-      'Measure and report the code quality of a change: quality doctor | measure | report | check <file>',
+      'Measure and report the code quality of a change: quality doctor | measure | report | gate | check <file>',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'no-save'] })
       const [action, file] = args.positionals
       if (action === 'doctor') return doctor(io, run)
       if (action === 'measure') return printMeasure(args, io, run)
       if (action === 'report') return report(args, io, run)
+      if (action === 'gate') return runGate(args, io, run)
       if (action === 'check') return check(file, io)
       throw new UsageError(HINT)
     },
