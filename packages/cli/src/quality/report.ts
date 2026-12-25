@@ -41,15 +41,19 @@ export function readHistory(root: string): { schema: 1; runs: HistoryRun[] } {
 
 const asset = (name: string) => readFileSync(assetDir('quality', name), 'utf8')
 
-/** Writes the page, the history file and the index. */
-function writeFiles(
-  root: string,
-  dir: string,
-  fill: Record<string, string>,
-  history: { schema: 1; runs: HistoryRun[] },
-  index = true,
-  crumbs = '',
-): void {
+type History = ReturnType<typeof readHistory>
+
+/** What one report writes: the page in `dir`, then the history point. */
+interface Output {
+  dir: string
+  fill: Record<string, string>
+  history: History
+  /** The crumbs of the page, for a page with a place in the tree. */
+  crumbs?: string | undefined
+}
+
+/** Writes the page and the history file. */
+function writeFiles(root: string, { dir, fill, history, crumbs }: Output): void {
   // One pass over the template: the text of a finding cannot become a token.
   const page = asset('template.html').replace(
     /__([A-Z_]+)__/g,
@@ -60,7 +64,6 @@ function writeFiles(
   writeFileSync(join(dir, 'index.html'), crumbs ? setCrumbs(built, crumbs) : built)
   mkdirSync(join(root, '.skillsaw'), { recursive: true })
   writeFileSync(join(root, HISTORY_PATH), JSON.stringify(history, null, 2) + '\n')
-  if (index) updateIndex(root, 'quality')
 }
 
 /** The name that git gives for the branch of a detached HEAD. */
@@ -171,6 +174,53 @@ export interface ReportOptions {
   round?: RoundRecord
 }
 
+/** The place of the report of a polish round in the tree. It goes to a link, so it has no folder of its own. */
+const frameOf = (root: string, m: Measurement, { out, round }: ReportOptions) =>
+  out !== undefined && round ? reportFrame(root, m.branch, round) : undefined
+
+const frameFill = (frame: ReportFrame | undefined) => ({
+  OVERLINE: escapeHtml(frame?.overline ?? ''),
+  LADDER_META: frame?.meta ?? '',
+  LADDER_STRIP: frame?.strip ?? '',
+})
+
+/** What each report has: its time, its owner and the runner. */
+interface Session {
+  now: Date
+  date: string
+  owner: string
+  run: Run
+}
+
+/** The history point of a report. */
+function historyRun(
+  root: string,
+  m: Measurement,
+  s: Session,
+  findings: Joined,
+): Omit<HistoryRun, 'id'> {
+  const { text: _, ...counts } = countsOf(findings)
+  return {
+    time: s.now.toISOString(),
+    ...commitTime(root, m, s.run),
+    date: s.date,
+    branch: m.branch,
+    head: m.head,
+    base: m.base,
+    score: m.score.after,
+    direction: m.score.direction,
+    ...counts,
+    author: s.owner,
+  }
+}
+
+function sessionOf(root: string, review: Findings | undefined, opts: ReportOptions): Session {
+  const now = opts.now ?? new Date()
+  const run = opts.run ?? realRun
+  const owner = review?.owner ?? opts.owner ?? gitUser(root, run)
+  return { now, date: today(now), owner, run }
+}
+
 /**
  * Writes the report page of a measurement into a new folder of the quality folder of the repo,
  * appends the run to the history file and writes the index again. One call with `save` gives
@@ -186,10 +236,8 @@ export function writeReport(
   opts: ReportOptions = {},
 ): { path: string; summary: string[] } {
   const spec = loadSpec()
-  const now = opts.now ?? new Date()
-  const date = today(now)
-  const run = opts.run ?? realRun
-  const owner = review?.owner ?? opts.owner ?? gitUser(root, run)
+  const session = sessionOf(root, review, opts)
+  const { date, owner } = session
   const accepted = [...(review?.accepted ?? []), ...(opts.accepted ?? [])]
   const findings = joinFindings(root, { spec, m, review: review?.findings ?? [], accepted })
   if (opts.save === false)
@@ -197,45 +245,40 @@ export function writeReport(
 
   const docs = join(root, docsDir(loadConfig(root), 'quality'))
   const id = reportId(docs, date, m)
-  const { text: counts, ...n } = countsOf(findings)
   const history = readHistory(root)
-  history.runs.push({
-    id,
-    time: now.toISOString(),
-    ...commitTime(root, m, run),
-    date,
-    branch: m.branch,
-    head: m.head,
-    base: m.base,
-    score: m.score.after,
-    direction: m.score.direction,
-    ...n,
-    author: owner,
-  })
+  history.runs.push({ id, ...historyRun(root, m, session, findings) })
   const runs = history.runs.filter(r => r.branch === m.branch)
+  const counts = countsOf(findings).text
   const health = healthLine(m.score)
-  // The report of a polish round goes to a link: with a ladder of its branch, it gets its place in the tree.
-  const frame: ReportFrame | undefined =
-    opts.out !== undefined && opts.round ? reportFrame(root, m.branch, opts.round) : undefined
+  const frame = frameOf(root, m, opts)
   const fill = {
     ...pageFill({ spec, m, review, findings, runs, owner, date, counts, health }),
     ROUND: roundSection(opts.round),
-    OVERLINE: escapeHtml(frame?.overline ?? ''),
-    LADDER_META: frame?.meta ?? '',
-    LADDER_STRIP: frame?.strip ?? '',
+    ...frameFill(frame),
   }
   if (opts.out !== undefined) {
-    writeFiles(root, opts.out, fill, history, false, frame?.crumbs)
-    const path = join(opts.out, 'index.html')
-    const summary = summaryLines(m, findings, path)
-    if (frame) summary.splice(summary.length - 1, 0, frame.line)
-    return { path, summary }
+    writeFiles(root, { dir: opts.out, fill, history, crumbs: frame?.crumbs })
+    return linkedReport(m, findings, opts.out, frame)
   }
-  writeFiles(root, join(docs, id), fill, history)
+  writeFiles(root, { dir: join(docs, id), fill, history })
+  updateIndex(root, 'quality')
   const path = join(docs, id, 'index.html')
   const summary = summaryLines(m, findings, reportPlace(root, path, m))
   // The page key goes into "report" of the round record of a polish round.
   return { path, summary: [...summary, `Page key: ${pageKey(id)}`] }
+}
+
+/** The path and the summary of a page that goes to a link. The line of the ladder is before the path. */
+function linkedReport(
+  m: Measurement,
+  findings: Joined,
+  out: string,
+  frame: ReportFrame | undefined,
+): { path: string; summary: string[] } {
+  const path = join(out, 'index.html')
+  const summary = summaryLines(m, findings, path)
+  if (frame) summary.splice(summary.length - 1, 0, frame.line)
+  return { path, summary }
 }
 
 /** The page key of a report folder of the quality folder, such as `quality/2026-12-04-feat-x`. */

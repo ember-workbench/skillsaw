@@ -125,6 +125,21 @@ describe('markdownBlocks', () => {
     expect(markdownBlocks(md)).toEqual([{ where: 'line 5', text: 'Use a table, not prose.' }])
   })
 
+  it('reads the text between two horizontal rules: front matter is only at the start', () => {
+    const text = '---\nname: x\n---\nOne\n\n---\n\nTwo\n\n---\n\nThree\n'
+    expect(markdownBlocks(text).filter(b => b.text !== '---')).toEqual([
+      { where: 'line 4', text: 'One' },
+      { where: 'line 8', text: 'Two' },
+      { where: 'line 12', text: 'Three' },
+    ])
+    expect(markdownBlocks('One\n\n---\nTwo\n---\n').map(b => b.text)).toContain('Two')
+  })
+
+  it('skips a fence that has a shorter fence in it', () => {
+    const text = 'One\n\n````md\n```js\ncode\n```\nstill code\n````\n\nTwo\n'
+    expect(markdownBlocks(text).map(b => b.text)).toEqual(['One', 'Two'])
+  })
+
   it('makes one block of each table cell, and skips the separator row', () => {
     expect(markdownBlocks('| A | B |\n|---|:--|\n| one | two |').map(b => b.text)).toEqual([
       'A',
@@ -163,6 +178,25 @@ describe('htmlBlocks', () => {
     )
     expect(proseErrors(doc)).toEqual([])
     expect(htmlBlocks(doc)).toEqual([{ where: '#ok', text: 'Fine.' }])
+  })
+
+  it('joins inline tags, breaks at a block, and gives the place of the first text', () => {
+    expect(
+      htmlBlocks(
+        parse('<p>a <b>b</b> <code>c</code><img>d</p>e<div id="x"> <p id="y">f</p>g</div><i>h</i>'),
+      ),
+    ).toEqual([
+      { where: 'p', text: 'a b `…`d' },
+      { where: '#root', text: 'e' },
+      { where: '#y', text: 'f' },
+      { where: '#x', text: 'g' },
+      { where: 'i', text: 'h' },
+    ])
+  })
+
+  it('gives the place of a block that starts with a space or with inline code', () => {
+    const page = '<p id="a">One</p><p id="b"> <b>Two</b></p><p id="c"><code>x</code> three</p>'
+    expect(htmlBlocks(parse(page)).map(b => b.where)).toEqual(['#a', '#b', '#c'])
   })
 
   it('reports a problem with its place', () => {

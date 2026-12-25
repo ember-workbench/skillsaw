@@ -136,6 +136,10 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
 | `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
 | `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | CLI: `src/quality/exempt.ts` |
+| `quality.gate.min` | 95 | The minimum health of each package in `quality gate`. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.margin` | 0 | The gate passes a score that is below the minimum by this number of points. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.packages` | `{}` | The minimum of one package, by its folder: `{ "packages/auth": 85 }`. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.ignore` | `[]` | The folders and the files that are not in the score of the gate, for example generated code. | CLI: `src/quality/gate-config.ts` |
 | `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
 | `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
 | `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |

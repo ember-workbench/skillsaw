@@ -76,21 +76,23 @@ function resolve(known: Set<string>, path: string): string | undefined {
   )
 }
 
+/** The import specifiers of a source text. */
+const specsOf = (source: string): string[] =>
+  [...source.matchAll(IMPORT)].map(m => (m[1] ?? m[2] ?? m[3])!)
+
 /** Each source file below `root`, with the project files that it imports. */
 export function importGraph(root: string): Graph {
   const files = sourceFiles(root, { match: isSource, skip: SKIP })
   const known = new Set(files)
   const aliasesOf = aliasFinder(root)
+  const fileOf = (spec: string, from: string) =>
+    targets(spec, from, aliasesOf(dirname(from)))
+      .map(t => resolve(known, t))
+      .find(Boolean)
   const deps: Graph['deps'] = {}
   for (const file of files) {
-    const out = new Set<string>()
-    for (const m of textOf(root, file).matchAll(IMPORT)) {
-      const hit = targets((m[1] ?? m[2] ?? m[3])!, file, aliasesOf(dirname(file)))
-        .map(t => resolve(known, t))
-        .find(Boolean)
-      if (hit && hit !== file) out.add(hit)
-    }
-    deps[file] = [...out]
+    const hits = specsOf(textOf(root, file)).flatMap(spec => fileOf(spec, file) ?? [])
+    deps[file] = [...new Set(hits)].filter(hit => hit !== file)
   }
   return { byFolder: false, deps }
 }

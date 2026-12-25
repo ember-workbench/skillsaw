@@ -50,6 +50,17 @@ function decoratorNames(raw: unknown, where: string): string[] {
   return names as string[]
 }
 
+/** The function metrics of `quality.exempt.metrics`. */
+function metricKeys(raw: unknown, where: string): FnKey[] {
+  if (raw === undefined) return DEFAULT_EXEMPT.metrics
+  if (!Array.isArray(raw)) throw new UsageError(`${where}metrics must be a list of metric IDs`)
+  return raw.map(id => {
+    const key = keyOf(String(id))
+    if (!key) throw new UsageError(`${where}metrics: ${String(id)} is not a metric of a function`)
+    return key
+  })
+}
+
 /**
  * Reads `quality.exempt` of the config. `quality` is the `quality` section.
  *
@@ -59,18 +70,12 @@ export function exemptConfig(quality: unknown): ExemptConfig {
   const raw = ((quality ?? {}) as { exempt?: { [key in keyof ExemptConfig]?: unknown } }).exempt
   if (!raw) return DEFAULT_EXEMPT
   const where = '.skillsaw/config.json: quality.exempt.'
-  if (raw.frameworks !== undefined && typeof raw.frameworks !== 'boolean')
+  const { frameworks = DEFAULT_EXEMPT.frameworks } = raw
+  if (typeof frameworks !== 'boolean')
     throw new UsageError(`${where}frameworks must be true or false`)
-  if (raw.metrics !== undefined && !Array.isArray(raw.metrics))
-    throw new UsageError(`${where}metrics must be a list of metric IDs`)
-  const metrics = (raw.metrics as unknown[] | undefined)?.map(id => {
-    const key = keyOf(String(id))
-    if (!key) throw new UsageError(`${where}metrics: ${String(id)} is not a metric of a function`)
-    return key
-  })
   return {
-    metrics: metrics ?? DEFAULT_EXEMPT.metrics,
-    frameworks: raw.frameworks ?? DEFAULT_EXEMPT.frameworks,
+    metrics: metricKeys(raw.metrics, where),
+    frameworks,
     decorators: decoratorNames(raw.decorators, where),
   }
 }
@@ -87,8 +92,9 @@ function commentLine(lines: string[], line: number, language: string): number | 
   if (COMMENT.test(lines[line - 1] ?? '')) return line
   for (let at = line - 1; at >= 1; at--) {
     const text = lines[at - 1]!
-    if (!isComment(text, language) && !isDecorator(text, language)) return undefined
-    if (isComment(text, language) && COMMENT.test(text)) return at
+    if (isComment(text, language)) {
+      if (COMMENT.test(text)) return at
+    } else if (!isDecorator(text, language)) return undefined
   }
   return undefined
 }
@@ -106,33 +112,39 @@ interface Input {
   fns: Fn[]
 }
 
-/** What a comment gives for one function: the keys, the exemptions and the warnings. */
-function fromComment(input: Input, lines: string[], fn: Fn, cfg: ExemptConfig) {
-  const keys: FnKey[] = []
-  const warnings: string[] = []
+/** What a comment gives for one function: the keys, the reason and the warnings. */
+interface Note {
+  keys: FnKey[]
+  reason: string
+  warnings: string[]
+}
+
+/** Why the comment has no effect for a metric ID, or undefined when it has one. */
+function idProblem(id: string, cfg: ExemptConfig): string | undefined {
+  const key = keyOf(id)
+  if (!key) return `${id} is not a metric of a function`
+  return cfg.metrics.includes(key) ? undefined : `quality.exempt.metrics does not allow ${id}`
+}
+
+/** Reads the comment of one function. */
+function fromComment(input: Input, lines: string[], fn: Fn, cfg: ExemptConfig): Note {
   const at = commentLine(lines, fn.line, input.language)
   const m = at === undefined ? null : COMMENT.exec(lines[at - 1]!)
-  if (!m) return { keys, warnings, reason: '' }
+  if (!m) return { keys: [], reason: '', warnings: [] }
   const here = `${input.file}:${at}: `
-  if (!m[2]?.trim())
-    return {
-      keys,
-      warnings: [`${here}the skillsaw-exempt comment has no reason, so it has no effect.`],
-      reason: '',
-    }
-  for (const id of m[1]!.split(',').map(s => s.trim())) {
-    const key = keyOf(id)
-    if (!key)
-      warnings.push(
-        `${here}${id} is not a metric of a function, so the comment has no effect for it.`,
-      )
-    else if (!cfg.metrics.includes(key))
-      warnings.push(
-        `${here}quality.exempt.metrics does not allow ${id}, so the comment has no effect for it.`,
-      )
-    else keys.push(key)
+  const reason = m[2]?.trim()
+  if (!reason) {
+    const why = 'the skillsaw-exempt comment has no reason, so it has no effect.'
+    return { keys: [], reason: '', warnings: [here + why] }
   }
-  return { keys, warnings, reason: m[2].trim() }
+  const ids = m[1]!.split(',').map(s => s.trim())
+  return {
+    keys: ids.filter(id => !idProblem(id, cfg)).map(id => keyOf(id)!),
+    reason,
+    warnings: ids
+      .flatMap(id => idProblem(id, cfg) ?? [])
+      .map(why => `${here}${why}, so the comment has no effect for it.`),
+  }
 }
 
 /** One function, with what the reader of its source text found. */
@@ -151,6 +163,32 @@ function signatureRule(fn: Read, cfg: ExemptConfig): Pick<Exemption, 'by' | 'rea
   return shape && { by: 'framework', reason: shape.reason }
 }
 
+interface Tuned {
+  fn: Fn
+  exemptions: Exemption[]
+  warnings: string[]
+}
+
+/** Corrects one function. */
+function tuneFn(input: Input, lines: string[], fn: Fn, cfg: ExemptConfig): Tuned {
+  if (fn.template) return { fn, exemptions: [], warnings: [] }
+  const { file, language } = input
+  const { name, line } = fn
+  const params = paramsOf(lines, fn)
+  const param = params && language === 'python' ? pythonCount(fn, params) : fn.param
+  const { keys, reason, warnings } = fromComment(input, lines, fn, cfg)
+  const decorators = decoratorsOf(lines, line, language)
+  const set = keys.includes('param')
+    ? undefined
+    : signatureRule({ language, name, params: params ?? [], decorators }, cfg)
+  const exemptions = keys.map((key): Exemption => {
+    return { file, name, line, id: KEY_ID[key], by: 'comment', reason }
+  })
+  if (set) exemptions.push({ file, name, line, id: KEY_ID.param, ...set })
+  const exempt = FN_KEYS.filter(k => keys.includes(k) || (set && k === 'param'))
+  return { fn: { ...fn, param, ...(exempt.length ? { exempt } : {}) }, exemptions, warnings }
+}
+
 /**
  * Corrects the functions of one file. Gives the new functions, each exempt metric and the
  * warnings about the comments.
@@ -160,31 +198,10 @@ export function tune(
   cfg: ExemptConfig,
 ): { fns: Fn[]; exemptions: Exemption[]; warnings: string[] } {
   const lines = input.source.split('\n')
-  const exemptions: Exemption[] = []
-  const warnings: string[] = []
-  const fns = input.fns.map(fn => {
-    if (fn.template) return fn
-    const params = paramsOf(lines, fn)
-    const param = params && input.language === 'python' ? pythonCount(fn, params) : fn.param
-    const note = fromComment(input, lines, fn, cfg)
-    warnings.push(...note.warnings)
-    const of = (id: string, by: Exemption['by'], reason: string) =>
-      exemptions.push({ file: input.file, name: fn.name, line: fn.line, id, by, reason })
-    for (const key of note.keys) of(KEY_ID[key], 'comment', note.reason)
-    const set = note.keys.includes('param')
-      ? undefined
-      : signatureRule(
-          {
-            language: input.language,
-            name: fn.name,
-            params: params ?? [],
-            decorators: decoratorsOf(lines, fn.line, input.language),
-          },
-          cfg,
-        )
-    if (set) of(KEY_ID.param, set.by, set.reason)
-    const exempt = FN_KEYS.filter(k => note.keys.includes(k) || (set && k === 'param'))
-    return { ...fn, param, ...(exempt.length ? { exempt } : {}) }
-  })
-  return { fns, exemptions, warnings }
+  const tuned = input.fns.map(fn => tuneFn(input, lines, fn, cfg))
+  return {
+    fns: tuned.map(t => t.fn),
+    exemptions: tuned.flatMap(t => t.exemptions),
+    warnings: tuned.flatMap(t => t.warnings),
+  }
 }

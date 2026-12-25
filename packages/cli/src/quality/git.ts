@@ -76,14 +76,17 @@ function checkGiven(root: string, run: Run, given: string | undefined): void {
 export function resolveBase(root: string, run: Run, given?: string, configured?: string): Base {
   checkGiven(root, run, given)
   const head = commit(run, root, 'HEAD')
+  const refs = given ? [() => given] : candidates(root, run, configured)
   let atHead: Base | undefined
-  for (const candidate of given ? [() => given] : candidates(root, run, configured)) {
+  for (const candidate of refs) {
     const base = baseOf(root, run, candidate())
-    if (base && (given || base.sha !== head)) return base
-    if (base) atHead ??= base
+    if (!base) continue
+    if (given || base.sha !== head) return base
+    atHead ??= base
   }
-  if (atHead) return atHead
-  throw new UsageError('no base found. Give one with --base, for example --base origin/main')
+  if (!atHead)
+    throw new UsageError('no base found. Give one with --base, for example --base origin/main')
+  return atHead
 }
 
 const list = (out: string | undefined) => (out ?? '').split('\0').filter(Boolean)
@@ -116,6 +119,11 @@ export function treeWarning(root: string, before: string[], after: string[]): st
 
 const HUNK = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm
 
+/** The lines of one side of a hunk. A side with a count of 0 has none. */
+function linesOf(start: string, count = '1'): Range[] {
+  return +count ? [[+start, +start + +count - 1]] : []
+}
+
 /** The changed lines of a file on each side, from the hunk headers of `git diff -U0 <rev>`. */
 export function changedRanges(
   root: string,
@@ -123,30 +131,13 @@ export function changedRanges(
   rev: string,
   file: string,
 ): { base: Range[]; head: Range[] } {
-  const diff =
-    git(
-      run,
-      root,
-      'diff',
-      '--no-ext-diff',
-      '--no-color',
-      '--no-renames',
-      '-U0',
-      rev,
-      '--',
-      `:(literal)${file}`,
-    ) ?? ''
-  const out = { base: [] as Range[], head: [] as Range[] }
-  for (const h of diff.matchAll(HUNK)) {
-    for (const [side, start, count] of [
-      ['base', h[1], h[2]],
-      ['head', h[3], h[4]],
-    ] as const) {
-      const size = count === undefined ? 1 : +count
-      if (size) out[side].push([+start!, +start! + size - 1])
-    }
+  const plain = ['--no-ext-diff', '--no-color', '--no-renames', '-U0']
+  const diff = git(run, root, 'diff', ...plain, rev, '--', `:(literal)${file}`) ?? ''
+  const hunks = [...diff.matchAll(HUNK)]
+  return {
+    base: hunks.flatMap(h => linesOf(h[1]!, h[2])),
+    head: hunks.flatMap(h => linesOf(h[3]!, h[4])),
   }
-  return out
 }
 
 /**
