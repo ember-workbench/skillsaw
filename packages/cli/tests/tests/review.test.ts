@@ -144,6 +144,16 @@ describe('the run', () => {
 })
 
 describe('run.json', () => {
+  it('gives an error of the user for text that is not JSON, and no test for other JSON', () => {
+    const file = join(root, 'run.json')
+    writeFileSync(file, '{')
+    expect(() => readRun(root)).toThrow(`${file} is not JSON: run the tests again with --run`)
+    for (const text of ['null', '3', '{"tests":null}']) {
+      writeFileSync(file, text)
+      expect(readRun(root)).toEqual({ ranAt: '', commit: '', tests: {} })
+    }
+  })
+
   it('reads only valid results: a status of the list, a number, and a GIF in shots/', () => {
     writeFileSync(
       join(root, 'run.json'),
