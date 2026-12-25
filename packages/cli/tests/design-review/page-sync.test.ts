@@ -42,6 +42,58 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     expect((await answers(page, 2))!.shelf!.value).toBe('proposed')
   })
 
+  it.each([
+    ['is older than the row', row(1, { words: { value: 'Older', note: '', time: at(1) } })],
+    ['has no row', null],
+  ])('does not take a copy from an earlier visit for the row: the copy %s', async (_, copy) => {
+    const old = { words: { value: 'Old words', note: '', time: at(2) } }
+    const { page } = await open(
+      { hold: true, docs: { [ROW]: row(1, old) }, cache: { [ROW]: copy } },
+      {},
+      { round: 2 },
+    )
+    await start(page)
+    await page.keyboard.press('1')
+    await page.waitForTimeout(200)
+    expect(await page.evaluate('__rt.sets')).toEqual([])
+    await page.evaluate('__rt.release()')
+    await page.waitForFunction('__rt.sets.length > 0')
+    expect(await answers(page, 1)).toEqual(old)
+    expect((await answers(page, 2))!.shelf!.value).toBe('proposed')
+  })
+
+  it('does not say that an answer is on claude.ai before it has the row', async () => {
+    const { page } = await open({ hold: true })
+    await start(page)
+    await page.keyboard.press('1')
+    expect(await page.evaluate('__rt.sets')).toEqual([])
+    expect(await text(page, '#save')).toBe(
+      'Not on claude.ai yet: the page waits for claude.ai. Your answers stay in this browser.',
+    )
+    await page.evaluate('__rt.release()')
+    await page.waitForFunction('__rt.sets.length > 0')
+    expect(await text(page, '#save')).toBe('Saved on claude.ai for the owner.')
+  })
+
+  it('says that the answers are on claude.ai when the reviewer has no row and no answer yet', async () => {
+    const { page } = await open({ hold: true }, {}, {}, '#summary')
+    await page.waitForSelector('.dr-mine')
+    await page.evaluate('__rt.release()')
+    await page.waitForFunction(
+      `document.getElementById('save').textContent === 'Saved on claude.ai for the owner.'`,
+    )
+    expect(await text(page, '.dr-mine')).toContain('Do not send the file to the owner')
+  })
+
+  it('keeps the role that the reviewer selects before the page knows that there is no row', async () => {
+    const { page } = await open({ hold: true }, { 'role:u_ana': '' })
+    await page.waitForSelector('.dr-who strong')
+    await page.selectOption('#who-role', 'product')
+    await page.evaluate('__rt.release()')
+    await page.waitForTimeout(200)
+    expect(await page.inputValue('#who-role')).toBe('product')
+  })
+
   it('sends the answers that only this browser has, and keeps the newest answer of each step', async () => {
     const theirs = {
       shelf: { value: 'worse', note: 'Theirs', time: at(1) },

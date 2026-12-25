@@ -125,6 +125,7 @@
     }
     const SAVE_TEXT = {
       local: 'Saved in this browser only. Download your answers at the end.',
+      wait: 'Not on claude.ai yet: the page waits for claude.ai. Your answers stay in this browser.',
       db: 'Saved on claude.ai for the owner.',
       failed: 'Not saved on claude.ai. Your answers stay in this browser: download them at the end.',
     };
@@ -592,9 +593,9 @@
       if (inSteps(S.at) && !closed()) stepKey(STEPS[S.at], e.key);
     });
 
-    return { draw, redraw, placeOf, go, fromHash };
+    return { viewName, draw, redraw, placeOf, go, fromHash };
   }
-  const { draw, redraw, placeOf, go, fromHash } = navigationSection();
+  const { viewName, draw, redraw, placeOf, go, fromHash } = navigationSection();
 
   // ---------- the claude.ai runtime ----------
   function runtimeSection() {
@@ -666,11 +667,14 @@
     }
     const openAnswer = () => (inSteps(S.at) ? S.answers[STEPS[S.at].id] : null);
     function onMine(doc) {
-      if (doc.metadata.hasPendingWrites) return;
+      const { hasPendingWrites, fromCache } = doc.metadata;
+      // A copy from an earlier visit can be older than the row, or have no row: a write would replace the row.
+      if (hasPendingWrites || fromCache) return;
       const shown = openAnswer();
       const d = dataOf(doc);
       const unsent = mergeFirst(d);
       if (d) takeRow(d);
+      else if (S.save === 'wait') noRow();
       if (openAnswer() !== shown) redraw();
       if (unsent) flush();
     }
@@ -681,7 +685,13 @@
       if (mine && !Object.keys(S.answers).length) { S.answers = answersIn(d); store.set(answersKey(), S.answers); }
       if (d.role && !S.me.role) S.me.role = d.role;
       S.save = 'db';
+      drawSave();
       if (inSteps(S.at)) drawRail(); else draw();
+    }
+    // The reviewer has no row yet. The first view has a form, so it is not drawn again.
+    function noRow() {
+      S.save = 'db';
+      if (viewName() === 'mine') draw(); else drawSave();
     }
     async function onRows(snap) {
       S.rows = snap.docs.flatMap(docRecords).filter((r) => r.round === ROUND);
@@ -703,7 +713,7 @@
       const id = my('id');
       const fail = () => { S.save = id ? 'failed' : 'local'; drawSave(); };
       db.doc('meta/state').onSnapshot(onState, fail);
-      if (id) { db.doc('responses/' + id).onSnapshot(onMine, fail); S.save = 'db'; }
+      if (id) { S.save = 'wait'; db.doc('responses/' + id).onSnapshot(onMine, fail); }
       if (S.owner) db.collection('responses').onSnapshot(onRows, fail);
       redraw();
     }

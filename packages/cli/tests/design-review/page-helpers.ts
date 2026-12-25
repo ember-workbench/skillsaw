@@ -37,6 +37,8 @@ export interface Runtime {
   docs?: Record<string, object>
   /** The first snapshot of the row waits for `__rt.release()`. */
   hold?: boolean
+  /** The copies of documents from an earlier visit, which come first. `null`: the copy has no document. */
+  cache?: Record<string, object | null>
   /** `use` waits for `__rt.connect()`. */
   slow?: boolean
   me?: object
@@ -45,7 +47,7 @@ export interface Runtime {
 }
 
 const RUNTIME = (r: Runtime) => `(() => {
-  const R = ${JSON.stringify({ docs: {}, fail: [], me: { id: 'u_ana', name: 'Ana Lee' }, ...r })};
+  const R = ${JSON.stringify({ docs: {}, cache: {}, fail: [], me: { id: 'u_ana', name: 'Ana Lee' }, ...r })};
   const rt = window.__rt = { docs: R.docs, sets: [], alerts: [], fail: new Set(R.fail) };
   const copy = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
   const wait = on => { let go; const p = new Promise(ok => { go = ok }); return [on ? p : Promise.resolve(), go] };
@@ -58,6 +60,10 @@ const RUNTIME = (r: Runtime) => `(() => {
   const watch = (path, read, next, fail) => {
     if (rt.fail.has('watch ' + path)) { setTimeout(() => fail(new Error('no')), 0); return }
     const tell = () => next(read());
+    if (path in R.cache) {
+      const d = R.cache[path] || undefined;
+      Promise.resolve().then(() => next({ id: path.split('/').pop(), exists: !!d, data: () => d, metadata: { hasPendingWrites: false, fromCache: true } }));
+    }
     (path.startsWith('responses/') ? held : Promise.resolve()).then(() => { watchers.push(tell); tell() });
   };
   rt.put = (path, d) => { rt.docs[path] = d; watchers.forEach(f => f()) };
