@@ -1,6 +1,6 @@
 ---
 name: configure
-description: Configure skillsaw for a repo one time after the install - the livery (the project name, the accent colour, the logo and the fonts of the pages), the folders of the artifacts, the issue tracker, the change ladder of small changes and the deploy targets with their checklists. Use one time after `npx @skillsaw/cli install`, when the user asks to configure skillsaw, to change the branding or the livery of the pages, or to change where pages and tickets go, or to configure the ladder or the deploy.
+description: Configure skillsaw for a repo one time after the install - the livery (the project name, the accent colour, the logo and the fonts of the pages), the folders of the artifacts, the issue tracker, the change ladder of small changes and the deploy targets with their checklists. Use one time after `npx @skillsaw/cli install`, when the user asks to configure skillsaw, to change the branding or the livery of the pages, or to change where pages and tickets go, to configure the ladder or the deploy, or to require a skill for new files, so that an agent always uses it.
 ---
 
 # Configure
@@ -20,6 +20,8 @@ This skill writes `.skillsaw/config.json` for the host repo. It does four proced
   Fix or Win to Feature. The `quick` skill reads it.
 - The deploy targets (`deploy`): the deploy checklist, the steps and the release checklist of
   each target. The `deploy` skill reads it. See `skills/deploy/reference/config.md`.
+- The skill gate (`skills.require`): the new files that an agent can write only after it opens a
+  skill. The Claude Code plugin stops the write. Other agents do not have the gate.
 - The PR media store (`pr.media`): the repo of the pictures of visual work. The `implement`
   skill reads it. Ask about it only when the repo has a user interface.
 
@@ -49,6 +51,7 @@ procedure when the repo has no livery. This skill does it first, and other skill
    npx @skillsaw/cli design show
    npx @skillsaw/cli ladder show
    npx @skillsaw/cli deploy show
+   npx @skillsaw/cli skills show
    ```
 
 3. Read the sources that `../../procedures/skillsaw-setup.md` names: `README.md`,
@@ -88,6 +91,16 @@ npx @skillsaw/cli deploy init
 - **Ladder.** Set `ladder.limits` and the `paths` of each rule of `ladder.raise` to the files of
   the repo: the migrations, the sign-in and token code, the lockfiles, and the ADR and PRD
   folders. Add a rule with `ask` for each question that only a person can answer.
+- **Skill gate.** Write one rule in `skills.require` for each answer. Then run `skills show`: each
+  rule must match the files that you expect. Put the tests, the stories and the harnesses in
+  `ignore`. A glob has no brace list: write one glob for each file type.
+
+  ```json
+  { "skills": { "require": [
+    { "skill": "build-component", "files": ["src/components/**/*.tsx"], "ignore": ["**/*.test.tsx"] }
+  ] } }
+  ```
+
 - **PR media store.** Write `pr.media` (`repo`, `branch`, `folder`) when the user named a media
   repo. The `implement` skill puts the pictures of visual work there.
 - **Deploy.** Write one target for each thing that deploys on its own: a site, a server, a
@@ -102,8 +115,8 @@ a user interface.
 
 ### 4. Report
 
-1. Run `livery show`, `docs show`, `tracker show`, `design show`, `ladder show` and
-   `deploy show` again.
+1. Run `livery show`, `docs show`, `tracker show`, `design show`, `ladder show`,
+   `deploy show` and `skills show` again.
 2. Tell the user each value and its source, in one line each.
 3. If pages exist already, run `npx @skillsaw/cli <kind> build <file>` for each page, so that
    the pages get the new livery.

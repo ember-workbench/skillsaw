@@ -132,7 +132,8 @@ claude plugin install skillsaw@skillsaw
 The plugin gives the skills, the optional subagents, the structure hints hook and the STE hook.
 The STE hook stops a write to Linear, GitHub, Jira or Notion while its text is not STE. It also
 reads `gh pr`, `gh issue` and `gh api` commands in the shell, so a code review comment is STE
-too. A skill is then `/skillsaw:<name>`, for example `/skillsaw:idea`. After the
+too. The skill gate stops a new file until the agent opens the skill that `skills.require` in
+`.skillsaw/config.json` gives for it. With no such key, there is no gate. A skill is then `/skillsaw:<name>`, for example `/skillsaw:idea`. After the
 install, run `/skillsaw:configure` one time: it sets the livery, the folders and the issue tracker.
 
 ### Any agent, with npm
@@ -205,6 +206,7 @@ npx @skillsaw/cli help
 | `quality gate`                                   | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
 | `hints`                                          | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
 | `prose check`, `prose hook`                      | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
+| `skills show`, `skills hook`                     | Show the skills that the repo requires for its new files. The plugin hooks run `skills hook`.                                                            |
 | `index`                                          | Write the index page of an artifact type.                                                                                                                |
 
 The skills call these commands. You do not usually run them by hand.

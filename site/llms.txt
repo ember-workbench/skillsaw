@@ -12,7 +12,7 @@ Install as a Claude Code plugin: `claude plugin marketplace add joegaudet/skills
 ## Guide
 
 - [Start here](https://ember-workbench.dev/skillsaw/guide/): Install skillsaw as a Claude Code plugin or with npm. Set the livery of your pages. Learn how the interviews work, where the pages go and how the skills make a chain.
-- [configure](https://ember-workbench.dev/skillsaw/guide/configure.html): The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.
+- [configure](https://ember-workbench.dev/skillsaw/guide/configure.html): The configure skill sets the livery, the folders, the issue tracker, the design system and the skill gate of a repo. It uses one interview, one time after the install.
 - [feature](https://ember-workbench.dev/skillsaw/guide/feature.html): The feature skill starts a new feature on the full process. It makes sure that the work is a feature and that no open idea covers it, then it starts the idea skill.
 - [quick-win](https://ember-workbench.dev/skillsaw/guide/quick-win.html): The quick-win skill starts a small change on the change ladder, with no idea page and no PRD. It makes sure that the work is small, then it starts the quick skill.
 - [bug](https://ember-workbench.dev/skillsaw/guide/bug.html): The bug skill starts the process of a bug. It looks for a report of the same bug, then it starts the bug-report skill. The repro, the fix and the release come after it.

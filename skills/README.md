@@ -180,6 +180,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `pr.media` | empty | The PR media store of the pictures of visual work: `repo` (`owner/name`), `branch` (default `main`) and `folder` (default `{repo}/{branch}/`). The pictures do not go into the repo of the work. | Agent: `implement`, `configure` |
 | `rules.libraries.<language>.stateMachine` | The table in `state-machines.md` | The state machine library of one language. | Agent: the rule `state-machines.md` |
 | `rules.libraries.<language>.enum` | The table in `enum-comparisons.md` | The enum library or feature of one language. | Agent: the rule `enum-comparisons.md` |
+| `skills.require` | `[]` | The skill gate: `{ "skill", "files", "ignore" }` for each rule. The Claude Code plugin stops the write of a new file that matches `files`, until the agent opens the skill. The globs have `**`, `*` and `?`, with no brace list. | CLI: `src/skills/gate.ts`. Look at the rules with `skills show`. |
 | `prose.hook` | `true` | `false` turns off the Claude Code hook that stops a write to a tracker or GitHub when its text fails `prose check`. | CLI: `src/prose/hook.ts` |
 
 `pr.base` and `quality.base` are two keys. The polish skills find the base (`pr.base`) and give

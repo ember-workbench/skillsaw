@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>configure · skillsaw guide</title>
-<meta name="description" content="The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.">
+<meta name="description" content="The configure skill sets the livery, the folders, the issue tracker, the design system and the skill gate of a repo. It uses one interview, one time after the install.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/configure.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="configure · skillsaw guide">
-<meta property="og:description" content="The configure skill sets the livery, the folders, the issue tracker and the design system of a repo. It uses one interview, one time after the install.">
+<meta property="og:description" content="The configure skill sets the livery, the folders, the issue tracker, the design system and the skill gate of a repo. It uses one interview, one time after the install.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/configure.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -113,6 +113,7 @@
   <li><a href="#when">When and how</a></li>
   <li><a href="#commands">The commands</a></li>
   <li><a href="#design">The design system</a></li>
+  <li><a href="#gate">The skill gate</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -126,7 +127,8 @@
 <h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
 <p>
   Use it one time after <code>npx @skillsaw/cli install</code>: the install tells you to do it. After a <a href="index.html#local">local install</a>, the config, the logo and the pages stay hidden from git.
-  Use it again when you want to change the brand, the folders or the tracker.
+  Use it again when you want to change the brand, the folders or the tracker, or to
+  <a href="#gate">require a skill</a> for some new files.
 </p>
 <ol>
   <li><strong>Read.</strong> <code>livery show</code>, <code>docs show</code> and <code>tracker show</code>. The README, the package manifest, the design tokens, the logo files, <code>docs/</code> and the issue links.</li>
@@ -142,6 +144,39 @@
 <span class="tok-cmd">npx</span> @skillsaw/cli design set <span class="tok-flag">--system</span> <span class="tok-str">"Harbor UI"</span> <span class="tok-flag">--tokens</span> app/styles/tokens.css <span class="tok-flag">--components</span> https://acme.example.com/storybook/ <span class="tok-flag">--chrome</span> design/chrome.html</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the configure commands">Copy</button>
 </div>
+
+<h2 id="gate"><a class="anchor" href="#gate">The skill gate</a></h2>
+<p>
+  An agent selects a skill from its description, so it can miss one. With the skill gate, it
+  cannot write some new files before it opens the skill that you require. Each rule in
+  <code>.skillsaw/config.json</code> gives a skill and the globs of its files:
+</p>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">{</span>
+  <span class="tok-str">"skills"</span><span class="tok-cmd">:</span> {
+    <span class="tok-str">"require"</span><span class="tok-cmd">:</span> [
+      <span class="tok-cmd">{</span>
+        <span class="tok-str">"skill"</span><span class="tok-cmd">:</span> <span class="tok-str">"build-component"</span>,
+        <span class="tok-str">"files"</span><span class="tok-cmd">:</span> [<span class="tok-str">"src/components/**/*.tsx"</span>],
+        <span class="tok-str">"ignore"</span><span class="tok-cmd">:</span> [<span class="tok-str">"**/*.test.tsx"</span>, <span class="tok-str">"**/*.stories.tsx"</span>]
+      <span class="tok-cmd">}</span>
+    <span class="tok-cmd">]</span>
+  <span class="tok-cmd">}</span>
+<span class="tok-cmd">}</span></code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the skill gate config">Copy</button>
+</div>
+<p>
+  The Claude Code plugin stops the write and tells the agent which skill to open. The agent
+  opens it, then writes the file. Each subagent must open the skill too. A change to a file that
+  is there already is always permitted. <code>npx @skillsaw/cli skills show</code> prints each
+  rule with the number of files that it matches now.
+</p>
+<p>
+  The gate has limits. It proves that the agent opened the skill, and does not prove that the
+  agent did each step. A file that a shell command makes does not go through the gate. Other
+  agents, and an install with npm only, have no gate. The gate needs <code>@skillsaw/cli</code>
+  0.26.0 or later. When it cannot run, it permits the write and tells you. Use a CI check for the result.
+</p>
 
 <h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>All keys are optional. The <a href="index.html#livery">livery keys</a> and the folder keys are on the start page.</p>
@@ -169,6 +204,7 @@
 <tr><td><code>tracker.space</code></td><td>empty</td><td>The team key, the repo (<code>owner/name</code>) or the project key where tickets go.</td><td>Agent: <code>ticket</code>, <code>tickets</code>. <code>tracker set --space</code>.</td></tr>
 <tr><td><code>tracker.pagesUrl</code></td><td>empty</td><td>The https URL where the pages are served. <code>tracker url</code> links a page under it; with no value, it gives the file on the GitHub remote.</td><td>CLI: <code>src/core/tracker.ts</code>. <code>tracker set --pages-url</code>.</td></tr>
 <tr><td><code>tracker.issueUrl</code></td><td>empty</td><td>The https URL of an issue, with <code>{id}</code> for the issue ID. <code>tree build</code> copies it into <code>links.json</code>, so a reader makes the link of an issue.</td><td>CLI: <code>src/tree/links.ts</code>. <code>tracker set --issue-url</code>.</td></tr>
+<tr><td><code>skills.require</code></td><td><code>[]</code></td><td>The skill gate: <code>{ &quot;skill&quot;, &quot;files&quot;, &quot;ignore&quot; }</code> for each rule. The Claude Code plugin stops the write of a new file that matches <code>files</code>, until the agent opens the skill. The globs have <code>**</code>, <code>*</code> and <code>?</code>, with no brace list.</td><td>CLI: <code>src/skills/gate.ts</code>. Look at the rules with <code>skills show</code>.</td></tr>
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">

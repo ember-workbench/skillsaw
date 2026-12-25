@@ -59,6 +59,13 @@ Each run is a paid model call. The interview stops a run with no person, so thes
 the start of a skill. `evals/procedures/` (`--tag procedure`) tests that an agent opens a procedure
 that a skill names. Run it after a change to these references.
 
+`evals/components/` tests that an agent starts `build-component` in the middle of a larger task. It
+makes a small app and writes files:
+
+```sh
+claude plugin eval . --tag component --scaffold --allow-tools Write Edit --ablation none --runs 4 -j 4 --no-publish
+```
+
 `rules/` loads in each session of a host repo. Put a text there only when it is for all work, or
 give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
 the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`

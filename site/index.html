@@ -254,7 +254,7 @@
 </ol>
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
-<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">14 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">15 steps · 8 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature"><b>feature</b><span>Start a feature: the check that it is one, then the idea.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="quick-win"><b>quick-win</b><span>Start a small change on the change ladder.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="bug"><b>bug</b><span>Start a bug: the report, then the test that fails.</span><span class="lc-count">2 steps</span></button></li>
@@ -311,7 +311,7 @@
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="configure" id="lc-configure" aria-label="Steps of configure">
-<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>14 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
+<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>15 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-configure-1">
@@ -422,20 +422,29 @@
 <p class="lc-rule">Skipped when: <code>deploy.targets.&lt;target&gt;.checklist</code> is set.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-configure-13">
+<li class="lc-step lc-multi" id="lc-configure-13">
 <span class="lc-num" aria-hidden="true">13</span>
 <div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of visual work go?<a class="section-link" href="#lc-configure-13" aria-label="Link to step 13 of configure">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No media store</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the repo has no user interface.</p>
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which new files need a skill before an agent writes them?<a class="section-link" href="#lc-configure-13" aria-label="Link to step 13 of configure">#</a></p>
+<ul class="lc-opts lc-multi"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>New components: <code>build-component</code><em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>New feature files: <code>e2e-tests</code></li><li><span class="lc-mark" aria-hidden="true"></span>New state machines: <code>switchyard</code></li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: <code>skills.require</code> is set, or no agent of the team uses the Claude Code plugin.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-configure-14">
 <span class="lc-num" aria-hidden="true">14</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-14" aria-label="Link to step 14 of configure">#</a></p>
+<p class="lc-q">Where do the pictures of visual work go?<a class="section-link" href="#lc-configure-14" aria-label="Link to step 14 of configure">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No media store</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the repo has no user interface.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-configure-15">
+<span class="lc-num" aria-hidden="true">15</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-15" aria-label="Link to step 15 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li></ul>
 <p class="lc-rule">Skipped when: <code>deploy.owner</code> is set.</p>
 </div>
@@ -5795,6 +5804,24 @@
     <p class="small">
       An invented example. The stack merges from the bottom up, after the polish.
     </p>
+    <h3 id="skill-gate" style="margin-top: 2rem">You choose the files that need a skill</h3>
+    <p>
+      An agent selects a skill on its own, and it can miss one. Give a skill to a group of files,
+      and the Claude Code plugin stops a new file there until the agent opens that skill. The rule
+      can name a skill of skillsaw or a skill of your team. The other files are not affected.
+    </p>
+    <div class="install" data-copy-block>
+      <pre><code><span class="tok-cmd">{</span>
+  <span class="tok-str">"skills"</span><span class="tok-cmd">:</span> {
+    <span class="tok-str">"require"</span><span class="tok-cmd">:</span> [
+      <span class="tok-cmd">{</span> <span class="tok-str">"skill"</span>: <span class="tok-str">"build-component"</span>, <span class="tok-str">"files"</span>: [<span class="tok-str">"src/components/**/*.tsx"</span>] },
+      <span class="tok-cmd">{</span> <span class="tok-str">"skill"</span>: <span class="tok-str">"e2e-tests"</span>, <span class="tok-str">"files"</span>: [<span class="tok-str">"e2e/features/*.feature"</span>] }
+    <span class="tok-cmd">]</span>
+  <span class="tok-cmd">}</span>
+<span class="tok-cmd">}</span></code></pre>
+      <button type="button" class="copy" data-copy aria-label="Copy the skill gate config">Copy</button>
+    </div>
+    <p style="margin-top: 1.5rem"><a class="button ghost" href="guide/configure.html#gate">Read about the skill gate</a></p>
   </div>
 </section>
 
@@ -6463,6 +6490,7 @@
         <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. We did not verify it for Java, Kotlin and C#.</li>
         <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python, Go, Rust and Solidity only.</li>
         <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by hand.</li>
+        <li>The skill gate works in Claude Code, with the plugin. It proves that the agent opened the skill, and does not prove that the agent did each step.</li>
       </ul>
     </div>
     <div class="table-wrap" tabindex="0" role="group" aria-label="The commands of the CLI">
@@ -6485,6 +6513,7 @@
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>skills</code></td><td>Show the skills that the repo requires for its new files. The plugin hook stops a new file until the agent opens its skill.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
