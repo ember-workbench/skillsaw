@@ -132,6 +132,74 @@ describe('the design review page and its row on claude.ai', { timeout: 60_000 },
     expect(await page.innerText('.dr-choices [aria-pressed="true"]')).toContain('Keep current')
   })
 
+  const typedAna = { me: { name: 'Ana', role: 'design' } }
+  /** Opens a step with the typed name Ana, answers it with the keys, and then connects. */
+  const answerThenConnect = async (saved: object, keys: (page: Page) => Promise<void>) => {
+    const { page } = await open({ slow: true }, { ...typedAna, ...saved }, {}, '#shelf')
+    await page.waitForSelector('.dr-choices')
+    await keys(page)
+    await page.evaluate('__rt.connect()')
+    await page.waitForFunction(
+      `document.getElementById('save').textContent === 'Saved on claude.ai for the owner.'`,
+    )
+    return page
+  }
+
+  it('keeps the answers that the reviewer gave with a typed name before the page connected', async () => {
+    const page = await answerThenConnect({}, async p => {
+      await p.keyboard.press('1')
+      await p.focus('#note')
+      await p.keyboard.type('My note')
+    })
+    await page.waitForFunction('__rt.sets.length > 0')
+    expect(await answers(page, 1)).toMatchObject({ shelf: { value: 'proposed', note: 'My note' } })
+    expect(await page.innerText('.dr-choices [aria-pressed="true"]')).toContain('1')
+    expect(await page.inputValue('#note')).toBe('My note')
+  })
+
+  it('does not take the answers of the typed name from before the visit', async () => {
+    // A different person can have typed the same name in this browser.
+    const before = {
+      shelf: { value: 'worse', note: 'Not mine', time: at(1) },
+      words: { value: 'Not mine', note: '', time: at(1) },
+    }
+    const page = await answerThenConnect({ 'r1:name:Ana': before }, p => p.keyboard.press('1'))
+    await page.waitForFunction('__rt.sets.length > 0')
+    const saved = (await answers(page, 1))!
+    expect(Object.keys(saved)).toEqual(['shelf'])
+    expect(saved.shelf).toMatchObject({ value: 'proposed', note: '' })
+  })
+
+  it('merges the answers of the visit into the answers of the signed-in reviewer, the newest first', async () => {
+    const mine = {
+      shelf: { value: 'worse', note: 'My old note', time: at(1) },
+      words: { value: 'My words', note: '', time: at(1) },
+    }
+    const page = await answerThenConnect({ 'r1:u_ana': mine }, p => p.keyboard.press('1'))
+    await page.waitForFunction('__rt.sets.length > 0')
+    expect(await answers(page, 1)).toMatchObject({
+      shelf: { value: 'proposed', note: 'My old note' },
+      words: { value: 'My words' },
+    })
+    const newer = { shelf: { value: 'current', note: '', time: '2099-01-01T00:00:00.000Z' } }
+    const other = await answerThenConnect({ 'r1:u_ana': newer }, p => p.keyboard.press('1'))
+    await other.waitForFunction('__rt.sets.length > 0')
+    expect((await answers(other, 1))!.shelf!.value).toBe('current')
+  })
+
+  it('forgets the answers of the visit when a different name is typed', async () => {
+    const page = await answerThenConnect({}, async p => {
+      await p.keyboard.press('1')
+      await p.evaluate(`location.hash = 'start'`)
+      await p.waitForSelector('#who-name')
+      await p.fill('#who-name', 'Bo')
+      await p.click('#start')
+      await p.waitForSelector('.dr-step')
+    })
+    await page.waitForTimeout(200)
+    expect(await page.evaluate('__rt.sets')).toEqual([])
+  })
+
   it('writes nothing when the row has each answer', async () => {
     const same = { shelf: { value: 'better', note: '', time: at(2) } }
     const { page } = await open(

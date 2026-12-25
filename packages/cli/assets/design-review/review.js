@@ -28,6 +28,7 @@
     db: null, user: null, downloads: null, owner: false, rows: null, names: {},
     results: null, save: 'local', pick: '',
     loaded: false, // the page has the reviewer's own row
+    visit: {}, // what the reviewer changed in this visit before the sign-in
   };
 
   // ---------- small helpers ----------
@@ -71,6 +72,7 @@
         S.me.role = role;
         store.set(KEY + ':role:' + S.me.id, role);
       } else {
+        if (my('name') !== name) S.visit = {}; // a different person
         S.me = { id: null, name, role };
         store.set(KEY + ':me', { name, role });
         S.answers = store.get(answersKey()) || {};
@@ -116,10 +118,19 @@
         drawSave();
       }
     }
+    // The changes of this visit go with the reviewer who signs in after them. A note from before the visit
+    // does not: a different person can have typed the same name.
+    function keepVisit(id, change, oldNote) {
+      const visit = Object.assign({}, S.visit[id], change);
+      if (change.note === oldNote && !(S.visit[id] && 'note' in S.visit[id])) delete visit.note;
+      S.visit[id] = visit;
+    }
     function answer(id, patch) {
       if (closed()) return; // the owner closed the review: results/all is the record now
       const old = S.answers[id] || { value: '', note: '' };
-      S.answers[id] = Object.assign({}, old, patch, { time: now() });
+      const change = Object.assign({}, patch, { time: now() });
+      if (!my('id')) keepVisit(id, change, old.note);
+      S.answers[id] = Object.assign({}, old, change);
       store.set(answersKey(), S.answers);
       flush();
     }
@@ -704,6 +715,13 @@
       if (!me.id) return;
       S.me = { id: me.id, name: me.name, role: store.get(KEY + ':role:' + me.id) || my('role') };
       S.answers = store.get(answersKey()) || {};
+      takeVisit();
+    }
+    // The answers that the reviewer gave with a typed name before the page connected.
+    function takeVisit() {
+      const given = Object.entries(S.visit).map(([id, a]) => [id, Object.assign({ value: '', note: '' }, S.answers[id], a)]);
+      if (given.length) mergeAnswers(Object.fromEntries(given));
+      S.visit = {};
     }
     async function connect() {
       const [user, db, downloads] = await Promise.all([use('user'), use('db'), use('downloads')]);
