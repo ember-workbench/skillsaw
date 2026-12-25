@@ -211,40 +211,44 @@ function missLizard(env: Env, langs: string[], bin: string | undefined) {
   for (const l of langs) (bin ? env.unreadable : env.miss)(l, 'lizard', LIZARD_METRICS)
 }
 
+/** The functions of the files on each side. `undefined` for a side with no numbers. */
+function bothSides(env: Env, { files, baseDir, exempt }: Input, inBase: Body['inBase']) {
+  const bin = env.tool('lizard')
+  const cfg = exempt ?? DEFAULT_EXEMPT
+  const exemptions: Exemption[] = []
+  if (!bin) return { bin, exemptions, head: undefined, old: undefined }
+  const head = files.length
+    ? lizard(env.run, bin, env.root, files, tuner(env, cfg, exemptions))
+    : undefined
+  const old = baseDir
+    ? lizard(env.run, bin, baseDir, files.filter(inBase), tuner(env, cfg))
+    : undefined
+  return { bin, exemptions, head, old }
+}
+
+/** The findings of the linter of each language, at the head only: the ratchet looks at changed lines. */
+function lintAll(env: Env, { files, langs, baseSha }: Input, inBase: Body['inBase']): LintState {
+  const rangesOf = (f: string) =>
+    inBase(f) ? changedRanges(env.root, env.run, baseSha, f) : { base: [], head: null }
+  const ranges: Ranges = new Map(files.map(f => [f, rangesOf(f)]))
+  const st: LintState = { lint: new Map(), violations: [], ranges }
+  for (const lang of langs) lintLanguage(env, lang, files, st)
+  return st
+}
+
 function measureBody(env: Env, input: Input) {
   const { files, langs, baseDir } = input
   const inBase = (f: string) => baseDir !== undefined && existsSync(join(baseDir, f))
-  const liz = env.tool('lizard')
-  const cfg = input.exempt ?? DEFAULT_EXEMPT
-  const exemptions: Exemption[] = []
-  const head =
-    liz && files.length
-      ? lizard(env.run, liz, env.root, files, tuner(env, cfg, exemptions))
-      : undefined
-  const old =
-    liz && baseDir
-      ? lizard(env.run, liz, baseDir, files.filter(inBase), tuner(env, cfg))
-      : undefined
-  if (!head) missLizard(env, langs, liz)
-
-  // The linter of each language, at the head only: the ratchet looks at changed lines.
-  const ranges: Ranges = new Map(
-    files.map(f => [
-      f,
-      inBase(f) ? changedRanges(env.root, env.run, input.baseSha, f) : { base: [], head: null },
-    ]),
-  )
-  const st: LintState = { lint: new Map(), violations: [], ranges }
-  for (const lang of langs) lintLanguage(env, lang, files, st)
-
-  const g = graphs(env, { files, langs, baseDir })
+  const { bin, exemptions, head, old } = bothSides(env, input, inBase)
+  if (!head) missLizard(env, langs, bin)
+  const st = lintAll(env, input, inBase)
   const body: Body = {
     env,
     thresholds: input.thresholds,
     inBase,
     head,
     old,
-    g,
+    g: graphs(env, { files, langs, baseDir }),
     checked: new Set(),
     st,
     scored: { base: [], head: [] },
@@ -254,6 +258,10 @@ function measureBody(env: Env, input: Input) {
   const results = files.map(path => measureFile(body, path))
   return { body, results, exemptions }
 }
+
+/** `quality.base` of the config, when it is a text. */
+const configBase = (quality: { base?: unknown } | undefined) =>
+  typeof quality?.base === 'string' ? quality.base : undefined
 
 /**
  * Measures the files that changed against the base, and the same files at the base.
@@ -265,13 +273,10 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
   const run = opts.run ?? realRun
   const spec = loadSpec()
   const quality = loadConfig(root).raw.quality as { base?: unknown } | undefined
-  const base = resolveBase(
-    root,
-    run,
-    opts.base,
-    typeof quality?.base === 'string' ? quality.base : undefined,
-  )
-  const all = changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))
+  const base = resolveBase(root, run, opts.base, configBase(quality))
+  // A link to a file that is not there is in the diff, but no tool can read it.
+  const present = () => changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))
+  const all = present()
   const files = all.filter(f => languageOf(spec, f))
   const langs = [...new Set(files.map(f => languageOf(spec, f)!))]
   const thresholds = Object.fromEntries(langs.map(l => [l, thresholdsFor(spec, l, quality)]))
@@ -287,7 +292,7 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
       baseDir: tree.dir,
       exempt: exemptConfig(quality),
     })
-    env.warnings.push(...treeWarning(root, all, changedFiles(root, run, base.sha)))
+    env.warnings.push(...treeWarning(root, all, present()))
     return assemble({ run, root, base, spec, all, env, thresholds, ...measured })
   } finally {
     tree.remove()
@@ -314,34 +319,53 @@ interface Joined extends ReturnType<typeof measureBody> {
   thresholds: Record<string, Thresholds>
 }
 
+/** The health of the change on each side, and the way that it went. */
+function scoreOf(scored: Body['scored']): Measurement['score'] {
+  const before = changeHealth(scored.base)
+  const after = changeHealth(scored.head)
+  const known = before !== undefined && after !== undefined
+  return {
+    before: whole(before),
+    after: whole(after),
+    delta: known ? Math.round(after) - Math.round(before) : null,
+    direction: direction(before, after),
+  }
+}
+
+/** The values of all the files together. A change of new files only has no base. */
+function overallOf(files: FileResult[]): Measurement['overall'] {
+  const base = files.flatMap(r => (r.base ? [r.base] : []))
+  return {
+    base: base.length ? overallSide(base) : null,
+    head: overallSide(files.map(r => r.head)),
+  }
+}
+
+/** The names of the branch, the base and the head. */
+function refsOf({ run, root, base }: Joined) {
+  const name = (...args: string[]) => git(run, root, 'rev-parse', ...args, 'HEAD')?.trim()
+  return {
+    branch: name('--abbrev-ref') || 'HEAD',
+    base: base.ref,
+    baseSha: base.sha.slice(0, 9),
+    head: name('--short=9') ?? '',
+  }
+}
+
 function assemble(j: Joined): Measurement {
-  const { run, root, base, spec, all, env, thresholds, body } = j
-  const before = changeHealth(body.scored.base)
-  const after = changeHealth(body.scored.head)
+  const { root, spec, all, env, thresholds, body } = j
+  const { head, base } = body.g
+  const score = scoreOf(body.scored)
   // A file that went away while the tools ran has no correct numbers.
   const here = (f: string) => existsSync(join(root, f))
   const files = j.results.filter(r => here(r.path))
   const shown = new Set(files.map(r => nodeOf(env, body.g, r.path)))
   return {
     schema: 1,
-    branch: git(run, root, 'rev-parse', '--abbrev-ref', 'HEAD')?.trim() || 'HEAD',
-    base: base.ref,
-    baseSha: base.sha.slice(0, 9),
-    head: git(run, root, 'rev-parse', '--short=9', 'HEAD')?.trim() ?? '',
-    score: {
-      before: whole(before),
-      after: whole(after),
-      delta:
-        before === undefined || after === undefined ? null : Math.round(after) - Math.round(before),
-      direction: direction(before, after),
-    },
+    ...refsOf(j),
+    score,
     files,
-    overall: {
-      base: files.some(r => r.base)
-        ? overallSide(files.flatMap(r => (r.base ? [r.base] : [])))
-        : null,
-      head: overallSide(files.map(r => r.head)),
-    },
+    overall: overallOf(files),
     violations: body.violations.filter(v => here(v.file)),
     deductions: body.deductions.sort((a, b) => a.health - b.health).slice(0, 5),
     exemptions: j.exemptions.filter(x => here(x.file)),
@@ -349,7 +373,7 @@ function assemble(j: Joined): Measurement {
     warnings: env.warnings,
     skipped: all.filter(f => !languageOf(spec, f)),
     noTool: all.filter(f => hasNoTool(spec, f)),
-    coupling: body.g.head ? couplingOf(body.g.head, body.g.base, shown) : null,
+    coupling: head ? couplingOf(head, base, shown) : null,
     thresholds,
   }
 }

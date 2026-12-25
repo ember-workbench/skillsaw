@@ -1,5 +1,5 @@
 // Finds and reads the source files of a project, for the readers of the import graph.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, type Dirent } from 'node:fs'
 import { posix } from 'node:path'
 
 const { dirname, join } = posix
@@ -12,6 +12,15 @@ export interface Wanted {
   skip: Set<string>
 }
 
+/** The entries of a folder, or none for a folder that is not readable. */
+function entriesOf(path: string): Dirent[] {
+  try {
+    return readdirSync(path, { withFileTypes: true })
+  } catch {
+    return []
+  }
+}
+
 /**
  * The wanted files below `root`, as sorted paths from the root. A folder with a name that starts
  * with a dot is not read. A folder with its own `.git` is also not read: it is a submodule, and
@@ -19,18 +28,16 @@ export interface Wanted {
  */
 export function sourceFiles(root: string, wanted: Wanted): string[] {
   const out: string[] = []
+  const isOpen = (e: Dirent, path: string) =>
+    e.isDirectory() &&
+    !e.name.startsWith('.') &&
+    !wanted.skip.has(e.name) &&
+    !existsSync(join(root, path, '.git'))
   const walk = (dir: string) => {
-    let entries
-    try {
-      entries = readdirSync(join(root, dir), { withFileTypes: true })
-    } catch {
-      return
-    }
-    for (const e of entries) {
+    for (const e of entriesOf(join(root, dir))) {
       const path = join(dir, e.name)
       if (e.isFile() && wanted.match(e.name)) out.push(path)
-      const open = e.isDirectory() && !e.name.startsWith('.') && !wanted.skip.has(e.name)
-      if (open && !existsSync(join(root, path, '.git'))) walk(path)
+      if (isOpen(e, path)) walk(path)
     }
   }
   walk('.')

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { isAbsolute, normalize } from 'node:path'
 import { UsageError } from '../core/command'
 import { fileLines } from './git'
-import type { Measurement } from './measure'
+import type { Measurement, Violation } from './measure'
 import type { Spec } from './spec'
 import { OWN_RULE } from './table'
 import {
@@ -33,14 +33,16 @@ const ACCEPTED_CHECKS: Check[] = [
   LINE_CHECK,
 ]
 
+/** Refuses an entry of a list that is not an object, or that breaks one of the checks. */
+function checkEntry(checks: Check[], entry: Raw, place: string): void {
+  const isObject = typeof entry === 'object' && entry !== null
+  const failed = isObject ? checks.find(([fails]) => fails(entry))?.[1] : 'must be an object'
+  if (failed) throw new UsageError(`${place} (${String(entry?.id ?? 'no id')}): ${failed}`)
+}
+
 /** Validates one entry of an `accepted` list. */
 function parseAccepted(path: string, a: Raw, i: number): Accepted {
-  const failed =
-    typeof a !== 'object' || a === null
-      ? 'must be an object'
-      : ACCEPTED_CHECKS.find(([fails]) => fails(a))?.[1]
-  if (failed)
-    throw new UsageError(`${path}: accepted ${i + 1} (${String(a?.id ?? 'no id')}): ${failed}`)
+  checkEntry(ACCEPTED_CHECKS, a, `${path}: accepted ${i + 1}`)
   return {
     id: a.id as string,
     file: a.file as string,
@@ -86,11 +88,7 @@ const FINDING_CHECKS: Check[] = [
 
 /** Validates one finding of the findings file. */
 function parseFinding(path: string, f: Record<string, unknown>, i: number): Finding {
-  const bad = (why: string) =>
-    new UsageError(`${path}: finding ${i + 1} (${String(f?.id ?? 'no id')}): ${why}`)
-  if (typeof f !== 'object' || f === null) throw bad('must be an object')
-  const failed = FINDING_CHECKS.find(([fails]) => fails(f))
-  if (failed) throw bad(failed[1])
+  checkEntry(FINDING_CHECKS, f, `${path}: finding ${i + 1}`)
   return {
     id: f.id as string,
     level: f.level as Level,
@@ -167,24 +165,29 @@ function toolFindings(spec: Spec, m: Measurement, review: Finding[]): Joined[] {
         f.file === file &&
         (f.line === undefined || f.line === line),
     )
-  return m.violations
-    .filter(v => !covered(v.id, v.file, v.line))
-    .map(v => ({
-      id: v.id,
-      // A rule that the repo did not select is advice, not a broken rule of the repo.
-      level: v.skillsawRule ? ('Nit' as const) : ('Important' as const),
-      file: v.file,
-      ...(v.line ? { line: v.line } : {}),
-      ...(v.name ? { name: v.name } : {}),
-      evidence: v.skillsawRule
-        ? `${v.detail} ${OWN_RULE[0]!.toUpperCase()}${OWN_RULE.slice(1)}.`
-        : v.detail,
-      measured: v.measured,
-      fix: v.template
-        ? TEMPLATE_FIX
-        : (spec.metrics.find(x => x.id === v.id)?.fix ?? 'Make the code simpler.'),
-      source: 'tool',
-    }))
+  return m.violations.filter(v => !covered(v.id, v.file, v.line)).map(v => toolFinding(spec, v))
+}
+
+/** How to fix a broken limit. */
+const fixOf = (spec: Spec, v: Violation) =>
+  v.template
+    ? TEMPLATE_FIX
+    : (spec.metrics.find(x => x.id === v.id)?.fix ?? 'Make the code simpler.')
+
+/** A broken limit as a finding. A rule that the repo did not select is advice, not a broken rule of the repo. */
+function toolFinding(spec: Spec, v: Violation): Joined {
+  const own = `${OWN_RULE[0]!.toUpperCase()}${OWN_RULE.slice(1)}.`
+  return {
+    id: v.id,
+    level: v.skillsawRule ? 'Nit' : 'Important',
+    file: v.file,
+    ...(v.line ? { line: v.line } : {}),
+    ...(v.name ? { name: v.name } : {}),
+    evidence: v.skillsawRule ? `${v.detail} ${own}` : v.detail,
+    measured: v.measured,
+    fix: fixOf(spec, v),
+    source: 'tool',
+  }
 }
 
 const matches = (a: Accepted, f: Joined) =>

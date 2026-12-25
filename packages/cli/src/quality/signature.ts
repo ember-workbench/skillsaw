@@ -25,51 +25,52 @@ function listStart(line: string, name: string): string | undefined {
   return open < 0 ? undefined : line.slice(open + 1)
 }
 
+/** The index after the string that starts at `from`. A string with no end goes to the end of the text. */
+function stringEnd(text: string, from: number): number {
+  for (let i = from + 1; i < text.length; i++) {
+    if (text[i] === '\\') i++
+    else if (text[i] === text[from]) return i + 1
+  }
+  return text.length
+}
+
+/** What a character adds to the depth of the brackets. The `>` of an arrow closes nothing. */
+function depthOf(c: string, before: string | undefined): number {
+  if (OPEN.includes(c)) return 1
+  const arrow = c === '>' && before === '='
+  return CLOSE.includes(c) && !arrow ? -1 : 0
+}
+
 /** Splits the text of a parameter list at each comma of its top level. `undefined` with no end. */
 function split(text: string): string[] | undefined {
-  const parts: string[] = []
+  const parts = ['']
   let depth = 0
-  let quote = ''
-  let part = ''
-  for (let i = 0; i < text.length; i++) {
+  for (let i = 0, end = 0; i < text.length; i = end) {
     const c = text[i]!
-    if (quote) {
-      if (c === '\\') part += c + (text[++i] ?? '')
-      else {
-        if (c === quote) quote = ''
-        part += c
-      }
-      continue
-    }
-    if (QUOTES.includes(c)) quote = c
-    else if (OPEN.includes(c)) depth++
-    else if (c === '>' && text[i - 1] === '=') {
-      // An arrow, not the end of a type argument list.
-    } else if (CLOSE.includes(c)) {
-      if (depth === 0) return c === ')' ? [...parts, part] : undefined
-      depth--
-    } else if (c === ',' && depth === 0) {
-      parts.push(part)
-      part = ''
-      continue
-    }
-    part += c
+    end = QUOTES.includes(c) ? stringEnd(text, i) : i + 1
+    depth += depthOf(c, text[i - 1])
+    if (depth < 0) return c === ')' ? parts : undefined
+    if (c === ',' && depth === 0) parts.push('')
+    else parts[parts.length - 1] += text.slice(i, end)
   }
   return undefined
 }
 
+/** The name of a parameter: `{}` and `[]` for a pattern. */
+function nameOf(text: string): string | undefined {
+  if (text.startsWith('{')) return '{}'
+  if (text.startsWith('[')) return '[]'
+  return /^[\w$]+/.exec(text)?.[0]
+}
+
 /** The parameter of one part of the list, or `undefined` for a part that is not a parameter. */
 function paramOf(raw: string): Param | undefined {
-  let text = raw.replace(/^\s*(?:@[\w$.]+(?:\([^)]*\))?\s*)*/, '').trim()
-  if (!text || text === '*' || text === '/') return undefined
-  const stars = /^(\*\*|\*|\.\.\.)/.exec(text)?.[1]
-  if (stars) text = text.slice(stars.length).trim()
-  text = text.replace(MODIFIERS, '')
-  const star = stars === '**' ? 2 : stars ? 1 : 0
-  if (text.startsWith('{')) return { name: '{}', star }
-  if (text.startsWith('[')) return { name: '[]', star }
-  const name = /^[\w$]+/.exec(text)?.[0]
-  return name ? { name, star } : undefined
+  const text = raw.replace(/^\s*(?:@[\w$.]+(?:\([^)]*\))?\s*)*/, '').trim()
+  if (['', '*', '/'].includes(text)) return undefined
+  const stars = /^(?:\*\*?|\.\.\.|)/.exec(text)![0]
+  const name = nameOf(text.slice(stars.length).trim().replace(MODIFIERS, ''))
+  if (!name) return undefined
+  return { name, star: stars === '**' ? 2 : stars ? 1 : 0 }
 }
 
 /**
