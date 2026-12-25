@@ -51,25 +51,41 @@ function folderOf(path: string, modules: Module[]): string | undefined {
   return best && join(best.dir, path.slice(best.path.length))
 }
 
-/** Each package folder below `root`, with the package folders of the project that it imports. */
-export function goGraph(root: string): Graph {
-  const files = sourceFiles(root, { match: isSource, skip: SKIP }).filter(f => !isHidden(f))
-  const modules = files.filter(f => f.endsWith('go.mod')).flatMap(f => readModule(root, f) ?? [])
-  const imports = new Map<string, { own: Module; paths: Set<string> }>()
-  for (const file of files.filter(f => f.endsWith('.go'))) {
+/** One package folder: its module, and the import paths of its files. */
+interface Package {
+  own: Module
+  paths: Set<string>
+}
+
+/** The package folders of the Go files, with their import paths. */
+function packagesOf(root: string, files: string[], modules: Module[]): Map<string, Package> {
+  const packages = new Map<string, Package>()
+  for (const file of files) {
     const own = foldersAbove(file).flatMap(d => modules.find(m => m.dir === d) ?? [])[0]
     const paths = own && importsOf(textOf(root, file))
     if (!paths) continue
     const dir = dirname(file)
-    if (!imports.has(dir)) imports.set(dir, { own, paths: new Set() })
-    for (const path of paths) imports.get(dir)!.paths.add(path)
+    if (!packages.has(dir)) packages.set(dir, { own, paths: new Set() })
+    for (const path of paths) packages.get(dir)!.paths.add(path)
   }
+  return packages
+}
+
+/** Each package folder below `root`, with the package folders of the project that it imports. */
+export function goGraph(root: string): Graph {
+  const files = sourceFiles(root, { match: isSource, skip: SKIP }).filter(f => !isHidden(f))
+  const modules = files.filter(f => f.endsWith('go.mod')).flatMap(f => readModule(root, f) ?? [])
+  const packages = packagesOf(
+    root,
+    files.filter(f => f.endsWith('.go')),
+    modules,
+  )
   const deps: Graph['deps'] = {}
-  for (const [dir, { own, paths }] of imports) {
+  for (const [dir, { own, paths }] of packages) {
     // With two modules of one name, for example in two examples, the module of the package wins.
     const known = [own, ...modules]
     const to = [...paths].flatMap(p => folderOf(p, known) ?? [])
-    deps[dir] = [...new Set(to)].filter(d => d !== dir && imports.has(d))
+    deps[dir] = [...new Set(to)].filter(d => d !== dir && packages.has(d))
   }
   return { byFolder: true, deps }
 }

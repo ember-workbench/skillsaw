@@ -65,6 +65,18 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
 
+<h3 id="gate">A minimum health in CI</h3>
+<p>
+  <code>npx @skillsaw/cli quality gate</code> measures all the product code of the repo.
+  It compares the health of each package with its minimum. When one package is below,
+  the command prints the functions that cost it the most points, and ends with exit code 1.
+</p>
+<p>
+  <code>quality.gate</code> gives the minimums: one for all the packages, and a different one for
+  a package that needs it. The gate needs lizard. With no lizard it stops with an error, so CI
+  is never green with no measurement.
+</p>
+
 <h2 id="limits">The limits of the measurement</h2>
 <ul>
   <li>The thresholds cover 9 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
