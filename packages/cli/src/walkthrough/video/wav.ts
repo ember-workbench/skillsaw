@@ -13,23 +13,25 @@ export interface WavInfo {
 export function wavInfo(buf: Buffer): WavInfo {
   const bad = new Error('the audio is not a WAV file')
   if (buf.length < 12 || buf.toString('latin1', 0, 4) !== 'RIFF') throw bad
-  let rate = 0
-  let byteRate = 0
-  for (let at = 12; at + 8 <= buf.length;) {
-    const id = buf.toString('latin1', at, at + 4)
-    const size = buf.readUInt32LE(at + 4)
-    const rest = buf.length - at - 8
-    if (id === 'fmt ' && size >= 16) {
-      rate = buf.readUInt32LE(at + 12)
-      byteRate = buf.readUInt32LE(at + 16)
-    }
-    if (id === 'data') {
-      if (!byteRate) throw bad
-      return { rate, seconds: Math.min(size, rest) / byteRate }
-    }
-    at += 8 + size + (size % 2)
+  let format = { rate: 0, byteRate: 0 }
+  for (const { id, size, at } of chunksOf(buf)) {
+    if (id === 'fmt ' && size >= 16)
+      format = { rate: buf.readUInt32LE(at + 4), byteRate: buf.readUInt32LE(at + 8) }
+    if (id !== 'data') continue
+    if (!format.byteRate) throw bad
+    return { rate: format.rate, seconds: Math.min(size, buf.length - at) / format.byteRate }
   }
   throw bad
+}
+
+/** The chunks of a WAV file, with the place of the data of each one. */
+function* chunksOf(buf: Buffer): Generator<{ id: string; size: number; at: number }> {
+  let head = 12
+  while (head + 8 <= buf.length) {
+    const size = buf.readUInt32LE(head + 4)
+    yield { id: buf.toString('latin1', head, head + 4), size, at: head + 8 }
+    head += 8 + size + (size % 2)
+  }
 }
 
 /** Puts a WAV header before raw PCM: 16 bits, little-endian, one channel. */
