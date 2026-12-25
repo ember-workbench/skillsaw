@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { UsageError } from '../../src/core/command'
 import { matchRef, parseReport } from '../../src/tests/report'
 
 const PLAYWRIGHT = JSON.stringify({
@@ -145,5 +146,14 @@ describe('matchRef', () => {
       },
     ]
     expect(matchRef(two, { path: 'e2e/features/loans.feature', name: 'Cancel' })?.ms).toBe(2)
+  })
+})
+
+describe('a report that is not a report', () => {
+  it('gives an error of the user for text that is not JSON, and no entry for other JSON', () => {
+    expect(() => parseReport('{"suites": [', 'out/report.json')).toThrow(
+      new UsageError('the report out/report.json is not JSON'),
+    )
+    for (const text of ['null', '{}', '[]']) expect(parseReport(text, 'r.json')).toEqual([])
   })
 })

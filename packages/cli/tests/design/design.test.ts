@@ -267,6 +267,21 @@ describe('design mockup', () => {
     )
   })
 
+  it('replaces the title of a chrome with no head, and keeps the title of the content', async () => {
+    const root = makeRepo({ ...HARBOR, chrome: 'design/bare.html' })
+    writeFileSync(
+      join(root, 'design/bare.html'),
+      '<title>Old</title>\n<body><!-- skillsaw:content --><title>In the content</title></body>',
+    )
+    await run(root, 'design', 'mockup', 'a.html', '--title', 'New')
+    const html = read(root, 'a.html')
+    expect(html).toMatch(
+      /^<head>\n<!-- skillsaw:design -->[\s\S]*<title>New<\/title>[\s\S]*<!-- \/skillsaw:design -->\n<\/head>\n<body>/,
+    )
+    expect(html).not.toContain('<title>Old</title>')
+    expect(html).toContain('<title>In the content</title>')
+  })
+
   it('refuses to write over a file without --force', async () => {
     const root = makeRepo(HARBOR)
     writeFileSync(join(root, 'a.html'), 'mine')

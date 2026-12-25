@@ -45,13 +45,23 @@ const CLI = 'npx @skillsaw/cli walkthrough'
 const quote = (text: string) => escapeHtml(`"${text}"`)
 const code = (text: string) => `<code>${escapeHtml(text)}</code>`
 
+/** How the text names each kind of target. */
+const TARGET_NAMES: [
+  key: 'role' | 'label' | 'text' | 'placeholder',
+  name: (t: Target) => string,
+][] = [
+  [
+    'role',
+    t => (t.name ? `the ${quote(t.name)} ${escapeHtml(t.role!)}` : `the ${escapeHtml(t.role!)}`),
+  ],
+  ['label', t => `the ${quote(t.label!)} field`],
+  ['text', t => `the text ${quote(t.text!)}`],
+  ['placeholder', t => `the field with the placeholder ${quote(t.placeholder!)}`],
+]
+
 function describeTarget(t: Target): string {
-  if (t.role !== undefined)
-    return t.name ? `the ${quote(t.name)} ${escapeHtml(t.role)}` : `the ${escapeHtml(t.role)}`
-  if (t.label !== undefined) return `the ${quote(t.label)} field`
-  if (t.text !== undefined) return `the text ${quote(t.text)}`
-  if (t.placeholder !== undefined) return `the field with the placeholder ${quote(t.placeholder)}`
-  return `the element ${code(t.testId ?? t.css ?? '')}`
+  const named = TARGET_NAMES.find(([key]) => t[key] !== undefined)
+  return named ? named[1](t) : `the element ${code(t.testId ?? t.css ?? '')}`
 }
 
 const optionOf = (el: string) => el.replace(/ field$/, ' option')
@@ -216,19 +226,22 @@ function testStep(c: StepCtx, step: Step, i: number): string {
     .join('\n')
 }
 
+const warningCallout = (step: Step) =>
+  step.warning
+    ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
+    : ''
+const tipCallout = (step: Step) =>
+  step.tip ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>` : ''
+
 function helpStep(c: StepCtx, step: Step, i: number): string {
   const id = escapeHtml(step.id)
   return [
     `<article class="wt-step" id="help-${id}" data-step="${id}">`,
     head(step, i),
     // STE: the warning comes before the instruction that it applies to.
-    step.warning
-      ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
-      : '',
+    warningCallout(step),
     paragraphs(step.help),
-    step.tip
-      ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
-      : '',
+    tipCallout(step),
     figure(c, step, i),
     c.file.video ? playButton(step.id) : '',
     `</article>`,
@@ -255,31 +268,45 @@ const BAR = [
 const shotSrc = (c: StepCtx, path: string) =>
   c.inline ? `data:image/png;base64,${readFileSync(join(c.dir, path)).toString('base64')}` : path
 
-/** One step of a tour: its place in the flow, the text of each audience, and a large screenshot. */
-function tourStep(c: StepCtx, step: Step, i: number, n: number, of: number): string {
-  const id = escapeHtml(step.id)
-  const shot = shotPath(i, step.id)
+/** The place of a step: its index in the file, and its number in the flow with the count of the flow. */
+interface Place {
+  i: number
+  n: number
+  of: number
+}
+
+/** The text of a step for each audience of the file. The two audiences get a label. */
+function tourTexts(c: StepCtx, step: Step): string[] {
+  const { audience } = c.file
   const say = (aud: string, label: string, text: string) =>
-    `<div class="wt-say" data-aud="${aud}">${label ? `<p class="wt-aud">${label}</p>` : ''}${paragraphs(text)}</div>`
-  const both = c.file.audience === 'both'
+    `<div class="wt-say" data-aud="${aud}">${audience === 'both' ? `<p class="wt-aud">${label}</p>` : ''}${paragraphs(text)}</div>`
+  return [
+    audience === 'users' ? '' : say('review', 'Reviewers', step.expected),
+    audience === 'qa' ? '' : say('users', 'End users', step.help),
+  ]
+}
+
+function tourShot(c: StepCtx, step: Step, { i, n }: Place): string {
+  const shot = shotPath(i, step.id)
+  return existsSync(join(c.dir, shot))
+    ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
+    : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`
+}
+
+/** One step of a tour: its place in the flow, the text of each audience, and a large screenshot. */
+function tourStep(c: StepCtx, step: Step, place: Place): string {
+  const id = escapeHtml(step.id)
   const test = c.tests.get(step.id)
   return [
     `<li class="wt-tstep" id="${id}" data-step="${id}">`,
-    `<p class="wt-pos">Step ${n} of ${of}${test ? wrap(` ${renderPill(test)}`) : ''}</p>`,
+    `<p class="wt-pos">Step ${place.n} of ${place.of}${test ? wrap(` ${renderPill(test)}`) : ''}</p>`,
     `<h4 class="wt-title">${escapeHtml(step.title)}</h4>`,
     // STE: the warning comes before the instruction that it applies to.
-    step.warning
-      ? `<div class="callout warn"><p><strong>Warning:</strong> ${escapeHtml(step.warning)}</p></div>`
-      : '',
-    c.file.audience !== 'users' ? say('review', both ? 'Reviewers' : '', step.expected) : '',
-    c.file.audience !== 'qa' ? say('users', both ? 'End users' : '', step.help) : '',
-    step.tip
-      ? `<div class="callout"><p><strong>Tip:</strong> ${escapeHtml(step.tip)}</p></div>`
-      : '',
+    warningCallout(step),
+    ...tourTexts(c, step),
+    tipCallout(step),
     test ? wrap(renderFold(test)) : '',
-    existsSync(join(c.dir, shot))
-      ? `<img class="shot" src="${shotSrc(c, shot)}" alt="Screenshot of step ${n}: ${escapeHtml(step.title)}" loading="lazy">`
-      : `<p class="wt-missing">No screenshot. Run ${code(`${CLI} capture`)}, then the build.</p>`,
+    tourShot(c, step, place),
     `</li>`,
   ]
     .filter(Boolean)
@@ -308,7 +335,7 @@ function renderTour(c: StepCtx): string {
       steps.length
         ? ''
         : `<li class="wt-missing">No steps. Write the steps of this flow in steps.json, run ${code(`${CLI} capture`)}, then the build.</li>`,
-      ...steps.map((s, n) => tourStep(c, s, index.get(s)!, n + 1, steps.length)),
+      ...steps.map((s, n) => tourStep(c, s, { i: index.get(s)!, n: n + 1, of: steps.length })),
       `</ol>`,
       `<div class="wt-nav" data-md="skip"><button type="button" data-wt="back">Back</button><button type="button" data-wt="next">Next</button></div>`,
       `</div>`,
@@ -333,6 +360,33 @@ function renderTour(c: StepCtx): string {
     .join('\n')
 }
 
+/** One document of the page: a tab when there is more than one. */
+interface Tab {
+  name: 'test' | 'help' | 'video'
+  label: string
+  body: () => string
+}
+
+/** The documents for the audience of the file, and the video. */
+function tabsOf(c: StepCtx): Tab[] {
+  const { steps, audience, video } = c.file
+  const test: Tab = {
+    name: 'test',
+    label: 'Test script',
+    body: () => [BAR, ...steps.map((st, i) => testStep(c, st, i))].join('\n'),
+  }
+  const help: Tab = {
+    name: 'help',
+    label: 'Help guide',
+    body: () => steps.map((st, i) => helpStep(c, st, i)).join('\n'),
+  }
+  return [
+    ...(audience === 'users' ? [] : [test]),
+    ...(audience === 'qa' ? [] : [help]),
+    ...(video ? [{ name: 'video', label: 'Video', body: () => videoPanel(c.dir) } as const] : []),
+  ]
+}
+
 /** The block between the step markers: a tour, or the test script, the help guide, or the two as tabs. */
 export function renderSteps(
   file: StepsFile,
@@ -340,28 +394,15 @@ export function renderSteps(
 ): string {
   const c: StepCtx = { file, dir, inline, baseUrl, tests: testViews(file, dir, root) }
   if (file.flows.length) return renderTour(c)
-  const tabs = [
-    file.audience !== 'users' && {
-      name: 'test',
-      label: 'Test script',
-      body: () => [BAR, ...file.steps.map((st, i) => testStep(c, st, i))].join('\n'),
-    },
-    file.audience !== 'qa' && {
-      name: 'help',
-      label: 'Help guide',
-      body: () => file.steps.map((st, i) => helpStep(c, st, i)).join('\n'),
-    },
-    file.video && { name: 'video', label: 'Video', body: () => videoPanel(dir) },
-  ].filter(t => t !== false && t !== undefined)
+  const tabs = tabsOf(c)
   const many = tabs.length > 1
-  const panel = (t: (typeof tabs)[number]) =>
+  const panel = (t: Tab) =>
     `<div class="wt-${t.name}${many ? ` tab-panel" data-group="doc" data-tab="${t.name}` : ''}">\n${t.body()}\n</div>`
+  const button = (t: Tab) => `<button data-tab="${t.name}" type="button">${t.label}</button>`
   return [
     `<!-- walkthrough:steps -->`,
     `<div class="wt wide" data-walkthrough="${escapeHtml(basename(dir))}">`,
-    many
-      ? `<div class="tabs" data-group="doc">${tabs.map(t => `<button data-tab="${t.name}" type="button">${t.label}</button>`).join('\n')}</div>`
-      : '',
+    many ? `<div class="tabs" data-group="doc">${tabs.map(button).join('\n')}</div>` : '',
     ...tabs.map(panel),
     `</div>`,
     `<!-- /walkthrough:steps -->`,
@@ -436,25 +477,16 @@ export function buildPage(root: string, dir: string, inline = false): string {
   const file = loadSteps(dir)
   const css = [readFileSync(assetDir('walkthrough', 'walkthrough.css'), 'utf8')]
   const js = [readFileSync(assetDir('walkthrough', 'walkthrough.js'), 'utf8')]
-  const summary = testSummary(file, dir, root)
-  const page = summary
-    ? text.replace(SUMMARY, () => summary)
-    : text.replace(SUMMARY, '<!-- sk-tests --><!-- /sk-tests -->')
-  for (const withShots of inline ? [false, true] : [false]) {
-    const block = renderSteps(file, {
-      dir,
-      inline: withShots,
-      baseUrl: loadProfile(root).baseUrl,
-      root,
-    })
-    writeFileSync(
-      join(dir, withShots ? INLINE_NAME : 'index.html'),
-      buildText(
-        page.replace(BLOCK, () => block),
-        { root, css, js },
-      ),
-    )
+  const summary = testSummary(file, dir, root) || '<!-- sk-tests --><!-- /sk-tests -->'
+  const page = text.replace(SUMMARY, () => summary)
+  const write = (name: string, withShots: boolean) => {
+    const { baseUrl } = loadProfile(root)
+    const block = renderSteps(file, { dir, inline: withShots, baseUrl, root })
+    const built = page.replace(BLOCK, () => block)
+    writeFileSync(join(dir, name), buildText(built, { root, css, js }))
   }
+  write('index.html', false)
+  if (inline) write(INLINE_NAME, true)
   updateIndex(root, 'walkthrough')
   return join(dir, 'index.html')
 }
@@ -477,8 +509,8 @@ export const TODO_FLOW = {
 /** The sentence of the tour section about the Reviewers / End users switch, for `--audience both`. */
 const SWITCH = ' The switch shows the text for reviewers or for end users.'
 
-/** Makes `<docs folder>/<date>-<slug>/` with the page and a steps file with one flow. Returns the folder. */
-export function newPage(root: string, o: NewOptions): string {
+/** Refuses a slug, a date or an audience that is not correct. */
+function checkNew(o: NewOptions): void {
   if (!SLUG.test(o.slug))
     throw new UsageError(
       `the slug "${o.slug}" must be lower-case words with hyphens, for example sign-in`,
@@ -486,27 +518,29 @@ export function newPage(root: string, o: NewOptions): string {
   if (!DATE.test(o.date)) throw new UsageError(`the date "${o.date}" must be YYYY-MM-DD`)
   if (!AUDIENCES.includes(o.audience))
     throw new UsageError(`--audience must be ${AUDIENCES.join(', ')}`)
-  const dir = join(root, docsDir(loadConfig(root), 'walkthrough'), `${o.date}-${o.slug}`)
-  if (existsSync(join(dir, 'index.html')))
-    throw new UsageError(`${join(dir, 'index.html')} is there already`)
-  mkdirSync(dir, { recursive: true })
-  const text = readFileSync(assetDir('walkthrough', 'template.html'), 'utf8')
+}
+
+/** The page of a new walkthrough, before its first build. */
+const newHtml = (o: NewOptions): string =>
+  readFileSync(assetDir('walkthrough', 'template.html'), 'utf8')
     .replaceAll('__TITLE__', () => escapeHtml(o.title))
     .replaceAll('__OWNER__', () => escapeHtml(o.owner))
     .replaceAll('__DATE__', o.date)
-  writeFileSync(
-    join(dir, 'index.html'),
-    text.replace('__SWITCH__', o.audience === 'both' ? SWITCH : ''),
-  )
-  if (!existsSync(join(dir, 'steps.json'))) {
-    const steps = {
-      audience: o.audience,
-      phone: false,
-      allowOrigins: [],
-      flows: [TODO_FLOW],
-      steps: [],
-    }
-    writeFileSync(join(dir, 'steps.json'), JSON.stringify(steps, null, 2) + '\n')
+    .replace('__SWITCH__', o.audience === 'both' ? SWITCH : '')
+
+/** Makes `<docs folder>/<date>-<slug>/` with the page and a steps file with one flow. Returns the folder. */
+export function newPage(root: string, o: NewOptions): string {
+  checkNew(o)
+  const dir = join(root, docsDir(loadConfig(root), 'walkthrough'), `${o.date}-${o.slug}`)
+  const page = join(dir, 'index.html')
+  if (existsSync(page)) throw new UsageError(`${page} is there already`)
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(page, newHtml(o))
+  const stepsFile = join(dir, 'steps.json')
+  if (!existsSync(stepsFile)) {
+    const { audience } = o
+    const steps = { audience, phone: false, allowOrigins: [], flows: [TODO_FLOW], steps: [] }
+    writeFileSync(stepsFile, JSON.stringify(steps, null, 2) + '\n')
   }
   buildPage(root, dir)
   return dir
@@ -514,16 +548,18 @@ export function newPage(root: string, o: NewOptions): string {
 
 const flat = (s: string) => s.split(/\s+/).filter(Boolean).join(' ')
 
+/** The text of a node on one line, or '' for a node that is not there. */
+const textOf = (node: Node | undefined) => flat(node?.text() ?? '')
+
 /** The header contract of each skillsaw page. */
 function headerProblems(doc: Node): string[] {
-  const problems: string[] = []
-  if (!flat(doc.findAll('h1')[0]?.text() ?? '')) problems.push('header: no h1')
-  if (!flat(doc.findAll('p', 'lead')[0]?.text() ?? '')) problems.push('header: no p.lead')
   const meta = (name: string) => doc.findAll('dd').find(n => n.attrs['data-meta'] === name)
-  problems.push(...statusProblems(meta('status')))
-  if (!flat(meta('owner')?.text() ?? ''))
-    problems.push('header: no dd[data-meta="owner"] with a name')
-  return problems
+  return [
+    ...(textOf(doc.findAll('h1')[0]) ? [] : ['header: no h1']),
+    ...(textOf(doc.findAll('p', 'lead')[0]) ? [] : ['header: no p.lead']),
+    ...statusProblems(meta('status')),
+    ...(textOf(meta('owner')) ? [] : ['header: no dd[data-meta="owner"] with a name']),
+  ]
 }
 
 function statusProblems(status: Node | undefined): string[] {
@@ -532,62 +568,75 @@ function statusProblems(status: Node | undefined): string[] {
   const state = status.attrs['data-status'] ?? ''
   if (!STATUSES.includes(state))
     problems.push(`status: "${state}" is not one of ${STATUSES.join(', ')}`)
-  if (!flat(status.findAll('span', 'tag')[0]?.text() ?? ''))
+  if (!textOf(status.findAll('span', 'tag')[0]))
     problems.push('status: no span.tag with the status as text')
   return problems
 }
 
+/** The runtime blocks that the page does not have. */
+const markerProblems = (text: string): string[] =>
+  ['skillsaw:style', 'skillsaw:script', 'walkthrough:steps']
+    .filter(m => !text.includes(`<!-- ${m} -->`) || !text.includes(`<!-- /${m} -->`))
+    .map(m => `missing <!-- ${m} --> markers`)
+
+/** The parts of the page with the text of the template. */
+const todoProblems = (doc: Node): string[] =>
+  doc
+    .findAll()
+    .filter(n => 'data-todo' in n.attrs)
+    .map(n => {
+      const name = n.tag + (n.attrs.class ? `.${n.attrs.class}` : '')
+      return `placeholder text is in <${name}>: write the real text and remove data-todo ("${flat(n.text()).slice(0, 50)}…")`
+    })
+
 /** The problems of the changelog, the interview, the runtime markers and the placeholders. */
 function bodyProblems(doc: Node, text: string): string[] {
   const problems: string[] = []
-  const rows = (id: string, cells: number) =>
-    (doc.byId(id)?.findAll('tr') ?? []).filter(
+  const hasRow = (id: string, cells: number) =>
+    (doc.byId(id)?.findAll('tr') ?? []).some(
       tr => !('data-todo' in tr.attrs) && tr.findAll('td').length >= cells,
     )
-  if (!rows('changelog', 3).length)
+  if (!hasRow('changelog', 3))
     problems.push('changelog: section#changelog needs one row or more of date, author, change')
-  if (!rows('interview', 2).length) {
+  if (!hasRow('interview', 2)) {
     problems.push(
       'interview record: section#interview needs one row or more of question, answer, source',
     )
   }
-  for (const marker of ['skillsaw:style', 'skillsaw:script', 'walkthrough:steps']) {
-    if (!text.includes(`<!-- ${marker} -->`) || !text.includes(`<!-- /${marker} -->`))
-      problems.push(`missing <!-- ${marker} --> markers`)
-  }
-  for (const n of doc.findAll().filter(n => 'data-todo' in n.attrs)) {
-    const name = n.tag + (n.attrs.class ? `.${n.attrs.class}` : '')
-    problems.push(
-      `placeholder text is in <${name}>: write the real text and remove data-todo ("${flat(n.text()).slice(0, 50)}…")`,
-    )
-  }
-  return problems
+  return [...problems, ...markerProblems(text), ...todoProblems(doc)]
 }
 
-/** The problems of each step: the text that the audience needs, and the screenshots. */
-function stepProblems(file: StepsFile, dir: string): string[] {
+/** The flows with the text that `new` wrote. */
+const flowProblems = (file: StepsFile): string[] =>
+  file.flows.flatMap((f, i) =>
+    f.title === TODO_FLOW.title || f.text === TODO_FLOW.text
+      ? [`steps.json flows[${i}] has the placeholder text of \`new\`: write the real flow`]
+      : [],
+  )
+
+/** The problems of one step: the text that the audience needs, and the screenshots. */
+function oneStepProblems(file: StepsFile, dir: string, step: Step, i: number): string[] {
+  const { audience, phone } = file
   const problems: string[] = []
-  if (!file.steps.length) problems.push('steps.json has no steps')
-  file.flows.forEach((f, i) => {
-    if (f.title === TODO_FLOW.title || f.text === TODO_FLOW.text)
-      problems.push(
-        `steps.json flows[${i}] has the placeholder text of \`new\`: write the real flow`,
-      )
-  })
-  for (const [i, step] of file.steps.entries()) {
-    const at = `step "${step.id}"`
-    if (file.audience !== 'users' && !step.expected.trim())
-      problems.push(`${at}: no expected result ("expected"), and the test script needs it`)
-    if (file.audience !== 'qa' && !step.help.trim())
-      problems.push(`${at}: no help text ("help"), and the help guide needs it`)
-    for (const sub of file.phone ? ['', 'phone'] : ['']) {
-      const shot = shotPath(i, step.id, sub)
-      if (!existsSync(join(dir, shot)))
-        problems.push(`${at}: no screenshot ${shot}; run \`skillsaw walkthrough capture\``)
-    }
-  }
-  return [...problems, ...failedShots(file, dir)]
+  if (audience !== 'users' && !step.expected.trim())
+    problems.push('no expected result ("expected"), and the test script needs it')
+  if (audience !== 'qa' && !step.help.trim())
+    problems.push('no help text ("help"), and the help guide needs it')
+  const shots = (phone ? ['', 'phone'] : ['']).map(sub => shotPath(i, step.id, sub))
+  const missing = shots.filter(shot => !existsSync(join(dir, shot)))
+  problems.push(
+    ...missing.map(shot => `no screenshot ${shot}; run \`skillsaw walkthrough capture\``),
+  )
+  return problems.map(why => `step "${step.id}": ${why}`)
 }
+
+/** The problems of the steps file and of its screenshots. */
+const stepProblems = (file: StepsFile, dir: string): string[] => [
+  ...(file.steps.length ? [] : ['steps.json has no steps']),
+  ...flowProblems(file),
+  ...file.steps.flatMap((step, i) => oneStepProblems(file, dir, step, i)),
+  ...failedShots(file, dir),
+]
 
 /** The screenshots of a failed capture that are still in `shots/`. They must not go into a commit. */
 function failedShots(file: StepsFile, dir: string): string[] {
