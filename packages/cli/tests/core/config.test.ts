@@ -187,6 +187,8 @@ describe('the logo', () => {
     `<svg><!-- a=' --><a href="&#106;avascript:alert(1)">x</a><!-- ' --></svg>`,
     '<svg><path d="M0"onclick="if (a < b) alert(1)"/></svg>',
     `<svg><text> y=<image/onerror='alert(1)'/></text></svg>`,
+    '<svg><g é=/y=" onload=alert(1) z=""/></svg>',
+    '<svg><a é=/y=" href="javascript:alert(1)"><path/></a></svg>',
     '<svg><scriptx src="x"/><path/></svg>',
     '<svg></svg><script src="x"',
   ])('removes the code of %s', svg => {
