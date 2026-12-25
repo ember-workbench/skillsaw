@@ -88,15 +88,26 @@ function placeOf(el: Node): string {
   return el.tag
 }
 
-function walk(el: Node, out: Block[], cur: { parts: string[]; where: string }): void {
+/** The text of the block that `walk` reads now, and the place of its first text. */
+interface Current {
+  parts: string[]
+  where?: string
+}
+
+/** Adds a text of `el` to the block. The first text that is not a space gives the place. */
+function addText(el: Node, text: string, cur: Current): void {
+  if (text.trim()) cur.where ??= placeOf(el)
+  cur.parts.push(text)
+}
+
+function walk(el: Node, out: Block[], cur: Current): void {
   for (const c of el.children) {
     if (typeof c === 'string') {
-      if (!cur.parts.length && c.trim()) cur.where = placeOf(el)
-      cur.parts.push(c)
+      addText(el, c, cur)
       continue
     }
     if (skipped(c)) {
-      cur.parts.push(INLINE.has(c.tag) ? MARK : ' ')
+      addText(el, INLINE.has(c.tag) ? MARK : ' ', cur)
       continue
     }
     const block = BLOCK_TAGS.has(c.tag)
@@ -106,17 +117,18 @@ function walk(el: Node, out: Block[], cur: { parts: string[]; where: string }): 
   }
 }
 
-function flush(out: Block[], cur: { parts: string[]; where: string }): void {
+function flush(out: Block[], cur: Current): void {
   const text = cur.parts.join('').replace(/\s+/g, ' ').trim()
-  if (text) out.push({ where: cur.where, text })
+  if (text) out.push({ where: cur.where ?? 'body', text })
   cur.parts = []
+  cur.where = undefined
 }
 
 /** The blocks of the prose of a page. The location of each block is the nearest id. */
 export function htmlBlocks(doc: Node): Block[] {
   const body = doc.findAll('body')[0] ?? doc
   const out: Block[] = []
-  const cur = { parts: [] as string[], where: 'body' }
+  const cur: Current = { parts: [] }
   walk(body, out, cur)
   flush(out, cur)
   return out
@@ -144,9 +156,9 @@ function lineBlocks(line: string, where: string): Block[] {
  */
 export function markdownBlocks(text: string): Block[] {
   const clean = text
-    .replace(/^---\n[\s\S]*?\n---$/m, blank)
+    .replace(/^---\n[\s\S]*?\n---(?=\n|$)/, blank)
     .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(/^([ \t]*)(```|~~~)[\s\S]*?^\1\2[^\n]*$/gm, blank)
+    .replace(/^([ \t]*)(`{3,}|~{3,})[\s\S]*?^\1\2[^\n]*$/gm, blank)
     .replace(/`[^`\n]*`/g, MARK)
     .replace(/\]\([^)\s]*\)/g, ']')
     .replace(/<?https?:\/\/[^\s>)]+>?/g, ' ')
