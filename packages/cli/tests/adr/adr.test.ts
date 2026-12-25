@@ -44,6 +44,14 @@ describe('adr new', () => {
     expect(create('log-choice')).toContain('0010-log-choice')
   })
 
+  it('counts the Markdown ADRs, so a new page does not get the number of one of them', () => {
+    writeFileSync(join(root, 'docs/adr/0007-old-markdown.md'), '# 7. Old')
+    expect(create('log-choice')).toContain('0008-log-choice')
+    writeFileSync(join(root, 'docs/adr/README.md'), '# ADRs')
+    writeFileSync(join(root, 'docs/adr/12-short.md'), '# Not a number of an ADR')
+    expect(create('cache-choice')).toContain('0009-cache-choice')
+  })
+
   it('uses the docs folder of the config', () => {
     mkdirSync(join(root, '.skillsaw'))
     writeFileSync(

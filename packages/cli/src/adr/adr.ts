@@ -66,10 +66,10 @@ export function newAdr(root: string, opts: NewAdr): string {
   return path
 }
 
-/** The highest number of a folder of `dir` plus one, with four digits. */
+/** The highest number of a folder or a file of `dir` plus one, with four digits. */
 function nextNumber(dir: string): string {
   const numbers = existsSync(dir)
-    ? // Each number counts, also of a folder with a slug that the check refuses.
+    ? // Each number counts: of a Markdown ADR, and of a folder with a slug that the check refuses.
       readdirSync(dir).map(name => Number(/^(\d{4})-/.exec(name)?.[1] ?? 0))
     : []
   return String(Math.max(0, ...numbers) + 1).padStart(4, '0')
