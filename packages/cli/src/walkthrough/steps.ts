@@ -178,18 +178,33 @@ const spokenText = (bad: Bad, v: unknown, at: string): string => {
   return text
 }
 
+/** `video.language`: a locale, or ''. */
+function readLanguage(bad: Bad, v: Rec): string {
+  const language = v.language ?? ''
+  if (typeof language !== 'string' || !/^([A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*)?$/.test(language))
+    bad('video.language', 'must be a locale such as en-US')
+  return String(language)
+}
+
+/** Reports the keys of an object that are not known. Returns true when it has none. */
+function onlyKeys(bad: Bad, v: Rec, known: readonly string[], at: string): boolean {
+  const unknown = Object.keys(v).filter(k => !known.includes(k))
+  if (unknown.length) bad(at, `has a key that is not known: ${unknown.join(', ')}`)
+  return !unknown.length
+}
+
 function readVideo(bad: Bad, v: unknown): VideoSection | undefined {
   if (v === undefined) return undefined
   if (!isObject(v))
     return void bad('video', 'must be an object, for example { "detail": "standard" }')
-  const unknown = Object.keys(v).filter(k => !['detail', 'language', 'helpUrl'].includes(k))
-  if (unknown.length) bad('video', `has a key that is not known: ${unknown.join(', ')}`)
+  onlyKeys(bad, v, ['detail', 'language', 'helpUrl'], 'video')
   const detail = DETAILS.find(d => d === (v.detail ?? 'standard'))
   if (!detail) bad('video.detail', `must be one of ${DETAILS.join(', ')}`)
-  const language = v.language ?? ''
-  if (typeof language !== 'string' || !/^([A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*)?$/.test(language))
-    bad('video.language', 'must be a locale such as en-US')
-  return { detail: detail ?? 'standard', language: String(language), helpUrl: readHelpUrl(bad, v) }
+  return {
+    detail: detail ?? 'standard',
+    language: readLanguage(bad, v),
+    helpUrl: readHelpUrl(bad, v),
+  }
 }
 
 /** `video.helpUrl`: the published URL of the help guide, or ''. */
@@ -205,21 +220,25 @@ function readHelpUrl(bad: Bad, v: Record<string, unknown>): string {
 
 const TARGET_HELP = `must have one of role, label, text, placeholder, testId, css, for example { "role": "button", "name": "Save" }`
 
+/** The options of a target: the key, its rule and the message for a bad value. */
+const TARGET_OPTIONS: [key: string, ok: (value: unknown, v: Rec) => boolean, why: string][] = [
+  ['name', (name, v) => isText(name) && v.role !== undefined, '`name` must be text, with `role`'],
+  ['exact', exact => typeof exact === 'boolean', '`exact` must be true or false'],
+  ['nth', nth => Number.isInteger(nth) && (nth as number) >= 0, '`nth` must be 0 or more'],
+]
+
 /** The problem of the `name`, `exact` or `nth` of a target, or `undefined` when they are good. */
-function targetOptionProblem(v: Rec): string | undefined {
-  if (v.name !== undefined && (!isText(v.name) || v.role === undefined))
-    return '`name` must be text, with `role`'
-  if (v.exact !== undefined && typeof v.exact !== 'boolean') return '`exact` must be true or false'
-  if (v.nth !== undefined && !(Number.isInteger(v.nth) && (v.nth as number) >= 0))
-    return '`nth` must be 0 or more'
-  return undefined
+const targetOptionProblem = (v: Rec): string | undefined =>
+  TARGET_OPTIONS.find(([key, ok]) => v[key] !== undefined && !ok(v[key], v))?.[2]
+
+const isTarget = (v: unknown): v is Rec => {
+  const keys = isObject(v) ? TARGET_KEYS.filter(k => v[k] !== undefined) : []
+  return keys.length === 1 && isText((v as Rec)[keys[0]!])
 }
 
 function readTarget(bad: Bad, v: unknown, at: string): Target | undefined {
-  const keys = isObject(v) ? TARGET_KEYS.filter(k => v[k] !== undefined) : []
-  if (!isObject(v) || keys.length !== 1 || !isText(v[keys[0]!])) return void bad(at, TARGET_HELP)
-  const unknown = Object.keys(v).filter(k => ![...TARGET_KEYS, 'name', 'exact', 'nth'].includes(k))
-  if (unknown.length) return void bad(at, `has a key that is not known: ${unknown.join(', ')}`)
+  if (!isTarget(v)) return void bad(at, TARGET_HELP)
+  if (!onlyKeys(bad, v, [...TARGET_KEYS, 'name', 'exact', 'nth'], at)) return undefined
   const why = targetOptionProblem(v)
   return why ? void bad(at, why) : (v as Target)
 }
@@ -265,22 +284,28 @@ const readSelectValue: KindReader = ({ bad, at }, v, out) => {
   return true
 }
 
-const readFillValue: KindReader = ({ bad, at }, v, out) => {
-  const value = v.value
-  if (
-    isObject(value) &&
-    typeof value.env === 'string' &&
-    /^[A-Za-z_][A-Za-z0-9_]*$/.test(value.env) &&
-    Object.keys(value).length === 1
-  ) {
-    out.value = { env: value.env }
+/** The name of the environment variable of `{ "env": "NAME" }`, or `undefined` for a different value. */
+function envOf(value: unknown): string | undefined {
+  if (!isObject(value) || Object.keys(value).length !== 1) return undefined
+  const { env } = value
+  return typeof env === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(env) ? env : undefined
+}
+
+/** True for a value that looks like a secret, or that goes into the field of a secret. */
+function isSecret(value: string, t: Target): boolean {
+  const field = [t.name, t.label, t.placeholder, t.testId, t.css].filter(Boolean).join(' ')
+  return SECRET_NAME.test(field) || SECRET_VALUE.test(value)
+}
+
+const readFillValue: KindReader = ({ bad, at }, { value }, out) => {
+  const env = envOf(value)
+  if (env !== undefined) {
+    out.value = { env }
     return true
   }
   if (typeof value !== 'string')
     return fail(bad, `${at}.value`, 'must be text or { "env": "NAME" }')
-  const t = out.target!
-  const field = [t.name, t.label, t.placeholder, t.testId, t.css].filter(Boolean).join(' ')
-  if (SECRET_NAME.test(field) || SECRET_VALUE.test(value)) return fail(bad, `${at}.value`, USE_ENV)
+  if (isSecret(value, out.target!)) return fail(bad, `${at}.value`, USE_ENV)
   out.value = value
   return true
 }
@@ -308,23 +333,28 @@ const VALUE_READERS: Partial<Record<ActionKind, KindReader>> = {
   waitFor: readChoice('state', WAIT_STATES),
 }
 
-/** The keys that an action of this kind may have, besides its own key. */
-const allowedExtra = (kind: ActionKind, k: string) =>
-  k === kind ||
-  (k === 'value' && (kind === 'fill' || kind === 'select')) ||
-  (k === 'on' && kind === 'press') ||
-  (k === 'block' && kind === 'scroll') ||
-  (k === 'state' && kind === 'waitFor')
+/** The key that an action of a kind can have, besides its own key. */
+const EXTRA_KEY = new Map<ActionKind, string>([
+  ['fill', 'value'],
+  ['select', 'value'],
+  ['press', 'on'],
+  ['scroll', 'block'],
+  ['waitFor', 'state'],
+])
 
-function readAction(bad: Bad, v: unknown, at: string): Action | undefined {
-  const kinds = isObject(v) ? ACTIONS.filter(k => v[k] !== undefined) : []
-  if (!isObject(v) || kinds.length === 0)
-    return void bad(at, `must be one of ${ACTIONS.join(', ')}`)
-  if (kinds.length > 1) return void bad(at, `must have one action, not ${kinds.join(' and ')}`)
-  const kind = kinds[0]!
+/** The one action kind that the object names, or `undefined` when it reported a problem. */
+function readKind(bad: Bad, v: Rec, at: string): ActionKind | undefined {
+  const [kind, ...more] = ACTIONS.filter(k => v[k] !== undefined)
+  if (!kind) return void bad(at, `must be one of ${ACTIONS.join(', ')}`)
+  if (more.length) return void bad(at, `must have one action, not ${[kind, ...more].join(' and ')}`)
+  return onlyKeys(bad, v, [kind, EXTRA_KEY.get(kind) ?? kind], at) ? kind : undefined
+}
+
+function readAction(bad: Bad, raw: unknown, at: string): Action | undefined {
+  const v = isObject(raw) ? raw : {}
+  const kind = readKind(bad, v, at)
+  if (!kind) return undefined
   const out: Action = { kind, raw: JSON.stringify(v) }
-  const extra = Object.keys(v).filter(k => !allowedExtra(kind, k))
-  if (extra.length) return void bad(at, `has a key that is not known: ${extra.join(', ')}`)
   const site = { bad, at }
   if (!(KIND_READERS[kind] ?? readTargeted)(site, v, out)) return undefined
   const readValue = VALUE_READERS[kind]
@@ -353,18 +383,31 @@ function readSettle(bad: Bad, v: unknown, at: string): Step['settle'] {
   return void bad(at, `must be "animations", or 0 to ${MAX_WAIT} milliseconds (0: no wait)`)
 }
 
+/** Reports an id that is not a slug, or that a different item of the list has. */
+function checkId(bad: Bad, seen: Set<string>, id: unknown, { at, example }: IdSite): void {
+  if (typeof id !== 'string' || !SLUG.test(id))
+    bad(`${at}.id`, `must be lower-case words with hyphens, for example "${example}"`)
+  else if (seen.has(id)) bad(`${at}.id`, `"${id}" is used two times`)
+  else seen.add(id)
+}
+interface IdSite {
+  at: string
+  example: string
+}
+
+/** The list, or an empty list for a value that is not a list. */
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
+
 function readStep(bad: Bad, seen: Set<string>, s: unknown, i: number): Step {
   const at = `steps[${i}]`
   const v = isObject(s) ? s : {}
   if (!isObject(s)) bad(at, 'must be an object')
-  if (typeof v.id !== 'string' || !SLUG.test(v.id))
-    bad(`${at}.id`, 'must be lower-case words with hyphens, for example "sign-in"')
-  else if (seen.has(v.id)) bad(`${at}.id`, `"${v.id}" is used two times`)
-  else seen.add(v.id)
+  checkId(bad, seen, v.id, { at, example: 'sign-in' })
   if (!isText(v.title)) bad(`${at}.title`, 'must be text')
   const after = readActions(bad, v.after, `${at}.after`)
   if (isText(v.expectedAfter) && !after.length)
     bad(`${at}.expectedAfter`, 'is the result of the `after` actions, and the step has none')
+  const text = (key: string) => optional(bad, v[key], `${at}.${key}`)
   return {
     id: String(v.id),
     title: String(v.title),
@@ -374,46 +417,46 @@ function readStep(bad: Bad, seen: Set<string>, s: unknown, i: number): Step {
     highlight:
       v.highlight === undefined ? undefined : readTarget(bad, v.highlight, `${at}.highlight`),
     settle: readSettle(bad, v.settle, `${at}.settle`),
-    expected: optional(bad, v.expected, `${at}.expected`),
-    expectedAfter: optional(bad, v.expectedAfter, `${at}.expectedAfter`),
-    help: optional(bad, v.help, `${at}.help`),
-    tip: optional(bad, v.tip, `${at}.tip`),
-    warning: optional(bad, v.warning, `${at}.warning`),
+    expected: text('expected'),
+    expectedAfter: text('expectedAfter'),
+    help: text('help'),
+    tip: text('tip'),
+    warning: text('warning'),
     narration: spokenText(bad, v.narration, `${at}.narration`),
-    test: optional(bad, v.test, `${at}.test`),
-    suggestedTest: optional(bad, v.suggestedTest, `${at}.suggestedTest`),
+    test: text('test'),
+    suggestedTest: text('suggestedTest'),
   }
 }
 
+function readFlow(bad: Bad, seen: Set<string>, f: unknown, i: number): Flow {
+  const at = `flows[${i}]`
+  const o = isObject(f) ? f : {}
+  if (!isObject(f)) bad(at, 'must be an object with `id` and `title`')
+  onlyKeys(bad, o, ['id', 'title', 'text'], at)
+  checkId(bad, seen, o.id, { at, example: 'check-in' })
+  if (!isText(o.title)) bad(`${at}.title`, 'must be text')
+  return {
+    id: String(o.id),
+    title: String(o.title ?? ''),
+    text: optional(bad, o.text, `${at}.text`),
+  }
+}
+
+/** The problem of the `flow` of a step. `seen` has the id of each flow. */
+function flowProblem(flow: string | undefined, hasFlows: boolean, seen: Set<string>) {
+  if (!hasFlows) return flow === undefined ? undefined : 'names a flow, and the file has no `flows`'
+  if (flow === undefined) return 'is not there; the file has `flows`, so each step needs one'
+  return seen.has(flow) ? undefined : `"${flow}" is not in \`flows\``
+}
+
 /** Reads `flows`, and checks the `flow` of each step against it. */
-function readFlows(bad: Bad, v: unknown, steps: Step[], raw: unknown[]): Flow[] {
+function readFlows(bad: Bad, v: unknown, steps: Step[]): Flow[] {
   if (v !== undefined && !Array.isArray(v)) bad('flows', 'must be a list of flows')
-  const list = Array.isArray(v) ? v : []
   const seen = new Set<string>()
-  const flows = list.map((f: unknown, i): Flow => {
-    const at = `flows[${i}]`
-    const o = isObject(f) ? f : {}
-    if (!isObject(f)) bad(at, 'must be an object with `id` and `title`')
-    const unknown = Object.keys(o).filter(k => !['id', 'title', 'text'].includes(k))
-    if (unknown.length) bad(at, `has a key that is not known: ${unknown.join(', ')}`)
-    if (typeof o.id !== 'string' || !SLUG.test(o.id))
-      bad(`${at}.id`, 'must be lower-case words with hyphens, for example "check-in"')
-    else if (seen.has(o.id)) bad(`${at}.id`, `"${o.id}" is used two times`)
-    else seen.add(o.id)
-    if (!isText(o.title)) bad(`${at}.title`, 'must be text')
-    return {
-      id: String(o.id),
-      title: String(o.title ?? ''),
-      text: optional(bad, o.text, `${at}.text`),
-    }
-  })
+  const flows = listOf(v).map((f, i) => readFlow(bad, seen, f, i))
   steps.forEach((s, i) => {
-    const at = `steps[${i}].flow`
-    const given = isObject(raw[i]) && (raw[i] as Rec).flow !== undefined
-    if (!list.length) {
-      if (given) bad(at, 'names a flow, and the file has no `flows`')
-    } else if (!given) bad(at, 'is not there; the file has `flows`, so each step needs one')
-    else if (!seen.has(s.flow!)) bad(at, `"${s.flow}" is not in \`flows\``)
+    const why = flowProblem(s.flow, flows.length > 0, seen)
+    if (why) bad(`steps[${i}].flow`, why)
   })
   // A file with no steps (as after `new`) can have empty flows; `check` reports "no steps".
   flows.forEach((f, i) => {
@@ -444,30 +487,29 @@ export function parseSteps(text: string, name = 'steps.json'): StepsFile {
   const raw = parseJson(text, name)
   const problems: string[] = []
   const bad: Bad = (at, why) => void problems.push(`  ${at}: ${why}`)
+  const file = readFile(bad, raw)
+  if (problems.length) throw problemsError(name, problems)
+  return file
+}
+
+/** Reads each key of the file, and reports each problem. */
+function readFile(bad: Bad, raw: unknown): StepsFile {
   const root = isObject(raw) ? raw : {}
   if (!isObject(raw)) bad('file', 'must be an object with `audience` and `steps`')
-
   const audience = AUDIENCES.find(a => a === root.audience)
   if (!audience) bad('audience', 'must be qa, users or both')
   if (root.phone !== undefined && typeof root.phone !== 'boolean')
     bad('phone', 'must be true or false')
   const allowOrigins = readOrigins(bad, root)
-
   if (!Array.isArray(root.steps)) bad('steps', 'must be a list of steps')
   const seen = new Set<string>()
-  const steps = (Array.isArray(root.steps) ? root.steps : []).map((s: unknown, i) =>
-    readStep(bad, seen, s, i),
-  )
-
-  const flows = readFlows(bad, root.flows, steps, Array.isArray(root.steps) ? root.steps : [])
-
+  const steps = listOf(root.steps).map((s, i) => readStep(bad, seen, s, i))
+  const flows = readFlows(bad, root.flows, steps)
   const spoken = {
     intro: spokenText(bad, root.intro, 'intro'),
     outro: spokenText(bad, root.outro, 'outro'),
     video: readVideo(bad, root.video),
   }
-
-  if (problems.length) throw problemsError(name, problems)
   return { audience: audience!, flows, phone: root.phone === true, allowOrigins, steps, ...spoken }
 }
 
