@@ -26,20 +26,30 @@ const urlText = (value: string): string =>
     )
     .replace(/[\s\u0000-\u001f]/g, '')
 
+/**
+ * An attribute with its value. The value of the second form has no `<` in it: a quote in a text or
+ * in a comment starts no value, so it must not hide the tags after it.
+ */
+const ATTRIBUTES = [
+  /(?:\s|(?<=[/"']))([a-z][\w:.-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
+  /(?:\s|(?<=[/"']))([a-z][\w:.-]*)\s*=\s*("[^"<]*"|'[^'<]*'|[^\s<>]+)/gi,
+]
+
 /** An attribute, or nothing when it is an event or has a `javascript:` URL. */
 const safeAttr = (all: string, name: string, value: string): string =>
   /^on/i.test(name) || /javascript:/i.test(urlText(value)) ? '' : all
 
-/** One pass of `safeSvg`. */
+/** One pass of `safeSvg`. The rules for an event and for an `href` read all the text, not only tags. */
 const cleanSvg = (svg: string): string =>
-  svg
-    .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
-    .replace(/<\/?(?:script|foreignObject)\b[^>]*>/gi, '')
-    .replace(
-      /(?:\s|(?<=[/"']))([a-z][\w:.-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
-      (all, name: string, value: string) => safeAttr(all, name, value),
-    )
+  ATTRIBUTES.reduce(
+    (text, attribute) => text.replace(attribute, safeAttr),
+    svg
+      .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+      .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
+      .replace(/<\/?(?:script|foreignObject)[^>]*(?:>|$)/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/(href|xlink:href)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, ''),
+  )
 
 /** Removes the parts of an SVG that can run code: scripts, event attributes and outside references. */
 export function safeSvg(svg: string): string {

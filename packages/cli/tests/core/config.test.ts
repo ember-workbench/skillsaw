@@ -155,6 +155,12 @@ describe('the logo', () => {
     expect(faviconUri({ ...DEFAULT_LIVERY, logo: 'gone.svg' }, txt.root)).toBe(none)
   })
 
+  it('removes the full value of an event', () => {
+    expect(safeSvg('<svg><path d="M0"onclick="if (a < b) x()"/></svg>')).toBe(
+      '<svg><path d="M0"/></svg>',
+    )
+  })
+
   it('keeps an SVG with no code as it is', () => {
     const plain =
       '<svg viewBox="0 0 1 1"><a href="#x" data-on="a"><text>on x</text></a><use xlink:href=\'#y\'/></svg>'
@@ -173,6 +179,16 @@ describe('the logo', () => {
     '<svg><a href=javascript:alert(1)><text>x</text></a></svg>',
     '<svg><a><animate attributeName="href" values="#;javascript:alert(1)"/></a></svg>',
     '<svg><foreignObject><img src="x">alert(1)</svg>',
+    // A text or a comment with the form of an attribute does not hide the code after it.
+    '<svg><text> y="</text><image href=x onerror=alert(1)><text>"</text></svg>',
+    `<svg><!-- a=' --><g onload=alert(1)></g><!-- ' --></svg>`,
+    '<svg><text> y="</text><a href="javascript:alert(1)"><text>"</text></a></svg>',
+    '<svg><text> y="</text><image/onerror=alert(1)><text>"</text></svg>',
+    `<svg><!-- a=' --><a href="&#106;avascript:alert(1)">x</a><!-- ' --></svg>`,
+    '<svg><path d="M0"onclick="if (a < b) alert(1)"/></svg>',
+    `<svg><text> y=<image/onerror='alert(1)'/></text></svg>`,
+    '<svg><scriptx src="x"/><path/></svg>',
+    '<svg></svg><script src="x"',
   ])('removes the code of %s', svg => {
     const clean = safeSvg(svg)
     expect(clean).not.toMatch(/<script|foreignobject|\bon\w+=|script(:|&|$)|href=.?(java|&#)/i)

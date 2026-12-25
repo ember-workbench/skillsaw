@@ -170,12 +170,18 @@ describe('trackerTarget', () => {
     const target = (flags: Record<string, string>) => trackerTarget({ positionals: [], flags })
     expect(() => target({ epic: '' })).toThrow('--epic must be an http(s) URL')
     expect(() => target({ project: 'x' })).toThrow('--project must be an http(s) URL')
-    expect(() => target({ epic: '', project: 'https://x.test' })).toThrow('not both')
     expect(target({})).toBeUndefined()
     expect(target({ project: 'https://x.test' })).toEqual({
       kind: 'project',
       url: 'https://x.test',
     })
+  })
+
+  it('takes the epic when the project is empty, as from a script with an empty variable', () => {
+    const target = (flags: Record<string, string>) => trackerTarget({ positionals: [], flags })
+    expect(target({ epic: EPIC, project: '' })).toEqual({ kind: 'epic', url: EPIC })
+    expect(() => target({ epic: '', project: EPIC })).toThrow('--epic must be an http(s) URL')
+    expect(() => target({ epic: EPIC, project: EPIC })).toThrow('not both')
   })
 
   it('refuses a page out of the repo', () => {

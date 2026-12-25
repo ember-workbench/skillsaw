@@ -22,8 +22,7 @@ const HTTP = /^https?:\/\/[^\s"<>]+$/
 export function trackerTarget(args: Args): TrackerTarget | undefined {
   const epic = flag(args, 'epic')
   const project = flag(args, 'project')
-  if (epic !== undefined && project !== undefined)
-    throw new UsageError('use --epic or --project, not both')
+  if (epic && project) throw new UsageError('use --epic or --project, not both')
   const kind = epic !== undefined ? 'epic' : 'project'
   const url = epic ?? project
   if (url === undefined) return undefined
