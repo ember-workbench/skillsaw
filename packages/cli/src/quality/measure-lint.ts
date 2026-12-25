@@ -110,31 +110,34 @@ export interface LintState {
 const lintArgs = (l: Linter, mine: string[]) =>
   l.scope === 'files' ? [...l.args, ...(l.join ? [mine.join(l.join)] : mine)] : l.args
 
-/** The linter of one language, its metric IDs, and the rules that the config of the repo enables. */
-interface Rules {
-  l: Linter
-  ids: string[]
-  /** `undefined`: skillsaw cannot read the config of the repo for this linter. */
-  enabled: Set<string> | undefined
+/** One run of a linter: its command, and the folder where it runs. */
+interface Place {
+  bin: string
+  cwd: string
 }
 
 /** The rules that the linter config of the repo enables for `file`, when the linter can print them. */
-function repoRules(env: Env, l: Linter, bin: string, cwd: string, file: string | undefined) {
+function repoRules(env: Env, l: Linter, { bin, cwd }: Place, file: string | undefined) {
   if (!l.config || !file) return undefined
   const r = env.run(bin, [...l.config.args, file], { cwd })
   return r ? parseLintConfig(l.config.format, r.stdout) : undefined
 }
 
-function recordHits({ l, ids, enabled }: Rules, hits: Hit[], st: LintState) {
+/** The metric ID of a rule of a linter, or `undefined` for a rule that no metric uses. */
+export const metricOf = (l: Linter, rule: string): string | undefined =>
+  Object.keys(l.rules).find(id => l.rules[id]!.some(start => rule.startsWith(start)))
+
+/** True for a finding that counts: in a file that the linter read, not a test, on a changed line. */
+const counts = (h: Hit, id: string, st: LintState) =>
+  st.lint.get(h.file)?.[id] !== undefined &&
+  !isTest(h.file) &&
+  touches(h.line, h.end, st.ranges.get(h.file)!.head)
+
+/** Records the findings. `enabled`: the rules of the repo, or `undefined` when they are not known. */
+function recordHits(l: Linter, enabled: Set<string> | undefined, hits: Hit[], st: LintState) {
   for (const h of hits) {
-    const id = ids.find(i => l.rules[i]!.some(rule => h.rule.startsWith(rule)))
-    if (
-      !id ||
-      st.lint.get(h.file)?.[id] === undefined ||
-      isTest(h.file) ||
-      !touches(h.line, h.end, st.ranges.get(h.file)!.head)
-    )
-      continue
+    const id = metricOf(l, h.rule)
+    if (!id || !counts(h, id, st)) continue
     st.lint.get(h.file)![id]!++
     st.violations.push({
       id,
@@ -209,7 +212,18 @@ function unread(l: Linter, g: ToolGroup, hits: Hit[]): string[] {
   return [...failed]
 }
 
-function lintGroup(env: Env, { lang, l }: Job, g: ToolGroup, st: LintState): void {
+/** Records the files that the linter did not read as not measured. */
+function missFailed(env: Env, { lang, l }: Job, failed: string[]): void {
+  if (!failed.length) return
+  const why =
+    l.scope === 'project'
+      ? `${l.tool} found code that does not compile`
+      : `${l.tool} did not parse ${failed.length} file(s)`
+  env.miss(lang, l.tool, Object.keys(l.rules), why)
+}
+
+function lintGroup(env: Env, job: Job, g: ToolGroup, st: LintState): void {
+  const { lang, l } = job
   const ids = Object.keys(l.rules)
   const { bin } = g
   if (!bin) return env.miss(lang, l.tool, ids)
@@ -219,12 +233,8 @@ function lintGroup(env: Env, { lang, l }: Job, g: ToolGroup, st: LintState): voi
   const failed = unread(l, g, hits)
   const zero = Object.fromEntries(ids.map(id => [id, 0]))
   for (const f of g.files) if (!failed.includes(f)) st.lint.set(f, { ...st.lint.get(f), ...zero })
-  const why =
-    l.scope === 'project'
-      ? `${l.tool} found code that does not compile`
-      : `${l.tool} did not parse ${failed.length} file(s)`
-  if (failed.length) env.miss(lang, l.tool, ids, why)
+  missFailed(env, job, failed)
   const cwd = join(env.root, g.dir)
   const first = g.files[0] && relative(cwd, join(env.root, g.files[0]))
-  recordHits({ l, ids, enabled: repoRules(env, l, bin, cwd, first) }, mergeHits(hits), st)
+  recordHits(l, repoRules(env, l, { bin, cwd }, first), mergeHits(hits), st)
 }
