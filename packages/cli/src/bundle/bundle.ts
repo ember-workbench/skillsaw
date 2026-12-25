@@ -15,11 +15,12 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { escapeHtml } from '../core/html'
 import { KINDS, type Kind } from '../core/kinds'
@@ -36,6 +37,7 @@ import {
   readTree,
   treeGroups,
   viewerLadders,
+  type Repo,
 } from '../tree/tree'
 import { Assets, cliVersion, type AssetMode } from './assets'
 import { docsOf, type ViewerData, type ViewerDoc, type ViewerIndex } from './data'
@@ -292,19 +294,45 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   b.put('llms.txt', map)
   warnings.push(...precheck(b.files))
   const { cli } = b.assets
-  return { dir: outDir(root, repo.dir, opts.out), mode, cli, files: b.files, data, warnings }
+  return { dir: outDir(repo, opts.out), mode, cli, files: b.files, data, warnings }
+}
+
+/** The path with each link followed. A part that is not there stays as it is. */
+const realPath = (path: string): string =>
+  existsSync(path) ? realpathSync.native(path) : join(realPath(dirname(path)), basename(path))
+
+/** True when `path` is the folder `dir` or is in it. */
+function isIn(dir: string, path: string): boolean {
+  const [top] = relative(dir, path).split(sep)
+  return top !== '..' && !isAbsolute(relative(dir, path))
 }
 
 /**
- * The folder of the bundle. `writePlan` removes all that is in it, so it cannot be the folder of
- * the knowledge base or a folder above it: the sources of the pages are there.
+ * The folder of each page, and the folder of each kind. A kind folder that has the knowledge base
+ * in it is left out: the other folders of the knowledge base are next to its pages.
  */
-function outDir(root: string, kb: string, out: string | undefined): string {
+function pageFolders(repo: Repo): string[] {
+  const kinds = Object.values(repo.config.docs).filter(dir => !isIn(dir, repo.dir))
+  return [...kinds, ...repo.pages.map(p => posix.dirname(repo.files.get(p.key)!))]
+}
+
+/**
+ * The folder of the bundle. `writePlan` removes all that is in it, so it cannot have the knowledge
+ * base or a page in it, and it cannot be in a folder of pages: the sources of the pages are there.
+ */
+function outDir(repo: Repo, out: string | undefined): string {
+  const { root } = repo
   if (!out) return join(root, BUNDLE_DIR)
   const dir = resolve(root, out)
-  if (!relative(dir, join(root, kb)).startsWith('..'))
+  const real = realPath(dir)
+  const has = (path: string) => isIn(real, realPath(join(root, path)))
+  const folders = pageFolders(repo).filter(folder => existsSync(join(root, folder)))
+  if (
+    has(repo.dir) ||
+    folders.some(folder => has(folder) || isIn(realPath(join(root, folder)), real))
+  )
     throw new UsageError(
-      `--out ${out} has the pages of the repo in it, and the bundle replaces the full folder: give a different folder`,
+      `--out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
     )
   return dir
 }

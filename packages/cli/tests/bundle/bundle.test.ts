@@ -6,6 +6,8 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -427,11 +429,53 @@ describe('publish tree: the options and the checks', () => {
       const res = await run(root, 'publish', 'tree', '--out', out)
       expect(res, out).toMatchObject({
         code: 2,
-        err: `error: --out ${out} has the pages of the repo in it, and the bundle replaces the full folder: give a different folder`,
+        err: `error: --out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
       })
     }
     expect(listFiles(root)).toEqual(before)
     expect((await run(root, 'publish', 'tree', '--out', 'docs/public')).code).toBe(0)
+  })
+
+  it('refuses an --out that is a folder of pages or is in one, and removes nothing', async () => {
+    const root = copy(fixture)
+    // A page that the command cannot read is a source too.
+    mkdirSync(join(root, 'docs/ideas/2026-12-03-broken'), { recursive: true })
+    writeFileSync(join(root, 'docs/ideas/2026-12-03-broken/index.html'), '<p>Not a page yet</p>')
+    symlinkSync(join(root, 'docs'), join(root, 'link'))
+    const before = listFiles(root)
+    const outs = ['docs/prd', 'docs/adr/', PRD, `${PRD}/out`, 'docs/prd/public', 'docs/ideas']
+    for (const out of [
+      ...outs,
+      'docs/ideas/2026-12-03-broken',
+      'link',
+      'link/prd',
+      join(root, ADR),
+    ]) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect(res, out).toMatchObject({
+        code: 2,
+        err: `error: --out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
+      })
+    }
+    expect(listFiles(root)).toEqual(before)
+  })
+
+  it('writes to a folder next to the folders of the pages, two times', async () => {
+    const root = copy(fixture)
+    for (const out of ['docs/site', 'docs/site/docs', 'docs/prd-site', 'out/x', OUT, OUT])
+      expect(await run(root, 'publish', 'tree', '--out', out), out).toMatchObject({ code: 0 })
+    expect(listFiles(join(root, 'docs/prd')).length).toBeGreaterThan(1)
+  })
+
+  it('writes next to the pages of a kind that has the docs folder itself', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { adr: 'docs' } }))
+    renameSync(join(root, ADR), join(root, 'docs/0001-example'))
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/0001-example')).code).toBe(2)
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/0001-example/a')).code).toBe(2)
+    for (const out of ['docs/site', 'docs/site'])
+      expect(await run(root, 'publish', 'tree', '--out', out)).toMatchObject({ code: 0 })
+    expect(existsSync(join(root, 'docs/0001-example/index.html'))).toBe(true)
   })
 
   it('refuses a work item whose id is a path out of the bundle', async () => {
