@@ -87,6 +87,7 @@
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html">remediate-comments</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html" aria-current="page">walkthrough</a></li>
@@ -369,7 +370,7 @@
 <ul>
   <li><strong><code>"test"</code></strong> is the path of the feature file from the repo root, <code>#</code>, and the name of the scenario. <code>"manual"</code> marks a step that a test cannot do.</li>
   <li><strong><code>"suggestedTest"</code></strong> holds a scenario that is not in the repo, in Given, When and Then. The page shows it as Suggested, with a dashed border.</li>
-  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page.</li>
+  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page. <code>--target</code> selects one of the <a href="e2e-tests.html#targets">targets</a> of the run.</li>
 </ul>
 <p>
   Each step shows a status pill: Not run, Passed, Failed, Planned, Suggested or Manual. A
@@ -517,7 +518,7 @@
 </tbody>
 </table></div>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="pr.html" rel="prev"><span>Before</span>pr</a>
+<a class="pager-prev" href="remediate-comments.html" rel="prev"><span>Before</span>remediate-comments</a>
 <a class="pager-next" href="qa-steps.html" rel="next"><span>Next</span>qa-steps</a>
 </nav>
 </main>

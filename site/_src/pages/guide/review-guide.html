@@ -1,11 +1,11 @@
 <!--
 title: review-guide
 nav: review-guide
-description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.
+description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.
 -->
 <p class="eyebrow">Review</p>
 <h1><code>review-guide</code></h1>
-<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<p class="lead">What the reviewers of one area know, in one file for the reviewer and the coder of that area.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -30,8 +30,14 @@ description: The review-guide skill writes a review guide: one Markdown file wit
 </p>
 <p>
   A review guide keeps that knowledge in one file for one area of responsibility. The agent
-  reads only its first lines to see which files it is for. The full text goes only to the
-  reviewer of that area, and only when a change touches the area.
+  reads only its first lines to see which files it is for. The full text goes to the reviewer
+  of that area, and only when a change touches the area.
+</p>
+<p>
+  The agent that writes the code gets the guide too, at the time when it helps. After an edit
+  of a file of the area, <a href="code-quality.html#hints"><code>hints</code></a> names the
+  guide, its path and its section headings. The agent then reads the guide before it changes
+  more code of that area. A task that does not touch the area never pays for the guide.
 </p>
 
 <h2 id="when">When to use it</h2>
@@ -269,5 +275,10 @@ description: The review-guide skill writes a review guide: one Markdown file wit
 <!--@guide skill-text-->
 
 <h2 id="commands">The commands</h2>
-<p>The skill uses git and the prose check. It has no command of its own.</p>
+<p>The skill uses git, the prose check and <code>hints</code>. It has no command of its own.</p>
+<ul>
+  <li><code>npx @skillsaw/cli hints &lt;file&gt;</code> names the guides that match one file, with their section headings.</li>
+  <li><code>npx @skillsaw/cli polish guides --base &lt;base&gt; --areas</code> prints each guide that matches the changed files of a branch, with its files.</li>
+  <li>The two commands use one match: the <a href="#chain">chain</a>, the globs of <code>paths</code> and each <a href="#nested">nested <code>REVIEW.md</code></a>.</li>
+</ul>
 <!--@commands review-guide-->

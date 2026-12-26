@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish, pull requests and answers to the review comments of a pull request. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -109,7 +109,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
       <li>
         <h3>The review</h3>
         <p class="was">Without it, a person reads 7,000 new lines, or nobody does.</p>
-        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a></p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a></p>
       </li>
       <li>
         <h3>The proof that it works</h3>
@@ -558,6 +558,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
         <li>With <code>reviewer</code>, a model from a different AI lab does the code review, each area review and the security review. The review names the lab that wrote the code and the lab that reviewed it. <a href="guide/polish-once.html#reviewer">Read about the reviewer.</a></li>
         <li>A stack of pull requests gets one review for each pull request, and a stack summary on the top one. One stack report shows the whole stack. A finding goes to the pull request that owns its line. <a href="guide/polish-stack.html">Read about polish-stack.</a></li>
+        <li>When other reviewers write comments, <code>remediate-comments</code> gives each thread a verdict, a fix in its own commit and a reply with the state. It asks you before the push and before the replies. <a href="guide/remediate-comments.html">Read about remediate-comments.</a></li>
       </ul>
       <p class="review-actions">
         <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
@@ -591,7 +592,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <p>
           The agent reads each rule for each task, so a rule must be short. A
           <a href="guide/review-guide.html">review guide</a> is long, and it needs judgment: it
-          has the traps of one part of the code, and the reasons. Only the reviewer of that area
+          has the traps of one part of the code, and the reasons. The reviewer of that area
           reads it, and only when a change touches the area.
         </p>
       </div>
@@ -600,6 +601,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <li>Four starters give the first version for a framework: <code>django</code>, <code>rails</code>, <code>ember</code> and <code>react</code>. Django and Rails also have a starter for migrations.</li>
         <li>A starter is not active. The skill copies it into your repo, and your team edits it.</li>
         <li>A <code>REVIEW.md</code> in a folder is a guide for that folder.</li>
+        <li>After an edit, <a href="guide/code-quality.html#hints"><code>hints</code></a> names the guides of the file to the agent that writes the code. So the coder knows the guide of the area before the review.</li>
         <li>The review guides and the <a href="guide/polish-once.html#reviewer">cross-lab review</a> work together. With <code>reviewer=auto</code>, a model from a different AI lab does each area review.</li>
       </ul>
       <p class="small">
@@ -741,6 +743,10 @@ claude plugin install skillsaw@skillsaw</code></pre>
         definitions, with their file and line, and each step that has no definition.
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
+      </p>
+      <p>
+        One scenario runs on four targets: local, test, staging and production. Only read-only
+        smoke scenarios run on production, and only when you name production as the target.
       </p>
       <h3>Build is done when each state is proved</h3>
       <p>
@@ -953,9 +959,10 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
+          <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
-          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
