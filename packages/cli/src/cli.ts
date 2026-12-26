@@ -25,15 +25,19 @@ import { command as prd } from './commands/prd'
 import { command as prose } from './commands/prose'
 import { command as publish } from './commands/publish'
 import { command as qaSteps } from './commands/qa-steps'
+import { command as remediate } from './commands/remediate'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
+import { command as tests } from './commands/tests'
 import { command as tracker } from './commands/tracker'
 import { command as tree } from './commands/tree'
 import { command as triage } from './commands/triage'
+import { command as vendor } from './commands/vendor'
 import { command as walkthrough } from './commands/walkthrough'
 
 export const COMMANDS: Command[] = [
   install,
+  vendor,
   local,
   livery,
   docs,
@@ -46,6 +50,7 @@ export const COMMANDS: Command[] = [
   onePager,
   quality,
   polish,
+  remediate,
   hints,
   prose,
   walkthrough,
@@ -54,6 +59,7 @@ export const COMMANDS: Command[] = [
   triage,
   note,
   qaSteps,
+  tests,
   bug,
   ladder,
   deploy,
@@ -116,10 +122,8 @@ async function exit(code: number): Promise<void> {
   process.exit(code)
 }
 
-const invoked = process.argv[1]
-  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
-  : false
-if (invoked) {
+/** Runs the arguments of the process, then ends it with the exit code. */
+export function start(): void {
   // Commands work on the repo that contains the current folder.
   const io: IO = {
     cwd: repoRoot(process.cwd()),
@@ -132,3 +136,8 @@ if (invoked) {
     return exit(70)
   })
 }
+
+const invoked = process.argv[1]
+  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false
+if (invoked) start()

@@ -55,7 +55,15 @@ export const PHASES = [
     'review',
     'Review',
     'Measure the change, fix the findings, and show the record.',
-    ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr'],
+    [
+      'code-quality',
+      'review-guide',
+      'polish-once',
+      'polish-loop',
+      'polish-stack',
+      'pr',
+      'remediate-comments',
+    ],
   ],
   [
     'prove',
@@ -139,7 +147,10 @@ const SKILLS = {
     'A state machine and a page that people use before the build.',
   ],
   'code-quality': ['code-quality', 'Metrics with IDs and limits, on changed code only.'],
-  'review-guide': ['review-guide', 'What the reviewers of one area know, in one file.'],
+  'review-guide': [
+    'review-guide',
+    'What the reviewers of one area know, in one file. A hint names it to the coder.',
+  ],
   'polish-once': [
     'polish-once',
     'Four review passes on the diff, one time. Each finding is fixed.',
@@ -147,12 +158,19 @@ const SKILLS = {
   'polish-loop': ['polish-loop', 'The four passes again, until the diff is stable.'],
   'polish-stack': ['polish-stack', 'A stack of pull requests, polished as one change.'],
   pr: ['pr', 'The pull request, with one inline review for each polish round.'],
+  'remediate-comments': [
+    'remediate-comments',
+    'Each review comment gets a verdict, a fix in its own commit and a reply.',
+  ],
   walkthrough: [
     'walkthrough',
     'A test script and a help guide from real screenshots, and a video.',
   ],
   'qa-steps': ['qa-steps', 'A check card for each requirement, with Pass, Fail and Blocked.'],
-  'e2e-tests': ['e2e-tests', 'A Gherkin scenario for each PRD criterion.'],
+  'e2e-tests': [
+    'e2e-tests',
+    'A Gherkin scenario for each PRD criterion, on local, test, staging and production.',
+  ],
 }
 
 /** A part of one skill: the steps of one group of its bank, with a title of its own. */
@@ -455,6 +473,10 @@ const FLOWS = [
       [
         'polish-stack',
         'The full stack as one change, with the contracts between the layers checked.',
+      ],
+      [
+        'remediate-comments',
+        'One commit and one reply for each review comment of the team. You approve the push.',
       ],
       ['qa-steps', 'A check card for each requirement, for the tester.'],
       ['one-pager', 'The flag, the release steps and the rollback, in your words.'],

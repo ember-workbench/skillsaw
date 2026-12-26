@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "FB-1",
+      "kind": "element",
+      "anchor": "idea-p1",
+      "quote": "you can undo it if you got it wrong",
+      "reviewer": "Dana Okafor",
+      "date": "2026-03-02",
+      "text": "For how long? I usually spot a wrong tag the next morning, when a reader asks about it. Is the undo still there then?",
+      "state": "for-prd",
+      "source": "thread 1",
+      "result": "How long can staff undo a tag action? Dana often sees a wrong tag only the next morning."
+    },
+    {
+      "id": "FB-2",
+      "kind": "element",
+      "anchor": "problem-p1",
+      "quote": "Branch staff who build displays",
+      "reviewer": "Ravi Patel",
+      "date": "2026-03-02",
+      "text": "It's not only displays. We tag books for school visits too, and that's 100 books or more each time.",
+      "state": "in-page",
+      "source": "thread 2",
+      "result": "True. I added the book lists for school visits to the sentence."
+    },
+    {
+      "id": "FB-3",
+      "kind": "element",
+      "anchor": "mockup-tag-picker",
+      "reviewer": "Mei Tanaka",
+      "date": "2026-03-02",
+      "text": "The Undo message is easy to miss down there. Can it stay until I close it?",
+      "state": "open",
+      "source": "thread 3"
+    },
+    {
+      "id": "FB-4",
+      "kind": "element",
+      "anchor": "scope-p1",
+      "quote": "no tags for members",
+      "reviewer": "Lukas Brandt",
+      "date": "2026-03-03",
+      "text": "Why not member tags too? It would be the same picker.",
+      "state": "declined",
+      "source": "thread 4",
+      "result": "Member tags have privacy rules that book tags don't. That is its own idea."
+    },
+    {
+      "id": "FB-5",
+      "kind": "document",
+      "reviewer": "Ravi Patel",
+      "date": "2026-03-03",
+      "text": "The page never says how many books is 'a lot'. The worst case says 400. Is that the real top end?",
+      "state": "declined",
+      "source": "thread 5",
+      "result": "The open question about the limit already asks this."
+    },
+    {
+      "id": "FB-6",
+      "kind": "document",
+      "reviewer": "Mei Tanaka",
+      "date": "2026-03-03",
+      "text": "Can we show this at the Thursday branch call before it goes to a PRD?",
+      "state": "open"
+    }
+  ]
+}

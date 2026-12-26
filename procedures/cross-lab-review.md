@@ -2,7 +2,8 @@
 
 A model reviews its own code with its own blind spots. With the `reviewer` argument, a review
 pass runs on the CLI of a different AI lab. This rule applies only when `reviewer` is not
-`self`. The skill that reads it says which passes use it.
+`self`. The skill that reads it says which passes use it. `remediate-comments` uses it for the
+check of each fix.
 
 **Values**
 
@@ -42,7 +43,8 @@ e-mail address. If the reviewer lab is an author lab, tell the user. Do not stop
    do`. With no finding: `NONE`. For an area review, `$P` is the filled prompt of
    `polish-once/reference/area-review.md`, then this output format. Put the section that a
    finding breaks in "what is wrong". Run one command for each review guide that matches.
-   The general code review still reads all the changed files.
+   The general code review still reads all the changed files. In a later round of `polish-loop`,
+   `$P` also names the files of the scope (`polish-loop/reference/later-rounds.md`).
 2. Record `git status --porcelain` and `git diff`. Run the command, with a limit of 15
    minutes.
 3. If the status or the diff changed, stop. Tell the user which files the reviewer changed.

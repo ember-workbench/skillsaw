@@ -60,6 +60,14 @@ skips it.
 
 `build` with no `--run` uses the last `run.json`. It never runs the command.
 
+`build --run --target <name>` runs on one target: `local` (the default), `test`, `staging` (or
+`sandbox`) or `production`. The command gets the target in `E2E_TARGET`, and the page shows the
+target of the run. `tests.targets` of the config has the base URL of each target and the name of
+the environment variable that holds its sign-in; it never has a secret value. Only `@smoke`
+scenarios run on production, and they are read-only. Use `--target production` only when the user
+names production as the target in the request for this run. The `e2e-tests` skill
+(`reference/targets.md`) gives the tags, and `npx @skillsaw/cli tests check` checks them.
+
 ## 5. Check
 
 `check` gives an error for a ref that is not inside the repo, and for a test that is not in its

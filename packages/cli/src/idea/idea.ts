@@ -11,6 +11,7 @@ import { buildText } from '../core/runtime'
 import { authoredErrors, buildUiText, pageFile } from '../one-pager/one-pager'
 import { IDEA_END, linkErrors, PRD_IDEA_END } from '../prd/links'
 import { proseErrors } from '../prose/prose'
+import { applyFeedback, loadFeedback, readFeedback, unknownAnchors } from './feedback'
 import { linkedKey } from '../tree/tree'
 
 /** The life of an idea. A PRD starts from an accepted idea. */
@@ -35,11 +36,17 @@ const asset = (kind: string, name: string) => readFileSync(assetDir(kind, name),
 const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
 const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
 
-/** Builds the idea text: the runtime, then the styles and the script of the one-pager kind. */
-export function buildIdeaText(text: string, root: string): string {
-  return buildText(text, {
+/**
+ * Builds the idea text: the stable ids and the feedback of `feedback.json` in `dir`, the folder
+ * of the idea, then the runtime with the styles and the script of the one-pager kind. A new idea
+ * has no folder.
+ *
+ * @throws UsageError when the feedback file is invalid.
+ */
+export function buildIdeaText(text: string, root: string, dir: string | undefined): string {
+  return buildText(applyFeedback(text, dir ? readFeedback(dir) : undefined), {
     root,
-    css: [asset('one-pager', 'one-pager.css')],
+    css: [asset('one-pager', 'one-pager.css'), asset('idea', 'feedback.css')],
     js: [asset('one-pager', 'one-pager.js')],
   })
 }
@@ -66,7 +73,7 @@ export function newIdea(
   const text = asset('idea', 'template.html').replace(/__([A-Z]+)__/g, (all, key: string) =>
     key in values ? escapeHtml(values[key]!) : all,
   )
-  const built = buildIdeaText(text, root)
+  const built = buildIdeaText(text, root, undefined)
   mkdirSync(dir, { recursive: true })
   writeFileSync(file, built)
   return file
@@ -85,7 +92,7 @@ function buildFile(file: string, build: (text: string) => string): void {
 /** Builds an idea and each `ui/*.html` page next to it. Returns the paths that it writes. */
 export function buildIdea(root: string, path: string): string[] {
   const file = pageFile(root, path)
-  buildFile(file, text => buildIdeaText(text, root))
+  buildFile(file, text => buildIdeaText(text, root, dirname(file)))
   const ui = join(dirname(file), 'ui')
   const pages = existsSync(ui)
     ? readdirSync(ui)
@@ -246,7 +253,26 @@ export function checkFile(root: string, path: string): string[] {
     ...checkIdea(text, dirname(file)),
     ...needs,
     ...linkErrors(root, { path: file, hrefs }, IDEA_END, PRD_IDEA_END),
+    ...feedbackProblems(text, dirname(file)),
   ]
+}
+
+/** The problems of the feedback file, and a page that does not show its comments. */
+function feedbackProblems(text: string, dir: string): string[] {
+  const { feedback, errors } = loadFeedback(dir)
+  if (!feedback) return errors
+  return applyFeedback(text, feedback) === text
+    ? []
+    : ['the page does not show feedback.json; run `idea build`']
+}
+
+/** The warnings of an idea: each comment whose element is not in the page. The comment stays. */
+export function checkWarnings(root: string, path: string): string[] {
+  const file = pageFile(root, path)
+  const { feedback } = loadFeedback(dirname(file))
+  return feedback
+    ? unknownAnchors(readFileSync(file, 'utf8'), feedback).map(w => `feedback.json: ${w}`)
+    : []
 }
 
 /** The notice for a PRD whose idea is not accepted, or undefined. */

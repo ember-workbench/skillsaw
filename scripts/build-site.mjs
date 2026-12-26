@@ -9,7 +9,8 @@
 //           skills/review-guide/starters/   the text of each starter
 //           skills/README.md            the table of the config keys
 // Output:   site/index.html, site/guide/*.html, site/sitemap.xml, site/llms.txt,
-//           site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
+//           site/workbench-footer.css, workbench-landing.css and workbench-guide.css (copies of
+//           the CSS of the kit in scripts/workbench-footer/)
 //
 // The output is committed, because GitHub Pages publishes site/ with no build step. The pages
 // use no `fetch`, so they also work from `file://`. Two runs give the same bytes. The build
@@ -19,8 +20,9 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { highlight, highlightBlocks } from './highlight.mjs'
+import { interviewMap, mapTotal } from './site-interview-map.mjs'
 import { lifecycleView } from './site-lifecycle.mjs'
-import { renderFooter } from './workbench-footer/footer.mjs'
+import { renderFooter, renderHeader } from './workbench-footer/footer.mjs'
 
 const ORIGIN = 'https://ember-workbench.dev/skillsaw/'
 const GITHUB = 'https://github.com/ember-workbench/skillsaw'
@@ -35,7 +37,18 @@ const GUIDE = [
     'Build',
     ['quick', 'repro', 'implement', 'build-component', 'build-backend', 'build-integration'],
   ],
-  ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
+  [
+    'Review',
+    [
+      'code-quality',
+      'review-guide',
+      'polish-once',
+      'polish-loop',
+      'polish-stack',
+      'pr',
+      'remediate-comments',
+    ],
+  ],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
@@ -726,10 +739,15 @@ ${fixed.join('\n')}`,
 }
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap'
+  'https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&amp;family=Mona+Sans:wght@400..700&amp;display=swap'
 
 function head(page, up) {
   const url = ORIGIN + page.url
+  // The look of the kit is first on the marketing page and last on a guide page: guide.css sets
+  // the colours of the guide.
+  const styles = page.guide
+    ? ['site.css', 'workbench-guide.css', 'workbench-footer.css']
+    : ['workbench-landing.css', 'site.css', 'workbench-footer.css']
   const title = page.guide ? `${page.title} · skillsaw guide` : page.title
   return `<!doctype html>
 <html lang="en">
@@ -750,56 +768,56 @@ function head(page, up) {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b14">
+<meta name="theme-color" content="#1b1c1e">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="alternate" type="text/plain" href="${up}llms.txt" title="llms.txt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
-<link rel="stylesheet" href="${up}site.css">
-<link rel="stylesheet" href="${up}workbench-footer.css">
+${styles.map(name => `<link rel="stylesheet" href="${up}${name}">`).join('\n')}
 <script src="${up}site.js"></script>
 <link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css">
 <script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
 </head>`
 }
 
-const nav = up => `<nav class="site-nav" aria-label="Site">
-<div class="container">
-<a href="${up}index.html" class="brand-link"><img src="${up}skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
-<ul>
-<li class="wide-only"><a href="${up}index.html#why">Why</a></li>
-<li class="wide-only"><a href="${up}index.html#skills">Skills</a></li>
-<li class="wide-only"><a href="${up}index.html#workflows">Workflows</a></li>
-<li><a href="${up}guide/index.html">Guide</a></li>
-<li class="narrow-hide"><a href="${GITHUB}">GitHub</a></li>
-<li><div data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div></li>
-<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
-</ul>
-</div>
-</nav>`
-
-// The footer of each Workbench site comes from the Workbench footer kit. The copy of the kit
-// is in scripts/workbench-footer/ (do not edit it), and the settings of this site are in
-// workbench-footer.json.
+// The header and the footer of each Workbench site come from the Workbench footer kit. The copy
+// of the kit is in scripts/workbench-footer/ (do not edit it), and the settings of this site are
+// in workbench-footer.json.
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const FOOTER = readJson('../workbench-footer.json')
 const FAMILY = readJson('./workbench-footer/family.json')
-const FOOTER_CSS = readFileSync(new URL('./workbench-footer/footer.css', import.meta.url), 'utf8')
+const KIT_CSS = ['footer', 'landing', 'guide'].map(name => [
+  `workbench-${name}.css`,
+  readFileSync(new URL(`./workbench-footer/${name}.css`, import.meta.url), 'utf8'),
+])
 
 /** The footer of the page at `page` (a path in site/). `up` goes from the page to site/. */
 export const footer = (up, page) => renderFooter(FOOTER, FAMILY, { up, page })
 
+/**
+ * The header of the page at `page`, and the Scribe palette of this site. The palette has no
+ * button of its own: site.js opens it from the search of the header and of the footer. On
+ * ember-workbench.dev the palette of the Workbench takes its place and reads the same index.
+ */
+export const header = (up, page) => `${renderHeader(FOOTER, FAMILY, { up, page })}
+<div hidden data-scribe-palette data-index="${up}search-index.json" data-label="Search the guide"></div>`
+
 function guideMenu(pages, current) {
   const groups = GUIDE.map(([group, names]) => {
     const items = names.map(n => {
-      const here = n === current ? ' aria-current="page"' : ''
+      const here = n === current ? ' class="active" aria-current="page"' : ''
       return `<li><a href="${n}.html"${here}>${esc(pages.get(n).nav)}</a></li>`
     })
     return `<li><p>${group}</p><ul>\n${items.join('\n')}\n</ul></li>`
   })
-  return `<nav class="guide-nav" aria-label="Guide">\n<ul>\n${groups.join('\n')}\n</ul>\n</nav>`
+  return `<div class="guide-sidebar">
+<details class="guide-menu" open>
+<summary>All guide pages</summary>
+<nav aria-label="Guide">\n<ul>\n${groups.join('\n')}\n</ul>\n</nav>
+</details>
+</div>`
 }
 
 function pager(pages, current) {
@@ -822,6 +840,28 @@ function parse(source) {
   return page
 }
 
+const REPLY_STATES = {
+  fixed: 'Fixed',
+  declined: 'Declined',
+  ticket: 'Ticket',
+  answered: 'Answered',
+}
+
+/**
+ * The queue of a `remediate threads` run as a table: who asks, the place, the first comment of the
+ * thread with no heading line, and the state of its reply in the reply record.
+ */
+function remediateQueue(queue, record) {
+  const state = id => REPLY_STATES[record.replies.find(r => r.thread === id)?.state] ?? 'No reply'
+  const rows = queue.threads.map(t => [
+    t.from === 'polish' ? 'A polish round' : `${t.author}${t.from === 'bot' ? ' (bot)' : ''}`,
+    `\`${t.path ?? t.type}${t.line ? `:${t.line}` : ''}\`${t.outdated ? ' (outdated)' : ''}`,
+    t.comments[0].body.split('\n\n').slice(1).join(' ') || t.comments[0].body,
+    state(t.id),
+  ])
+  return table(['From', 'Place', 'Comment', 'Reply'], rows)
+}
+
 /** The directives of a page source: `<!--@name arg…-->`, each one a function that gives HTML. */
 function directivesOf(root) {
   const read = path => readFileSync(join(root, path), 'utf8')
@@ -831,6 +871,8 @@ function directivesOf(root) {
   return {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
     chat: skill => chatView(interview(skill)),
+    'interview-map': () => interviewMap(interview, inline),
+    'map-total': part => String(mapTotal(interview, part)),
     count: (skill, part) => String(interview(skill)[part].length),
     commands: skill => commandsView(interview(skill)),
     config: (...prefixes) => configKeys(readme, prefixes),
@@ -864,6 +906,15 @@ function directivesOf(root) {
         starterSection(root, name, heading.join(' ')),
       )}\n</div>\n</div>`,
     review: path => reviewView(JSON.parse(read(`site/examples/${path}`))),
+    remediate: part =>
+      part === 'queue'
+        ? remediateQueue(
+            JSON.parse(read('site/examples/remediate-comments/queue.json')),
+            JSON.parse(read('site/examples/remediate-comments/round-1.replies.json')),
+          )
+        : `<div class="review">\n<div class="review-body md">\n${markdown(
+            read('site/examples/remediate-comments/round-1.md'),
+          )}\n</div>\n</div>`,
     history: () => historyView(history()),
     recomputed: () => RECOMPUTED,
     lifecycle: form => lifecycleView(root, form),
@@ -940,8 +991,8 @@ export function build(root) {
     `${head(home, '')}
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
-${nav('')}
-<main id="main">
+${header('', 'index.html')}
+<main id="main" class="wb-page">
 ${expand(home.body).trim()}
 </main>
 ${footer('', 'index.html')}
@@ -955,12 +1006,14 @@ ${footer('', 'index.html')}
       `${head(page, '../')}
 <body class="guide">
 <a class="skip" href="#main">Skip to the content</a>
-${nav('../')}
-<div class="container guide-shell">
+${header('../', `guide/${name}.html`)}
+<div class="guide-layout">
 ${guideMenu(pages, name)}
-<main id="main" class="doc">
+<main id="main" class="guide-main">
+<div class="guide-prose">
 ${anchorHeadings(expand(page.body).trim())}
 ${pager(pages, name)}
+</div>
 </main>
 </div>
 ${footer('../', `guide/${name}.html`)}
@@ -969,7 +1022,7 @@ ${footer('../', `guide/${name}.html`)}
 `,
     )
 
-  out.set('workbench-footer.css', FOOTER_CSS)
+  for (const [name, css] of KIT_CSS) out.set(name, css)
 
   for (const [name, text] of siteMaps(home, [...pages.values()])) out.set(name, text)
   return out

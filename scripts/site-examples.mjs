@@ -26,6 +26,9 @@
 //   review-guide/starters/<name>/   change.diff and findings.json: the example change of a starter
 //                               and the findings of its area review
 //   pr/*.md                     the pull request text and the round comments
+//   remediate-comments/         queue.json of `remediate threads`, the reply record
+//                               round-1.replies.json, and round-1.json and round-1.md of
+//                               `remediate reply --out`
 import {
   cpSync,
   existsSync,
@@ -73,6 +76,7 @@ const INTERVIEWS = {
   'polish-once': 'polish-once',
   'polish-loop': 'polish-loop',
   pr: 'pr',
+  'remediate-comments': 'remediate-comments',
   'review-guide': 'review-guide',
   'review-guide-starter': 'review-guide-starter',
 }
@@ -262,6 +266,16 @@ export function copyExamples(src, dest) {
 
   const history = join(src, 'code-quality/quality-history.json')
   if (existsSync(history)) cpSync(history, join(dest, 'quality-history.json'))
+
+  const remediate = join(src, 'remediate-comments')
+  for (const name of existsSync(remediate) ? readdirSync(remediate).sort() : []) {
+    if (name === 'interview.json' || !/\.(?:json|md)$/.test(name)) continue
+    mkdirSync(join(dest, 'remediate-comments'), { recursive: true })
+    writeFileSync(
+      join(dest, 'remediate-comments', name),
+      scrub(readFileSync(join(remediate, name), 'utf8')),
+    )
+  }
 
   const pr = join(src, 'pr')
   for (const name of existsSync(pr) ? readdirSync(pr).filter(n => n.endsWith('.md')) : []) {

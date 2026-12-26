@@ -3,7 +3,6 @@ title: polish-once
 nav: polish-once
 description: The polish-once skill runs one polish round on the current diff: simplify, code quality, code review and security review. It fixes each finding that the level includes. See a real round.
 -->
-<p class="eyebrow">Review</p>
 <h1><code>polish-once</code></h1>
 <p class="lead">One polish round on the current diff: four passes that fix what they find.</p>
 <ul class="jump">
@@ -98,6 +97,11 @@ description: The polish-once skill runs one polish round on the current diff: si
   header, Health, Passes and Findings of the round. The notes and the gates are in a details
   block. Each finding with a line is an inline comment. The reply under it gives the state and
   the remediation. The threads stay open for the people who review the pull request.
+</p>
+<p>
+  One line gives the time of the round and of each step, for example <code>Time: 9 min 20 s.
+  Simplify 1 min 5 s · Code review 3 min 15 s · Gates 3 min</code>. <code>polish time</code>
+  measures it, so you can see which step is slow.
 </p>
 <p>
   The first line of the review body is the polish marker, an HTML comment that GitHub does not

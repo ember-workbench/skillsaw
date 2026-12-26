@@ -69,16 +69,35 @@ function withBlock(old: string): string {
     : (old ? old.replace(/\n*$/, '\n\n') : '') + BLOCK + '\n'
 }
 
-/** Each file of the payload, with the path of its copy in the host repo. */
-function copies(repo: string): { file: string; target: string }[] {
+/** The folders of the host repo that hold the copies. */
+export const TARGET_DIRS: string[] = TARGETS.map(([, to]) => to)
+
+export interface Copy {
+  file: string
+  target: string
+}
+
+/** The files of the payload folders, each folder one time. */
+export function allPayloadFiles(): string[] {
+  return [...new Set(TARGETS.map(([from]) => from))].flatMap(from =>
+    payloadFiles(join(payloadDir(), from), from),
+  )
+}
+
+/** Each file of the payload, or each one in `only`, with the path of its copy in the host repo. */
+export function copies(repo: string, only?: ReadonlySet<string>): Copy[] {
   const payload = payloadDir()
   return TARGETS.flatMap(([from, to]) => {
     const source = join(payload, from)
-    return payloadFiles(source, from).map(file => ({
-      file,
-      target: join(repo, to, relative(source, file)),
-    }))
+    return payloadFiles(source, from)
+      .filter(file => !only || only.has(file))
+      .map(file => ({ file, target: join(repo, to, relative(source, file)) }))
   })
+}
+
+/** Writes each copy, and replaces an older one. */
+export function writeCopies(files: Copy[]): void {
+  for (const { file, target } of files) cpSync(file, target)
 }
 
 /** Writes the skillsaw block into AGENTS.md. */
@@ -96,7 +115,7 @@ export function install(
   { dryRun = false, keepAgents = false }: { dryRun?: boolean; keepAgents?: boolean } = {},
 ): string[] {
   const files = copies(repo)
-  if (!dryRun) for (const { file, target } of files) cpSync(file, target)
+  if (!dryRun) writeCopies(files)
   const written = files.map(f => f.target)
   // A local install keeps the AGENTS.md of the team as it is.
   if (keepAgents) return written

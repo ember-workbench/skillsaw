@@ -1,8 +1,9 @@
 import { runTests } from '../tests/run'
+import { targetName } from '../tests/targets'
 import { prdRunItems, prdTestWarnings } from './tests'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { parseArgs, type Args } from '../core/args'
+import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type IO } from '../core/command'
 import { updateIndex } from '../core/index-page'
@@ -62,9 +63,10 @@ function buildOne(page: { file: string; path: string }, kind: PageKind, inline: 
 }
 
 /** `prd build --run`: runs the tests of the criteria before the build reads their results. */
-function runPageTests(root: string, path: string, io: IO): void {
+function runPageTests(root: string, path: string, args: Args, io: IO): void {
   const items = prdRunItems(readFileSync(path, 'utf8'))
-  runTests(root, dirname(path), items, m => io.err(`warning: ${m}`))
+  const target = targetName(flag(args, 'target'))
+  runTests(root, dirname(path), items, m => io.err(`warning: ${m}`), target)
 }
 
 /** What `build` and `check` do with one page. True: the check found a problem. */
@@ -72,7 +74,7 @@ type PageAction = (page: { file: string; path: string }) => boolean
 
 function buildAction(kind: PageKind, args: Args, io: IO): PageAction {
   return page => {
-    if (args.flags.run === true && kind === 'prd') runPageTests(io.cwd, page.path, io)
+    if (args.flags.run === true && kind === 'prd') runPageTests(io.cwd, page.path, args, io)
     buildOne(page, kind, args.flags.inline === true, io)
     return false
   }
