@@ -255,6 +255,42 @@ describe('redactText', () => {
     expect(clean(`secret='s3cret password='s3cret`)).not.toContain('s3cret')
   })
 
+  it.each([
+    [String.raw`token="a\"s3cret next`, 'token="[removed] next'],
+    [String.raw`token='a\'s3cret, next`, "token='[removed], next"],
+    [String.raw`token="a\ns3cret\"s3cret` + '\nnext', 'token="[removed]\nnext'],
+    [String.raw`{"token":"a\\\"s3cret\ `.trim(), '{"token":"[removed]'],
+    ['token="Bearer s3cret next', 'token="[removed] next'],
+    [String.raw`{\"token\":\"s3cret next`, String.raw`{\"token\":\"[removed] next`],
+    [String.raw`{\"token\":\"a\\\"s3cret next`, String.raw`{\"token\":\"[removed] next`],
+    [
+      String.raw`{\"token\":\"a\\\"s3cret\",\"a\":1}`,
+      String.raw`{\"token\":\"[removed]\",\"a\":1}`,
+    ],
+    [String.raw`{\"token\":\"s3cret\\\\\",\"a\":1}`, String.raw`{\"token\":\"[removed]\",\"a\":1}`],
+  ])('reads a value in a line that is cut, or in an escaped text: %s', (text, want) => {
+    expect(redactText(text)).toEqual({ text: want, count: 1 })
+  })
+
+  it('finds each value after a value with no end', () => {
+    expect(clean(String.raw`token="a\"password=bearer s3cret next`)).not.toContain('s3cret')
+    expect(clean(String.raw`token='a\'password="my s3cret" next`)).not.toContain('s3cret')
+  })
+
+  it('reads a cut value with millions of escapes in a short time', () => {
+    const start = Date.now()
+    for (const [open, escape] of [
+      ['token="', String.raw`\"a`],
+      [String.raw`\"token\":\"`, String.raw`\\\"a`],
+    ] as const)
+      expect(redactText(`${open}${escape.repeat(5_000_000)} end`).text.slice(0, 100)).toBe(
+        `${open}[removed] end`,
+      )
+    for (const part of ['\\', '"\\', 'token="\\', String.raw`\"token\":\"`, "token='a "])
+      redactText(part.repeat(100_000 / part.length))
+    expect(Date.now() - start).toBeLessThan(10_000)
+  })
+
   it('removes one place when two patterns find it, and reads the places in their order', () => {
     expect(redactText('secret="my token=a s3cret"')).toEqual({
       text: 'secret="[removed]"',
@@ -313,6 +349,30 @@ describe('redactText', () => {
     const long = 's'.repeat(10_000_000)
     expect(clean(`"token":"${long}"`)).toBe('"token":"[removed]"')
     expect(clean(String.raw`\"token\":\"${long}\"`)).toBe(String.raw`\"token\":\"[removed]\"`)
+  })
+
+  it('removes a quoted value with millions of escapes, and keeps the text after it', () => {
+    const start = Date.now()
+    for (const [open, escape, close] of [
+      ['"token":"', String.raw`\"a`, '"'],
+      ['"token":"', String.raw`\\`, '"'],
+      ["'token':'", String.raw`\'a`, "'"],
+      [String.raw`\"token\":\"`, String.raw`\\a`, String.raw`\"`],
+      ['> Authorization: "', String.raw`\"a`, '"'],
+    ] as const) {
+      const r = redactText(`${open}${escape.repeat(5_000_000)}${close} end`)
+      expect(r.text.slice(0, 100)).toBe(`${open}[removed]${close} end`)
+      expect(r.count).toBe(1)
+    }
+    expect(Date.now() - start).toBeLessThan(10_000)
+  })
+
+  it('finds the end of a quoted value for each count of escapes', () => {
+    for (const count of [0, 1, 2, 99_999, 100_000, 100_001, 200_000, 200_001])
+      for (const quote of ['"', "'"]) {
+        const text = `token=${quote}${String.raw`\"a\'`.repeat(count)}b${quote} c`
+        expect(redactText(text)).toEqual({ text: `token=${quote}[removed]${quote} c`, count: 1 })
+      }
   })
 
   it('reads a long text with no space in a short time', () => {

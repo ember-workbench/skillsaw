@@ -58,18 +58,28 @@ const NAME = String.raw`(?<![\w-])(?=[\w-]*(?:token|secret|passw(?:or)?d|api[-_]
 /** A key and a value, as key=value, key: value or "key": "value". The value has no space in it. */
 const KEY_VALUE = new RegExp(String.raw`(${NAME}["']?\s*[:=]\s*["']?)([^\s"'&,;]+)`, 'gi')
 /**
+ * Any number of `part`, in runs of 100,000. V8 keeps a way back for each part that repeats, and some
+ * 4 million of them are over its limit. It drops the ways back of a run when the lookahead ends. So
+ * each text must have only one way to match `part`. The name of a group must be free.
+ */
+const runs = (name: string, part: string) =>
+  String.raw`(?:(?=(?<${name}>(?:${part}){1,100000}))\k<${name}>)*`
+/**
  * A quoted text with its quotes. The quotes can have a backslash: a JSON text in a string of a log.
  * Each part that repeats is one set of characters, because a value can have millions of them.
  */
 const QUOTED = [
-  String.raw`\\"[^\\\n]*(?:\\(?!")[^\\\n]*)*\\"`,
-  String.raw`"[^"\\\n]*(?:\\.[^"\\\n]*)*"`,
-  String.raw`'[^'\\\n]*(?:\\.[^'\\\n]*)*'`,
+  String.raw`\\"[^\\\n]*${runs('escaped', String.raw`\\(?!")[^\\\n]*`)}\\"`,
+  String.raw`"[^"\\\n]*${runs('double', String.raw`\\.[^"\\\n]*`)}"`,
+  String.raw`'[^'\\\n]*${runs('single', String.raw`\\.[^'\\\n]*`)}'`,
 ].join('|')
 /** The end of a name and the sign before its value: `":`, `=`, `=>` and so on. */
 const IS = String.raw`(?:\\?["'])?\s*(?:=>|[:=])`
 /** The space before a value. The value is not on the next line when that line starts with a name. */
 const TO_VALUE = String.raw`(?:[ \t]*|\s*(?!["']?[\w-]+["']?\s*[:=]))`
+/** The scheme before a value, and the characters of a value that end at a space or a separator. */
+const AUTH = String.raw`(?:(?:bearer|basic)[ \t]+)?`
+const PLAIN = String.raw`[^\s"'&,;\\]*`
 /** The patterns that find more than the two patterns above. The last group of each is the value. */
 const MORE_SECRETS = [
   // A header after a prefix such as `> `, or as a field of a JSON text. A value with no quotes, or
@@ -81,6 +91,12 @@ const MORE_SECRETS = [
   // A key with a full quoted value, or with a scheme before the value.
   new RegExp(
     String.raw`(${NAME}${IS}${TO_VALUE})(${QUOTED}|(?:(?:bearer|basic)[ \t]+)?["']?[^\s"'&,;]+)`,
+    'gi',
+  ),
+  // A key with a quoted value up to its first space or separator, for a line that is cut before the
+  // last quote. It is a pattern of its own, so the pattern above still reads all the text.
+  new RegExp(
+    String.raw`(${NAME}${IS}${TO_VALUE})(\\"${AUTH}${PLAIN}${runs('cut', String.raw`\\(?:\\\\["\\]|[^"\n])${PLAIN}`)}|["']${AUTH}${PLAIN}${runs('open', String.raw`\\.${PLAIN}`)}\\?)`,
     'gi',
   ),
   // The user of a web URL: it can be a token.
