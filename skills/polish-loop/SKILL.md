@@ -95,7 +95,7 @@ Do this one time, after the last round:
 
 - The outcome and its condition in one sentence, for example: "The loop stopped after round
   3: the quality score did not increase (74, then 74)."
-- For each round: the count of findings, the count fixed, the score and the commit SHA.
+- For each round: the count of findings, the count fixed, the score, the time and the commit SHA.
 - The findings not fixed, each with `path:line` and the reason.
 - The accepted findings, each with its reason, and the path of `accepted.json`.
 - The gate commands of the last round, with pass and fail counts.

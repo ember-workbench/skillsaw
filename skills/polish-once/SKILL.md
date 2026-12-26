@@ -10,8 +10,8 @@ argument-hint: "[level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER]
 
 One round has four passes in a fixed order. Fix the findings of each pass before the next
 pass. In `reference/`, `interview.md` has the questions, `passes.md` the passes, severities
-and levels, `area-review.md` the area review, `round-comment.md` the record and the review, and
-`verify.md` the verify phase and the review account. For a stack of pull requests, use
+and levels, `round-comment.md` the record and the review, and `verify.md` the verify phase and
+the review account. For a stack of pull requests, use
 `polish-stack`.
 
 **Status.** Last, do `../../procedures/skillsaw-status.md`.
@@ -58,6 +58,9 @@ Find the case before the interview, and tell the user.
 
 ## Steps
 
+At the start of each step from 3 to 7, and of the verify phase, run
+`npx @skillsaw/cli polish time <step>` ("The time" in `reference/round-comment.md`).
+
 ### 1. Interview
 
 Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
@@ -67,7 +70,7 @@ or a config value gives the first option. When a caller gives the arguments, ask
 
 1. Find the base. The default branch is `git symbolic-ref --short refs/remotes/origin/HEAD`.
 2. With `pr`, if `git rev-parse HEAD` is not the head of that pull request, stop and tell the
-   user to check out the branch.
+   user.
 3. Tell the user the counts of `git diff --shortstat <base>...HEAD` and `git status --short`.
 4. If the diff is empty, use the first of `origin/main`, `origin/master`, `main` and `master`
    that gives a diff, and tell the user. If none does, stop.
@@ -133,22 +136,20 @@ counts.
 Write the JSON record as `reference/round-comment.md` says, in your own words, in STE: `polish
 review` refuses a record whose text fails `prose check`. Add `passes`
 and the `anchor` of each finding. Put `git rev-parse HEAD` into `head`. Then do the verify
-phase of `reference/verify.md`.
+phase of `reference/verify.md`, and run `npx @skillsaw/cli polish time --record <record>`.
 
 If step 4 ran, build the report after the verify phase:
 
 1. Write the findings file again with the open findings only.
 2. Run
    `npx @skillsaw/cli quality report --base <base> --findings <file> --record <record> [--accepted .skillsaw/polish/<branch-slug>/accepted.json] --out <dir>`.
-   `<dir>` is a new temporary folder outside the repo (`mktemp -d`). With `report=repo`, give
-   no `--out`: the page goes to the quality folder. The CLI also writes one point in
-   `.skillsaw/quality-history.json`, and a section for the round on the page.
+   `<dir>` is a new folder of `mktemp -d`. With `report=repo`, give no `--out`: the page goes
+   to the quality folder. The CLI also writes one point in `.skillsaw/quality-history.json`.
 3. Put the score after the round (the number after the arrow in the health line) and each
    `Warning:` line in the record.
 4. With `report=repo`, put the printed page key in `report`. Else read the page,
-   publish it as a new claude.ai artifact (for example with the `Artifact` tool of Claude
-   Code), and put the link in `report`. With no tool for that, leave `report` out and say so in
-   `notes`.
+   publish it as a new claude.ai artifact, and put the link in `report`. With no tool for that,
+   leave `report` out and say so in `notes`.
 5. With a claude.ai link or a page key in `report`, run
    `npx @skillsaw/cli polish ladder add --record <record> [--pr <n>]`. It adds the round to the
    ladder of the branch in `tree.json`, and names each file that it wrote.
@@ -174,9 +175,9 @@ that found nothing.
 
 ### 10. Knowledge base
 
-In a loop, skip this step: `polish-loop` does it one time, at its end. With `report=repo`,
-skip it too. Run
-`npx @skillsaw/cli tree build`, then the publish procedure of `../../procedures/skillsaw-publish.md`. With `comments=yes`, commit and push the files that changed.
+In a loop, or with `report=repo`, skip this step. Run `npx @skillsaw/cli tree build`, then the
+publish procedure of `../../procedures/skillsaw-publish.md`. With `comments=yes`, commit and push
+the files that changed.
 
 ## Result
 
