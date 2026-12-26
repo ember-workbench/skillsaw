@@ -18,8 +18,6 @@ and levels, `area-review.md` the area review, `round-comment.md` the record and 
 
 ## Safety rules
 
-`polish-loop`, `polish-stack` and `pr` use these rules too.
-
 - Do not commit on the default branch. If the current branch is the default branch, stop.
 - Do not use `--no-verify`. Do not use `git add .` or `git add -A`: stage each path by name.
 - Do not force-push. Do not amend a commit that is on the remote. Do not merge.
@@ -124,9 +122,9 @@ before the fix. A refactor needs no new test; the current tests must pass.
 
 ### 7. Gates
 
-Run the gates: `polish.gates`, else the commands of the agent instructions, manifest scripts
-or CI config. Fix the cause of each failure and run the gate again. Record the pass and fail
-counts.
+Run `npx @skillsaw/cli gates run`. With no `polish.gates`, add `--cmd "<command>"` for each gate of
+the agent instructions, manifest or CI config. Fix the cause of each failure, then run it again.
+Record the pass and fail counts.
 
 ### 8. Round record, then the report
 

@@ -184,8 +184,8 @@
 
 <h2 id="verify"><a class="anchor" href="#verify">Each state is proved</a></h2>
 <p>
-  For a component and an integration, before the full gate, the skill runs the end-to-end tests with the JSON reporter, then
-  <code>e2e verify</code>. Verify reads the report and the design page of each machine. It fails
+  For a component and an integration, the skill runs <code>e2e verify</code> after the full gate.
+  The end-to-end tests of the gate wrote the report, so they run one time. Verify reads the report and the design page of each machine. It fails
   for a failed test and for a screen that differs from its design by more than 1% of a region. It
   also fails for each state, transition or guard branch that no test ran. It also
   fails when a screen changed and no test compared a screen with a design.
@@ -222,7 +222,8 @@
   The full gate is the gate commands of <code>CLAUDE.md</code> or
   <code>AGENTS.md</code>, else <code>polish.gates</code>, else
   the CI command of a pull request. It runs before each push and before the pull request. Each
-  red-green step runs only the scoped tests. A failure in the gate is the work of this skill to fix, also in a file that it
+  red-green step runs only the scoped tests. <code>gates run</code> runs the commands, and does not run a gate again that passed on the same
+  code. A failure in the gate is the work of this skill to fix, also in a file that it
   did not touch. The pull request body gets the pass and fail counts.
 </p>
 
@@ -239,7 +240,7 @@
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
-<tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code>, <code>remediate-comments</code></td></tr>
+<tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list. <code>gates run</code> does not run a gate again that passed on the same code.</td><td>CLI: <code>src/commands/gates.ts</code>. Agent: <code>implement</code>, <code>polish-once</code>, <code>remediate-comments</code></td></tr>
 <tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
 <tr><td><code>tests.visual.threshold</code></td><td><code>0.01</code></td><td>The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--threshold</code>.</td></tr>
 <tr><td><code>tests.visual.ui</code></td><td>The common UI file types</td><td>The globs of the files of a screen. Tests and stories never count. A branch that changes one fails <code>e2e verify</code> when no test compared a screen with a design. <code>--no-design &quot;&lt;reason&gt;&quot;</code> accepts a change that needs no design.</td><td>CLI: <code>src/e2e/screens.ts</code>.</td></tr>

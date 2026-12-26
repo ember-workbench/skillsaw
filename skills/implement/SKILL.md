@@ -105,33 +105,39 @@ green. Do not run the full gate at each red-green step: it is slow.
 Each change that a user can see gets a GIF or screenshots of the working result. Do the
 procedure of `reference/pictures.md`.
 
-### 7. Prove each state
+### 7. The full gate
 
-A component and an integration do this step. Back-end work has no state to show, so it continues
-at step 8. Run the tests with the Playwright JSON reporter, then verify the run:
+Run the full gate before each push and before the pull request:
+
+```bash
+npx @skillsaw/cli gates run
+```
+
+It runs `polish.gates`. For commands from a different source (step 3), give `--cmd "<command>"`
+for each one. A gate that passed on the same code does not run again.
+
+A failure in the full gate is yours to fix, also in a file that you did not touch. Fix the cause.
+Do not skip a test, do not add a comment that turns off a check, and do not weaken an assertion.
+
+The pull request body gets the pass and fail counts of each command.
+
+### 8. Prove each state
+
+Do this step for a component and an integration only:
 
 ```bash
 npx @skillsaw/cli e2e verify --base <base>
 ```
 
-`tests.report` and `tests.visual` of `.skillsaw/config.json` give the report, the design pages
-and the threshold (`../../procedures/skillsaw-tests.md`, section 6). Verify fails for a failed test, a screen
-that does not match its design, a test that loosens the threshold, a state, a transition or
-a branch of a guard that no test ran, and a changed screen when no test compared a screen with
-a design.
+Verify reads the JSON report of all the Playwright tests. Run them again only when the full gate
+does not have them. `../../procedures/skillsaw-tests.md`, section 6, gives the reporter and the config
+keys. Verify prints each gap: a failed test, a screen with no comparison or with a different one,
+and a state, a transition or a guard branch that no test ran.
 
-Close each gap with a scenario. A screen that does not match is a bug in the code. Fix the
-code. Do not loosen the threshold and do not mask a region that has the change. When the design
-must change, stop and show the person the design, the screen and the diff. Change the design
-reference only when the person approves the new design.
-
-### 8. The full gate
-
-Run the full gate before each push and before the pull request. A failure in the full gate is
-yours to fix, also in a file that you did not touch. Fix the cause. Do not skip a test, do not
-add a comment that turns off a check, and do not weaken an assertion.
-
-Write the pass and fail counts of each gate command. The pull request body gets them.
+Close each gap with a scenario, then do step 7 again. A screen that does not match is a bug in
+the code. Fix the code. Do not change the threshold or the mask. When the design must change, stop and
+show the person the design, the screen and the diff. Change the design reference only when the
+person approves the new design.
 
 ### 9. Push and hand off
 
