@@ -1,6 +1,6 @@
 # Interview: triage
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 
 - The run questions come one time, before a new run: 0 to 3 questions.
 - The item questions come for each item: 2 to 5 questions. Do not use the full budget on a

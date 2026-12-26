@@ -16,12 +16,12 @@ so a reader can open the one-pager, the PRD and the ADR from the ticket.
 | [reference/interview.md](reference/interview.md) | The question bank of the interview |
 | [reference/trackers.md](reference/trackers.md) | The words and the fields of each tracker |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Procedure
 
 1. Read the request, the investigation or the work item, and the pages that it links.
-2. Do the tracker procedure of `skillsaw-interviews.md` (section 8).
+2. Do the tracker procedure of `../../procedures/skillsaw-setup.md`.
 3. Do the interview: the question bank is `reference/interview.md`. One ticket is a small
    task: 0 to 3 questions.
 4. Find the kind of the ticket (below). Write the body in the structure of its kind.

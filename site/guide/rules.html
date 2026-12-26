@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The rules · skillsaw guide</title>
-<meta name="description" content="Six rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario. The sixth sends the code review to a different AI lab.">
+<meta name="description" content="Three rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="The rules · skillsaw guide">
-<meta property="og:description" content="Six rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The fourth is the interview method that each skill uses. The fifth connects a PRD criterion, a Q/A check or a walkthrough step to its Gherkin scenario. The sixth sends the code review to a different AI lab.">
+<meta property="og:description" content="Three rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -52,6 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
 <li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
 <li><a href="publish.html">publish</a></li>
@@ -73,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -102,8 +108,8 @@
 <p class="eyebrow">More</p>
 <h1>The rules</h1>
 <p class="lead">
-  A rule is a Markdown file that the agent reads when it plans, writes and reviews. The skills
-  name each rule by its file name.
+  A rule is a Markdown file that the agent reads when it plans, writes and reviews. A procedure
+  is a file that two or more skills share. The agent reads it only when a skill names it.
 </p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
@@ -128,10 +134,16 @@
 
 <h2 id="where"><a class="anchor" href="#where">Where the files are</a></h2>
 <ul>
-  <li><code>.claude/rules/</code> after <code>npx @skillsaw/cli install</code>, for Claude Code.</li>
-  <li><code>.agents/rules/</code> after the same command, for other agents.</li>
-  <li><code>rules/</code> of the skillsaw plugin, when you use the Claude Code plugin.</li>
+  <li><code>.claude/rules/</code> and <code>.claude/procedures/</code> after <code>npx @skillsaw/cli install</code>, for Claude Code.</li>
+  <li><code>.agents/rules/</code> and <code>.agents/procedures/</code> after the same command, for other agents.</li>
+  <li><code>rules/</code> and <code>procedures/</code> of the skillsaw plugin, when you use the Claude Code plugin.</li>
 </ul>
+<p>
+  Claude Code loads each file of <code>.claude/rules/</code> in each session. So the rules
+  <code>state-machines.md</code> and <code>enum-comparisons.md</code> have <code>paths</code>, and load
+  only for a code file. The procedures are in a different folder,
+  and load only when a skill needs them.
+</p>
 <p>The files in your repo are yours. You can change each rule, and the skills then use your text.</p>
 <p>
   A <a href="review-guide.html">review guide</a> is different from a rule. The agent reads a
@@ -217,22 +229,24 @@
 <h2 id="interviews"><a class="anchor" href="#interviews">Interviews</a></h2>
 <p><code>skillsaw-interviews.md</code></p>
 <p>
-  This rule is the method that each skill uses for its interview: the required questions
+  This procedure is the method that each skill uses for its interview: the required questions
   first, then the gaps. It also has the table that gives the review level and the round limit
   from the size of the diff. The
-  <a href="index.html#interviews">start page</a> gives the method. The rule also has two
-  procedures that run one time for each repo:
+  <a href="index.html#interviews">start page</a> gives the method. The file
+  <code>skillsaw-page-interviews.md</code> has the interviews that get the words of the user. The file
+  <code>skillsaw-setup.md</code> has the procedures that run one time for each repo:
 </p>
 <ul>
   <li><strong>The livery.</strong> Find the name, the accent colour and the logo in the repo. Ask only for a value that is not there, or that has two candidates.</li>
   <li><strong>The folders.</strong> Look at <code>docs/</code> before the first page. If it has a different use, ask where the pages go.</li>
+  <li><strong>The tracker.</strong> Find where the tickets go, and which URL opens a page from a ticket.</li>
 </ul>
-<p>The first real runs changed this rule more than each other file. Each skill page of this guide says what changed.</p>
+<p>The first real runs changed this method more than each other file. Each skill page of this guide says what changed.</p>
 
 <h2 id="tests"><a class="anchor" href="#tests">Tests</a></h2>
 <p><code>skillsaw-tests.md</code></p>
 <p>
-  This rule connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
+  This procedure connects a PRD criterion, a Q/A check or a walkthrough step to the automated test that
   proves it. The test is a Gherkin scenario (Given, When, Then) in a feature file. The
   <a href="e2e-tests.html"><code>e2e-tests</code></a>, <a href="qa-steps.html"><code>qa-steps</code></a>
   and <a href="walkthrough.html"><code>walkthrough</code></a> skills use it.
@@ -247,13 +261,25 @@
   <li><strong>The check.</strong> An error for a ref that is not in the repo. A warning for a check, a step or an FR criterion with no test.</li>
 </ul>
 
+<h2 id="changed-behaviour"><a class="anchor" href="#changed-behaviour">Changed behaviour</a></h2>
+<p><code>changed-behaviour.md</code></p>
+<p>
+  A change can break code that it does not touch. A test calls a changed route, or a check
+  refuses a new value. A search for the callers of a symbol does not find that code.
+</p>
+<p>
+  The code review of <a href="polish-once.html">polish-once</a> uses this procedure at the level
+  <code>high</code>. It lists what the change gives to code outside the diff. Then it finds the
+  consumers of each item by the name that they use, and reads them.
+</p>
+
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
 <p><code>cross-lab-review.md</code></p>
 <p>
-  This rule applies only when you give <code>reviewer</code> to a review skill. The code
+  This procedure applies only when you give <code>reviewer</code> to a review skill. The code
   review, the security review and each
   <a href="review-guide.html#area-review">area review</a> of a review guide then run on the CLI
-  of a different AI lab. The rule gives the read-only command for each lab:
+  of a different AI lab. The procedure gives the read-only command for each lab:
 </p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The CLI of each lab">
   <table>
@@ -267,9 +293,9 @@
   </table>
 </div>
 <p>
-  The rule also says how to find the labs that wrote the code. It says what to do when a
+  The procedure also says how to find the labs that wrote the code. It says what to do when a
   reviewer changes a file or its CLI fails. Each finding of the reviewer is a claim. The agent makes
-  sure that it is real before it fixes the code. The rule ends with the attribution: the
+  sure that it is real before it fixes the code. The procedure ends with the attribution: the
   <code>Reviewed-by</code> trailer and the markers that a review app reads.
 </p>
 <p>

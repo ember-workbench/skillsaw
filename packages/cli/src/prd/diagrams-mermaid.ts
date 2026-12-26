@@ -41,66 +41,75 @@ export const DIFF_MARK =
 export const braces = (line: string) =>
   (line.match(/\{/g)?.length ?? 0) - (line.match(/\}/g)?.length ?? 0)
 
+/** The source with no front matter. A front matter with no end hides all of the source. */
+function withoutFrontMatter(code: string): string {
+  const lines = code.split('\n')
+  const isMark = (l: string) => l.trim() === '---'
+  const start = lines.findIndex(l => l.trim())
+  if (start === -1 || !isMark(lines[start]!)) return code
+  const end = lines.findIndex((l, i) => i > start && isMark(l))
+  return end === -1 ? '' : lines.slice(end + 1).join('\n')
+}
+
+/** The lines of the source that are not empty, after front matter, with no `%%` comments. */
+const statements = (code: string): string[] =>
+  withoutFrontMatter(code)
+    .split('\n')
+    .filter(l => l.trim() && !l.trim().startsWith('%%'))
+
 /** The diagram type: the first word of the source, after front matter and `%%` comments. */
 export function firstKeyword(code: string): string {
-  let lines = code
-    .split('\n')
-    .map(l => l.trim())
-    .filter(Boolean)
-  if (lines[0] === '---') {
-    const end = lines.indexOf('---', 1)
-    lines = end === -1 ? [] : lines.slice(end + 1)
-  }
-  const line = lines.find(l => !l.startsWith('%%'))
-  return line ? line.split(/\s+/)[0]!.replace(/;+$/, '') : ''
+  const [line = ''] = statements(code)
+  return line.trim().split(/\s+/)[0]!.replace(/;+$/, '')
 }
 
 /** The source lines after the line of the diagram type, with no empty lines and no `%%` comments. */
 export function bodyLines(code: string): string[] {
-  const lines = code.split('\n').filter(l => l.trim() && !l.trim().startsWith('%%'))
-  const kw = firstKeyword(code)
-  while (lines.length && !lines[0]!.trim().startsWith(kw)) lines.shift()
-  if (!lines.length) return []
-  const rest = lines[0]!.split(';').slice(1).join(';') // the one-line form: `graph TD; A-->B`
-  return [...(rest.trim() ? [rest] : []), ...lines.slice(1)]
+  const [first = '', ...lines] = statements(code)
+  const rest = first.split(';').slice(1).join(';') // the one-line form: `graph TD; A-->B`
+  return [...(rest.trim() ? [rest] : []), ...lines]
+}
+
+/** The statements that name no node: styles, clicks and settings. */
+// (?![\w-]) and not \b: `end-svc` and `style-guide` are node ids, not keywords
+const FLOW_SKIP =
+  /^\s*(classDef|class|style|linkStyle|click|direction|end|accTitle|accDescr)(?![\w-])/
+
+/** The statement with no labels, no shapes and no classes: only ids and arrows. */
+function withoutShapes(statement: string): string {
+  let s = statement.replace(/"[^"]*"/g, '')
+  s = s.replace(/\|[^|]*\|/g, '') // edge labels -->|x|
+  // edge labels -- x -->, which can contain dashes; the start must be `--` alone, not a part of `---`
+  s = s.replace(
+    /(?<![-=.])(--|==|-\.)(?![->=.])\s+.+?\s+(-->|==>|\.->|---|===|-\.-|--[ox])/g,
+    ' $2',
+  )
+  s = s.replace(/@\{[^}]*\}/g, '') // A@{ shape: cyl }
+  s = s.replace(/(?<=\w)>[^[\]]*\]/g, '') // asymmetric A>flag]
+  for (let prev = ''; prev !== s;) {
+    prev = s // remove node shapes and their labels, from the inside
+    s = s.replace(/\[[^[\]]*\]|\([^()]*\)|\{[^{}]*\}/g, '')
+  }
+  return s.replace(/:::[\w-]+/g, '')
+}
+
+/** The node ids, or the subgraph id, of one statement of a flowchart. */
+function flowchartIds(statement: string): string[] {
+  if (FLOW_SKIP.test(statement)) return []
+  if (/^\s*subgraph\s+"/.test(statement)) return [] // a quoted title has no id for an explanation
+  const sub = /^\s*subgraph\s+([\w-]+)/.exec(statement)
+  if (sub) return [sub[1]!]
+  // An x/o arrowhead before the arrow counts only when it is alone (`A x--x B`), so Repo-->Inbox keeps its o.
+  return withoutShapes(statement)
+    .split(/(?:(?<=\s)[xo]|<)?[-=.]{2,}[->xo]?|&|\s+/)
+    .filter(tok => /^[A-Za-z_][\w-]*$/.test(tok))
 }
 
 export function flowchartElements(lines: string[]): Set<string> {
-  const found = new Set<string>()
   // A `;` in a quoted label does not end the statement. The quotes stay for the subgraph rule.
   const masked = lines.map(l => l.replace(/"[^"]*"/g, m => m.replaceAll(';', ',')))
-  for (const ln of masked.flatMap(l => l.split(';')).filter(st => st.trim())) {
-    // (?![\w-]) and not \b: `end-svc` and `style-guide` are node ids, not keywords
-    if (
-      /^\s*(classDef|class|style|linkStyle|click|direction|end|accTitle|accDescr)(?![\w-])/.test(ln)
-    )
-      continue
-    if (/^\s*subgraph\s+"/.test(ln)) continue // a quoted title has no id for an explanation
-    const sub = /^\s*subgraph\s+([\w-]+)/.exec(ln)
-    if (sub) {
-      found.add(sub[1]!)
-      continue
-    }
-    let s = ln.replace(/"[^"]*"/g, '')
-    s = s.replace(/\|[^|]*\|/g, '') // edge labels -->|x|
-    // edge labels -- x -->, which can contain dashes; the start must be `--` alone, not a part of `---`
-    s = s.replace(
-      /(?<![-=.])(--|==|-\.)(?![->=.])\s+.+?\s+(-->|==>|\.->|---|===|-\.-|--[ox])/g,
-      ' $2',
-    )
-    s = s.replace(/@\{[^}]*\}/g, '') // A@{ shape: cyl }
-    s = s.replace(/(?<=\w)>[^[\]]*\]/g, '') // asymmetric A>flag]
-    for (let prev = ''; prev !== s;) {
-      prev = s // remove node shapes and their labels, from the inside
-      s = s.replace(/\[[^[\]]*\]|\([^()]*\)|\{[^{}]*\}/g, '')
-    }
-    s = s.replace(/:::[\w-]+/g, '')
-    // An x/o arrowhead before the arrow counts only when it is alone (`A x--x B`), so Repo-->Inbox keeps its o.
-    for (const tok of s.split(/(?:(?<=\s)[xo]|<)?[-=.]{2,}[->xo]?|&|\s+/)) {
-      if (/^[A-Za-z_][\w-]*$/.test(tok)) found.add(tok)
-    }
-  }
-  return found
+  const all = masked.flatMap(l => l.split(';')).filter(st => st.trim())
+  return new Set(all.flatMap(flowchartIds))
 }
 
 export const SEQ_ARROW = '(?:<<)?--?(?:>>|>|x|\\))[+-]?'
@@ -253,6 +262,25 @@ export const WORD = '[A-Za-z_][\\w-]*'
 export const ARROW =
   '(?:<\\|--|\\*--|o--|-->|--\\*|--o|--\\|>|--|\\.\\.>|\\.\\.\\|>|<\\.\\.|\\.\\.)'
 
+/** Adds an entity or a class, with a part of its body when the match has one. */
+type AddBody = (name: string, body?: string) => void
+type FindAll = (source: string) => Iterable<RegExpMatchArray>
+
+const flat = (s: string): string => s.split(/\s+/).filter(Boolean).join(' ')
+
+function erBodies(all: FindAll, add: AddBody): void {
+  for (const m of all(`^\\s*(${WORD})\\s+[|}{o.\\-]+\\s+(${WORD})\\s*:`)) (add(m[1]!), add(m[2]!))
+  for (const m of all(`^\\s*(${WORD})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`)) add(m[1]!, flat(m[2]!))
+}
+
+function classBodies(all: FindAll, add: AddBody): void {
+  for (const m of all(`^\\s*class\\s+(${WORD})(?:\\s*\\{([^}]*)\\})?`))
+    add(m[1]!, m[2] === undefined ? undefined : flat(m[2]))
+  for (const m of all(`^\\s*(${WORD})\\s*:\\s*(.+)$`)) add(m[1]!, m[2]!.trim())
+  for (const m of all(`^\\s*(${WORD})\\s*(?:"[^"]*"\\s*)?${ARROW}\\s*(?:"[^"]*"\\s*)?(${WORD})`))
+    (add(m[1]!), add(m[2]!))
+}
+
 /** The ER entities or classes of a source, and the attributes or members of each as one string. */
 export function diagramBodies(
   type: string,
@@ -260,22 +288,15 @@ export function diagramBodies(
 ): { names: Set<string>; bodies: Map<string, string> } {
   const names = new Set<string>()
   const bodies = new Map<string, string>()
-  const flat = (s: string) => s.split(/\s+/).filter(Boolean).join(' ')
-  const add = (n: string, body?: string) => {
+  const add: AddBody = (n, body) => {
     names.add(n)
     if (body !== undefined) bodies.set(n, [bodies.get(n), body].filter(Boolean).join(' '))
   }
-  const all = (source: string) => code.matchAll(new RegExp(source, 'gm'))
-  if (type === 'erDiagram') {
-    for (const m of all(`^\\s*(${WORD})\\s+[|}{o.\\-]+\\s+(${WORD})\\s*:`)) (add(m[1]!), add(m[2]!))
-    for (const m of all(`^\\s*(${WORD})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`))
-      add(m[1]!, flat(m[2]!))
-  } else {
-    for (const m of all(`^\\s*class\\s+(${WORD})(?:\\s*\\{([^}]*)\\})?`))
-      add(m[1]!, m[2] === undefined ? undefined : flat(m[2]))
-    for (const m of all(`^\\s*(${WORD})\\s*:\\s*(.+)$`)) add(m[1]!, m[2]!.trim())
-    for (const m of all(`^\\s*(${WORD})\\s*(?:"[^"]*"\\s*)?${ARROW}\\s*(?:"[^"]*"\\s*)?(${WORD})`))
-      (add(m[1]!), add(m[2]!))
+  const text = withoutFrontMatter(code)
+  const all: FindAll = source => text.matchAll(new RegExp(source, 'gm'))
+  if (type === 'erDiagram') erBodies(all, add)
+  else {
+    classBodies(all, add)
     names.delete('class')
     names.delete('cssClass')
   }
@@ -312,33 +333,38 @@ export interface GanttItem {
  * after the items that it depends on. `workGantt` in prd.js does the same.
  */
 export function workGantt(items: GanttItem[]): string {
-  const gid = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '')
-  const label = (t: string) => t.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim()
-  const teams = [...new Set(items.map(i => i.team || 'Unassigned'))]
-  const lines = [
-    '---',
-    'config:',
-    '  gantt:',
-    '    barHeight: 22',
-    '    barGap: 6',
-    '    fontSize: 13',
-    '    sectionFontSize: 13',
-    '    leftPadding: 110',
-    '    rightPadding: 40',
-    '    topPadding: 36',
-    '    useWidth: 1100',
-    '---',
-    'gantt',
-    '  dateFormat YYYY-MM-DD',
-    '  axisFormat %d',
-    '  todayMarker off',
-  ]
-  for (const team of teams) {
-    lines.push(`  section ${label(team)}`)
-    for (const i of items.filter(x => (x.team || 'Unassigned') === team)) {
-      const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05'
-      lines.push(`  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`)
-    }
-  }
-  return lines.join('\n')
+  const teams = [...new Set(items.map(teamOf))]
+  const sections = teams.flatMap(team => [
+    `  section ${team.replace(/[:;#]/g, ' -').replace(/\s+/g, ' ').trim()}`,
+    ...items.filter(i => teamOf(i) === team).map(ganttBar),
+  ])
+  return [...GANTT_HEAD, ...sections].join('\n')
 }
+
+const teamOf = (item: GanttItem): string => item.team || 'Unassigned'
+
+/** One bar: it starts after the items that it depends on, or on a date that the page hides. */
+function ganttBar(i: GanttItem): string {
+  const gid = (id: string) => id.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const start = i.depends.length ? `after ${i.depends.map(gid).join(' ')}` : '2026-01-05'
+  return `  ${i.id} :${gid(i.id)}, ${start}, ${Math.max(1, +i.estimate || 0)}d`
+}
+
+const GANTT_HEAD = [
+  '---',
+  'config:',
+  '  gantt:',
+  '    barHeight: 22',
+  '    barGap: 6',
+  '    fontSize: 13',
+  '    sectionFontSize: 13',
+  '    leftPadding: 110',
+  '    rightPadding: 40',
+  '    topPadding: 36',
+  '    useWidth: 1100',
+  '---',
+  'gantt',
+  '  dateFormat YYYY-MM-DD',
+  '  axisFormat %d',
+  '  todayMarker off',
+]

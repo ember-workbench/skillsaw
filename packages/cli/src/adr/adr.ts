@@ -28,6 +28,8 @@ const STATUSES = ['accepted', 'deprecated', 'proposed', 'rejected', 'superseded'
 const SCORES = ['bad', 'good', 'neutral']
 const FOLDER = /^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*$/
 
+type NewAdr = NewPage & { prd?: string; decision?: string; tracker?: TrackerTarget }
+
 /**
  * Makes `<docs folder>/<NNNN>-<slug>/index.html` with empty runtime blocks and writes the ADR index again.
  * The number is one more than the highest folder number. Returns the path of the new page.
@@ -37,29 +39,14 @@ const FOLDER = /^(\d{4})-[a-z0-9]+(-[a-z0-9]+)*$/
  * @param opts.decision - The id of a decision card of that PRD (`DEC-n`). The card gets the ADR link.
  * @throws UsageError when a name is bad, or the PRD is not there, has no Related cell or no such card.
  */
-export function newAdr(
-  root: string,
-  opts: NewPage & { prd?: string; decision?: string; tracker?: TrackerTarget },
-): string {
+export function newAdr(root: string, opts: NewAdr): string {
   checkNames(opts)
   if (opts.decision && !opts.prd)
     throw new UsageError('--decision names a decision card of a PRD, so it needs --prd')
   const dir = join(root, docsDir(loadConfig(root), 'adr'))
-  const numbers = existsSync(dir)
-    ? readdirSync(dir).map(name => Number(FOLDER.exec(name)?.[1] ?? 0))
-    : []
-  const number = String(Math.max(0, ...numbers) + 1).padStart(4, '0')
+  const number = nextNumber(dir)
   const path = join(dir, `${number}-${opts.slug}`, 'index.html')
-  const template = addTrackerCell(
-    readFileSync(assetDir('adr', 'template.html'), 'utf8'),
-    opts.tracker,
-  )
-  const text = template
-    .replaceAll('{{NUMBER}}', number)
-    .replaceAll('{{TITLE}}', () => escapeHtml(opts.title))
-    .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
-    .replaceAll('{{DATE}}', opts.date)
-    .replace('{{PRD}}', () => (opts.prd ? pageLink(root, opts.prd, path, 'PRD') : 'None'))
+  const text = newText(root, opts, number, path)
   buildPage(text, root, 'adr') // before mkdir: an error leaves no folder
   const linkBack = opts.prd
     ? backLink(root, {
@@ -77,6 +64,26 @@ export function newAdr(
   if (opts.prd) syncVendor(resolve(root, opts.prd, 'index.html'))
   updateIndex(root, 'adr')
   return path
+}
+
+/** The highest number of a folder or a file of `dir` plus one, with four digits. */
+function nextNumber(dir: string): string {
+  const numbers = existsSync(dir)
+    ? // Each number counts: of a Markdown ADR, and of a folder with a slug that the check refuses.
+      readdirSync(dir).map(name => Number(/^(\d{4})-/.exec(name)?.[1] ?? 0))
+    : []
+  return String(Math.max(0, ...numbers) + 1).padStart(4, '0')
+}
+
+/** The text of a new page at `path`, from the template. */
+function newText(root: string, opts: NewAdr, number: string, path: string): string {
+  const template = readFileSync(assetDir('adr', 'template.html'), 'utf8')
+  return addTrackerCell(template, opts.tracker)
+    .replaceAll('{{NUMBER}}', number)
+    .replaceAll('{{TITLE}}', () => escapeHtml(opts.title))
+    .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
+    .replaceAll('{{DATE}}', opts.date)
+    .replace('{{PRD}}', () => (opts.prd ? pageLink(root, opts.prd, path, 'PRD') : 'None'))
 }
 
 /** The PRD text with the link to ADR `number` on the decision card, when the user named one. */
@@ -177,42 +184,91 @@ function checkOptions(doc: Node): string[] {
   return [...errors, ...chosenErrors(doc, options)]
 }
 
-/** The PRD link goes in the two directions. A superseded ADR names the ADR that replaced it. */
+const hrefs = (cell: Node) => cell.findAll('a').map(a => a.attrs.href ?? '')
+
+/** The files that the links of a page point to. */
+interface Linked {
+  path: string
+  root: string
+  /** True when the file is in the folder of the kind. */
+  within(file: string | undefined, kind: 'adr' | 'prd'): file is string
+}
+
+/** A superseded ADR names the ADR that replaced it. */
+function statusErrors(status: Node | undefined, at: Linked): string[] {
+  if (status?.attrs['data-status'] !== 'superseded') return []
+  const replaced = hrefs(status)
+    .map(h => linkedFile(h, at.path, at.root))
+    .some(file => at.within(file, 'adr') && file !== resolve(at.path))
+  return replaced ? [] : ['a superseded ADR links the ADR that replaced it in the status cell']
+}
+
+/** The page of the PRD link lists the ADR in its Related cell. */
+function prdLinkErrors(href: string, at: Linked): string[] {
+  const target = linkedFile(href, at.path, at.root)
+  if (!at.within(target, 'prd'))
+    return [`PRD link ${href} does not point to the index.html of a PRD`]
+  const related = parse(readFileSync(target, 'utf8'))
+    .findAll('dd')
+    .filter(n => n.attrs['data-meta'] === 'related')
+  const back = related.flatMap(hrefs).map(h => resolve(dirname(target), h.split(/[?#]/)[0]!))
+  return back.includes(resolve(at.path))
+    ? []
+    : [`the PRD at ${href} does not list this ADR under Related; link it in the two directions`]
+}
+
+/** The PRD link goes in the two directions. */
 function checkLinks(meta: Map<string, Node>, path: string, root: string): string[] {
-  const errors: string[] = []
   const config = loadConfig(root)
-  const within = (file: string | undefined, kind: 'adr' | 'prd') =>
-    !!file && inside(file, join(root, docsDir(config, kind)))
-  const hrefs = (cell: Node) => cell.findAll('a').map(a => a.attrs.href ?? '')
-  const status = meta.get('status')
-  if (
-    status?.attrs['data-status'] === 'superseded' &&
-    !hrefs(status).some(h => within(linkedFile(h, path, root), 'adr'))
-  ) {
-    errors.push('a superseded ADR links the ADR that replaced it in the status cell')
+  const at: Linked = {
+    path,
+    root,
+    within: (file, kind): file is string =>
+      !!file && inside(file, join(root, docsDir(config, kind))),
   }
+  const errors = statusErrors(meta.get('status'), at)
   const prd = meta.get('prd')
   if (!prd) return [...errors, 'header is missing prd (a PRD link, or None)']
   const links = hrefs(prd)
   if (!links.length && prd.text().trim() !== 'None')
     errors.push('prd must link the index.html of a PRD or say None')
-  for (const href of links) {
-    const target = linkedFile(href, path, root)
-    if (!target || !within(target, 'prd')) {
-      errors.push(`PRD link ${href} does not point to the index.html of a PRD`)
-      continue
-    }
-    const related = parse(readFileSync(target, 'utf8'))
-      .findAll('dd')
-      .filter(n => n.attrs['data-meta'] === 'related')
-    const back = related.flatMap(hrefs).map(h => resolve(dirname(target), h.split(/[?#]/)[0]!))
-    if (!back.includes(resolve(path))) {
-      errors.push(
-        `the PRD at ${href} does not list this ADR under Related; link it in the two directions`,
-      )
-    }
-  }
+  return [...errors, ...links.flatMap(href => prdLinkErrors(href, at))]
+}
+
+/** The number in the head of the page is the number of its folder. */
+function numberErrors(doc: Node, path: string): string[] {
+  const number = doc.findAll('meta').find(m => m.attrs.name === 'adr:number')?.attrs.content ?? ''
+  const folder = basename(dirname(path))
+  return number && FOLDER.exec(folder)?.[1] === number
+    ? []
+    : [`adr:number "${number}" must be the number of the folder (${folder})`]
+}
+
+/** Each section is there, has text and is in order. */
+function sectionErrors(doc: Node): string[] {
+  const sections = new Map(
+    doc
+      .findAll('section')
+      .filter(s => s.attrs.id)
+      .map(s => [s.attrs.id!, s]),
+  )
+  const errors = SECTIONS.flatMap(sid => {
+    const sec = sections.get(sid)
+    if (!sec) return [`missing required section #${sid}`]
+    return sectionBody(sec) ? [] : [`section #${sid} is empty`]
+  })
+  const present = [...sections.keys()].filter(s => SECTIONS.includes(s))
+  if (present.join() !== SECTIONS.filter(s => present.includes(s)).join())
+    errors.push(`sections are out of order; expected ${SECTIONS.join(', ')}`)
   return errors
+}
+
+function consequenceErrors(doc: Node): string[] {
+  const items = doc.findAll('ul', 'consequences').flatMap(ul => ul.findAll('li'))
+  if (!items.length) return ['#consequences needs ul.consequences with at least one item']
+  return items.some(li => !SCORES.includes(li.attrs['data-kind'] ?? ''))
+    ? [`each consequence needs data-kind: ${SCORES.join(', ')}`]
+    : []
 }
 
 /**
@@ -221,47 +277,23 @@ function checkLinks(meta: Map<string, Node>, path: string, root: string): string
  */
 export function checkText(text: string, root: string, path: string): string[] {
   const { errors, doc } = checkCommon(text, root, 'adr')
-  errors.push(...vendorErrors(path, 'adr'))
-  const number = doc.findAll('meta').find(m => m.attrs.name === 'adr:number')?.attrs.content ?? ''
-  const folder = basename(dirname(path))
-  if (FOLDER.exec(folder)?.[1] !== number || !number) {
-    errors.push(`adr:number "${number}" must be the number of the folder (${folder})`)
-  }
   const header = checkHeader(doc, STATUSES)
-  errors.push(...header.errors)
-
-  const sections = new Map(
-    doc
-      .findAll('section')
-      .filter(s => s.attrs.id)
-      .map(s => [s.attrs.id!, s]),
-  )
-  for (const sid of SECTIONS) {
-    const sec = sections.get(sid)
-    if (!sec) errors.push(`missing required section #${sid}`)
-    else if (!sectionBody(sec)) errors.push(`section #${sid} is empty`)
-  }
-  const present = [...sections.keys()].filter(s => SECTIONS.includes(s))
-  if (present.join() !== SECTIONS.filter(s => present.includes(s)).join()) {
-    errors.push(`sections are out of order; expected ${SECTIONS.join(', ')}`)
-  }
-
-  errors.push(...checkOptions(doc))
   const prd = header.meta.get('prd')
-  const items = doc.findAll('ul', 'consequences').flatMap(ul => ul.findAll('li'))
-  if (!items.length) errors.push('#consequences needs ul.consequences with at least one item')
-  if (items.some(li => !SCORES.includes(li.attrs['data-kind'] ?? ''))) {
-    errors.push(`each consequence needs data-kind: ${SCORES.join(', ')}`)
-  }
-  errors.push(
+  return [
+    ...errors,
+    ...vendorErrors(path, 'adr'),
+    ...numberErrors(doc, path),
+    ...header.errors,
+    ...sectionErrors(doc),
+    ...checkOptions(doc),
+    ...consequenceErrors(doc),
     ...checkInterview(doc),
     ...checkDiagrams(doc, root, prdReqIds(prd, path, root)).errors.map(e =>
       reqNote(e, !!prd?.findAll('a').length),
     ),
     ...checkLinks(header.meta, path, root),
     ...trackerErrors(doc),
-  )
-  return errors
+  ]
 }
 
 export function checkFile(path: string, root: string): string[] {

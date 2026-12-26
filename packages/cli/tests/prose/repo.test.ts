@@ -25,10 +25,10 @@ const problemsOf = (paths: string[]) =>
     ),
   )
 
-describe('the skills and rules of this repo', () => {
+describe('the skills, rules and procedures of this repo', () => {
   it('pass prose check', () => {
     expect(
-      problemsOf([...files(join(ROOT, 'skills'), '.md'), ...files(join(ROOT, 'rules'), '.md')]),
+      problemsOf(['skills', 'rules', 'procedures'].flatMap(dir => files(join(ROOT, dir), '.md'))),
     ).toEqual([])
   })
 

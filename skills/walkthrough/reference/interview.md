@@ -1,6 +1,6 @@
 # Interview: walkthrough
 
-The method is in `skillsaw-interviews.md`. Ask each question one time for all the features.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Ask each question one time for all the features.
 Screenshot mode: 4 to 10 questions, or 0 to 3 with a capture profile. Video mode: 11 to 20, or
 3 to 6 with a profile and a voice.
 
@@ -67,5 +67,5 @@ Ask these only when the repo has no profile. Save the answers with `profile set`
 ## Record
 
 Record each question by its text, with its answer and its source, in the `#interview` table
-(`skillsaw-interviews.md`, section 5). When the user says "no questions", use the recommended
+(`../../../procedures/skillsaw-interviews.md`, section 5). When the user says "no questions", use the recommended
 option for each gap, with the source "Assumption".

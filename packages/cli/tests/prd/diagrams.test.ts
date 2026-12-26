@@ -101,6 +101,13 @@ describe('diagramElements', () => {
     )
   })
 
+  it('ignores front matter with a config for the diagram type', () => {
+    const front = (type: string) => `---\nconfig:\n  ${type}:\n    curve: linear\n---\n${type}`
+    expect(els(`${front('flowchart')} LR\n  A --> B`)).toEqual(['A', 'B'])
+    expect(els(`${front('gantt')}\n  section Team\n  One :a, 3d`)).toEqual(['One', 'Team'])
+    expect(els('---\nflowchart: no end')).toBeNull()
+  })
+
   it('gantt tasks and sections', () => {
     const code =
       'gantt\n  title Rollout\n  dateFormat YYYY-MM-DD\n  axisFormat %b %d\n  excludes weekends\n' +
@@ -143,6 +150,15 @@ describe('diagramDiff', () => {
 })
 
 // The functions of prd.js that do not use the DOM, between the `// skillsaw:pure` markers.
+describe('diagramDiff with front matter', () => {
+  it('reads no class from the front matter', () => {
+    const code = (title: string) =>
+      `---\ntitle: ${title}\n---\nclassDiagram\n  class A {\n    +x\n  }`
+    const none = { added: [], changed: [], removed: [] }
+    expect(diagramDiff('classDiagram', code('Now'), code('Next'))).toEqual(none)
+  })
+})
+
 describe('prd.js pure functions', () => {
   const source = readFileSync(assetDir('prd', 'prd.js'), 'utf8')
   const pure = /\/\/ skillsaw:pure\n([\s\S]*?)\/\/ \/skillsaw:pure/.exec(source)

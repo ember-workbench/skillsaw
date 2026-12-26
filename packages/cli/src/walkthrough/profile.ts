@@ -84,32 +84,41 @@ function checkBaseUrl(baseUrl: string): void {
   if (!baseUrl) return
   const url = URL.canParse(baseUrl) ? new URL(baseUrl) : undefined
   if (!url || !/^https?:$/.test(url.protocol))
-    fail('baseUrl', 'must be an http or https URL, for example http://localhost:3000')
-  else if (url.username || url.password || url.search)
+    return fail('baseUrl', 'must be an http or https URL, for example http://localhost:3000')
+  if ([url.username, url.password, url.search].some(Boolean))
     fail('baseUrl', 'must not have a user name, a password or a query')
 }
 
+const isCommand = (start: unknown): start is string[] =>
+  Array.isArray(start) && start.every(a => typeof a === 'string' && a)
+
+/** The word of the command that only a shell reads, or `undefined`. */
+const shellWord = (words: string[]): string | undefined =>
+  words.find(a => SHELL_WORD.test(a)) ?? (words[0] === 'cd' ? 'cd' : undefined)
+
 function checkStart(start: unknown): void {
-  if (!Array.isArray(start) || start.some(a => typeof a !== 'string' || !a))
-    fail('start', 'must be a list: the program, then its arguments')
-  const words = start as string[]
-  const shell = words.find(a => SHELL_WORD.test(a)) ?? (words[0] === 'cd' ? 'cd' : undefined)
+  if (!isCommand(start)) return fail('start', 'must be a list: the program, then its arguments')
+  const shell = shellWord(start)
   if (shell) {
     fail(
       'start',
       `has \`${shell}\`, but the start command is one program and its arguments, with no shell. Put the commands in a script file of the repo and use that file as the start command`,
     )
   }
-  if (words.some(a => SECRET_ARG.test(a)))
+  if (start.some(a => SECRET_ARG.test(a)))
     fail('start', 'must not have a secret; put the secret in an environment variable')
+}
+
+const leavesRepo = (path: string): boolean => {
+  const normal = normalize(path)
+  return isAbsolute(normal) || normal.startsWith('..')
 }
 
 function checkStorageState(p: Profile): void {
   if (!SIGN_INS.includes(p.signIn)) fail('signIn', `must be one of ${SIGN_INS.join(', ')}`)
-  if (typeof p.storageState !== 'string' || typeof p.seed !== 'string')
+  if ([p.storageState, p.seed].some(v => typeof v !== 'string'))
     fail('storageState and seed', 'must be text')
-  const state = normalize(p.storageState)
-  if (p.storageState && (isAbsolute(state) || state.startsWith('..')))
+  if (p.storageState && leavesRepo(p.storageState))
     fail('storageState', 'must be a path inside the repo')
   if (p.signIn === 'storage-state' && !p.storageState)
     fail('storageState', 'is necessary when signIn is storage-state')
@@ -129,13 +138,15 @@ function check(p: Profile): Profile {
   checkStart(p.start)
   checkStorageState(p)
   for (const [key, min, max] of INT_LIMITS) {
-    if (!(Number.isInteger(p[key]) && p[key] >= min && p[key] <= max))
-      fail(key, `must be a whole number from ${min} to ${max}`)
+    if (!isWhole(p[key], min, max)) fail(key, `must be a whole number from ${min} to ${max}`)
   }
-  if (typeof p.locale !== 'string' || !/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(p.locale))
-    fail('locale', 'must be a locale such as en-US')
+  if (!isLocale(p.locale)) fail('locale', 'must be a locale such as en-US')
   return p
 }
+
+const isWhole = (v: number, min: number, max: number) => Number.isInteger(v) && v >= min && v <= max
+const isLocale = (v: unknown) =>
+  typeof v === 'string' && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(v)
 
 const section = (root: string): Record<string, unknown> | undefined => {
   const raw = loadConfig(root).raw.walkthrough

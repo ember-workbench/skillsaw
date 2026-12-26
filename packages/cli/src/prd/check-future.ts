@@ -1,5 +1,5 @@
 import { cardTitle, type Node } from '../core/html'
-import { regimeKey, REQ_ID, unknownReqErrors, words } from './check-base'
+import { broken, regimeKey, REQ_ID, unknownReqErrors, words } from './check-base'
 
 /** The errors of the requirement links of a compliance row. A regime that applies needs one. */
 export function regimeReqErrors(
@@ -26,19 +26,22 @@ export function regimeErrors(
   reqIds: string[],
   status: string,
 ): string[] {
-  const key = regimeKey(name)
-  if (!row) return [`#compliance has no ${name} row (<tr data-regime="${key}">)`]
-  const errors: string[] = []
+  if (!row) return [`#compliance has no ${name} row (<tr data-regime="${regimeKey(name)}">)`]
   const applies = row.attrs['data-applies'] ?? ''
-  if (!['yes', 'no', 'tbd'].includes(applies))
-    errors.push(`${name} data-applies must be yes, no or tbd, not "${applies}"`)
-  if (applies === 'tbd' && !['draft', 'in-review'].includes(status)) {
-    errors.push(`${name} is still TBD; decide if it applies before the PRD is ${status}`)
-  }
-  const cells = row.findAll('td')
-  if (cells.length < 3 || !cells[2]!.text().trim())
-    errors.push(`${name} needs a reason in its third cell`)
-  return [...errors, ...regimeReqErrors(name, row, applies === 'yes', reqIds)]
+  return [
+    ...broken([
+      [
+        ['yes', 'no', 'tbd'].includes(applies),
+        `${name} data-applies must be yes, no or tbd, not "${applies}"`,
+      ],
+      [
+        applies !== 'tbd' || ['draft', 'in-review'].includes(status),
+        `${name} is still TBD; decide if it applies before the PRD is ${status}`,
+      ],
+      [row.findAll('td')[2]?.text().trim(), `${name} needs a reason in its third cell`],
+    ]),
+    ...regimeReqErrors(name, row, applies === 'yes', reqIds),
+  ]
 }
 
 /** One row for each regime: if it applies, and why. A regime that applies links the requirement for it. */
@@ -76,23 +79,23 @@ export function spikeErrors(w: Node, fid: string): string[] {
 }
 
 export function futureItemErrors(w: Node, ctx: FutureCtx): string[] {
-  const errors: string[] = []
   const fid = w.attrs.id ?? ''
-  if (!/^FW-\d+$/.test(fid)) errors.push(`future work id "${fid}" must look like FW-1`)
-  if (ctx.ids.filter(x => x === fid).length > 1) errors.push(`duplicate future work id ${fid}`)
-  if (!cardTitle(w.findAll('h3')[0]).replace(fid, '').trim())
-    errors.push(`${fid} has no title (h3)`)
   const kind = w.attrs['data-kind'] ?? ''
-  if (!['spike', 'stretch'].includes(kind)) {
-    errors.push(
-      `${fid} data-kind must be spike (research) or stretch (a stretch goal), not "${kind}"`,
-    )
-  }
-  if (kind === 'spike') errors.push(...spikeErrors(w, fid))
-  errors.push(...unknownReqErrors(w, fid, ctx.reqIds))
-  for (const d of words(w, 'data-depends'))
-    if (!ctx.known.has(d)) errors.push(`${fid} depends on unknown item ${d}`)
-  return errors
+  const unknown = words(w, 'data-depends').filter(d => !ctx.known.has(d))
+  return [
+    ...broken([
+      [/^FW-\d+$/.test(fid), `future work id "${fid}" must look like FW-1`],
+      [ctx.ids.filter(x => x === fid).length <= 1, `duplicate future work id ${fid}`],
+      [cardTitle(w.findAll('h3')[0]).replace(fid, '').trim(), `${fid} has no title (h3)`],
+      [
+        ['spike', 'stretch'].includes(kind),
+        `${fid} data-kind must be spike (research) or stretch (a stretch goal), not "${kind}"`,
+      ],
+    ]),
+    ...(kind === 'spike' ? spikeErrors(w, fid) : []),
+    ...unknownReqErrors(w, fid, ctx.reqIds),
+    ...unknown.map(d => `${fid} depends on unknown item ${d}`),
+  ]
 }
 
 /**

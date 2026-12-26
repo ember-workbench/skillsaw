@@ -19,7 +19,7 @@ of all ideas in one interview. The `idea` skill fills the cell of one new idea.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Rules of this skill
 
@@ -36,7 +36,7 @@ of all ideas in one interview. The `idea` skill fills the cell of one new idea.
    and `#open-questions` sections. With one idea or none, tell the user that there is no tree to
    make, and stop.
 2. Tell the user the list: one line for each idea, with its status and its needs now.
-3. Ask the questions of `reference/interview.md`, with the method of `skillsaw-interviews.md`.
+3. Ask the questions of `reference/interview.md`, with the method of `../../procedures/skillsaw-interviews.md`.
    Go through the ideas oldest first, one question for each idea.
 4. For each idea whose answer is different from its cell, write the cell:
    `<dd data-meta="needs"><a href="../<folder>/index.html"><title></a>, …</dd>`, or `None`. An
@@ -48,7 +48,7 @@ of all ideas in one interview. The `idea` skill fills the cell of one new idea.
 6. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree check`. For the problem
    `needs: a loop of ideas`, ask the loop question of the bank, remove that link, and do steps 5
    and 6 again.
-7. Do the publish procedure of `skillsaw-interviews.md` (section 9).
+7. Do the publish procedure of `../../procedures/skillsaw-publish.md`.
 8. Tell the user the link of the knowledge base with `#tech-tree`, the ideas of each tier, and
    the ideas that are locked.
 

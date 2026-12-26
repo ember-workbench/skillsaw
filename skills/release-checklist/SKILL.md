@@ -46,7 +46,7 @@ has a `deploy` key (the `deploy` skill), `npx @skillsaw/cli deploy` runs the che
 | `release` | A git ref, a range of tags, or the folder of a one-pager | The release that the agent finds |
 | `edit` | No value | Write or change a checklist, and check no release |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Safety
 
@@ -61,7 +61,7 @@ Do this with `edit`, or when a release changes an application that has no checkl
 
 1. **Read.** The sources of `reference/interview.md`. Find the applications as
    `reference/checklist-format.md` says.
-2. **Interview.** Do the interview as `skillsaw-interviews.md` says, with the questions of
+2. **Interview.** Do the interview as `../../procedures/skillsaw-interviews.md` says, with the questions of
    "Write the checklist of an application" in `reference/interview.md`.
 3. **Write.** `.skillsaw/release-checklists/<app>.md`, as `reference/checklist-format.md` says.
    Write one item for each thing to check, and only items that the repo or the user gives.

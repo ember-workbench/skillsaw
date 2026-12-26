@@ -105,15 +105,21 @@ function fail(key: string, why: string): never {
   throw new UsageError(`${CONFIG_PATH}: ${key} ${why}`)
 }
 
+const LIVERY_RULES: [key: keyof Livery, form: RegExp, why: string][] = [
+  ['accent', HEX, 'must be a colour such as #e11d48'],
+  ['accentDark', HEX, 'must be a colour such as #fb7185'],
+  ['fontSans', FONT, 'must be a list of font names'],
+  ['fontSerif', FONT, 'must be a list of font names'],
+  ['fontMono', FONT, 'must be a list of font names'],
+  ['fontsUrl', HTTPS_URL, 'must be an https URL'],
+]
+/** The keys of the livery that can be empty. */
+const OPTIONAL: (keyof Livery)[] = ['accentDark', 'fontsUrl']
+
 function checkLivery(l: Livery): Livery {
-  if (!HEX.test(l.accent)) fail('livery.accent', 'must be a colour such as #e11d48')
-  if (l.accentDark && !HEX.test(l.accentDark))
-    fail('livery.accentDark', 'must be a colour such as #fb7185')
-  for (const key of ['fontSans', 'fontSerif', 'fontMono'] as const) {
-    if (!FONT.test(l[key])) fail(`livery.${key}`, 'must be a list of font names')
-  }
-  if (l.fontsUrl && !HTTPS_URL.test(l.fontsUrl)) {
-    fail('livery.fontsUrl', 'must be an https URL')
+  for (const [key, form, why] of LIVERY_RULES) {
+    if (!l[key] && OPTIONAL.includes(key)) continue
+    if (!form.test(l[key])) fail(`livery.${key}`, why)
   }
   if (l.logo) checkInside('livery.logo', l.logo)
   return l
@@ -125,48 +131,74 @@ function checkFile(key: string, path: string, ext: string): string {
   return checkInside(key, path)
 }
 
+const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null
+
+type DesignKey = keyof Design
+
+function designText(d: Record<DesignKey, unknown>, key: DesignKey): string {
+  const value = d[key]
+  if (typeof value !== 'string') fail(`design.${key}`, 'must be text')
+  return value
+}
+
+/** A list of repo paths that end with `ext`. */
+function designPaths(d: Record<DesignKey, unknown>, key: 'tokens' | 'rules', ext: string) {
+  const value = d[key]
+  if (!Array.isArray(value) || !value.every(p => typeof p === 'string'))
+    fail(`design.${key}`, 'must be a list of paths')
+  return value.map((p: string) => checkFile(`design.${key}`, p, ext))
+}
+
+/** The component catalog: an https URL or a repo path, or '' for none. */
+function checkComponents(components: string): string {
+  if (!/^https?:/i.test(components)) {
+    if (components) checkInside('design.components', components)
+  } else if (!HTTPS_URL.test(components))
+    fail('design.components', 'must be an https URL or a repo path')
+  return components
+}
+
+/** A URL in the form of `form`, or '' for none. */
+function checkUrl(key: string, url: string, form: RegExp, why: string): string {
+  if (url && !form.test(url)) fail(key, why)
+  return url
+}
+
+const CLAUDE_LINK = /^https:\/\/claude\.ai\/[^\s"'<>]*$/
+
 /** Checks the form of the design section. `design set` and the mock-ups check that the files exist. */
 export function checkDesign(value: unknown): Design {
   if (value === undefined) return { ...DEFAULT_DESIGN }
-  if (typeof value !== 'object' || value === null || Array.isArray(value))
-    fail('design', 'must be an object')
-  const d = { ...DEFAULT_DESIGN, ...value } as Record<keyof Design, unknown>
-  const text = (key: keyof Design): string => {
-    if (typeof d[key] !== 'string') fail(`design.${key}`, 'must be text')
-    return d[key]
-  }
-  const paths = (key: 'tokens' | 'rules', ext: string): string[] => {
-    const v = d[key]
-    if (!Array.isArray(v) || !v.every(p => typeof p === 'string'))
-      fail(`design.${key}`, 'must be a list of paths')
-    return v.map((p: string) => checkFile(`design.${key}`, p, ext))
-  }
-  const components = text('components')
-  if (/^https?:/i.test(components)) {
-    if (!HTTPS_URL.test(components))
-      fail('design.components', 'must be an https URL or a repo path')
-  } else if (components) checkInside('design.components', components)
-  const fontsUrl = text('fontsUrl')
-  if (fontsUrl && !HTTPS_URL.test(fontsUrl)) fail('design.fontsUrl', 'must be an https URL')
-  const claude = text('claude')
-  if (claude && !/^https:\/\/claude\.ai\/[^\s"'<>]*$/.test(claude))
-    fail('design.claude', 'must be a URL that starts with https://claude.ai/')
+  if (!isObject(value) || Array.isArray(value)) fail('design', 'must be an object')
+  const d = { ...DEFAULT_DESIGN, ...value } as Record<DesignKey, unknown>
+  const text = (key: DesignKey) => designText(d, key)
+  const components = checkComponents(text('components'))
+  const fontsUrl = checkUrl('design.fontsUrl', text('fontsUrl'), HTTPS_URL, 'must be an https URL')
+  const claude = checkUrl(
+    'design.claude',
+    text('claude'),
+    CLAUDE_LINK,
+    'must be a URL that starts with https://claude.ai/',
+  )
   const chrome = text('chrome')
   return {
     system: text('system'),
-    tokens: paths('tokens', '.css'),
+    tokens: designPaths(d, 'tokens', '.css'),
     components,
-    rules: paths('rules', ''),
+    rules: designPaths(d, 'rules', ''),
     fontsUrl,
     chrome: chrome && checkFile('design.chrome', chrome, '.html'),
     claude,
   }
 }
 
+/** `docs/adr/` is the folder `docs/adr`: with the slash, its parent folder is a different one. */
+const noSlash = (path: string) => path.replace(/[\\/]+$/, '')
+
 function checkInside(key: string, path: string): string {
   const clean = normalize(path)
   if (isAbsolute(clean) || clean.startsWith('..')) fail(key, 'must be a path inside the repo')
-  return clean
+  return noSlash(clean)
 }
 
 function readRaw(root: string): Record<string, unknown> | undefined {
@@ -204,19 +236,20 @@ function commonParent(dirs: string[]): string {
  */
 function docsFolders(
   given: Record<string, string>,
+  inside: (key: string, path: string) => string = checkInside,
 ): Pick<Config, 'docs' | 'docsSource' | 'tree' | 'treeSource'> {
   const kinds = Object.keys(KINDS) as Kind[]
-  const set = kinds.filter(k => given[k]).map(k => checkInside(`docs.${k}`, given[k]!))
+  const set = kinds.filter(k => given[k]).map(k => inside(`docs.${k}`, given[k]!))
   const parent = commonParent(set)
   const pick = (k: Kind): [string, DocsSource] => {
-    if (given[k]) return [checkInside(`docs.${k}`, given[k]), 'config']
+    if (given[k]) return [inside(`docs.${k}`, given[k]), 'config']
     const name = KINDS[k].dir.split('/').at(-1)!
     return parent ? [`${parent}/${name}`, 'parent'] : [KINDS[k].dir, 'default']
   }
   const picked = kinds.map(k => [k, pick(k)] as const)
   const common = commonParent(picked.map(([, v]) => v[0]))
   const tree: [string, DocsSource] = given.tree
-    ? [checkInside('docs.tree', given.tree), 'config']
+    ? [inside('docs.tree', given.tree), 'config']
     : common
       ? [common, 'parent']
       : ['docs', 'default']
@@ -226,6 +259,29 @@ function docsFolders(
     tree: tree[0],
     treeSource: tree[1],
   }
+}
+
+/**
+ * A warning for each folder that an earlier version used and that no command reads now. That version
+ * put the other kinds and tree.json into a kind folder that the config gives with a slash at its end.
+ */
+export function movedFolders(root: string): string[] {
+  const given = strings(readRaw(root)?.docs)
+  const now = docsFolders(given)
+  const before = docsFolders(given, (_, path) => normalize(path))
+  const warning = (key: string, from: string, file: string, to: string): string[] =>
+    noSlash(from) === to || !existsSync(join(root, file))
+      ? []
+      : [
+          `${file} is not read: the ${key} folder is ${to} now. Move it, or run \`skillsaw docs set --${key} ${from}\``,
+        ]
+  return [
+    ...Object.entries(now.docs).flatMap(([kind, to]) => {
+      const from = before.docs[kind as Kind]
+      return warning(kind, from, from, to)
+    }),
+    ...warning('tree', before.tree, `${before.tree}/tree.json`, now.tree),
+  ]
 }
 
 /** Checks the doc target of the `publish` section. Its other keys belong to other commands. */
@@ -261,8 +317,6 @@ export function loadConfig(root: string): Config {
 export function docsDir(config: Config, kind: Kind): string {
   return config.docs[kind]
 }
-
-const isObject = (v: unknown): v is object => typeof v === 'object' && v !== null
 
 /** One level of the merge: two objects merge, and any other `value` replaces `old`. */
 const mergeValue = (old: unknown, value: unknown) =>

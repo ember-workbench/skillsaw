@@ -25,12 +25,23 @@ const DEFAULT_VERDICTS = {
 function setName(step) {
     if (step.verdicts)
         return step.verdicts;
-    const keys = step.variants.map(v => v.key);
+    const keys = (step.variants ?? []).map(v => v.key);
     if (keys.includes('now') || keys.includes('proposed'))
         return 'now-proposed';
     if (keys.length === 1 && keys[0] === 'proposal')
         return 'proposal';
     return 'options';
+}
+/** The choices of a compare step: the options with None, a set of the review or a default set. */
+function verdictChoices(review, step) {
+    const name = setName(step);
+    if (name === 'options') {
+        const opts = (step.variants ?? []).map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
+        return [...opts, { id: 'none', label: 'None of these' }];
+    }
+    if (review.verdicts && own(review.verdicts, name))
+        return review.verdicts[name];
+    return own(DEFAULT_VERDICTS, name) ? DEFAULT_VERDICTS[name] : [];
 }
 /** The choices of a step: a verdict set, the options with None, the pick list or the scale. */
 function choicesFor(review, step) {
@@ -38,16 +49,7 @@ function choicesFor(review, step) {
         return ['1', '2', '3', '4', '5'].map(id => ({ id, label: id }));
     if (step.type === 'pick')
         return (step.choices ?? []).map(c => ({ id: c, label: c }));
-    if (step.type !== 'compare')
-        return [];
-    const name = setName(step);
-    if (name === 'options') {
-        const opts = step.variants.map(v => ({ id: v.key, label: `${v.key}: ${v.label}` }));
-        return [...opts, { id: 'none', label: 'None of these' }];
-    }
-    if (review.verdicts && own(review.verdicts, name))
-        return review.verdicts[name];
-    return own(DEFAULT_VERDICTS, name) ? DEFAULT_VERDICTS[name] : [];
+    return step.type === 'compare' ? verdictChoices(review, step) : [];
 }
 /** True when the value has the form of the step type: a list of texts, a text, or a choice id. */
 function valueShapeOk(step, value) {
@@ -66,19 +68,21 @@ function rankProblem(step, answer) {
         : 'put each choice in the order';
 }
 const choiceOf = (review, step, answer) => choicesFor(review, step).find(c => c.id === String(answer.value));
+/** True when the answer has no value: it is not an object, or its value is blank. */
+const isBlank = (answer) => !answer || typeof answer !== 'object' || String(answer.value ?? '').trim() === '';
+const textProblem = (value) => String(value).length > TEXT_LIMIT ? `the text is over ${TEXT_LIMIT} characters` : '';
 /** Why the value of an answer is not a value of the step, or ''. A missing note is not a problem here. */
 function valueProblem(review, step, answer) {
-    if (!answer || typeof answer !== 'object' || String(answer.value ?? '').trim() === '')
+    if (isBlank(answer))
         return 'no answer';
-    if (!valueShapeOk(step, answer.value))
+    const given = answer;
+    if (!valueShapeOk(step, given.value))
         return 'the answer has the wrong type';
     if (step.type === 'text')
-        return String(answer.value).length > TEXT_LIMIT
-            ? `the text is over ${TEXT_LIMIT} characters`
-            : '';
+        return textProblem(given.value);
     if (step.type === 'rank')
-        return rankProblem(step, answer);
-    return choiceOf(review, step, answer) ? '' : 'the answer is not a choice of the step';
+        return rankProblem(step, given);
+    return choiceOf(review, step, given) ? '' : 'the answer is not a choice of the step';
 }
 /** Why an answer is not complete, or '' when it is complete. */
 function answerProblem(review, step, answer) {
@@ -86,20 +90,22 @@ function answerProblem(review, step, answer) {
     if (problem || step.type === 'text' || step.type === 'rank')
         return problem;
     const choice = choiceOf(review, step, answer);
-    return choice.note && !String(answer.note ?? '').trim()
-        ? `a note is necessary for "${choice.label}"`
-        : '';
+    const missing = choice.note && !noteOf(answer);
+    return missing ? `a note is necessary for "${choice.label}"` : '';
+}
+/** The note of an answer with no space at its ends, or ''. */
+const noteOf = (answer) => String(answer.note ?? '').trim();
+/** Why the review drops a note: it is not text, or it is too long. */
+function noteProblem(note) {
+    if (note !== undefined && typeof note !== 'string')
+        return 'the note is not text';
+    return (note ?? '').length > TEXT_LIMIT ? `the note is over ${TEXT_LIMIT} characters` : '';
 }
 /** Why the review drops an answer: a bad value, a note that is not text, or a note that is too long. */
 function dropReason(review, step, answer) {
     if (!step)
         return 'no such step in the review';
-    const problem = valueProblem(review, step, answer);
-    if (problem)
-        return problem;
-    if (answer.note !== undefined && typeof answer.note !== 'string')
-        return 'the note is not text';
-    return (answer.note ?? '').length > TEXT_LIMIT ? `the note is over ${TEXT_LIMIT} characters` : '';
+    return valueProblem(review, step, answer) || noteProblem(answer.note);
 }
 /** True when the time is an ISO time that is not later than `now` (ms). */
 function timeOk(time, now) {
@@ -112,30 +118,37 @@ function timeValue(time) {
     const ms = iso.test(time) ? Date.parse(time) : NaN;
     return Number.isNaN(ms) ? -Infinity : ms;
 }
+/** Why the record cannot be used at all, or ''. */
+function recordProblem(r) {
+    if (typeof r !== 'object' || r === null)
+        return 'not a record';
+    return ROLES.includes(r.role) ? '' : `the role "${r.role}" is not one of ${ROLES.join(', ')}`;
+}
 /**
  * The record with only its valid answers, and why each other answer is dropped. `record` is null
  * when the role is not known. A time that is not valid or is in the future becomes '' (the lowest).
  */
 function cleanRecord(review, r, now) {
-    if (typeof r !== 'object' || r === null)
-        return { record: null, dropped: ['not a record'] };
-    if (!ROLES.includes(r.role))
-        return { record: null, dropped: [`the role "${r.role}" is not one of ${ROLES.join(', ')}`] };
+    const problem = recordProblem(r);
+    if (problem)
+        return { record: null, dropped: [problem] };
     const answers = {};
     const dropped = [];
     for (const [id, a] of Object.entries(r.answers ?? {})) {
-        const why = dropReason(review, review.steps.find(s => s.id === id), a);
+        const step = review.steps.find(s => s.id === id);
+        const why = dropReason(review, step, a);
         if (why)
             dropped.push(`${id}: ${why}`);
         else
-            answers[id] = {
-                value: a.value,
-                ...(a.note ? { note: a.note } : {}),
-                time: String(a.time ?? ''),
-            };
+            answers[id] = cleanAnswer(a);
     }
     const updated = timeOk(r.updated, now) ? r.updated : '';
     return { record: { ...r, answers, updated }, dropped };
+}
+/** An answer with only the keys that the review reads. */
+function cleanAnswer(a) {
+    const note = a.note ? { note: a.note } : {};
+    return { value: a.value, ...note, time: String(a.time ?? '') };
 }
 /**
  * True for a link that the page can open: https, http to localhost or 127.0.0.1, or a relative
@@ -144,18 +157,22 @@ function cleanRecord(review, r, now) {
 function linkOk(href) {
     if (typeof href !== 'string' || /[\u0000-\u0020\u007f\\]/.test(href.trim()))
         return false;
-    let url;
-    try {
-        url = new URL(href.trim(), 'http://relative.invalid/');
-    }
-    catch {
+    const url = urlOf(href.trim());
+    if (!url)
         return false;
-    }
     if (url.host === 'relative.invalid')
         return !/^[a-z][a-z0-9+.-]*:/i.test(href.trim());
-    if (url.protocol === 'https:')
-        return true;
-    return url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1');
+    return url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL.includes(url.hostname));
+}
+const LOCAL = ['localhost', '127.0.0.1'];
+/** The URL of a link. A relative link gets the host `relative.invalid`. */
+function urlOf(href) {
+    try {
+        return new URL(href, 'http://relative.invalid/');
+    }
+    catch {
+        return undefined;
+    }
 }
 /** The file name part of a reviewer: a to z, 0 to 9 and hyphens only. */
 function reviewerSlug(name) {
@@ -202,8 +219,8 @@ function effectiveAnswers(review, records, id) {
         const answer = own(record.answers, id) ? record.answers[id] : undefined;
         if (!answer || record.round < since)
             continue;
-        const old = best.get(record.reviewer);
-        if (!old || old.record.round < record.round)
+        const old = best.get(record.reviewer)?.record;
+        if (!old || old.round < record.round)
             best.set(record.reviewer, { record, answer });
     }
     return [...best.values()];
@@ -233,7 +250,7 @@ function stepSummary(review, step, records) {
         const key = countKey(step, answer);
         if (own(counts, key))
             counts[key] += 1;
-        const note = String(answer.note ?? '').trim();
+        const note = noteOf(answer);
         if (note)
             (notes[_a = record.role] ?? (notes[_a] = [])).push({ reviewer: record.reviewer, value: answer.value, note });
         return { reviewer: record.reviewer, role: record.role, value: answer.value, note };
@@ -316,33 +333,22 @@ function mdFence(lang, code) {
     return `${fence}${lang}\n${code.trim()}\n${fence}`;
 }
 /** A link target: in angle brackets when it has a space or a bracket. */
-const mdTarget = (href) => (/[\s()<>]/.test(href) ? `<${href}>` : href);
-/** What a variant shows, as Markdown. */
-function stageMarkdown(stage) {
-    if (!stage)
-        return '';
-    const src = stage.src ?? '';
-    switch (stage.kind) {
-        case 'mermaid':
-            return mdFence('mermaid', stage.text ?? '');
-        case 'code':
-            return mdFence('', stage.text ?? '');
-        case 'text':
-            return (stage.text ?? '').trim();
-        case 'image':
-            return `![${(stage.alt ?? '').replace(/[[\]]/g, '\\$&')}](${mdTarget(src)})`;
-        case 'mockup':
-            return `[Mock-up: ${src}](${mdTarget(src)})`;
-        case 'url':
-            return `[Page: ${src}](${mdTarget(src)})`;
-    }
-    return '';
-}
+const mdTarget = (href) => /[\s()<>]/.test(href) ? `<${href.replace(/[<>]/g, encodeURIComponent)}>` : href;
+const mdLink = (text, stage) => `[${text}](${mdTarget(stage.src ?? '')})`;
+/** What a variant shows, as Markdown, for each kind of stage. */
+const STAGE_MARKDOWN = new Map([
+    ['mermaid', s => mdFence('mermaid', s.text ?? '')],
+    ['code', s => mdFence('', s.text ?? '')],
+    ['text', s => (s.text ?? '').trim()],
+    ['image', s => `!${mdLink((s.alt ?? '').replace(/[[\]]/g, '\\$&'), s)}`],
+    ['mockup', s => mdLink(`Mock-up: ${s.src ?? ''}`, s)],
+    ['url', s => mdLink(`Page: ${s.src ?? ''}`, s)],
+]);
 function evidenceMarkdown(e) {
     const ref = `\`${e.ref.replace(/`/g, "'")}\``;
     if (e.href)
-        return `- [${ref}](${mdTarget(e.href)})`;
-    return e.path ? `- ${ref} (${e.path})` : `- ${ref}`;
+        return `[${ref}](${mdTarget(e.href)})`;
+    return e.path ? `${ref} (${e.path})` : ref;
 }
 /** The label of an answer value: the label of its choice, or the order of a rank. */
 function valueLabel(review, step, value) {
@@ -350,13 +356,17 @@ function valueLabel(review, step, value) {
         return value.join(' > ');
     return choicesFor(review, step).find(c => c.id === String(value))?.label ?? String(value);
 }
+/** The choices whose answers the results count: for a rank, the first place of each choice. */
+function countedChoices(review, step) {
+    return step.type === 'rank'
+        ? (step.choices ?? []).map(c => ({ id: c, label: `${c} first` }))
+        : choicesFor(review, step);
+}
 /** The results of one step: the count of each choice, the notes and the text answers. */
 function resultMarkdown(review, step, sum, nameOf) {
     if (!sum.total)
         return [];
-    const keys = step.type === 'rank'
-        ? (step.choices ?? []).map(c => ({ id: c, label: `${c} first` }))
-        : choicesFor(review, step);
+    const keys = countedChoices(review, step);
     const head = `**Results:** ${sum.total} ${sum.total === 1 ? 'answer' : 'answers'}${sum.split ? ', split' : ''}`;
     const counts = keys.map(c => `- ${c.label}: ${sum.counts[c.id] ?? 0}`);
     const notes = Object.entries(sum.notes).flatMap(([role, list]) => list.map(n => `- Note (${role}, ${nameOf(n.reviewer)}, ${valueLabel(review, step, n.value)}): ${n.note}`));
@@ -365,33 +375,28 @@ function resultMarkdown(review, step, sum, nameOf) {
         : [];
     return [head, [...counts, ...notes, ...texts].join('\n')].filter(Boolean);
 }
-function stepMarkdown(review, step, sum, nameOf) {
-    const out = [`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`];
-    if (step.reason)
-        out.push(`**Reason:** ${step.reason}`);
-    for (const v of step.variants) {
-        out.push(`#### ${v.key}: ${v.label}`);
-        const stage = stageMarkdown(v.stage);
-        if (stage)
-            out.push(stage);
-    }
+/** A list with its name in bold, or no text for an empty list. */
+const mdList = (name, items) => items.length ? `**${name}:**\n\n${items.map(i => `- ${i}`).join('\n')}` : '';
+/** The words of a scale, or the choices of the step. */
+function choicesMarkdown(review, step) {
     if (step.type === 'scale' && step.scale)
-        out.push(`**Scale:** 1 is ${step.scale.low}, 5 is ${step.scale.high}.`);
-    else {
-        const choices = step.type === 'rank' ? (step.choices ?? []) : choicesFor(review, step).map(c => c.label);
-        if (choices.length)
-            out.push(`**Choices:**\n\n${choices.map(c => `- ${c}`).join('\n')}`);
-    }
-    if (step.evidence?.length)
-        out.push(`**Evidence:**\n\n${step.evidence.map(evidenceMarkdown).join('\n')}`);
-    if (step.source) {
-        const from = Object.entries(step.source).map(([k, v]) => `${k} ${v}`);
-        if (from.length)
-            out.push(`**Source:** ${from.join(', ')}`);
-    }
-    if (sum)
-        out.push(...resultMarkdown(review, step, sum, nameOf));
-    return out;
+        return `**Scale:** 1 is ${step.scale.low}, 5 is ${step.scale.high}.`;
+    const labels = step.type === 'rank' ? step.choices : choicesFor(review, step).map(c => c.label);
+    return mdList('Choices', labels ?? []);
+}
+const variantMarkdown = (v) => [
+    `#### ${v.key}: ${v.label}`,
+    v.stage ? (STAGE_MARKDOWN.get(v.stage.kind)?.(v.stage) ?? '') : '',
+];
+function stepMarkdown(review, step) {
+    const source = Object.entries(step.source ?? {}).map(([k, v]) => `${k} ${v}`);
+    return [
+        step.reason ? `**Reason:** ${step.reason}` : '',
+        ...(step.variants ?? []).flatMap(variantMarkdown),
+        choicesMarkdown(review, step),
+        mdList('Evidence', (step.evidence ?? []).map(evidenceMarkdown)),
+        source.length ? `**Source:** ${source.join(', ')}` : '',
+    ].filter(Boolean);
 }
 /**
  * The steps of the review as Markdown, with their stages (a Mermaid stage as its source), and the
@@ -409,9 +414,13 @@ function reviewMarkdown(review, records = [], nameOf = shownName) {
             section = step.section;
             out.push(`## ${section}`);
         }
-        out.push(...stepMarkdown(review, step, sums[i], nameOf));
+        out.push(`### ${step.title}`, `*Step \`${step.id}\`, ${step.type}.* ${step.prompt}`);
+        out.push(...stepMarkdown(review, step));
+        const sum = sums[i];
+        if (sum)
+            out.push(...resultMarkdown(review, step, sum, nameOf));
     });
     return out.join('\n\n');
 }
-return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, noteText, estimateMinutes, reviewMarkdown };
+return { ROLES, TEXT_LIMIT, DEFAULT_VERDICTS, setName, choicesFor, valueProblem, answerProblem, timeOk, cleanRecord, linkOk, reviewerSlug, shownName, stepSince, currentRound, activeIds, effectiveAnswers, isSplit, summarize, latest, progressOf, noteText, estimateMinutes, valueLabel, countedChoices, reviewMarkdown };
 })();

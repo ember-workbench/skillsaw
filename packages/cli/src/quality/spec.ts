@@ -32,30 +32,42 @@ export interface Tool {
   /** The commands to try, in order. A name with `/` is a path in the repo. */
   bin: string[]
   check: string[]
+  /** The exit code of `check` when the tool is present. Default: 0. */
+  checkCode?: number
   install: string
   /** The name of the Python package. `installHint` then gives a command for the installer that is present. */
   pip?: string
   url: string
 }
 
+export interface Linter {
+  tool: string
+  /** `files`: the tool gets the changed files. `project`: the tool reads the project. */
+  scope: 'files' | 'project'
+  /**
+   * The file that marks the folder where a `project` tool runs, such as `go.mod`. `nearest`: the
+   * first folder above a changed file that has it. `top`: the last one, the root of a workspace.
+   */
+  home?: { file: string; pick: 'nearest' | 'top' }
+  /** Joins the files into one argument with this separator. */
+  join?: string
+  format: string
+  args: string[]
+  /** Metric ID to the rule names. A name matches each rule that starts with it. */
+  rules: Record<string, string[]>
+  /** The command that prints the rules that the config of the repo enables, for one file. */
+  config?: { format: string; args: string[] }
+}
+
 export interface Language {
   name: string
   ext: string[]
   thresholds: Partial<Thresholds>
-  linter: {
-    tool: string
-    /** `files`: the tool gets the changed files. `project`: the tool reads the project. */
-    scope: 'files' | 'project'
-    /** Joins the files into one argument with this separator. */
-    join?: string
-    format: string
-    args: string[]
-    /** Metric ID to the rule names. A name matches each rule that starts with it. */
-    rules: Record<string, string[]>
-    /** The command that prints the rules that the config of the repo enables, for one file. */
-    config?: { format: string; args: string[] }
-  }
-  coupling?: { tool: string; format: string; args: string[] }
+  linters: Linter[]
+  /** Why a language has no linter. */
+  linterNote?: string
+  /** `missing` tells how a file gets into the graph, for a file that is not in it. */
+  coupling?: { tool: string; format: string; args: string[]; missing?: string }
   couplingNote?: string
 }
 
@@ -84,7 +96,7 @@ const CODE_EXT = new Set(
   (
     '.ts .tsx .mts .cts .js .jsx .mjs .cjs .gts .gjs .vue .svelte .astro .py .rb .erb .go .java .kt .kts ' +
     '.cs .fs .vb .rs .swift .m .mm .c .h .cc .cpp .hpp .php .scala .groovy .ex .exs .erl .dart .lua ' +
-    '.sh .bash .zsh .pl .r .jl .hs .clj .cljs .elm .zig .nim .sql'
+    '.sh .bash .zsh .pl .r .jl .hs .clj .cljs .elm .zig .nim .sql .sol .vy .cairo .move'
   ).split(' '),
 )
 
@@ -94,7 +106,7 @@ export function hasNoTool(spec: Spec, path: string): boolean {
 }
 
 const TEST =
-  /(^|\/)(tests?|specs?|__tests__|cypress|e2e)\/|(^|\/)test_[^/]*$|[._-](test|spec)\.[^/.]+$|_test\.[^/.]+$|Tests?\.(java|kt|cs)$/
+  /(^|\/)(tests?|specs?|__tests__|cypress|e2e)\/|(^|\/)test_[^/]*$|[._-](test|spec)\.[^/.]+$|_test\.[^/.]+$|Tests?\.(java|kt|cs)$|\.t\.sol$/
 
 /** True for a test file. A test file is measured, but it is not in the score and breaks no limit. */
 export function isTest(path: string): boolean {
@@ -126,12 +138,11 @@ function putThreshold(
 export function thresholdsFor(spec: Spec, language: string, quality: unknown): Thresholds {
   const out = { ...spec.defaults, ...spec.languages[language]?.thresholds }
   const team = ((quality ?? {}) as { thresholds?: Record<string, unknown> }).thresholds ?? {}
-  for (const entry of Object.entries(team)) {
-    if (isScalar(entry[1])) putThreshold(spec, out, entry, 'quality.thresholds.')
-  }
-  for (const [key, value] of Object.entries(team)) {
-    if (isScalar(value)) continue
-    if (!spec.languages[key])
+  const entries = Object.entries(team)
+  for (const entry of entries.filter(([, value]) => isScalar(value)))
+    putThreshold(spec, out, entry, 'quality.thresholds.')
+  for (const [key, value] of entries.filter(([, v]) => !isScalar(v))) {
+    if (!Object.hasOwn(spec.languages, key))
       throw new UsageError(`.skillsaw/config.json: quality.thresholds.${key} is not a language`)
     if (key === language) putLanguageThresholds(spec, out, key, value as object)
   }
@@ -163,8 +174,8 @@ export function skillTables(spec: Spec): string {
   )
   const languages = Object.entries(spec.languages).map(([id, l]) => {
     const t = { ...spec.defaults, ...l.thresholds }
-    const rules = Object.keys(l.linter.rules).join(', ')
-    return `| ${l.name} (\`${id}\`) | ${t.cc} | ${t.floc} | ${t.param} | ${t.nest} | ${t.loc} | ${l.linter.tool}: ${rules} | ${l.coupling?.tool ?? 'not measured'} |`
+    const linters = l.linters.map(x => `${x.tool}: ${Object.keys(x.rules).join(', ')}`).join('; ')
+    return `| ${l.name} (\`${id}\`) | ${t.cc} | ${t.floc} | ${t.param} | ${t.nest} | ${t.loc} | ${linters || 'not measured'} | ${l.coupling?.tool ?? 'not measured'} |`
   })
   return [
     '| ID | Metric | Threshold | Measured by |',

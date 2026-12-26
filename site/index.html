@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each ticket and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each ticket and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -172,6 +172,11 @@
         <p><a href="guide/implement.html"><code>implement</code></a>, with the full gate before each push</p>
       </li>
       <li>
+        <h3>Pull requests that a person can read</h3>
+        <p class="was">Without it, the table, the endpoints and the screen are in one diff, and the reviewer reads none of them well.</p>
+        <p><a href="guide/build-component.html"><code>build-component</code></a>, <a href="guide/build-backend.html"><code>build-backend</code></a> and <a href="guide/build-integration.html"><code>build-integration</code></a></p>
+      </li>
+      <li>
         <h3>A short path for a small change</h3>
         <p class="was">Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
         <p><a href="guide/quick.html"><code>quick</code></a>, on the change ladder</p>
@@ -250,6 +255,9 @@
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
 <li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">14 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature"><b>feature</b><span>Start a feature: the check that it is one, then the idea.</span><span class="lc-count">2 steps</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="quick-win"><b>quick-win</b><span>Start a small change on the change ladder.</span><span class="lc-count">2 steps</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="bug"><b>bug</b><span>Start a bug: the report, then the test that fails.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="next"><b>next</b><span>The status of a feature or a bug, and the skill of its next step.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="tree"><b>tree</b><span>One knowledge base of all the pages, with a tree and a breadcrumb.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="publish"><b>publish</b><span>One page as a Notion page or a Linear document, with a link back.</span><span class="lc-count">4 steps</span></button></li>
@@ -271,7 +279,10 @@
 <ol data-phase="build" aria-label="Skills of Build">
 <li><button type="button" class="lc-pick" data-skill="quick"><b>quick</b><span>The change ladder: Patch, Fix or Win, and only the steps of the rung.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="repro"><b>repro</b><span>One test that fails with the symptom, before the fix.</span><span class="lc-count">4 steps · 3 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="implement"><b>implement</b><span>Each acceptance criterion with a test first. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="implement"><b>implement</b><span>Each acceptance criterion with a test first. The full gate before each push.</span><span class="lc-count">8 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="build-component"><b>build-component</b><span>One reusable component with its harness and each of its states.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="build-backend"><b>build-backend</b><span>One unit of the back end. The data model is separate from the endpoints.</span><span class="lc-count">4 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="build-integration"><b>build-integration</b><span>One flow of the user, proved through harnesses from the screen to the database.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="rules"><b>rules</b><span>State machines, enum comparisons and clear text, with hints after each edit.</span><span class="lc-count">0 steps</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
@@ -308,7 +319,7 @@
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Which name, accent colour and logo do the pages of this repo get?<a class="section-link" href="#lc-configure-1" aria-label="Link to step 1 of configure">#</a></p>
-<p class="lc-note">The options of <code>skillsaw-interviews.md</code>, section 6, step 4.</p>
+<p class="lc-note">The options of <code>procedures/skillsaw-setup.md</code>, Livery, step 3.</p>
 <p class="lc-rule">Required</p>
 </div>
 </li>
@@ -326,7 +337,7 @@
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">In which folders do you want the skillsaw pages?<a class="section-link" href="#lc-configure-3" aria-label="Link to step 3 of configure">#</a></p>
-<p class="lc-note">The options of <code>skillsaw-interviews.md</code>, section 7, step 4.</p>
+<p class="lc-note">The options of <code>procedures/skillsaw-setup.md</code>, Folders, step 3.</p>
 <p class="lc-rule">Required</p>
 </div>
 </li>
@@ -353,7 +364,7 @@
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">At which https URL are the pages of this repo served?<a class="section-link" href="#lc-configure-6" aria-label="Link to step 6 of configure">#</a></p>
-<p class="lc-note">The options of <code>skillsaw-interviews.md</code>, section 8, step 4.</p>
+<p class="lc-note">The options of <code>procedures/skillsaw-setup.md</code>, Tracker, step 4.</p>
 <p class="lc-rule">Required. Removed when the user chose no tracker.</p>
 </div>
 </li>
@@ -431,6 +442,78 @@
 </li>
 </ol>
 </section>
+<section data-skill="feature" id="lc-feature" aria-label="Steps of feature">
+<header><h3>feature<a class="section-link" href="#lc-feature" aria-label="Link to the steps of feature">#</a></h3><span>2 steps</span><a href="guide/feature.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-feature-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change looks small. Which process do you want?<a class="section-link" href="#lc-feature-1" aria-label="Link to step 1 of feature">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A quick win<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A feature</li></ul>
+<p class="lc-rule">Skipped when: The request is a new product area, a new screen with data, or work for more than one pull request.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">An open feature looks the same: (name it and its next step). What do you want?<a class="section-link" href="#lc-feature-2" aria-label="Link to step 2 of feature">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Continue that feature<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Start a new feature</li></ul>
+<p class="lc-rule">Skipped when: <code>npx @skillsaw/cli next --json</code> lists no feature with the same subject.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="quick-win" id="lc-quick-win" aria-label="Steps of quick-win">
+<header><h3>quick-win<a class="section-link" href="#lc-quick-win" aria-label="Link to the steps of quick-win">#</a></h3><span>2 steps</span><a href="guide/quick-win.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-quick-win-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This is a bug. Do you want a bug report first?<a class="section-link" href="#lc-quick-win-1" aria-label="Link to step 1 of quick-win">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A bug report first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it now</li></ul>
+<p class="lc-rule">Skipped when: The request is not a bug, or a bug report of the repo covers it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-quick-win-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change looks large: (give the reason). Which process do you want?<a class="section-link" href="#lc-quick-win-2" aria-label="Link to step 2 of quick-win">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A feature<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A quick win</li></ul>
+<p class="lc-rule">Skipped when: The request is one small behavior, a copy change or a style change.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug" id="lc-bug" aria-label="Steps of bug">
+<header><h3>bug<a class="section-link" href="#lc-bug" aria-label="Link to the steps of bug">#</a></h3><span>2 steps</span><a href="guide/bug.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-bug-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This asks for a new behavior. Which process do you want?<a class="section-link" href="#lc-bug-1" aria-label="Link to step 1 of bug">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A quick win<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A feature</li><li><span class="lc-mark" aria-hidden="true"></span>A bug report</li></ul>
+<p class="lc-rule">Skipped when: The request says that something is broken, or gives an error, a screenshot or a log of a problem.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">An open bug report looks the same: (name it and its next step). What do you want?<a class="section-link" href="#lc-bug-2" aria-label="Link to step 2 of bug">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Continue that bug<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Write a new report</li></ul>
+<p class="lc-rule">Skipped when: <code>npx @skillsaw/cli next --json</code> lists no bug with the same screen and symptom.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="next" id="lc-next" aria-label="Steps of next">
 <header><h3>next<a class="section-link" href="#lc-next" aria-label="Link to the steps of next">#</a></h3><span>2 steps</span><a href="guide/next.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -450,7 +533,7 @@
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Which ticket do you want to build next?<a class="section-link" href="#lc-next-2" aria-label="Link to step 2 of next">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The first ticket that nothing blocks<em>found in the repo</em></li></ul>
-<p class="lc-rule">Skipped when: The next step is not Build, or only one ticket has no merged pull request.</p>
+<p class="lc-rule">Skipped when: The next step is not Build, or only one ticket has no pull request.</p>
 </div>
 </li>
 </ol>
@@ -1485,7 +1568,7 @@
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Do these tasks land in one ticket or in more?<a class="section-link" href="#lc-tickets-3" aria-label="Link to step 3 of tickets">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Split<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Bundle</li></ul>
-<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible.</p>
+<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible. Two layers are never a bundle: do not ask.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-tickets-4">
@@ -1734,7 +1817,7 @@
 </ol>
 </section>
 <section data-skill="implement" id="lc-implement" aria-label="Steps of implement">
-<header><h3>implement<a class="section-link" href="#lc-implement" aria-label="Link to the steps of implement">#</a></h3><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
+<header><h3>implement<a class="section-link" href="#lc-implement" aria-label="Link to the steps of implement">#</a></h3><span>8 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-implement-1">
@@ -1746,49 +1829,175 @@
 <p class="lc-rule">Required</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-implement-2">
+<li class="lc-step lc-choice" id="lc-implement-2">
 <span class="lc-num" aria-hidden="true">2</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-implement-2" aria-label="Link to step 2 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
-<p class="lc-rule">Required</p>
+<p class="lc-q">The ticket has two layers or more. What do I do?<a class="section-link" href="#lc-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first layer</li></ul>
+<p class="lc-rule">Skipped when: The ticket has one layer, or no layer.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-3">
 <span class="lc-num" aria-hidden="true">3</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-implement-3" aria-label="Link to step 3 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
-<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+<p class="lc-q">Which branch is below this ticket?<a class="section-link" href="#lc-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The branch of the ticket before it in the stack order<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The default branch</li></ul>
+<p class="lc-rule">Skipped when: The work has no PRD, or no other ticket of the PRD has a branch.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-implement-4">
+<li class="lc-step lc-choice lc-must" id="lc-implement-4">
 <span class="lc-num" aria-hidden="true">4</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-implement-4" aria-label="Link to step 4 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-5">
 <span class="lc-num" aria-hidden="true">5</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-implement-5" aria-label="Link to step 5 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
-<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-implement-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-implement-7" aria-label="Link to step 7 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-implement-8">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-implement-8" aria-label="Link to step 8 of implement">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
 <p class="lc-rule">Skipped when: The full gate passes.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="build-component" id="lc-build-component" aria-label="Steps of build-component">
+<header><h3>build-component<a class="section-link" href="#lc-build-component" aria-label="Link to the steps of build-component">#</a></h3><span>3 steps · 1 always</span><a href="guide/build-component.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-build-component-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this interface correct: the inputs, the events and the states?<a class="section-link" href="#lc-build-component-1" aria-label="Link to step 1 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The interface that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change it</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-component-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A component that exists is almost correct. What do I do?<a class="section-link" href="#lc-build-component-2" aria-label="Link to step 2 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Give it a new input<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make a new component</li></ul>
+<p class="lc-rule">Skipped when: No component is similar.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-component-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where does the component go?<a class="section-link" href="#lc-build-component-3" aria-label="Link to step 3 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The package or the folder of the other shared components<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The folder of the feature</li></ul>
+<p class="lc-rule">Skipped when: The repo has one folder for shared components.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="build-backend" id="lc-build-backend" aria-label="Steps of build-backend">
+<header><h3>build-backend<a class="section-link" href="#lc-build-backend" aria-label="Link to the steps of build-backend">#</a></h3><span>4 steps · 1 always</span><a href="guide/build-backend.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-build-backend-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which unit is this ticket?<a class="section-link" href="#lc-build-backend-1" aria-label="Link to step 1 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The unit that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different unit</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-backend-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The ticket has two units or more. What do I do?<a class="section-link" href="#lc-build-backend-2" aria-label="Link to step 2 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first unit</li></ul>
+<p class="lc-rule">Skipped when: The ticket is one unit.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-backend-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can call this operation?<a class="section-link" href="#lc-build-backend-3" aria-label="Link to step 3 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rule of the endpoints near it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different rule</li></ul>
+<p class="lc-rule">Skipped when: The unit is a data model, or the ticket gives the rule.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-backend-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The migration cannot go back. What do I do?<a class="section-link" href="#lc-build-backend-4" aria-label="Link to step 4 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it into steps that can<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept it</li></ul>
+<p class="lc-rule">Skipped when: The migration can go back, or there is none.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="build-integration" id="lc-build-integration" aria-label="Steps of build-integration">
+<header><h3>build-integration<a class="section-link" href="#lc-build-integration" aria-label="Link to the steps of build-integration">#</a></h3><span>3 steps · 1 always</span><a href="guide/build-integration.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-build-integration-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this flow correct: the steps of the user, the components and the operations?<a class="section-link" href="#lc-build-integration-1" aria-label="Link to step 1 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The flow that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change it</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-integration-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A part of the flow is not there. What do I do?<a class="section-link" href="#lc-build-integration-2" aria-label="Link to step 2 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Build the part first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make the flow smaller</li></ul>
+<p class="lc-rule">Skipped when: Each part is there.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-build-integration-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The component and the contract do not agree. Which side changes?<a class="section-link" href="#lc-build-integration-3" aria-label="Link to step 3 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The side that you recommend, with the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The other side</li></ul>
+<p class="lc-rule">Skipped when: The two sides agree.</p>
 </div>
 </li>
 </ol>
@@ -2976,12 +3185,13 @@
 <div role="tabpanel" id="work-feature-panel" aria-labelledby="work-feature" hidden>
 <div class="lc-flow" id="workflow-feature">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">6 phases · 13 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 16 stops</span></div>
 <p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A new feature">
-<li><button type="button" class="lc-pick" data-phase="plan" aria-pressed="true"><span class="lc-n">2</span><b>Plan</b><span>Agree on the feature before the build starts.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="start" aria-pressed="true"><span class="lc-n">1</span><b>Start</b><span>Configure the repo one time, then find each page in one place.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="plan" aria-pressed="false"><span class="lc-n">2</span><b>Plan</b><span>Agree on the feature before the build starts.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="track" aria-pressed="false"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
@@ -2989,20 +3199,25 @@
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>
 <div class="lc-rung lc-skills">
+<ol data-phase="start" aria-label="Stops of Start">
+<li><button type="button" class="lc-pick" data-skill="feature/feature"><b>feature</b><span>One command starts the feature. It looks for open work first.</span><span class="lc-count">2 steps</span></button></li>
+</ol>
 <ol data-phase="plan" aria-label="Stops of Plan">
 <li><button type="button" class="lc-pick" data-skill="feature/idea"><b>idea</b><span>The idea in your words. The change is too large for the ladder.</span><span class="lc-count">17 steps · 8 always · 2 free text</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/prd"><b>prd</b><span>The requirements and the work items, from the idea.</span><span class="lc-count">20 steps · 3 always</span></button></li>
 </ol>
 <ol data-phase="track" aria-label="Stops of Track">
-<li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One ticket for each work item, in dependency order.</span><span class="lc-count">7 steps · 4 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/tickets"><b>tickets</b><span>One small ticket for each component, back-end unit and integration.</span><span class="lc-count">7 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="build" aria-label="Stops of Build">
-<li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">6 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/implement"><b>implement</b><span>A failing test, the code and a commit for each criterion. The full gate before each push.</span><span class="lc-count">8 steps · 2 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/build-component"><b>build-component</b><span>The small reusable parts first. No screen uses them yet.</span><span class="lc-count">3 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/build-backend"><b>build-backend</b><span>The data model, then the contract, then each operation.</span><span class="lc-count">4 steps · 1 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/build-integration"><b>build-integration</b><span>One flow that joins the parts, compared with its design.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 </ol>
 <ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, on the branch of the ticket before it.</span><span class="lc-count">12 steps · 10 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="feature/polish-loop"><b>polish-loop</b><span>Rounds on each pull request, until its diff is stable.</span><span class="lc-count">4 steps · 4 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="feature/polish-stack"><b>polish-stack</b><span>All the pull requests of the feature, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/polish-stack"><b>polish-stack</b><span>The full stack as one change, with the contracts between the layers checked.</span><span class="lc-count">5 steps · 5 always</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Stops of Prove">
 <li><button type="button" class="lc-pick" data-skill="feature/qa-steps"><b>qa-steps</b><span>A check card for each requirement, for the tester.</span><span class="lc-count">8 steps · 4 always</span></button></li>
@@ -3016,6 +3231,30 @@
 </ol>
 </div>
 <div class="lc-rung lc-detail">
+<section data-skill="feature/feature" id="lc-feature-feature" aria-label="Steps of feature">
+<header><h4>feature<a class="section-link" href="#lc-feature-feature" aria-label="Link to the steps of feature">#</a></h4><span>2 steps</span><a href="guide/feature.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-feature-feature-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change looks small. Which process do you want?<a class="section-link" href="#lc-feature-feature-1" aria-label="Link to step 1 of feature">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A quick win<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A feature</li></ul>
+<p class="lc-rule">Skipped when: The request is a new product area, a new screen with data, or work for more than one pull request.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-feature-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">An open feature looks the same: (name it and its next step). What do you want?<a class="section-link" href="#lc-feature-feature-2" aria-label="Link to step 2 of feature">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Continue that feature<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Start a new feature</li></ul>
+<p class="lc-rule">Skipped when: <code>npx @skillsaw/cli next --json</code> lists no feature with the same subject.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="feature/idea" id="lc-feature-idea" aria-label="Steps of idea">
 <header><h4>idea<a class="section-link" href="#lc-feature-idea" aria-label="Link to the steps of idea">#</a></h4><span>17 steps · 8 always · 2 free text</span><a href="guide/idea.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -3391,7 +3630,7 @@
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
 <p class="lc-q">Do these tasks land in one ticket or in more?<a class="section-link" href="#lc-feature-tickets-3" aria-label="Link to step 3 of tickets">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Split<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Bundle</li></ul>
-<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible.</p>
+<p class="lc-rule">Required. Ask one time for each bundle that is possible. Removed when no bundle is possible. Two layers are never a bundle: do not ask.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-tickets-4">
@@ -3433,7 +3672,7 @@
 </ol>
 </section>
 <section data-skill="feature/implement" id="lc-feature-implement" aria-label="Steps of implement">
-<header><h4>implement<a class="section-link" href="#lc-feature-implement" aria-label="Link to the steps of implement">#</a></h4><span>6 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
+<header><h4>implement<a class="section-link" href="#lc-feature-implement" aria-label="Link to the steps of implement">#</a></h4><span>8 steps · 2 always</span><a href="guide/implement.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-feature-implement-1">
@@ -3445,49 +3684,175 @@
 <p class="lc-rule">Required</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-implement-2">
+<li class="lc-step lc-choice" id="lc-feature-implement-2">
 <span class="lc-num" aria-hidden="true">2</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-feature-implement-2" aria-label="Link to step 2 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
-<p class="lc-rule">Required</p>
+<p class="lc-q">The ticket has two layers or more. What do I do?<a class="section-link" href="#lc-feature-implement-2" aria-label="Link to step 2 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first layer</li></ul>
+<p class="lc-rule">Skipped when: The ticket has one layer, or no layer.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-3">
 <span class="lc-num" aria-hidden="true">3</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-feature-implement-3" aria-label="Link to step 3 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
-<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
+<p class="lc-q">Which branch is below this ticket?<a class="section-link" href="#lc-feature-implement-3" aria-label="Link to step 3 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The branch of the ticket before it in the stack order<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The default branch</li></ul>
+<p class="lc-rule">Skipped when: The work has no PRD, or no other ticket of the PRD has a branch.</p>
 </div>
 </li>
-<li class="lc-step lc-choice" id="lc-feature-implement-4">
+<li class="lc-step lc-choice lc-must" id="lc-feature-implement-4">
 <span class="lc-num" aria-hidden="true">4</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-feature-implement-4" aria-label="Link to step 4 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
-<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+<p class="lc-q">Which command is the full gate of this project?<a class="section-link" href="#lc-feature-implement-4" aria-label="Link to step 4 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The gate commands that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other commands</li></ul>
+<p class="lc-rule">Required</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-5">
 <span class="lc-num" aria-hidden="true">5</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-feature-implement-5" aria-label="Link to step 5 of implement">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
-<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+<p class="lc-q">Which command runs only the tests of the files that I touch?<a class="section-link" href="#lc-feature-implement-5" aria-label="Link to step 5 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scoped command that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The full gate each time</li></ul>
+<p class="lc-rule">Skipped when: The project instructions give the scoped command.</p>
 </div>
 </li>
 <li class="lc-step lc-choice" id="lc-feature-implement-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-feature-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<p class="lc-q">Where do the pictures of the visible changes go?<a class="section-link" href="#lc-feature-implement-6" aria-label="Link to step 6 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A media repo that the user names<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No pictures</li></ul>
+<p class="lc-rule">Skipped when: <code>pr.media</code> is set, or the change has no part that a user can see.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The test passes before the change. What do I do?<a class="section-link" href="#lc-feature-implement-7" aria-label="Link to step 7 of implement">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Find the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change the criterion</li></ul>
+<p class="lc-rule">Skipped when: Each test failed for the right reason.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-implement-8">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The full gate fails in a file that I did not touch. What do I do?<a class="section-link" href="#lc-feature-implement-8" aria-label="Link to step 8 of implement">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Fix it in this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
 <p class="lc-rule">Skipped when: The full gate passes.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/build-component" id="lc-feature-build-component" aria-label="Steps of build-component">
+<header><h4>build-component<a class="section-link" href="#lc-feature-build-component" aria-label="Link to the steps of build-component">#</a></h4><span>3 steps · 1 always</span><a href="guide/build-component.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-build-component-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this interface correct: the inputs, the events and the states?<a class="section-link" href="#lc-feature-build-component-1" aria-label="Link to step 1 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The interface that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change it</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-component-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A component that exists is almost correct. What do I do?<a class="section-link" href="#lc-feature-build-component-2" aria-label="Link to step 2 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Give it a new input<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make a new component</li></ul>
+<p class="lc-rule">Skipped when: No component is similar.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-component-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where does the component go?<a class="section-link" href="#lc-feature-build-component-3" aria-label="Link to step 3 of build-component">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The package or the folder of the other shared components<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The folder of the feature</li></ul>
+<p class="lc-rule">Skipped when: The repo has one folder for shared components.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/build-backend" id="lc-feature-build-backend" aria-label="Steps of build-backend">
+<header><h4>build-backend<a class="section-link" href="#lc-feature-build-backend" aria-label="Link to the steps of build-backend">#</a></h4><span>4 steps · 1 always</span><a href="guide/build-backend.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-build-backend-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which unit is this ticket?<a class="section-link" href="#lc-feature-build-backend-1" aria-label="Link to step 1 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The unit that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different unit</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-backend-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The ticket has two units or more. What do I do?<a class="section-link" href="#lc-feature-build-backend-2" aria-label="Link to step 2 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Build only the first unit</li></ul>
+<p class="lc-rule">Skipped when: The ticket is one unit.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-backend-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can call this operation?<a class="section-link" href="#lc-feature-build-backend-3" aria-label="Link to step 3 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The rule of the endpoints near it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A different rule</li></ul>
+<p class="lc-rule">Skipped when: The unit is a data model, or the ticket gives the rule.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-backend-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The migration cannot go back. What do I do?<a class="section-link" href="#lc-feature-build-backend-4" aria-label="Link to step 4 of build-backend">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Cut it into steps that can<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Accept it</li></ul>
+<p class="lc-rule">Skipped when: The migration can go back, or there is none.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/build-integration" id="lc-feature-build-integration" aria-label="Steps of build-integration">
+<header><h4>build-integration<a class="section-link" href="#lc-feature-build-integration" aria-label="Link to the steps of build-integration">#</a></h4><span>3 steps · 1 always</span><a href="guide/build-integration.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-build-integration-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Is this flow correct: the steps of the user, the components and the operations?<a class="section-link" href="#lc-feature-build-integration-1" aria-label="Link to step 1 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The flow that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Change it</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-integration-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">A part of the flow is not there. What do I do?<a class="section-link" href="#lc-feature-build-integration-2" aria-label="Link to step 2 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Build the part first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Make the flow smaller</li></ul>
+<p class="lc-rule">Skipped when: Each part is there.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-build-integration-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The component and the contract do not agree. Which side changes?<a class="section-link" href="#lc-feature-build-integration-3" aria-label="Link to step 3 of build-integration">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The side that you recommend, with the reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>The other side</li></ul>
+<p class="lc-rule">Skipped when: The two sides agree.</p>
 </div>
 </li>
 </ol>
@@ -3602,48 +3967,6 @@
 <p class="lc-q">The title pattern needs a value that the branch and the commits do not give (for example <code>{ticket}</code>). What is it?<a class="section-link" href="#lc-feature-pr-12" aria-label="Link to step 12 of pr">#</a></p>
 <p class="lc-note"><code>none</code>: leave the placeholder out. The values that you found as candidates.</p>
 <p class="lc-rule">Skipped when: <code>pr.titlePattern</code> is absent, or each placeholder has a value.</p>
-</div>
-</li>
-</ol>
-</section>
-<section data-skill="feature/polish-loop" id="lc-feature-polish-loop" aria-label="Steps of polish-loop">
-<header><h4>polish-loop<a class="section-link" href="#lc-feature-polish-loop" aria-label="Link to the steps of polish-loop">#</a></h4><span>4 steps · 4 always</span><a href="guide/polish-loop.html">The guide →</a></header>
-<ol class="lc-steps">
-<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-1">
-<span class="lc-num" aria-hidden="true">1</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which review level do you want for each round?<a class="section-link" href="#lc-feature-polish-loop-1" aria-label="Link to step 1 of polish-loop">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>medium<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>low</li><li><span class="lc-mark" aria-hidden="true"></span>high</li></ul>
-<p class="lc-rule">Required. Removed when a caller gives it.</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-2">
-<span class="lc-num" aria-hidden="true">2</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">What is the round limit?<a class="section-link" href="#lc-feature-polish-loop-2" aria-label="Link to step 2 of polish-loop">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>5<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>2</li><li><span class="lc-mark" aria-hidden="true"></span>8</li></ul>
-<p class="lc-rule">Required. Removed when a caller gives it.</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-3">
-<span class="lc-num" aria-hidden="true">3</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Do you want a commit and a review after each round?<a class="section-link" href="#lc-feature-polish-loop-3" aria-label="Link to step 3 of polish-loop">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
-<p class="lc-rule">Required. Removed when a caller gives it.</p>
-</div>
-</li>
-<li class="lc-step lc-choice lc-must" id="lc-feature-polish-loop-4">
-<span class="lc-num" aria-hidden="true">4</span>
-<div class="lc-body">
-<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which base do you want for the diff?<a class="section-link" href="#lc-feature-polish-loop-4" aria-label="Link to step 4 of polish-loop">#</a></p>
-<p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
-<p class="lc-rule">Required. Removed when a caller gives it, or only one base is possible.</p>
 </div>
 </li>
 </ol>
@@ -4183,16 +4506,20 @@
 <div role="tabpanel" id="work-quick-win-panel" aria-labelledby="work-quick-win" hidden>
 <div class="lc-flow" id="workflow-quick-win">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">3 phases · 6 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">4 phases · 7 stops</span></div>
 <p>A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A quick win">
-<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="true"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="start" aria-pressed="true"><span class="lc-n">1</span><b>Start</b><span>Configure the repo one time, then find each page in one place.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>
 <div class="lc-rung lc-skills">
+<ol data-phase="start" aria-label="Stops of Start">
+<li><button type="button" class="lc-pick" data-skill="quick-win/quick-win"><b>quick-win</b><span>One command starts the change. A bug or a large change goes to its own process.</span><span class="lc-count">2 steps</span></button></li>
+</ol>
 <ol data-phase="build" aria-label="Stops of Build">
 <li><button type="button" class="lc-pick" data-skill="quick-win/quick"><b>quick</b><span>The ladder says Win: 120 lines in 4 files, and no rule moves it up.</span><span class="lc-count">5 steps · 2 always</span></button></li>
 </ol>
@@ -4207,6 +4534,30 @@
 </ol>
 </div>
 <div class="lc-rung lc-detail">
+<section data-skill="quick-win/quick-win" id="lc-quick-win-quick-win" aria-label="Steps of quick-win">
+<header><h4>quick-win<a class="section-link" href="#lc-quick-win-quick-win" aria-label="Link to the steps of quick-win">#</a></h4><span>2 steps</span><a href="guide/quick-win.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-quick-win-quick-win-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This is a bug. Do you want a bug report first?<a class="section-link" href="#lc-quick-win-quick-win-1" aria-label="Link to step 1 of quick-win">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A bug report first<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it now</li></ul>
+<p class="lc-rule">Skipped when: The request is not a bug, or a bug report of the repo covers it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-quick-win-quick-win-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change looks large: (give the reason). Which process do you want?<a class="section-link" href="#lc-quick-win-quick-win-2" aria-label="Link to step 2 of quick-win">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A feature<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A quick win</li></ul>
+<p class="lc-rule">Skipped when: The request is one small behavior, a copy change or a style change.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="quick-win/quick" id="lc-quick-win-quick" aria-label="Steps of quick">
 <header><h4>quick<a class="section-link" href="#lc-quick-win-quick" aria-label="Link to the steps of quick">#</a></h4><span>5 steps · 2 always</span><a href="guide/quick.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -4611,17 +4962,21 @@
 <div role="tabpanel" id="work-bug-panel" aria-labelledby="work-bug" hidden>
 <div class="lc-flow" id="workflow-bug">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">4 phases · 8 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">5 phases · 9 stops</span></div>
 <p>From the words and the files of the reporter to a test that fails, the fix and the deploy.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A bug report">
-<li><button type="button" class="lc-pick" data-phase="track" aria-pressed="true"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="start" aria-pressed="true"><span class="lc-n">1</span><b>Start</b><span>Configure the repo one time, then find each page in one place.</span></button></li>
+<li><button type="button" class="lc-pick" data-phase="track" aria-pressed="false"><span class="lc-n">3</span><b>Track</b><span>Put the work in the tracker, in dependency order.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="build" aria-pressed="false"><span class="lc-n">4</span><b>Build</b><span>Write the code: a test first for each criterion, and rules that the agent follows each time.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="review" aria-pressed="false"><span class="lc-n">5</span><b>Review</b><span>Measure the change, fix the findings, and show the record.</span></button></li>
 <li><button type="button" class="lc-pick" data-phase="rollout" aria-pressed="false"><span class="lc-n">7</span><b>Rollout</b><span>Plan the release, check before and after the deploy, then give the feature to users in steps.</span></button></li>
 </ol>
 <div class="lc-rung lc-skills">
+<ol data-phase="start" aria-label="Stops of Start">
+<li><button type="button" class="lc-pick" data-skill="bug/bug"><b>bug</b><span>One command starts the bug. It looks for a report of the same bug first.</span><span class="lc-count">2 steps</span></button></li>
+</ol>
 <ol data-phase="track" aria-label="Stops of Track">
 <li><button type="button" class="lc-pick" data-skill="bug/bug-report"><b>bug-report</b><span>Thirteen free-text questions. Each answer can be a screenshot, a video or a log.</span><span class="lc-count">17 steps · 16 always · 13 free text</span></button></li>
 </ol>
@@ -4640,6 +4995,30 @@
 </ol>
 </div>
 <div class="lc-rung lc-detail">
+<section data-skill="bug/bug" id="lc-bug-bug" aria-label="Steps of bug">
+<header><h4>bug<a class="section-link" href="#lc-bug-bug" aria-label="Link to the steps of bug">#</a></h4><span>2 steps</span><a href="guide/bug.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-bug-bug-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This asks for a new behavior. Which process do you want?<a class="section-link" href="#lc-bug-bug-1" aria-label="Link to step 1 of bug">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>A quick win<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>A feature</li><li><span class="lc-mark" aria-hidden="true"></span>A bug report</li></ul>
+<p class="lc-rule">Skipped when: The request says that something is broken, or gives an error, a screenshot or a log of a problem.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-bug-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">An open bug report looks the same: (name it and its next step). What do you want?<a class="section-link" href="#lc-bug-bug-2" aria-label="Link to step 2 of bug">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Continue that bug<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Write a new report</li></ul>
+<p class="lc-rule">Skipped when: <code>npx @skillsaw/cli next --json</code> lists no bug with the same screen and symptom.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="bug/bug-report" id="lc-bug-bug-report" aria-label="Steps of bug-report">
 <header><h4>bug-report<a class="section-link" href="#lc-bug-bug-report" aria-label="Link to the steps of bug-report">#</a></h4><span>17 steps · 16 always · 13 free text</span><a href="guide/bug-report.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -5279,7 +5658,7 @@
           <tr><td>Patch</td><td>Copy or style only</td><td>The tests that exist</td><td>None</td><td>The next deploy</td></tr>
           <tr><td>Fix</td><td>A defect</td><td>A test that fails first</td><td><code>polish-once</code> at medium</td><td>The deploy and the release checklist</td></tr>
           <tr><td>Win</td><td>A small new behavior</td><td>The test first</td><td><code>polish-once</code> at medium</td><td>A changeset, the deploy and the release checklist</td></tr>
-          <tr><td>Feature</td><td>Anything larger</td><td>The chain decides</td><td><code>polish-loop</code> on each pull request, then <code>polish-stack</code></td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
+          <tr><td>Feature</td><td>Anything larger</td><td>The test first, at each layer</td><td><code>polish-stack</code> on the full stack</td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
         </tbody>
       </table>
     </div>
@@ -5307,10 +5686,34 @@
           <li><b>PRD</b><span>The PRD is approved.</span></li>
           <li><b>Decisions</b><span>No ADR is open.</span></li>
           <li><b>Tickets</b><span>Each work item has a ticket.</span></li>
-          <li><b>Build</b><span>Each work item is merged.</span></li>
+          <li><b>Build</b><span>Each work item has a pull request.</span></li>
+          <li><b>Polish</b><span>The full stack is polished.</span></li>
           <li><b>Prove</b><span>The Q/A steps or a walkthrough are there.</span></li>
           <li><b>Rollout</b><span>The PRD is shipped.</span></li>
     </ol>
+    <ul class="cards">
+      <li class="card">
+        <h3>Start a feature</h3>
+        <p>
+          Run <a href="guide/feature.html"><code>/skillsaw:feature</code></a> with what you want.
+          The agent looks for open work with the same subject, then starts the idea.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Start a quick win</h3>
+        <p>
+          Run <a href="guide/quick-win.html"><code>/skillsaw:quick-win</code></a> for a small
+          change. It has no idea and no PRD. If the change is too large, the agent tells you.
+        </p>
+      </li>
+      <li class="card">
+        <h3>Start a bug</h3>
+        <p>
+          Run <a href="guide/bug.html"><code>/skillsaw:bug</code></a> when something is broken.
+          The agent writes the report in your words, with your screenshots and logs.
+        </p>
+      </li>
+    </ul>
     <ul class="cards">
       <li class="card">
         <h3>One command for the next step</h3>
@@ -5341,7 +5744,61 @@
   </div>
 </section>
 
-<section class="section" id="targets" aria-labelledby="targets-title">
+<section class="section" id="layers" aria-labelledby="layers-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Build</p>
+      <h2 id="layers-title">A feature is built in three layers<a class="section-link" href="#layers" aria-label="Link to “A feature is built in three layers”">#</a></h2>
+      <p>
+        <a href="guide/tickets.html"><code>tickets</code></a> cuts a feature into small units, and
+        never puts two layers in one ticket. <a href="guide/implement.html"><code>implement</code></a>
+        builds each unit on the branch of the one before it, so one PRD is one stack. When the last
+        unit has its pull request, <a href="guide/polish-stack.html"><code>polish-stack</code></a>
+        polishes the stack as one change and checks the contracts between the layers.
+      </p>
+    </div>
+    <ul class="cards">
+      <li class="card">
+        <h3><a href="guide/build-component.html">Components</a></h3>
+        <p>
+          One reusable component with its harness. Each state has a test and a comparison with its
+          design. It calls no server, so it can ship before a screen uses it.
+        </p>
+      </li>
+      <li class="card">
+        <h3><a href="guide/build-backend.html">The back end</a></h3>
+        <p>
+          One table, one contract or one operation. The data model is always separate from the
+          endpoints, so the reviewer of a migration reads no endpoint.
+        </p>
+      </li>
+      <li class="card">
+        <h3><a href="guide/build-integration.html">Integrations</a></h3>
+        <p>
+          One flow of the user. It joins parts that exist. Playwright controls the app through
+          the harnesses, with the real back end.
+        </p>
+      </li>
+    </ul>
+    <div class="table-wrap" tabindex="0" role="group" aria-label="An example stack of five pull requests">
+      <table>
+        <thead><tr><th>Pull request</th><th>Layer</th><th>What the layers above use</th></tr></thead>
+        <tbody>
+          <tr><td>5. Start an export and download it</td><td>Integration</td><td>Nothing: it is the top</td></tr>
+          <tr><td>4. The worker that renders the file</td><td>Back end</td><td>The states of a job</td></tr>
+          <tr><td>3. Endpoints to start and read a job</td><td>Back end</td><td>The response and its error codes</td></tr>
+          <tr><td>2. The <code>export_jobs</code> table</td><td>Back end</td><td>The columns and the model</td></tr>
+          <tr><td>1. A progress bar with four states</td><td>Component</td><td>The inputs, the events and the harness</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      An invented example. The stack merges from the bottom up, after the polish.
+    </p>
+  </div>
+</section>
+
+<section class="section soft" id="targets" aria-labelledby="targets-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Publish targets</p>
@@ -5370,8 +5827,9 @@
       <li class="card">
         <h3>Linear</h3>
         <p>
-          A document in your project or team. A fold is a collapsible section, a grid is a
-          table, and a work item links its issue.
+          One project for each feature. The idea is the description of the project, and the
+          PRD, the ADRs and the one-pager are its documents. A fold is a collapsible section,
+          and a work item links its issue.
         </p>
       </li>
       <li class="card">
@@ -5813,7 +6271,19 @@
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
       </p>
-      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a></p>
+      <h3>Build is done when each state is proved</h3>
+      <p>
+        Each screen has a design reference: the Switchyard design page of its machine. Each
+        scenario compares the screen with its design, with 1% of each region as the limit.
+        <code>e2e verify</code> names each state, transition and guard branch that no test ran.
+        It also fails when a screen changed and no test compared a screen with a design.
+        <code>implement</code> closes each gap, and <code>pr</code> does not open a pull request
+        while verify fails.
+      </p>
+      <pre><code><span class="tok-cmd">✓</span> payment.authorized   design 0.4%
+<span class="tok-cmd">✗</span> payment.declined     design 3.1%  region <span class="tok-str">"retry"</span> moved 14 px left
+<span class="tok-cmd">States</span> 18/19  Transitions 24/26  Guards 3/4</code></pre>
+      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a> <a class="button ghost" href="guide/implement.html#verify">Read about verify</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
       <img src="images/qa-impl-light.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">
@@ -5912,11 +6382,12 @@
 <section class="section" id="rules" aria-labelledby="rules-title">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">The rules that ship</p>
-      <h2 id="rules-title">Six rules that the skills obey<a class="section-link" href="#rules" aria-label="Link to “Six rules that the skills obey”">#</a></h2>
+      <p class="eyebrow">The rules and procedures that ship</p>
+      <h2 id="rules-title">Three rules and the shared procedures<a class="section-link" href="#rules" aria-label="Link to “Three rules and the shared procedures”">#</a></h2>
       <p>
         A rule is a Markdown file in your repo. The agent reads it when it plans, writes and
-        reviews code. You can change each rule. <a href="guide/rules.html">Read about the rules.</a>
+        reviews code. A procedure is a file that the skills share. The agent reads it only when a
+        skill names it. You can change each file. <a href="guide/rules.html">Read about the rules.</a>
       </p>
     </div>
     <ul class="cards">
@@ -5988,9 +6459,9 @@
       </div>
       <h3 style="margin-top: 2rem">The limits, stated</h3>
       <ul>
-        <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
-        <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. We did not verify it for Go, Java, Kotlin and C#.</li>
-        <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python and Go only.</li>
+        <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
+        <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. We did not verify it for Java, Kotlin and C#.</li>
+        <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python, Go, Rust and Solidity only.</li>
         <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by hand.</li>
       </ul>
     </div>
@@ -6000,7 +6471,7 @@
           <tr><th>Command</th><th>Use</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills and the rules into a repo, for the team or for you only.</td></tr>
+          <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills, the rules and the procedures into a repo, for the team or for you only.</td></tr>
           <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
           <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
@@ -6009,6 +6480,7 @@
           <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
+          <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>

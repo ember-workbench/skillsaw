@@ -16,6 +16,8 @@ site/workbench-footer.css
 # markers and placeholders byte for byte. The Switchyard copies are locked by
 # scripts/switchyard.lock.json. Assets include the generated payload/ copy.
 packages/cli/assets/
+evals/
+procedures/
 skills/
 rules/
 # Concatenated JSON stream, not valid for prettier

@@ -1,13 +1,13 @@
 // `walkthrough voice …` and `walkthrough doctor`.
 import { execFileSync } from 'node:child_process'
-import { rmSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, rmSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 import { flag, type Args } from '../../core/args'
 import { UsageError, type IO } from '../../core/command'
 import { today } from '../../core/repo'
 import { loadProfile } from '../profile'
 import { resolvePlaywright } from '../playwright'
-import { loadSteps } from '../steps'
+import { loadSteps, type StepsFile } from '../steps'
 import { installPiperVoice, PIPER_DEFAULT, piperVoiceDir, type Engine } from './engines'
 import { pronounce } from './narration'
 import { installHint, videoDir } from './produce'
@@ -31,22 +31,39 @@ function engineName(value: string | undefined): EngineName {
   return value as EngineName
 }
 
-/** The state of one engine, for `doctor`. */
-async function engineLine(e: Engine, root: string, d: Deps): Promise<string> {
-  const problem = await e.problem()
-  if (e.host) {
-    if (problem) return `${e.name}: not set; ${problem}`
-    const why = consentProblem(loadVideo(root), e)
-    return `${e.name}: key set; ${why ? `no consent in this repo: ${CLI} voice consent ${e.name}` : 'consent given'}`
-  }
-  if (problem) return `${e.name}: missing; ${problem}`
-  if (e.name !== 'piper') return `${e.name}: ok`
-  const installed = (await e.voices(loadProfile(root).locale))
-    .filter(v => v.installed)
-    .map(v => v.id)
+/** The state of a cloud engine: its key, and the consent of the repo. */
+function cloudState(e: Engine, root: string, problem: string): string {
+  if (problem) return `not set; ${problem}`
+  const why = consentProblem(loadVideo(root), e)
+  return `key set; ${why ? `no consent in this repo: ${CLI} voice consent ${e.name}` : 'consent given'}`
+}
+
+/** The state of Piper: the voices of the language that are installed. */
+async function piperState(e: Engine, root: string, d: Deps): Promise<string> {
+  const voices = await e.voices(loadProfile(root).locale)
+  const installed = voices.filter(v => v.installed).map(v => v.id)
   return installed.length
-    ? `piper: ok; voices in ${piperVoiceDir(d)}: ${installed.join(', ')}`
-    : `piper: no voice for the language; ${CLI} voice install ${PIPER_DEFAULT} (it downloads about 60 MB)`
+    ? `ok; voices in ${piperVoiceDir(d)}: ${installed.join(', ')}`
+    : `no voice for the language; ${CLI} voice install ${PIPER_DEFAULT} (it downloads about 60 MB)`
+}
+
+/** The state of one engine, for `doctor`. */
+async function engineState(e: Engine, root: string, d: Deps): Promise<string> {
+  const problem = await e.problem()
+  if (e.host) return cloudState(e, root, problem)
+  if (problem) return `missing; ${problem}`
+  return e.name === 'piper' ? piperState(e, root, d) : 'ok'
+}
+
+/** The voice that a video uses now, or why there is none. */
+async function voiceState(root: string, d: Deps): Promise<{ line: string; ok: boolean }> {
+  try {
+    const c = await chooseVoice(loadVideo(root), loadProfile(root).locale, d)
+    const note = c.note ? ` (${c.note})` : ''
+    return { line: `the ${c.engine.name} engine, voice ${c.voice}${note}`, ok: true }
+  } catch (e) {
+    return { line: `none; ${(e as Error).message}`, ok: false }
+  }
 }
 
 /** One line for each tool and engine, and `ok` when a video can be made now. */
@@ -64,17 +81,11 @@ export async function doctorLines(
       ? `playwright: ok ${pw}`
       : 'playwright: missing; npm install --save-dev playwright, then npx playwright install chromium',
   ]
-  for (const e of Object.values(allEngines(d))) lines.push(await engineLine(e, root, d))
-  let voice: Choice | undefined
-  try {
-    voice = await chooseVoice(loadVideo(root), loadProfile(root).locale, d)
-    lines.push(
-      `video voice: the ${voice.engine.name} engine, voice ${voice.voice}${voice.note ? ` (${voice.note})` : ''}`,
-    )
-  } catch (e) {
-    lines.push(`video voice: none; ${(e as Error).message}`)
-  }
-  return { lines, ok: Boolean(ffmpeg && pw && voice) }
+  for (const e of Object.values(allEngines(d)))
+    lines.push(`${e.name}: ${await engineState(e, root, d)}`)
+  const voice = await voiceState(root, d)
+  lines.push(`video voice: ${voice.line}`)
+  return { lines, ok: Boolean(ffmpeg && pw && voice.ok) }
 }
 
 async function doctor(_: Args, io: IO): Promise<number> {
@@ -83,10 +94,12 @@ async function doctor(_: Args, io: IO): Promise<number> {
   return ok ? 0 : 1
 }
 
+/** The engine of `voice list`: of `--engine`, else of the config, else Piper. */
+const listEngine = (args: Args, root: string, d: Deps): Engine =>
+  allEngines(d)[engineName(flag(args, 'engine') ?? (loadVideo(root).engine || 'piper'))]!
+
 async function voiceList(args: Args, io: IO): Promise<number> {
-  const d = realDeps()
-  const engine =
-    allEngines(d)[engineName(flag(args, 'engine') ?? (loadVideo(io.cwd).engine || 'piper'))]!
+  const engine = listEngine(args, io.cwd, realDeps())
   const problem = engine.host ? '' : await engine.problem()
   if (problem) throw new UsageError(problem)
   const language = flag(args, 'language') ?? loadProfile(io.cwd).locale
@@ -107,22 +120,33 @@ async function sampleChoice(args: Args, io: IO, language: string): Promise<Choic
   )
 }
 
-async function voiceSamples(args: Args, io: IO): Promise<number> {
-  const dir = join(io.cwd, args.positionals[2] ?? '')
-  if (!args.positionals[2])
-    throw new UsageError('walkthrough voice samples needs the folder of the walkthrough')
-  const file = loadSteps(dir)
-  const language = file.video?.language || loadProfile(io.cwd).locale
+/** The folder of a walkthrough, from the folder, or a file in it such as its `index.html`. */
+function pageDir(root: string, path: string | undefined): string {
+  if (!path) throw new UsageError('walkthrough voice samples needs the folder of the walkthrough')
+  const full = resolve(root, path)
+  return existsSync(full) && statSync(full).isFile() ? dirname(full) : full
+}
+
+/** The text of the samples: `--text`, else what the voice says at step 1, else the intro. */
+function sampleText(args: Args, file: StepsFile): string {
   const first = file.steps[0]
   const text = flag(args, 'text') ?? (first?.narration || first?.help || file.intro)
   if (!text) throw new UsageError('steps.json has no text to speak; give one with --text')
+  return text
+}
+
+async function voiceSamples(args: Args, io: IO): Promise<number> {
+  const dir = pageDir(io.cwd, args.positionals[2])
+  const file = loadSteps(dir)
+  const language = file.video?.language || loadProfile(io.cwd).locale
+  const text = sampleText(args, file)
   const c = await sampleChoice(args, io, language)
   const words = loadVideo(io.cwd).pronunciations
   const out = join(videoDir(dir), 'samples')
   rmSync(out, { recursive: true, force: true })
   const files = await makeSamples(c, { language, text, out, words, only: flag(args, 'voice') })
   io.out(`The ${c.engine.name} engine speaks: "${pronounce(text, words)}"`)
-  for (const f of files) io.out(`${f.voice}\t${f.file.slice(io.cwd.length + 1)}`)
+  for (const f of files) io.out(`${f.voice}\t${relative(io.cwd, f.file)}`)
   io.out(
     `Listen to each file. Then save the voice: ${CLI} voice set --engine ${c.engine.name} --voice "<voice>"`,
   )
@@ -237,17 +261,23 @@ function aidsPatch(list: string): Aids {
   return Object.fromEntries(AIDS.map(a => [a, on.includes(a)])) as Aids
 }
 
+/** What the flags of `walkthrough video set` change. */
+function videoPatch(args: Args): VideoPatch {
+  const aids = flag(args, 'aids')
+  const pause = flag(args, 'pause')
+  const { cards, 'no-cards': noCards } = args.flags
+  return {
+    ...(aids === undefined ? {} : { aids: aidsPatch(aids) }),
+    ...(cards === true || noCards === true ? { cards: cards === true } : {}),
+    // saveVideo checks the range; a text that is not a number becomes NaN there.
+    ...(pause === undefined ? {} : { pause: /^\d+$/.test(pause) ? Number(pause) : NaN }),
+  }
+}
+
 /** `walkthrough video set`: the aids, the cards and the pause of the video. */
 function videoSet(args: Args, io: IO): number {
   if (args.positionals[1] !== 'set') throw new UsageError('use walkthrough video set')
-  const patch: VideoPatch = {}
-  const aids = flag(args, 'aids')
-  if (aids !== undefined) patch.aids = aidsPatch(aids)
-  if (args.flags.cards === true || args.flags['no-cards'] === true)
-    patch.cards = args.flags.cards === true
-  const pause = flag(args, 'pause')
-  // saveVideo checks the range; a text that is not a number becomes NaN there.
-  if (pause !== undefined) patch.pause = /^\d+$/.test(pause) ? Number(pause) : NaN
+  const patch = videoPatch(args)
   if (!Object.keys(patch).length)
     throw new UsageError('walkthrough video set needs --aids, --cards, --no-cards or --pause')
   const s = saveVideo(io.cwd, patch)

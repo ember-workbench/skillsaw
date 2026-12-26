@@ -222,6 +222,18 @@ const HTTP_URL = /^https?:\/\/[^\s"'<>]+$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const DAY = 86_400_000
 
+/** True for a date of the calendar: a page can have a text such as 2026-13-01. */
+const isDate = (d: string): boolean => DATE_RE.test(d) && !Number.isNaN(Date.parse(d))
+
+/** The text of a part of a URL. A part that is not URL-encoded stays as it is. */
+function decoded(part: string): string {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+
 export function emptyTree(): TreeFile {
   return { title: 'Knowledge base', owner: 'skillsaw', groups: [], place: {}, published: {} }
 }
@@ -300,6 +312,25 @@ export function maintenanceReports(list: Page[], file: TreeFile): Map<string, st
   return out
 }
 
+/** The manual parents of tree.json (`place[key].parent`) between two pages that are there. */
+function manualParents(pages: Map<string, Page>, file: TreeFile): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const [key, { parent }] of Object.entries(file.place))
+    if (parent && pages.has(key) && pages.has(parent)) out.set(key, parent)
+  return out
+}
+
+/** The loop that the walk up from a page comes to, or undefined when the walk ends at a root. */
+function loopFrom(start: string, parent: Map<string, string>): string[] | undefined {
+  const path: string[] = []
+  let at: string | undefined = start
+  while (at !== undefined && !path.includes(at)) {
+    path.push(at)
+    at = parent.get(at)
+  }
+  return at === undefined ? undefined : path.slice(path.indexOf(at))
+}
+
 /**
  * The parent of each page. A manual parent (`place[key].parent`) wins over the ladder of a report,
  * and the ladder wins over the cites. A loop is only possible through manual parents: the build
@@ -309,34 +340,18 @@ function parentsOf(list: Page[], file: TreeFile): Parents {
   const pages = new Map(list.map(p => [p.key, p]))
   const also = new Map<string, string[]>()
   const cited = new Map([...citedParents(pages, also), ...ladderParents(pages, file)])
-  const parent = new Map(cited)
-  const manual = new Set<string>()
-  for (const [key, place] of Object.entries(file.place)) {
-    if (pages.has(key) && place.parent && pages.has(place.parent)) {
-      parent.set(key, place.parent)
-      manual.add(key)
-    }
-  }
+  const manual = manualParents(pages, file)
+  const parent = new Map([...cited, ...manual])
   const loops: string[][] = []
-  for (const start of [...pages.keys()].sort()) {
-    for (;;) {
-      const path: string[] = []
-      let at: string | undefined = start
-      while (at !== undefined && !path.includes(at)) {
-        path.push(at)
-        at = parent.get(at)
-      }
-      if (at === undefined) break
-      const cycle = path.slice(path.indexOf(at))
-      loops.push([...cycle, at])
+  for (const start of [...pages.keys()].sort())
+    for (let loop = loopFrom(start, parent); loop; loop = loopFrom(start, parent)) {
+      loops.push([...loop, loop[0]!])
       // The last page of the walk closes the loop; with no manual parent there, an earlier one does.
-      const close = [...cycle].reverse().find(k => manual.has(k))!
+      const close = [...loop].reverse().find(k => manual.has(k))!
       manual.delete(close)
-      const auto = cited.get(close)
-      if (auto === undefined) parent.delete(close)
-      else parent.set(close, auto)
+      parent.delete(close)
+      if (cited.has(close)) parent.set(close, cited.get(close)!)
     }
-  }
   return { parent, also, loops }
 }
 
@@ -352,7 +367,7 @@ export function projectName(p: { title: string; url: string }): string {
       .replace(/\/+$/, '')
       .split('/')
       .at(-1) ?? ''
-  const words = decodeURIComponent(last)
+  const words = decoded(last)
     .replace(/-[0-9a-f]{6,}$/i, '')
     .replace(/[-_]+/g, ' ')
     .trim()
@@ -370,13 +385,8 @@ const orderOf = (file: TreeFile, key: string) => {
   return typeof o === 'number' && Number.isFinite(o) ? o : Infinity
 }
 
-/**
- * The groups of the tree, in the order of tree.json, then the group "Not placed", then the
- * Maintenance group: the report pages of the ladders with no parent page. A manual group wins over
- * the Maintenance group. Empty groups are left out.
- */
-export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; loops: string[][] } {
-  const { parent, also, loops } = parentsOf(list, file)
+/** The roots of the tree, and the children of each page. */
+function relatives(list: Page[], parent: Map<string, string>) {
   const children = new Map<string, Page[]>()
   const roots: Page[] = []
   for (const p of list) {
@@ -384,84 +394,119 @@ export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; lo
     if (up === undefined) roots.push(p)
     else children.set(up, [...(children.get(up) ?? []), p])
   }
-  const sort = (ps: Page[]) =>
-    [...ps].sort(
-      (a, b) =>
-        orderOf(file, a.key) - orderOf(file, b.key) ||
-        dateOf(a).localeCompare(dateOf(b)) ||
-        a.key.localeCompare(b.key),
-    )
+  return { roots, children }
+}
+
+/** The pages in the order of tree.json, then by their date, then by their key. */
+const inOrder = (file: TreeFile, pages: Page[]): Page[] =>
+  [...pages].sort(
+    (a, b) =>
+      orderOf(file, a.key) - orderOf(file, b.key) ||
+      dateOf(a).localeCompare(dateOf(b)) ||
+      a.key.localeCompare(b.key),
+  )
+
+const projectGroup = (project: { title: string; url: string }): Group => {
+  const title = projectName(project)
+  return { id: projectId(title), title }
+}
+
+/** The groups of tree.json, and what gives a root its group. */
+interface Grouping {
+  /** The id of the manual group of a page, when it is in the list of the groups. */
+  manual: (p: Page) => string | undefined
+  /** The report pages of the Maintenance group. */
+  maintenance: Map<string, string>
+}
+
+/** The id of the group of a root: its manual group, Maintenance, its tracker project, or ''. */
+function groupOf(p: Page, g: Grouping): string {
+  const manual = g.manual(p)
+  if (manual) return manual
+  if (g.maintenance.has(p.key)) return MAINTENANCE.id
+  return p.project ? projectGroup(p.project).id : ''
+}
+
+/** The groups in their order, one for each id: the manual ones, the projects, then the last two. */
+function groupList(file: TreeFile, roots: Page[], g: Grouping): Group[] {
+  // A root with no manual group goes in the group of its tracker project: the initiative.
+  const projects = roots
+    .filter(p => !g.manual(p))
+    .flatMap(p => (p.project ? [projectGroup(p.project)] : []))
+  const auto = [...new Map(projects.map(a => [a.id, a])).values()]
+  const seen = new Set<string>()
+  return [
+    ...file.groups,
+    ...auto.sort((a, b) => a.title.localeCompare(b.title)),
+    { id: '', title: NOT_PLACED },
+    { id: MAINTENANCE.id, title: MAINTENANCE.title },
+  ].filter(({ id }) => !seen.has(id) && seen.add(id))
+}
+
+/**
+ * The groups of the tree, in the order of tree.json, then the group "Not placed", then the
+ * Maintenance group: the report pages of the ladders with no parent page. A manual group wins over
+ * the Maintenance group. Empty groups are left out.
+ */
+export function layout(list: Page[], file: TreeFile): { groups: GroupNodes[]; loops: string[][] } {
+  const { parent, also, loops } = parentsOf(list, file)
+  const { roots, children } = relatives(list, parent)
   const node = (p: Page): TreeNode => ({
     key: p.key,
     page: p,
-    children: sort(children.get(p.key) ?? []).map(node),
+    children: inOrder(file, children.get(p.key) ?? []).map(node),
     also: [...(also.get(p.key) ?? [])].sort(),
   })
   const known = new Set(file.groups.map(g => g.id))
-  // A root with no manual group goes in the group of its tracker project: the initiative.
-  const auto = new Map<string, Group>()
-  for (const p of roots)
-    if (p.project && !known.has(file.place[p.key]?.group ?? '')) {
-      const title = projectName(p.project)
-      const id = projectId(title)
-      if (!known.has(id)) auto.set(id, { id, title })
-    }
-  const maintenance = maintenanceReports(list, file)
-  const groupOf = (p: Page) => {
-    const g = file.place[p.key]?.group
-    if (g && known.has(g)) return g
-    if (maintenance.has(p.key)) return MAINTENANCE.id
-    if (!p.project) return ''
-    const id = projectId(projectName(p.project))
-    return known.has(id) || auto.has(id) ? id : ''
+  const grouping: Grouping = {
+    manual: p => [file.place[p.key]?.group].find(id => id && known.has(id)),
+    maintenance: maintenanceReports(list, file),
   }
-  const autos = [...auto.values()].sort((a, b) => a.title.localeCompare(b.title))
-  const seen = new Set<string>()
-  const groups: GroupNodes[] = []
-  const last = [
-    { id: '', title: NOT_PLACED },
-    { id: MAINTENANCE.id, title: MAINTENANCE.title },
-  ]
-  for (const g of [...file.groups, ...autos, ...last]) {
-    if (seen.has(g.id)) continue
-    seen.add(g.id)
-    const nodes = sort(roots.filter(p => groupOf(p) === g.id)).map(node)
-    if (nodes.length) groups.push({ ...g, nodes })
-  }
+  const groups = groupList(file, roots, grouping)
+    .map(g => ({ ...g, nodes: roots.filter(p => groupOf(p, grouping) === g.id) }))
+    .filter(g => g.nodes.length)
+    .map(g => ({ ...g, nodes: inOrder(file, g.nodes).map(node) }))
   return { groups, loops }
+}
+
+/** The problems of one entry of `place`. */
+function placeErrors(key: string, place: Place, keys: Set<string>, ids: Set<string>): string[] {
+  if (!keys.has(key)) return [`place: ${key} names no page`]
+  const { parent, group } = place
+  const out: string[] = []
+  if (parent !== undefined && !keys.has(parent))
+    out.push(`place: the parent ${parent} of ${key} names no page`)
+  if (group !== undefined && !ids.has(group))
+    out.push(`place: the group ${group} of ${key} is not in groups`)
+  return out
+}
+
+/** The problems of the links of tree.json: the published pages, and the page above. */
+function urlErrors(file: TreeFile): string[] {
+  const bad = Object.entries(file.published).filter(([, p]) => !CLAUDE_URL.test(p?.url ?? ''))
+  const out = bad.map(([key]) => `published: the url of ${key} must be an https://claude.ai/ URL`)
+  if (file.up && !HTTP_URL.test(file.up.url)) out.push('up: the url must be an http or https URL')
+  return out
 }
 
 /** The problems of tree.json against the pages. With `strict`, a root with no group is one too. */
 export function treeErrors(list: Page[], file: TreeFile, strict = false): string[] {
   const keys = new Set(list.map(p => p.key))
-  const out: string[] = []
-  const ids = new Set<string>()
-  for (const g of file.groups) {
-    if (ids.has(g.id)) out.push(`groups: the id ${g.id} is in the list two times or more`)
-    ids.add(g.id)
-  }
-  for (const [key, place] of Object.entries(file.place)) {
-    if (!keys.has(key)) {
-      out.push(`place: ${key} names no page`)
-      continue
-    }
-    if (place.parent !== undefined && !keys.has(place.parent))
-      out.push(`place: the parent ${place.parent} of ${key} names no page`)
-    if (place.group !== undefined && !ids.has(place.group))
-      out.push(`place: the group ${place.group} of ${key} is not in groups`)
-  }
+  const idList = file.groups.map(g => g.id)
+  const ids = new Set(idList)
   const { groups, loops } = layout(list, file)
-  for (const loop of loops) out.push(`place: a loop of parents: ${loop.join(' → ')}`)
-  for (const loop of techTree(list).loops) out.push(`needs: a loop of ideas: ${loop.join(' → ')}`)
-  for (const [key, p] of Object.entries(file.published))
-    if (!CLAUDE_URL.test(p?.url ?? ''))
-      out.push(`published: the url of ${key} must be an https://claude.ai/ URL`)
-  if (file.up && !HTTP_URL.test(file.up.url)) out.push('up: the url must be an http or https URL')
-  out.push(...ladderErrors(list, file))
-  if (strict)
-    for (const n of groups.find(g => g.id === '')?.nodes ?? [])
-      out.push(`${n.key} is not placed: give it a group`)
-  return out
+  const lost = strict ? (groups.find(g => g.id === '')?.nodes ?? []) : []
+  return [
+    ...idList
+      .filter((id, i) => idList.indexOf(id) !== i)
+      .map(id => `groups: the id ${id} is in the list two times or more`),
+    ...Object.entries(file.place).flatMap(([key, place]) => placeErrors(key, place, keys, ids)),
+    ...loops.map(loop => `place: a loop of parents: ${loop.join(' → ')}`),
+    ...techTree(list).loops.map(loop => `needs: a loop of ideas: ${loop.join(' → ')}`),
+    ...urlErrors(file),
+    ...ladderErrors(list, file),
+    ...lost.map(n => `${n.key} is not placed: give it a group`),
+  ]
 }
 
 /** The page key and the work item of the parent of a ladder: `prd/x#WI-3` → [`prd/x`, `WI-3`]. */
@@ -477,38 +522,47 @@ export function workItemRange(items: WorkItem[]): string {
   return ids.length ? ids.join(' and ') : 'no work item'
 }
 
+/** The problem of the parent of a ladder: it is not a page, or not a work item of the page. */
+function parentErrors(key: string, l: Ladder, pages: Map<string, Page>): string[] {
+  if (l.parent === undefined) return []
+  const [at, wi] = splitParent(l.parent)
+  const p = pages.get(at)
+  if (!p) return [`artifacts: the parent ${l.parent} of ${key} names no page`]
+  const items = p.workItems ?? []
+  if (wi === undefined || items.some(w => w.id === wi)) return []
+  return [
+    `artifacts: the parent ${l.parent} of ${key} names no work item of ${at}: it has ${workItemRange(items)}`,
+  ]
+}
+
+/** The problem of the report of a round: a page key names a report page, and each URL is on claude.ai. */
+function reportErrors(key: string, r: Rung, pages: Map<string, Page>): string[] {
+  if (!r.url.startsWith('quality/'))
+    return CLAUDE_URL.test(r.url)
+      ? []
+      : [`artifacts: the url of round ${r.round} of ${key} must be an https://claude.ai/ URL`]
+  return pages.get(r.url)?.kind === 'quality'
+    ? []
+    : [
+        `artifacts: the report ${r.url} of round ${r.round} of ${key} names no page of the quality folder`,
+      ]
+}
+
 /**
  * The problems of the ladders: a parent that is not a page or a work item, a bad URL, a page key
  * that names no report page, a round two times.
  */
 function ladderErrors(list: Page[], file: TreeFile): string[] {
   const pages = new Map(list.map(p => [p.key, p]))
-  const out: string[] = []
-  for (const [key, l] of Object.entries(file.artifacts ?? {})) {
-    if (l.parent !== undefined) {
-      const [at, wi] = splitParent(l.parent)
-      const p = pages.get(at)
-      if (!p) out.push(`artifacts: the parent ${l.parent} of ${key} names no page`)
-      else if (wi !== undefined && !(p.workItems ?? []).some(w => w.id === wi))
-        out.push(
-          `artifacts: the parent ${l.parent} of ${key} names no work item of ${at}: it has ${workItemRange(p.workItems ?? [])}`,
-        )
-    }
+  return Object.entries(file.artifacts ?? {}).flatMap(([key, l]) => {
     const rounds = l.rungs.map(r => r.round)
-    for (const r of l.rungs)
-      if (r.url.startsWith('quality/')) {
-        if (pages.get(r.url)?.kind !== 'quality')
-          out.push(
-            `artifacts: the report ${r.url} of round ${r.round} of ${key} names no page of the quality folder`,
-          )
-      } else if (!CLAUDE_URL.test(r.url))
-        out.push(
-          `artifacts: the url of round ${r.round} of ${key} must be an https://claude.ai/ URL`,
-        )
-    for (const n of new Set(rounds.filter((n, i) => rounds.indexOf(n) !== i)))
-      out.push(`artifacts: ${key} has round ${n} two times or more`)
-  }
-  return out
+    const twice = new Set(rounds.filter((n, i) => rounds.indexOf(n) !== i))
+    return [
+      ...parentErrors(key, l, pages),
+      ...l.rungs.flatMap(r => reportErrors(key, r, pages)),
+      ...[...twice].map(n => `artifacts: ${key} has round ${n} two times or more`),
+    ]
+  })
 }
 
 /** The count of the children of a node by kind, such as "2 ADRs · 1 design review". */
@@ -539,9 +593,9 @@ export interface FeedRow extends Change {
 export function whatsNew(list: Page[], days = 30, max = 50, more: FeedRow[] = []): FeedRow[] {
   const rows = [
     ...list.flatMap(p =>
-      p.changes.filter(c => DATE_RE.test(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
+      p.changes.filter(c => isDate(c.date)).map((c, i) => ({ row: { key: p.key, ...c }, i })),
     ),
-    ...more.filter(r => DATE_RE.test(r.date)).map((row, i) => ({ row, i })),
+    ...more.filter(r => isDate(r.date)).map((row, i) => ({ row, i })),
   ]
   const newest = rows
     .map(r => r.row.date)

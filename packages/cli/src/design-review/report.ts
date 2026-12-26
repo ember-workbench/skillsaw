@@ -1,24 +1,19 @@
 // The text that the CLI prints for the agent: the summary of the answers, and the invite.
 import {
   activeIds,
-  choicesFor,
+  countedChoices,
   currentRound,
   estimateMinutes,
   noteText,
   progressOf,
   shownName,
   summarize,
-  type Answer,
   type ResponseRecord,
   type Review,
   type Step,
+  valueLabel,
 } from './core'
 import { STATUS_TEXT } from './review'
-
-function label(review: Review, step: Step, value: Answer['value']): string {
-  if (Array.isArray(value)) return value.join(' > ')
-  return choicesFor(review, step).find(c => c.id === String(value))?.label ?? String(value)
-}
 
 /** The guarantee of who reads the answers, for the reviewers and the owner. */
 export const PRIVACY = {
@@ -42,14 +37,12 @@ export function progressLines(review: Review, records: ResponseRecord[]): string
 }
 
 function stepLines(review: Review, step: Step, s: ReturnType<typeof summarize>[number]): string[] {
-  const keys =
-    step.type === 'rank'
-      ? (step.choices ?? []).map(c => ({ id: c, label: `${c} first` }))
-      : choicesFor(review, step)
+  const keys = countedChoices(review, step)
   const counts = keys.map(c => `${c.label}: ${s.counts[c.id] ?? 0}`).join(' · ')
   const notes = Object.entries(s.notes).flatMap(([role, list]) =>
     list.map(
-      n => `    ${role}: ${shownName(n.reviewer)} (${label(review, step, n.value)}): ${n.note}`,
+      n =>
+        `    ${role}: ${shownName(n.reviewer)} (${valueLabel(review, step, n.value)}): ${n.note}`,
     ),
   )
   const texts =
@@ -84,29 +77,33 @@ export function summaryText(review: Review, records: ResponseRecord[]): string {
   ].join('\n')
 }
 
+const plural = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? '' : 's'}`
+
+/** How a reviewer opens the review and gives the answers. */
+function openLines(review: Review, where: { link?: string; path?: string }): string[] {
+  if (where.link)
+    return [
+      `Open the review: ${where.link}`,
+      'Sign in to claude.ai to save your answers for the owner.',
+    ]
+  return [
+    `Open the file ${where.path}/index.html in a browser. At the end, download your answers and send the file to ${review.owner}.`,
+    `With Claude Code, you can also run: /skillsaw:design-review respond ${where.path}`,
+  ]
+}
+
 /** The invite for the reviewers, in ASD-STE100. The agent gives it to the owner; it sends nothing. */
 export function inviteText(review: Review, where: { link?: string; path?: string }): string {
   const ids = activeIds(review)
   const steps = review.steps.filter(s => ids.includes(s.id))
-  const minutes = estimateMinutes(steps)
-  const open = where.link
-    ? [`Open the review: ${where.link}`, 'Sign in to claude.ai to save your answers for the owner.']
-    : [
-        `Open the file ${where.path}/index.html in a browser. At the end, download your answers and send the file to ${review.owner}.`,
-        `With Claude Code, you can also run: /skillsaw:design-review respond ${where.path}`,
-      ]
+  const size = `The review has ${plural(steps.length, 'step')} and takes about ${plural(estimateMinutes(steps), 'minute')}. For each step, choose an answer.`
   return [
     `Please review "${review.title}"${review.deadline ? ` before ${review.deadline}` : ''}.`,
     '',
     [review.context, review.purpose].filter(Boolean).join(' '),
     '',
-    [
-      `The review has ${steps.length} ${steps.length === 1 ? 'step' : 'steps'} and takes about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}. For each step, choose an answer.`,
-      noteText(review, steps),
-    ]
-      .filter(Boolean)
-      .join(' '),
-    ...open,
+    [size, noteText(review, steps)].filter(Boolean).join(' '),
+    ...openLines(review, where),
     where.link ? PRIVACY.claude : PRIVACY.folder,
     'After the close, all reviewers see the summary.',
   ].join('\n')

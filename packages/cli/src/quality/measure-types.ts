@@ -1,3 +1,4 @@
+import { type Exemption } from './exempt'
 import { type Direction } from './health'
 import { type Thresholds } from './spec'
 
@@ -81,6 +82,8 @@ export interface Measurement {
     limit: number
     health: number
   }[]
+  /** Each metric of a function that is not in the health: a comment or a framework signature. */
+  exemptions: Exemption[]
   notMeasured: {
     language: string
     tool: string
