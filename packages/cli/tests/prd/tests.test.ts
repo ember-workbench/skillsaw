@@ -107,6 +107,25 @@ describe('the tests of a PRD', () => {
     expect(read()).toMatch(/<span class="sk-run" data-status="pass">/)
   })
 
+  it('runs the tests on the target of --target, and the page tells the target', async () => {
+    withTests('e2e/features/holds.feature#Place a hold')
+    mkdirSync(join(root, '.skillsaw'), { recursive: true })
+    writeFileSync(join(root, 'j.src.xml'), '<testsuite></testsuite>')
+    writeFileSync(
+      join(root, '.skillsaw/config.json'),
+      JSON.stringify({
+        tests: {
+          run: `node -e "require('fs').copyFileSync('j.src.xml','j.xml')"`,
+          report: 'j.xml',
+          targets: { staging: { baseUrl: 'https://staging.shelfmark.example' } },
+        },
+      }),
+    )
+    expect((await run('prd', 'build', path, '--run', '--target', 'staging')).code).toBe(0)
+    expect(read()).toMatch(/The last run was on \d{4}-\d\d-\d\d on the target staging/)
+    expect((await run('prd', 'build', path, '--run', '--target', 'prod')).code).toBe(2)
+  })
+
   it('reads a criterion with a nested list, and removes the old block when the last ref goes', async () => {
     withTests('e2e/features/holds.feature#Place a hold')
     writeFileSync(
