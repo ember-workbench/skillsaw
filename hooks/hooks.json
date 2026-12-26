@@ -1,5 +1,5 @@
 {
-  "description": "skillsaw: advisory structure hints on the lines that an edit changed, and an STE check that stops a write to a tracker, a document tool or GitHub while its text has a problem.",
+  "description": "skillsaw: advisory structure hints on the lines that an edit changed with the review guides of the edited file, and an STE check that stops a write to a tracker, a document tool or GitHub while its text has a problem.",
   "hooks": {
     "PreToolUse": [
       {
