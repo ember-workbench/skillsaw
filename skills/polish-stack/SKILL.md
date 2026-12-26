@@ -116,8 +116,8 @@ that is true:
 | Stable    | The line `Stable: yes`: the round changed no branch, and no message or decision is open.     | `STABLE` |
 | Limit     | The round number is equal to `rounds`.                                                      | `LIMIT`  |
 
-In the next round, only a loop with `review: yes` reviews. A loop with no change in its branch
-or below it, and with no open message, does not review again.
+In the next round, only a loop with `review: yes` reviews: its own diff changed, its files or its
+contract entries changed below it, or it has an open message.
 
 On a conflict that is not simple, or on a gate that fails, run
 `npx @skillsaw/cli polish stack restore`. It puts each branch back to its saved head. Then

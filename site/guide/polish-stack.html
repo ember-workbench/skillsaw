@@ -211,7 +211,7 @@
 <ul>
   <li><strong>The owner of a line</strong> is the pull request whose commit range last changed it. <code>polish stack owner</code> reads <code>git blame</code> and gives the owner.</li>
   <li><strong>An area</strong> is what a review guide gives. A repo can have many servers and many clients, and the skill has no fixed areas.</li>
-  <li><strong>The stop rule.</strong> The stack is stable when a round changes no branch, and no message or decision is open. A loop with no change in its branch or below it, and with no open message, does not review again.</li>
+  <li><strong>The stop rule.</strong> The stack is stable when a round changes no branch, and no message or decision is open. A loop reviews again when its own diff changed or when it has an open message. It also reviews again when a file of its diff, or a contract entry that it uses, changed below it.</li>
   <li><strong>A round that fails.</strong> The agent resolves a simple conflict. On a hard conflict or a failed gate, <code>polish stack restore</code> puts each branch back to its saved head. Then the agent stops and tells you.</li>
   <li><strong>A different AI lab.</strong> With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, the loop reviews, the area reviews and the seam review run on the CLI of that lab.</li>
 </ul>
@@ -221,7 +221,7 @@
     <tbody>
       <tr><td>A finding for the owner</td><td>A loop finds a defect whose cause is in code that a different pull request owns. It does not fix it.</td><td>The loop of the owner.</td></tr>
       <tr><td>A contract change</td><td>A loop changes a contract entry.</td><td>Each pull request that uses the entry. Its loop checks its callers in the next round.</td></tr>
-      <tr><td>A restack notice</td><td>A branch has a new head after the restack.</td><td>Each branch that was rebased.</td></tr>
+      <tr><td>A restack notice</td><td>A change below has an effect on a rebased branch.</td><td>Each rebased branch that reviews again.</td></tr>
     </tbody>
   </table>
 </div>

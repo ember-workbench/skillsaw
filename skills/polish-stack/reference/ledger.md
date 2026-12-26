@@ -117,7 +117,7 @@ reads `git blame` and the commit range of each branch, and prints the owner.
 | ----------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
 | `finding`         | A loop finds a defect whose cause is in code that a different pull request owns.              | The owner branch: one branch.   |
 | `contract-change` | A loop changes a contract entry. `contract` is the ID of the entry.                          | Each user of the entry.         |
-| `restack`         | A branch has a new head after the restack. The text names the files that changed below it.   | Each branch that was rebased.   |
+| `restack`         | A change below has an effect on a rebased branch. The text names what changed below it.      | Each rebased branch with `review: yes`. |
 
 Each message has `id` (`M-1`), `round`, `type`, `from`, `to`, `text` and `state`. `from` is the
 branch of the loop that sent it, or `seam` for the seam reviewer. A finding has `file`, and

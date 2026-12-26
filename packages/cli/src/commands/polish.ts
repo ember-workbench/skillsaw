@@ -120,16 +120,18 @@ const USAGE = `skillsaw polish <action>
 
   stack save [--finish] [--ledger FILE]
                        Start the next round: save the head of each branch in the ledger. With
-                       --finish, save the heads for the report pass, and keep the round. Refuses a
-                       working tree with a change.
+                       --finish, save the heads for the report pass, and keep the round. Prints
+                       which loop reviews in the round. Refuses a working tree with a change.
 
   stack restore [--ledger FILE]
                        Put each branch back to its last saved head. It stops a rebase that did not
                        complete. The changes of tracked files that are not committed go too.
 
   stack status [--json] [--ledger FILE]
-                       Print the state of the round: for each branch, if its head changed, its open
-                       messages and if its loop reviews again. Then one "Restack:" line for each
+                       Print the state of the round: for each branch, if it changed, its open
+                       messages and if its loop reviews again. A branch that only got a new head from
+                       the restack does not review again, except when a file of its diff or a contract
+                       entry that it uses changed below it. Then one "Restack:" line for each
                        branch that is not on the head of its parent, if the stack is stable, and
                        the one push command of the stack (--force-with-lease for a rebased branch
                        only). It pushes nothing.

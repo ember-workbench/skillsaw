@@ -6,6 +6,7 @@ import { flag, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type IO } from '../core/command'
 import type { Exec } from './exec'
+import { sameWork, sharedFiles, type Range } from './own-diff'
 import {
   ledgerPath,
   ledgerProblems,
@@ -165,12 +166,14 @@ export function stackSave(exec: Exec, args: Args, io: IO): number {
   const { ledger, path } = readLedger(exec, args, io.cwd)
   if (git(exec, io.cwd, ['status', '--porcelain', '--untracked-files=no']) !== '')
     throw new UsageError('the working tree has changes: commit or stash them before a round')
-  const save = args.flags.finish === true ? saveFinish : saveRound
-  const text = save(ledger, () => heads(exec, io.cwd, ledger))
+  const finish = args.flags.finish === true
+  // Before the save: after it, no branch is different from its saved head.
+  const { branches } = stackState(exec, io.cwd, ledger)
+  const text = (finish ? saveFinish : saveRound)(ledger, () => heads(exec, io.cwd, ledger))
   write(path, ledger)
   io.out(text)
-  const { start } = ledger.waves.at(-1)!
-  for (const b of ledger.branches) io.out(`${b.branch} ${short(start[b.branch]!)}`)
+  for (const b of branches)
+    io.out(`${b.branch} ${short(b.head)}${finish ? '' : ` ${reviewText(b)}`}`)
   return 0
 }
 
@@ -262,8 +265,12 @@ export interface BranchState extends StackBranch {
   /** The saved head of the round, or undefined before round 1. */
   start?: string
   head: string
-  /** True: the head is different from the saved head, from a fix or from the restack. */
+  /** True: the branch changes different lines than at its saved head. */
   changed: boolean
+  /** True: only the head is new, from the restack. The branch changes the same lines. */
+  restacked: boolean
+  /** What changed below a restacked branch and has an effect on it: a file of its diff, a contract entry. */
+  below: { files: string[]; contracts: string[] }
   /** The count of open messages for the loop of the branch. */
   open: number
   /** True: the loop reviews in the next round. */
@@ -300,19 +307,76 @@ const lastRound = (ledger: Ledger) => ledger.waves.filter(w => !w.finish).at(-1)
 const openMessages = (ledger: Ledger) => ledger.messages.filter(m => m.state === 'open')
 const pendingCount = (ledger: Ledger) => ledger.decisions.filter(d => d.state === 'pending').length
 
+/** The place of a branch in the stack, now and at the saved heads of the round. */
+interface Place {
+  now: Range
+  /** Undefined before round 1. */
+  start?: Range
+}
+
+/** The commit that the bottom branch starts from: of the remote, else of the local trunk. */
+const trunkRef = (exec: Exec, cwd: string, { trunk }: Ledger): string =>
+  sha(exec, cwd, `refs/remotes/origin/${trunk}`) ?? `refs/heads/${trunk}`
+
+/** The place of each branch, bottom up. */
+function places(exec: Exec, cwd: string, ledger: Ledger): Place[] {
+  const now = heads(exec, cwd, ledger)
+  const start = lastRound(ledger)?.start
+  const trunk = trunkRef(exec, cwd, ledger)
+  return ledger.branches.map(({ branch }, i) => {
+    const parent = ledger.branches[i - 1]?.branch
+    const range = (at: Record<string, string>): Range | undefined => {
+      const below = parent === undefined ? trunk : at[parent]
+      const head = at[branch]
+      return below && head ? { below, head } : undefined
+    }
+    const saved = start && range(start)
+    return { now: range(now)!, ...(saved ? { start: saved } : {}) }
+  })
+}
+
+/** The contract entries that the branch uses and that changed in this round. */
+const changedContracts = (ledger: Ledger, branch: string): string[] =>
+  ledger.contracts
+    .filter(c => c.users.includes(branch) && c.changed?.includes(ledger.round))
+    .map(c => c.id)
+
+const hasEffect = (below: BranchState['below']) => below.files.length + below.contracts.length > 0
+
+type Movement = Pick<BranchState, 'changed' | 'restacked' | 'below'>
+
+const STILL: Movement = { changed: false, restacked: false, below: { files: [], contracts: [] } }
+
+/** How a branch moved from its saved head: by its own work, or by the restack only. */
+function movement(
+  exec: Exec,
+  cwd: string,
+  { b, place, ledger }: { b: StackBranch; place: Place; ledger: Ledger },
+): Movement {
+  const { now, start } = place
+  if (!start || start.head === now.head) return STILL
+  if (!sameWork(exec, cwd, start, now)) return { ...STILL, changed: true }
+  const files = sharedFiles(exec, cwd, start, now)
+  const contracts = changedContracts(ledger, b.branch)
+  return { ...STILL, restacked: true, below: { files, contracts } }
+}
+
 /** The state of a branch against its saved head of the round, with no restack command. */
-function reviewState(b: StackBranch, head: string, ledger: Ledger): BranchState {
-  const wave = lastRound(ledger)
-  const start = wave?.start[b.branch]
-  const changed = start !== undefined && start !== head
-  const open = openMessages(ledger).filter(m => m.to.includes(b.branch)).length
+function reviewState(
+  exec: Exec,
+  cwd: string,
+  at: { b: StackBranch; place: Place; ledger: Ledger },
+): BranchState {
+  const { now, start } = at.place
+  const moved = movement(exec, cwd, at)
+  const open = openMessages(at.ledger).filter(m => m.to.includes(at.b.branch)).length
   return {
-    ...b,
-    ...(start === undefined ? {} : { start }),
-    head,
-    changed,
+    ...at.b,
+    ...(start ? { start: start.head } : {}),
+    head: now.head,
+    ...moved,
     open,
-    review: !wave || changed || open > 0,
+    review: !start || moved.changed || hasEffect(moved.below) || open > 0,
   }
 }
 
@@ -332,15 +396,15 @@ function restackOf(
 
 /** The state of each branch, with the restack command of the branches that need it. */
 function branchStates(exec: Exec, cwd: string, ledger: Ledger): BranchState[] {
-  const now = heads(exec, cwd, ledger)
+  const at = places(exec, cwd, ledger)
   const last = ledger.waves.at(-1)
   // A branch needs the restack when its parent has a new head, or when its parent needs it.
   let moved = false
   return ledger.branches.map((it, i): BranchState => {
-    const b = reviewState(it, now[it.branch]!, ledger)
+    const b = reviewState(exec, cwd, { b: it, place: at[i]!, ledger })
     const parent = ledger.branches[i - 1]?.branch
     if (parent === undefined) return b
-    moved = moved || !isAncestor(exec, cwd, now[parent]!, b.head)
+    moved = moved || !isAncestor(exec, cwd, at[i]!.now.below, b.head)
     if (!moved) return b
     const restack = restackOf(exec, cwd, { parent, saved: last?.start[parent], b })
     return restack ? { ...b, restack } : b
@@ -363,14 +427,30 @@ export function stackState(exec: Exec, cwd: string, ledger: Ledger): StackState 
 
 function changeText(b: BranchState): string {
   if (b.start === undefined) return 'no saved head'
-  return b.changed ? `changed (${short(b.start)} -> ${short(b.head)})` : 'no change'
+  const moved = `(${short(b.start)} -> ${short(b.head)})`
+  if (b.restacked) return `restacked ${moved}, its own diff is the same`
+  return b.changed ? `changed ${moved}` : 'no change'
+}
+
+/** The first three files, and the count of the others. */
+const fileList = (files: string[]) =>
+  files.slice(0, 3).join(', ') + (files.length > 3 ? ` and ${files.length - 3} more` : '')
+
+/** If the loop reviews again, with what changed below its branch. */
+function reviewText({ below, review }: BranchState): string {
+  if (!hasEffect(below)) return `review: ${review ? 'yes' : 'no'}`
+  const why = [
+    ...(below.files.length ? [`${fileList(below.files)} changed below`] : []),
+    ...(below.contracts.length ? [`${below.contracts.join(', ')} changed`] : []),
+  ]
+  return `review: yes (${why.join('; ')})`
 }
 
 /** The line of one branch of the status. */
 function statusLine(b: BranchState, i: number): string {
   const pr = b.pr === undefined ? '' : ` #${b.pr}`
-  const review = b.review ? 'yes' : 'no'
-  return `${i + 1}. ${b.branch}${pr} on ${b.base}: ${changeText(b)}, ${plural(b.open, 'open message')}, review: ${review}`
+  const name = `${i + 1}. ${b.branch}${pr} on ${b.base}`
+  return `${name}: ${changeText(b)}, ${plural(b.open, 'open message')}, ${reviewText(b)}`
 }
 
 /** Why a stack is not stable: the counts of what is open. */
