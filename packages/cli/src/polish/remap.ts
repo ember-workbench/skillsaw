@@ -35,14 +35,18 @@ function defines(symbol: string): (l: string) => boolean {
 
 /** The new line of a finding in `text` (the file at the new head, or undefined when it is not there). */
 export function moveFinding(f: RoundFinding & { line: number }, text: string | undefined): Move {
-  const a: Anchor | undefined = f.anchor
-  if (!a) return { line: f.line, to: undefined, why: 'no anchor' }
-  if (text === undefined)
-    return { line: f.line, to: undefined, why: 'the file is not at the new head' }
+  const { line, anchor } = f
+  const lost = (why: string): Move => ({ line, to: undefined, why })
+  if (!anchor) return lost('no anchor')
+  if (text === undefined) return lost('the file is not at the new head')
   const lines = text.split('\n')
-  const bySnippet = a.snippet && nearest(lines, f.line, l => l.includes(a.snippet!.trim()))
-  if (bySnippet) return { line: f.line, to: bySnippet, how: 'snippet' }
-  const bySymbol = a.symbol && nearest(lines, f.line, defines(a.symbol))
-  if (bySymbol) return { line: f.line, to: bySymbol, how: 'symbol' }
-  return { line: f.line, to: undefined, why: 'the anchor is not at the new head' }
+  return moveTo(lines, line, anchor) ?? lost('the anchor is not at the new head')
+}
+
+/** The line of the snippet of the anchor, else the line that defines its symbol. */
+function moveTo(lines: string[], line: number, { snippet, symbol }: Anchor): Move | undefined {
+  const bySnippet = snippet && nearest(lines, line, l => l.includes(snippet.trim()))
+  if (bySnippet) return { line, to: bySnippet, how: 'snippet' }
+  const bySymbol = symbol && nearest(lines, line, defines(symbol))
+  return bySymbol ? { line, to: bySymbol, how: 'symbol' } : undefined
 }

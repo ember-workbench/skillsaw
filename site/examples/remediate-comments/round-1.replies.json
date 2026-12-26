@@ -1,0 +1,32 @@
+{
+  "round": 1,
+  "agent": "Claude Code",
+  "authors": ["anthropic"],
+  "replies": [
+    {
+      "thread": "4791622425",
+      "state": "fixed",
+      "text": "`polish review` now stops with a usage error when it gets `--post` and `--out` together. A new test shows the defect: the command posted and wrote no file.",
+      "sha": "57ac623",
+      "to": "polish round 1",
+      "path": "packages/cli/src/commands/polish.ts"
+    },
+    {
+      "thread": "4791622438",
+      "state": "declined",
+      "text": "No change in this round. `polish review` can post a second review when a reply fails after GitHub made the review. A fix must find the review of the round on the pull request before the post, and that is a change of its own. `remediate reply` has this check from the start: a thread whose last comment is a reply of the skill gets no second reply.",
+      "to": "polish round 1",
+      "path": "packages/cli/src/polish/post.ts",
+      "line": 169
+    },
+    {
+      "thread": "4791622447",
+      "state": "fixed",
+      "text": "`checkRepo` now refuses a `--repo` value that is not `OWNER/NAME`, before a `gh api` call. `polish` and `remediate` use it. New tests show the defect with four bad values.",
+      "sha": "895442f",
+      "to": "polish round 1",
+      "path": "packages/cli/src/commands/polish.ts",
+      "line": 130
+    }
+  ]
+}

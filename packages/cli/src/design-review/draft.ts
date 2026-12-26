@@ -104,19 +104,18 @@ export function onePagerSteps(root: string, opDir: string, reviewDir: string): S
           `the screen ${name} has ${frames.length} mock-ups; a review step shows 4 or fewer`,
         )
       const button = tabs.find(b => b.attrs['data-tab'] === name)
-      const title = button ? textWithout(button, ['id', 'pr']) : name
       const say = flat(panel.findAll(undefined, 'viewer-say')[0]?.text() ?? '')
       return {
         id: `screen-${name}`,
         section: 'Screens',
         type: 'compare' as const,
-        title: title || name,
+        title: (button && textWithout(button, ['id', 'pr'])) || name,
         prompt: 'Which design do you choose for this screen?',
         reason: say || 'TODO: say why the screen has more than one design.',
         evidence: [{ ref: `One-pager: ${name}`, href: `${rel(reviewDir, file)}#examples` }],
         variants: frames.map((f, i) => ({
           key: KEYS[i]!,
-          label: (f.attrs.title ?? '').replace(/^[A-D]:\s*/, '') || f.attrs.src || KEYS[i]!,
+          label: frameLabel(f) || KEYS[i]!,
           stage: {
             kind: 'mockup' as const,
             src: frameSrc(root, reviewDir, dir, f.attrs.src ?? ''),
@@ -126,3 +125,7 @@ export function onePagerSteps(root: string, opDir: string, reviewDir: string): S
       }
     })
 }
+
+/** The title of a mock-up with no key such as "A: ", or its source. */
+const frameLabel = (f: Node): string =>
+  (f.attrs.title ?? '').replace(/^[A-D]:\s*/, '') || f.attrs.src || ''

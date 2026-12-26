@@ -1,19 +1,20 @@
 import { refreshLocal } from '../core/local'
-import { flag, parseArgs } from '../core/args'
-import { UsageError, type Command } from '../core/command'
+import { parseArgs, type Args } from '../core/args'
+import { UsageError, type Command, type IO } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
+import { givenFlags } from './shared'
 
 /** The flags of `livery set`, and the config key that each one writes. */
-const FLAGS = {
-  name: 'name',
-  logo: 'logo',
-  accent: 'accent',
-  'accent-dark': 'accentDark',
-  'font-sans': 'fontSans',
-  'font-serif': 'fontSerif',
-  'font-mono': 'fontMono',
-  'fonts-url': 'fontsUrl',
-} as const
+const FLAGS = [
+  ['name', 'name'],
+  ['logo', 'logo'],
+  ['accent', 'accent'],
+  ['accent-dark', 'accentDark'],
+  ['font-sans', 'fontSans'],
+  ['font-serif', 'fontSerif'],
+  ['font-mono', 'fontMono'],
+  ['fonts-url', 'fontsUrl'],
+] as const
 
 const USAGE = `skillsaw livery <action>
 
@@ -30,6 +31,23 @@ const USAGE = `skillsaw livery <action>
                  A list of font names.
   --fonts-url    An https URL of a stylesheet for web fonts.`
 
+function show(io: IO): number {
+  const config = loadConfig(io.cwd)
+  io.out(JSON.stringify(config.livery, null, 2))
+  // Exit code 1 tells a skill that the repo has no livery, so the skill asks the user for one.
+  return config.exists && config.raw.livery ? 0 : 1
+}
+
+function set(args: Args, io: IO): number {
+  const livery = givenFlags(args, FLAGS)
+  if (!Object.keys(livery).length)
+    throw new UsageError('livery set needs one flag or more, for example --accent')
+  saveConfig(io.cwd, { livery })
+  refreshLocal(io.cwd)
+  io.out(JSON.stringify(loadConfig(io.cwd).livery, null, 2))
+  return 0
+}
+
 export const command: Command = {
   name: 'livery',
   usage: USAGE,
@@ -38,25 +56,8 @@ export const command: Command = {
   run(argv, io) {
     const args = parseArgs(argv)
     const action = args.positionals[0]
-    if (action === 'show') {
-      const config = loadConfig(io.cwd)
-      io.out(JSON.stringify(config.livery, null, 2))
-      // Exit code 1 tells a skill that the repo has no livery, so the skill asks the user for one.
-      return config.exists && config.raw.livery ? 0 : 1
-    }
-    if (action === 'set') {
-      const livery: Record<string, string> = {}
-      for (const [name, key] of Object.entries(FLAGS)) {
-        const value = flag(args, name)
-        if (value !== undefined) livery[key] = value
-      }
-      if (!Object.keys(livery).length)
-        throw new UsageError('livery set needs one flag or more, for example --accent')
-      saveConfig(io.cwd, { livery })
-      refreshLocal(io.cwd)
-      io.out(JSON.stringify(loadConfig(io.cwd).livery, null, 2))
-      return 0
-    }
+    if (action === 'show') return show(io)
+    if (action === 'set') return set(args, io)
     throw new UsageError('use `livery show` or `livery set`')
   },
 }

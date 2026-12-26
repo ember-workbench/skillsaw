@@ -127,6 +127,39 @@ async function record(
   return rec.finish()
 }
 
+/** The images that each video has: the pointer, the ring and the bar of each step. */
+const aidJobs = (r: VideoRun, head: string, name: string): NamedJob[] => [
+  { name: 'pointer', html: pointerHtml(head), w: 32, h: 40 },
+  { name: 'ring', html: ringHtml(head), w: RING_SIZE, h: RING_SIZE },
+  {
+    name: 'bars',
+    html: barsHtml(
+      head,
+      name,
+      r.file.steps.map(s => s.title),
+    ),
+    w: FRAME.w,
+    h: BAR_H * r.file.steps.length,
+  },
+]
+type NamedJob = Omit<Job, 'path'> & { name: keyof Assembly['images'] }
+
+/** The title card and the end card. */
+function cardJobs(r: VideoRun, head: string, brand: string): NamedJob[] {
+  const { intro, outro, video } = r.file
+  const title = r.title || 'Walkthrough'
+  const foot = endFoot(video?.helpUrl ?? '')
+  const full = { w: FRAME.w, h: FRAME.h }
+  const texts = {
+    title: { overline: 'Walkthrough', title, text: intro, foot: '' },
+    end: { overline: 'Summary', title, text: outro, foot },
+  }
+  return [
+    { name: 'title', html: cardHtml(head, brand, texts.title), ...full },
+    { name: 'end', html: cardHtml(head, brand, texts.end), ...full },
+  ]
+}
+
 /** The images of the video, in the livery. */
 function imageJobs(
   r: VideoRun,
@@ -136,38 +169,12 @@ function imageJobs(
   const l: Livery = loadConfig(r.root).livery
   const head = imageHead(l)
   const brand = logoMarkup(l, r.root)
-  const title = r.title || 'Walkthrough'
-  const at = (name: string) => join(work, name)
-  const full = { w: FRAME.w, h: FRAME.h }
-  const jobs: Job[] = [
-    { html: pointerHtml(head), w: 32, h: 40, path: at('pointer.png') },
-    { html: ringHtml(head), w: RING_SIZE, h: RING_SIZE, path: at('ring.png') },
-    {
-      html: barsHtml(
-        head,
-        l.name,
-        r.file.steps.map(s => s.title),
-      ),
-      w: FRAME.w,
-      h: BAR_H * r.file.steps.length,
-      path: at('bars.png'),
-    },
-  ]
-  if (p.settings.cards) {
-    jobs.push({
-      html: cardHtml(head, brand, { overline: 'Walkthrough', title, text: r.file.intro, foot: '' }),
-      ...full,
-      path: at('title.png'),
-    })
-    const foot = endFoot(r.file.video?.helpUrl ?? '')
-    jobs.push({
-      html: cardHtml(head, brand, { overline: 'Summary', title, text: r.file.outro, foot }),
-      ...full,
-      path: at('end.png'),
-    })
+  const named = [...aidJobs(r, head, l.name), ...(p.settings.cards ? cardJobs(r, head, brand) : [])]
+  const path = (name: string) => join(work, `${name}.png`)
+  return {
+    jobs: named.map(({ name, ...job }) => ({ ...job, path: path(name) })),
+    images: Object.fromEntries(named.map(({ name }) => [name, path(name)])),
   }
-  const images = Object.fromEntries(jobs.map(j => [j.path.slice(work.length + 1, -4), j.path]))
-  return { jobs, images }
 }
 
 /** The poster of the player is the title card. With no cards, the player has no poster. */
@@ -176,12 +183,48 @@ function writePoster(out: string, title: string | undefined): void {
   if (title) copyFileSync(title, join(out, POSTER_FILE))
 }
 
+/** The browser, the driver and the capture that the recording uses. */
+interface Stage {
+  pw: Playwright
+  driver: DriverOptions
+  capture: CaptureOptions
+}
+
+/** The input of ffmpeg and of the timeline: the recording with its plan, its audio and its images. */
+function assembly(p: Prepared, rec: Recording, o: Stage, images: Assembly['images']) {
+  const { aids, cards, pause } = p.settings
+  const seconds = (item: Spoken['kind']) =>
+    p.clips[p.items.findIndex(i => i.kind === item)]?.seconds ?? 0
+  const audio = { intro: seconds('intro'), steps: [], outro: seconds('outro') }
+  return {
+    rec,
+    plan: makePlan(rec.take, { ...audio, cards, pause }),
+    items: p.items,
+    clips: p.clips,
+    images,
+    view: { w: o.driver.width, h: o.driver.height },
+    aids,
+    colours: { paper: '#f4f3f0', line: '#dcdad5' },
+  }
+}
+
+/** Writes the captions and the timeline that the page reads. */
+function writeTimeline(out: string, r: VideoRun, p: Prepared, a: Assembly): void {
+  const { engine, voice } = p.choice
+  const timeline = timelineOf(a, { steps: r.file.steps, engine: engine.name, voice })
+  writeFileSync(join(out, CAPTIONS_FILE), vtt(timeline.cues))
+  writeFileSync(join(out, 'timeline.json'), JSON.stringify(timeline, null, 2) + '\n')
+}
+
+/** The line that tells what the capture made. */
+function madeLine(r: VideoRun, p: Prepared, a: Assembly, started: number): string {
+  const mb = (statSync(a.out).size / 1e6).toFixed(1)
+  const took = Math.round((Date.now() - started) / 1000)
+  return `video: ${a.out.slice(r.root.length + 1)} (${a.plan.total.toFixed(1)} s, ${mb} MB, made in ${took} s; audio by the ${p.choice.engine.name} engine)`
+}
+
 /** Records the flow, then makes `video/walkthrough.mp4`, `video/poster.png`, `video/captions.vtt` and `video/timeline.json`. */
-export async function produceVideo(
-  r: VideoRun,
-  p: Prepared,
-  o: { pw: Playwright; driver: DriverOptions; capture: CaptureOptions },
-): Promise<string> {
+export async function produceVideo(r: VideoRun, p: Prepared, o: Stage): Promise<string> {
   const out = videoDir(r.dir)
   const work = join(out, 'work')
   rmSync(work, { recursive: true, force: true })
@@ -191,39 +234,11 @@ export async function produceVideo(
   const { jobs, images } = imageJobs(r, p, work)
   await renderImages(o.pw, jobs)
   writePoster(out, images.title)
-  const seconds = (item: Spoken['kind']) =>
-    p.clips[p.items.findIndex(i => i.kind === item)]?.seconds ?? 0
-  const plan = makePlan(rec.take, {
-    intro: seconds('intro'),
-    steps: [],
-    outro: seconds('outro'),
-    cards: p.settings.cards,
-    pause: p.settings.pause,
-  })
-  const a: Assembly = {
-    rec,
-    plan,
-    items: p.items,
-    clips: p.clips,
-    images,
-    view: { w: o.driver.width, h: o.driver.height },
-    aids: p.settings.aids,
-    colours: { paper: '#f4f3f0', line: '#dcdad5' },
-    out: join(out, VIDEO_FILE),
-  }
+  const a: Assembly = { ...assembly(p, rec, o, images), out: join(out, VIDEO_FILE) }
   // ffmpeg needs about one second of CPU for each second of video.
   await runOrThrow(r.d, p.ffmpeg, ffmpegArgs(toMux(a)), { timeout: FFMPEG_TIMEOUT })
-  const timeline = timelineOf(a, {
-    steps: r.file.steps,
-    engine: p.choice.engine.name,
-    voice: p.choice.voice,
-  })
-  writeFileSync(join(out, CAPTIONS_FILE), vtt(timeline.cues))
-  writeFileSync(join(out, 'timeline.json'), JSON.stringify(timeline, null, 2) + '\n')
+  writeTimeline(out, r, p, a)
   rmSync(work, { recursive: true, force: true })
-  const mb = (statSync(a.out).size / 1e6).toFixed(1)
-  r.log(
-    `video: ${a.out.slice(r.root.length + 1)} (${plan.total.toFixed(1)} s, ${mb} MB, made in ${Math.round((Date.now() - started) / 1000)} s; audio by the ${p.choice.engine.name} engine)`,
-  )
+  r.log(madeLine(r, p, a, started))
   return a.out
 }

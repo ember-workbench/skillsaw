@@ -5,7 +5,7 @@ import { isAbsolute, join, normalize } from 'node:path'
 import { UsageError } from '../core/command'
 import { matchesAny } from '../ladder/glob'
 import { RUNGS, isRung, rank, type Rung } from '../ladder/ladder'
-import { parseChecklistFile } from './checklist-file'
+import { parseChecklistFile, type ChecklistFile } from './checklist-file'
 
 /** One item of a checklist, or one deploy step. It has a command (`run`) or a question (`ask`). */
 export interface Item {
@@ -81,43 +81,55 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
 const isTextList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every(x => typeof x === 'string')
 
-function readVars(value: unknown, key: string): Record<string, string> | undefined {
-  if (value === undefined) return undefined
-  if (!isObject(value) || !Object.values(value).every(v => typeof v === 'string'))
-    fail(key, 'must be an object of text values')
-  return value as Record<string, string>
+/** Throws for the key when the value is not good. */
+function must(good: unknown, key: string, why: string): asserts good {
+  if (!good) fail(key, why)
 }
 
-function readWhen(value: unknown, key: string): Item['when'] {
-  if (value === undefined) return undefined
-  if (!isObject(value)) fail(key, 'must be an object')
-  if (value.rung !== undefined && !isRung(value.rung))
-    fail(`${key}.rung`, `must be one of ${RUNGS.join(', ')}`)
-  if (value.paths !== undefined && !isTextList(value.paths))
-    fail(`${key}.paths`, 'must be a list of globs')
-  if (value.run !== undefined && typeof value.run !== 'string') fail(`${key}.run`, 'must be text')
-  return value as Item['when']
+const isText = (v: unknown): v is string => typeof v === 'string'
+const isFlag = (v: unknown): v is boolean => typeof v === 'boolean'
+
+/** True for a value that is not there, or that `is` accepts. */
+const optional = <T>(value: unknown, is: (v: unknown) => v is T): value is T | undefined =>
+  value === undefined || is(value)
+
+const isTextMap = (v: unknown): v is Record<string, string> =>
+  isObject(v) && Object.values(v).every(isText)
+
+const isCountMap = (v: unknown): v is Record<string, number> =>
+  isObject(v) && Object.values(v).every(n => typeof n === 'number' && n >= 0)
+
+function readVars(value: unknown, key: string): Record<string, string> | undefined {
+  must(optional(value, isTextMap), key, 'must be an object of text values')
+  return value
+}
+
+function checkWhen(value: unknown, key: string): void {
+  if (value === undefined) return
+  must(isObject(value), key, 'must be an object')
+  must(optional(value.rung, isRung), `${key}.rung`, `must be one of ${RUNGS.join(', ')}`)
+  must(optional(value.paths, isTextList), `${key}.paths`, 'must be a list of globs')
+  must(optional(value.run, isText), `${key}.run`, 'must be text')
 }
 
 function readItem(value: unknown, key: string): Item {
-  if (!isObject(value)) fail(key, 'must be an object')
-  if (typeof value.id !== 'string' || !/^[\w.-]+$/.test(value.id))
-    fail(`${key}.id`, 'must be a word with letters, digits and hyphens')
-  if (typeof value.title !== 'string') fail(`${key}.title`, 'must be text')
-  const run = value.run
-  const ask = value.ask
-  if ((typeof run === 'string') === (typeof ask === 'string'))
-    fail(key, 'must have one of run or ask, as text')
-  for (const k of ['blocking', 'local'] as const)
-    if (value[k] !== undefined && typeof value[k] !== 'boolean')
-      fail(`${key}.${k}`, 'must be true or false')
-  const retry = value.retry
-  if (
-    retry !== undefined &&
-    (!isObject(retry) || !Object.values(retry).every(v => typeof v === 'number' && v >= 0))
+  must(isObject(value), key, 'must be an object')
+  const { id, title, run, ask, blocking, local, retry, when } = value
+  must(
+    isText(id) && /^[\w.-]+$/.test(id),
+    `${key}.id`,
+    'must be a word with letters, digits and hyphens',
   )
-    fail(`${key}.retry`, 'must be an object with the numbers times and every')
-  readWhen(value.when, `${key}.when`)
+  must(isText(title), `${key}.title`, 'must be text')
+  must(isText(run) !== isText(ask), key, 'must have one of run or ask, as text')
+  must(optional(blocking, isFlag), `${key}.blocking`, 'must be true or false')
+  must(optional(local, isFlag), `${key}.local`, 'must be true or false')
+  must(
+    optional(retry, isCountMap),
+    `${key}.retry`,
+    'must be an object with the numbers times and every',
+  )
+  checkWhen(when, `${key}.when`)
   return value as unknown as Item
 }
 
@@ -148,17 +160,18 @@ function inside(key: string, path: string): string {
   return path
 }
 
-function readTarget(value: unknown, key: string): Target {
-  if (!isObject(value)) fail(key, 'must be an object')
-  const t = value
-  if (t.title !== undefined && typeof t.title !== 'string') fail(`${key}.title`, 'must be text')
-  if (t.paths !== undefined && !isTextList(t.paths)) fail(`${key}.paths`, 'must be a list of globs')
-  if (t.since !== undefined && typeof t.since !== 'string')
-    fail(`${key}.since`, 'must be a command')
-  if (t.checklistFile !== undefined) {
-    if (typeof t.checklistFile !== 'string') fail(`${key}.checklistFile`, 'must be a path')
-    inside(`${key}.checklistFile`, t.checklistFile)
-  }
+/** Checks the keys of a target that are text, or a list of text. */
+function checkTexts(t: Record<string, unknown>, key: string): void {
+  must(optional(t.title, isText), `${key}.title`, 'must be text')
+  must(optional(t.paths, isTextList), `${key}.paths`, 'must be a list of globs')
+  must(optional(t.since, isText), `${key}.since`, 'must be a command')
+  must(optional(t.checklistFile, isText), `${key}.checklistFile`, 'must be a path')
+  if (t.checklistFile !== undefined) inside(`${key}.checklistFile`, t.checklistFile)
+}
+
+function readTarget(t: unknown, key: string): Target {
+  must(isObject(t), key, 'must be an object')
+  checkTexts(t, key)
   return {
     ...(t as Target),
     vars: readVars(t.vars, `${key}.vars`),
@@ -168,26 +181,30 @@ function readTarget(value: unknown, key: string): Target {
   }
 }
 
+function readTargets(value: unknown): Record<string, Target> {
+  must(isObject(value) && Object.keys(value).length, '.targets', 'must have at least one target')
+  const targets: Record<string, Target> = {}
+  for (const [name, t] of Object.entries(value as Record<string, unknown>)) {
+    const key = `.targets.${name}`
+    must(/^[\w.-]+$/.test(name), key, 'must have a name of letters, digits and hyphens')
+    targets[name] = readTarget(t, key)
+  }
+  return targets
+}
+
 /** Reads and checks the `deploy` key. Throws a `UsageError` that names the bad key. */
 export function readDeploy(value: unknown): DeployConfig {
   if (value === undefined)
     throw new UsageError(
       '.skillsaw/config.json has no deploy key. Run `skillsaw deploy init` to write a starter.',
     )
-  if (!isObject(value)) fail('', 'must be an object')
-  for (const k of ['owner', 'repo', 'version'] as const)
-    if (value[k] !== undefined && typeof value[k] !== 'string') fail(`.${k}`, 'must be text')
-  if (typeof value.repo === 'string' && !/^[\w.-]+\/[\w.-]+$/.test(value.repo))
-    fail('.repo', 'must be owner/name')
-  if (typeof value.version === 'string') inside('.version', value.version)
-  if (!isObject(value.targets) || !Object.keys(value.targets).length)
-    fail('.targets', 'must have at least one target')
-  const targets: Record<string, Target> = {}
-  for (const [name, t] of Object.entries(value.targets)) {
-    if (!/^[\w.-]+$/.test(name))
-      fail(`.targets.${name}`, 'must have a name of letters, digits and hyphens')
-    targets[name] = readTarget(t, `.targets.${name}`)
-  }
+  must(isObject(value), '', 'must be an object')
+  const { repo, version } = value
+  for (const k of ['owner', 'repo', 'version'])
+    must(optional(value[k], isText), `.${k}`, 'must be text')
+  must(!isText(repo) || /^[\w.-]+\/[\w.-]+$/.test(repo), '.repo', 'must be owner/name')
+  if (isText(version)) inside('.version', version)
+  const targets = readTargets(value.targets)
   return {
     ...(value as unknown as DeployConfig),
     vars: readVars(value.vars, '.vars'),
@@ -216,46 +233,42 @@ function uniqueIds(items: Item[], stage: string, name: string): Item[] {
   return items
 }
 
+/** The items of the checklist file of a target. A target with no file has none. */
+function fileItems(target: Target, name: string, root: string): ChecklistFile {
+  const { checklistFile } = target
+  if (!checklistFile) return { paths: [], deploy: [], steps: [], release: [] }
+  let text: string
+  try {
+    text = readFileSync(join(root, checklistFile), 'utf8')
+  } catch {
+    throw new UsageError(`cannot read the checklist file ${checklistFile} of ${name}`)
+  }
+  return parseChecklistFile(text, checklistFile)
+}
+
 /** The deploy checklist, the steps, the release checklist and the record of one target. */
 export function planFor(config: DeployConfig, name: string, root: string): Plan {
-  const target = config.targets[name]
+  // An own key only: a name such as `constructor` is in each object.
+  const target = Object.hasOwn(config.targets, name) ? config.targets[name] : undefined
   if (!target) {
     const names = Object.keys(config.targets).join(', ')
     throw new UsageError(`deploy has no target ${name}; the targets are ${names}`)
   }
-  let file: ReturnType<typeof parseChecklistFile> | undefined
-  if (target.checklistFile) {
-    let text: string
-    try {
-      text = readFileSync(join(root, target.checklistFile), 'utf8')
-    } catch {
-      throw new UsageError(`cannot read the checklist file ${target.checklistFile} of ${name}`)
-    }
-    file = parseChecklistFile(text, target.checklistFile)
-  }
+  const file = fileItems(target, name, root)
+  /** The shared items, the items of the target, then the items of the file. */
+  const joined = (stage: 'deploy' | 'release') =>
+    uniqueIds(
+      [config, target, { checklist: file }].flatMap(from => from.checklist?.[stage] ?? []),
+      `${stage} checklist`,
+      name,
+    )
   return {
     name,
     target,
-    paths: target.paths ?? (file?.paths.length ? file.paths : ['**']),
-    deploy: uniqueIds(
-      [
-        ...(config.checklist?.deploy ?? []),
-        ...(target.checklist?.deploy ?? []),
-        ...(file?.deploy ?? []),
-      ],
-      'deploy checklist',
-      name,
-    ),
-    steps: uniqueIds([...(file?.steps ?? []), ...(target.steps ?? [])], 'steps', name),
-    release: uniqueIds(
-      [
-        ...(config.checklist?.release ?? []),
-        ...(target.checklist?.release ?? []),
-        ...(file?.release ?? []),
-      ],
-      'release checklist',
-      name,
-    ),
+    paths: target.paths ?? (file.paths.length ? file.paths : ['**']),
+    deploy: joined('deploy'),
+    steps: uniqueIds([...file.steps, ...(target.steps ?? [])], 'steps', name),
+    release: joined('release'),
     record: target.record ?? config.record ?? [],
   }
 }
@@ -267,20 +280,26 @@ export interface SkipContext {
   ci: boolean
 }
 
+/** For each trigger of an item, if it fires: `when.paths`, then `when.run`. */
+function triggersOf(when: NonNullable<Item['when']>, changed: string[] | null, ran?: boolean) {
+  const { paths, run } = when
+  const fired: boolean[] = []
+  if (paths) fired.push(!changed || changed.some(f => matchesAny(f, paths)))
+  if (run) fired.push(ran === true)
+  return fired
+}
+
 /**
  * Why an item does not apply, or undefined when it applies. `ran` is the result of `when.run`.
  * With `when.paths` and `when.run`, one of the two is enough.
  */
 export function skipReason(item: Item, ctx: SkipContext, ran?: boolean): string | undefined {
   if (ctx.ci && item.local) return 'local only'
-  const when = item.when ?? {}
-  if (when.rung && rank(ctx.rung) < rank(when.rung)) return `rung ${when.rung} and up`
-  const triggers: boolean[] = []
-  if (when.paths)
-    triggers.push(ctx.changed ? ctx.changed.some(f => matchesAny(f, when.paths!)) : true)
-  if (when.run) triggers.push(ran === true)
-  if (triggers.length && !triggers.some(Boolean)) return 'no change triggers it'
-  return undefined
+  if (!item.when) return undefined
+  const { rung } = item.when
+  if (rung && rank(ctx.rung) < rank(rung)) return `rung ${rung} and up`
+  const triggers = triggersOf(item.when, ctx.changed, ran)
+  return triggers.length && !triggers.includes(true) ? 'no change triggers it' : undefined
 }
 
 const PASSED: readonly State[] = ['done', 'n/a', 'accepted']

@@ -10,9 +10,11 @@ import {
   expand,
   isRung,
   readLadder,
+  type Ladder,
   type Rung,
 } from '../ladder/ladder'
 import { realExec, type Exec } from '../polish/exec'
+import { eachArg } from './shared'
 
 const USAGE = `skillsaw ladder <action>
 
@@ -56,28 +58,30 @@ function readRung(flag: string, value: string): Rung {
   return value
 }
 
+function readAnswer(opts: Options, value: string): void {
+  const m = /^([\w-]+)=(yes|no)$/.exec(value)
+  if (!m) throw new UsageError(`--answer must be <id>=yes or <id>=no, not ${value}`)
+  opts.answers[m[1]!] = m[2] === 'yes'
+}
+
+/** How each flag of `ladder check` goes into the options. */
+const FLAGS = new Map<string, (opts: Options, next: () => string) => void>([
+  ['--json', opts => (opts.json = true)],
+  ['--claim', (opts, next) => (opts.claim = readRung('--claim', next()))],
+  ['--keep', (opts, next) => (opts.keep = readRung('--keep', next()))],
+  ['--base', (opts, next) => (opts.base = next())],
+  ['--reason', (opts, next) => (opts.reason = next())],
+  ['--slug', (opts, next) => (opts.slug = next())],
+  ['--answer', (opts, next) => readAnswer(opts, next())],
+])
+
 export function parseLadderArgs(argv: string[]): Options {
   const opts: Options = { claim: 'fix', answers: {}, json: false }
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!
-    const next = () => {
-      const v = argv[++i]
-      if (v === undefined) throw new UsageError(`${arg} needs a value`)
-      return v
-    }
-    if (arg === '--json') opts.json = true
-    else if (arg === '--claim') opts.claim = readRung(arg, next())
-    else if (arg === '--keep') opts.keep = readRung(arg, next())
-    else if (arg === '--base') opts.base = next()
-    else if (arg === '--reason') opts.reason = next()
-    else if (arg === '--slug') opts.slug = next()
-    else if (arg === '--answer') {
-      const value = next()
-      const m = /^([\w-]+)=(yes|no)$/.exec(value)
-      if (!m) throw new UsageError(`--answer must be <id>=yes or <id>=no, not ${value}`)
-      opts.answers[m[1]!] = m[2] === 'yes'
-    } else throw new UsageError(`ladder check has no argument ${arg}`)
-  }
+  eachArg(argv, (arg, next) => {
+    const read = FLAGS.get(arg)
+    if (!read) throw new UsageError(`ladder check has no argument ${arg}`)
+    read(opts, next)
+  })
   if (opts.reason !== undefined && !opts.keep) throw new UsageError('--reason goes with --keep')
   return opts
 }
@@ -89,18 +93,23 @@ function check(exec: Exec, argv: string[], io: IO): number {
   const change = countDiff(branchChange(exec, io.cwd, base), ladder.limits.ignore)
   const d = decide(ladder, change, opts)
   if (opts.json) {
-    const branch = opts.slug ? expand(ladder.branch, { rung: d.rung, slug: opts.slug }) : undefined
     const report = {
       ...d,
       base,
       files: change.files,
       ignored: change.ignored,
-      ...(branch ? { branch } : {}),
+      ...branchOf(ladder, d.rung, opts.slug),
       label: expand(ladder.label, { rung: d.rung }),
     }
     io.out(JSON.stringify(report, null, 2))
   } else for (const line of decisionText(ladder, d, change, opts.slug)) io.out(line)
   return d.open.length ? 1 : 0
+}
+
+/** The branch name of a slug, or nothing with no slug. */
+function branchOf(ladder: Ladder, rung: Rung, slug: string | undefined): { branch?: string } {
+  const branch = slug ? expand(ladder.branch, { rung, slug }) : undefined
+  return branch ? { branch } : {}
 }
 
 function init(argv: string[], io: IO): number {
@@ -126,6 +135,17 @@ function show(argv: string[], io: IO): number {
   return 0
 }
 
+/** Runs one action. */
+function start(exec: Exec, argv: string[], io: IO): number {
+  const [action, ...rest] = argv
+  if (action === 'check') return check(exec, rest, io)
+  if (action === 'init') return init(rest, io)
+  if (action === 'show') return show(rest, io)
+  throw new UsageError(
+    'use `ladder check`, `ladder init` or `ladder show`; run `skillsaw ladder --help`',
+  )
+}
+
 /** The ladder command. Tests give their own `exec`. */
 export function ladderCommand(exec: Exec): Command {
   return {
@@ -134,14 +154,8 @@ export function ladderCommand(exec: Exec): Command {
     summary:
       'Find the rung of a change on the change ladder: ladder check [--claim R] [--answer id=yes|no] [--keep R --reason T] | ladder init | ladder show',
     run(argv, io) {
-      const [action, ...rest] = argv
       try {
-        if (action === 'check') return check(exec, rest, io)
-        if (action === 'init') return init(rest, io)
-        if (action === 'show') return show(rest, io)
-        throw new UsageError(
-          'use `ladder check`, `ladder init` or `ladder show`; run `skillsaw ladder --help`',
-        )
+        return start(exec, argv, io)
       } catch (e) {
         if (!(e instanceof UsageError)) throw e
         io.err(`error: ${e.message}`)

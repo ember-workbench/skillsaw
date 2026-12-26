@@ -1,10 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { parseArgs } from '../core/args'
-import { UsageError, type Command } from '../core/command'
+import { UsageError, type Command, type IO } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { updateIndex } from '../core/index-page'
 import { isKind, KINDS, type Kind } from '../core/kinds'
+import { plural } from './shared'
 
 const USAGE = `skillsaw index <kind>
 
@@ -23,27 +24,31 @@ function inUse(root: string, kind: Kind): boolean {
   )
 }
 
+const KIND_IDS = Object.keys(KINDS) as Kind[]
+
+/** Writes the index of one kind, and prints its line and each page that it does not list. */
+function writeIndex(io: IO, kind: Kind): void {
+  const { path, rows, skipped } = updateIndex(io.cwd, kind)
+  io.out(`${relative(io.cwd, path)}: ${plural(rows.length, 'record')}`)
+  for (const page of skipped) io.err(`skipped ${relative(io.cwd, page)}: not a skillsaw page`)
+}
+
+/** Writes the index of each kind that is in use. */
+function writeAll(io: IO): void {
+  for (const kind of KIND_IDS)
+    if (inUse(io.cwd, kind)) writeIndex(io, kind)
+    else io.out(`${docsDir(loadConfig(io.cwd), kind)}: no pages, no index`)
+}
+
 export const command: Command = {
   name: 'index',
   usage: USAGE,
-  summary: `Write the index page of an artifact type: index <${Object.keys(KINDS).join('|')}|all>`,
+  summary: `Write the index page of an artifact type: index <${KIND_IDS.join('|')}|all>`,
   run(argv, io) {
     const which = parseArgs(argv).positionals[0] ?? ''
-    if (which !== 'all' && !isKind(which)) {
-      throw new UsageError(`index needs a kind: ${Object.keys(KINDS).join(', ')} or all`)
-    }
-    const kinds = which === 'all' ? (Object.keys(KINDS) as Kind[]) : [which]
-    for (const kind of kinds) {
-      if (which === 'all' && !inUse(io.cwd, kind)) {
-        io.out(`${docsDir(loadConfig(io.cwd), kind)}: no pages, no index`)
-        continue
-      }
-      const { path, rows, skipped } = updateIndex(io.cwd, kind)
-      io.out(
-        `${relative(io.cwd, path)}: ${rows.length} ${rows.length === 1 ? 'record' : 'records'}`,
-      )
-      for (const page of skipped) io.err(`skipped ${relative(io.cwd, page)}: not a skillsaw page`)
-    }
+    if (which === 'all') writeAll(io)
+    else if (isKind(which)) writeIndex(io, which)
+    else throw new UsageError(`index needs a kind: ${KIND_IDS.join(', ')} or all`)
     return 0
   },
 }

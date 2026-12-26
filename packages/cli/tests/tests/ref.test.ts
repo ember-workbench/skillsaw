@@ -106,4 +106,20 @@ describe('harnessesOf', () => {
       { name: 'FormHarness', kind: 'shipped', from: '@ember-formwright/test-support' },
     ])
   })
+
+  it('reads each form of an import: a default with names, and a type in the names', () => {
+    const file = join(root, 'tests/acceptance/forms-test.ts')
+    writeFileSync(
+      file,
+      `import base, { DeskHarness, type FormHarness } from '@ember-formwright/test-support'
+import type ShelfHarness from '../harnesses/title-page'
+`,
+    )
+    const code = 'new DeskHarness(); new FormHarness(); new ShelfHarness()'
+    expect(harnessesOf(root, file, code)).toEqual([
+      { name: 'DeskHarness', kind: 'shipped', from: '@ember-formwright/test-support' },
+      { name: 'FormHarness', kind: 'shipped', from: '@ember-formwright/test-support' },
+      { name: 'ShelfHarness', kind: 'custom', from: 'tests/harnesses/title-page.ts' },
+    ])
+  })
 })

@@ -87,6 +87,7 @@
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html">remediate-comments</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -165,6 +166,18 @@
   <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
+</p>
+
+<h3 id="gate"><a class="anchor" href="#gate">A minimum health in CI</a></h3>
+<p>
+  <code>npx @skillsaw/cli quality gate</code> measures all the product code of the repo.
+  It compares the health of each package with its minimum. When one package is below,
+  the command prints the functions that cost it the most points, and ends with exit code 1.
+</p>
+<p>
+  <code>quality.gate</code> gives the minimums: one for all the packages, and a different one for
+  a package that needs it. The gate needs lizard. With no lizard it stops with an error, so CI
+  is never green with no measurement.
 </p>
 
 <h2 id="limits"><a class="anchor" href="#limits">The limits of the measurement</a></h2>
@@ -410,6 +423,10 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tr><td><code>quality.exempt.metrics</code></td><td><code>[&quot;CQ-PARAM&quot;]</code></td><td>The function metrics that a <code>skillsaw-exempt</code> comment can exempt: <code>CQ-CC</code>, <code>CQ-FLOC</code>, <code>CQ-PARAM</code>, <code>CQ-NEST</code>.</td><td>CLI: <code>src/quality/exempt.ts</code></td></tr>
 <tr><td><code>quality.exempt.frameworks</code></td><td><code>true</code></td><td><code>false</code>: a signature or a route handler that a framework sets is not exempt from CQ-PARAM.</td><td>CLI: <code>src/quality/frameworks.ts</code></td></tr>
 <tr><td><code>quality.exempt.decorators</code></td><td><code>[]</code></td><td>The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM.</td><td>CLI: <code>src/quality/exempt.ts</code></td></tr>
+<tr><td><code>quality.gate.min</code></td><td>95</td><td>The minimum health of each package in <code>quality gate</code>.</td><td>CLI: <code>src/quality/gate-config.ts</code></td></tr>
+<tr><td><code>quality.gate.margin</code></td><td>0</td><td>The gate passes a score that is below the minimum by this number of points.</td><td>CLI: <code>src/quality/gate-config.ts</code></td></tr>
+<tr><td><code>quality.gate.packages</code></td><td><code>{}</code></td><td>The minimum of one package, by its folder: <code>{ &quot;packages/auth&quot;: 85 }</code>.</td><td>CLI: <code>src/quality/gate-config.ts</code></td></tr>
+<tr><td><code>quality.gate.ignore</code></td><td><code>[]</code></td><td>The folders and the files that are not in the score of the gate, for example generated code.</td><td>CLI: <code>src/quality/gate-config.ts</code></td></tr>
 <tr><td><code>rules.libraries.&lt;language&gt;.stateMachine</code></td><td>The table in <code>state-machines.md</code></td><td>The state machine library of one language.</td><td>Agent: the rule <code>state-machines.md</code></td></tr>
 <tr><td><code>rules.libraries.&lt;language&gt;.enum</code></td><td>The table in <code>enum-comparisons.md</code></td><td>The enum library or feature of one language.</td><td>Agent: the rule <code>enum-comparisons.md</code></td></tr>
 </tbody>

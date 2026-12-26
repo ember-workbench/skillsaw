@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkFile as checkAdr } from '../../src/adr/adr'
 import { main } from '../../src/cli'
-import { trackerErrors } from '../../src/core/tracker'
+import { pageUrl, trackerErrors, trackerTarget } from '../../src/core/tracker'
 import { parse } from '../../src/core/html'
 import { checkOnePager } from '../../src/one-pager/one-pager'
 import { fill, has, makeRepo } from '../prd/helpers'
@@ -162,5 +162,29 @@ describe('tracker', () => {
     ])
     const r = await run(root, 'tracker', 'url', 'docs/prd/x/index.html')
     expect(r.out).toEqual(['https://github.com/acme/shop/blob/HEAD/docs/prd/x/index.html'])
+  })
+})
+
+describe('trackerTarget', () => {
+  it('names the flag that has the bad URL, also for an empty URL', () => {
+    const target = (flags: Record<string, string>) => trackerTarget({ positionals: [], flags })
+    expect(() => target({ epic: '' })).toThrow('--epic must be an http(s) URL')
+    expect(() => target({ project: 'x' })).toThrow('--project must be an http(s) URL')
+    expect(target({})).toBeUndefined()
+    expect(target({ project: 'https://x.test' })).toEqual({
+      kind: 'project',
+      url: 'https://x.test',
+    })
+  })
+
+  it('takes the epic when the project is empty, as from a script with an empty variable', () => {
+    const target = (flags: Record<string, string>) => trackerTarget({ positionals: [], flags })
+    expect(target({ epic: EPIC, project: '' })).toEqual({ kind: 'epic', url: EPIC })
+    expect(() => target({ epic: '', project: EPIC })).toThrow('--epic must be an http(s) URL')
+    expect(() => target({ epic: EPIC, project: EPIC })).toThrow('not both')
+  })
+
+  it('refuses a page out of the repo', () => {
+    expect(() => pageUrl('/repo', '../x', 'https://x.test')).toThrow('../x is not in the repo')
   })
 })

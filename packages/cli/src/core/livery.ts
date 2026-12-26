@@ -16,17 +16,47 @@ export function liveryCss(l: Livery): string {
   ].join('\n')
 }
 
+/** The value of an attribute as a browser reads a URL: with no character reference and no space. */
+const urlText = (value: string): string =>
+  value
+    .replace(/&(?:tab|newline);/gi, '')
+    .replace(/&colon;/gi, ':')
+    .replace(/&#(?:x([0-9a-f]+)|(\d+));?/gi, (_, hex?: string, dec?: string) =>
+      String.fromCharCode(hex ? parseInt(hex, 16) : Number(dec)),
+    )
+    .replace(/[\s\u0000-\u001f]/g, '')
+
+/**
+ * An attribute with its value. The value of the second form has no `<` in it: a quote in a text or
+ * in a comment starts no value, so it must not hide the tags after it.
+ */
+const ATTRIBUTES = [
+  /(?:\s|(?<=[/"']))([a-z][\w:.-]*)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,
+  /(?:\s|(?<=[/"']))([a-z][\w:.-]*)\s*=\s*("[^"<]*"|'[^'<]*'|[^\s<>]+)/gi,
+]
+
+/** An attribute, or nothing when it is an event or has a `javascript:` URL. */
+const safeAttr = (all: string, name: string, value: string): string =>
+  /^on/i.test(name) || /javascript:/i.test(urlText(value)) ? '' : all
+
+/** One pass of `safeSvg`. The rules for an event and for an `href` read all the text, not only tags. */
+const cleanSvg = (svg: string): string =>
+  ATTRIBUTES.reduce(
+    (text, attribute) => text.replace(attribute, safeAttr),
+    svg
+      .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+      .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
+      .replace(/<\/?(?:script|foreignObject)[^>]*(?:>|$)/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+      .replace(/(href|xlink:href)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, ''),
+  )
+
 /** Removes the parts of an SVG that can run code: scripts, event attributes and outside references. */
 export function safeSvg(svg: string): string {
-  return svg
-    .replace(/<\?xml[^>]*\?>/gi, '')
-    .replace(/<!doctype[^>]*>/gi, '')
-    .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
-    .replace(/<script[^>]*\/>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/(href|xlink:href)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '')
-    .trim()
+  let out = svg.replace(/<\?xml[^>]*\?>/gi, '').replace(/<!doctype[^>]*>/gi, '')
+  // A removal can join two parts into a new script tag, so clean until nothing changes.
+  for (let next = cleanSvg(out); next !== out; next = cleanSvg(out)) out = next
+  return out.trim()
 }
 
 const MIME: Record<string, string> = {
