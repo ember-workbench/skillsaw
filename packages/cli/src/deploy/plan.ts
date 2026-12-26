@@ -248,7 +248,8 @@ function fileItems(target: Target, name: string, root: string): ChecklistFile {
 
 /** The deploy checklist, the steps, the release checklist and the record of one target. */
 export function planFor(config: DeployConfig, name: string, root: string): Plan {
-  const target = config.targets[name]
+  // An own key only: a name such as `constructor` is in each object.
+  const target = Object.hasOwn(config.targets, name) ? config.targets[name] : undefined
   if (!target) {
     const names = Object.keys(config.targets).join(', ')
     throw new UsageError(`deploy has no target ${name}; the targets are ${names}`)

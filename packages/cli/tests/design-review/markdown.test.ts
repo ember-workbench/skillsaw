@@ -59,6 +59,15 @@ describe('reviewMarkdown', () => {
     expect(text).not.toContain('**Results:**')
   })
 
+  it('writes a link target with a space or an angle bracket so that Markdown can read it', () => {
+    const evidence = [
+      { ref: 'a', href: 'my page.html' },
+      { ref: 'b', href: 'x<y>.html' },
+    ]
+    const text = reviewMarkdown(sample({ steps: [{ ...sample().steps[0]!, evidence }] }))
+    expect(text).toContain('- [`a`](<my page.html>)\n- [`b`](<x%3Cy%3E.html>)')
+  })
+
   it('writes the results of the records, with the name that the page gives each reviewer', () => {
     const records = [
       record('u_1', { shelf: { value: 'proposed', time: '2026-12-03T10:00:00.000Z' } }),

@@ -7,7 +7,15 @@ import { UsageError } from '../core/command'
 import { CLAUDE_URL, emptyTree, TREE_KEY, type Published } from '../tree/core'
 import { buildTree, readRepo, readTree } from '../tree/tree'
 import { sha256 } from './assets'
-import { BUNDLE_DIR, BUNDLE_MARK, listFiles, planBundle, writePlan, type Plan } from './bundle'
+import {
+  BUNDLE_DIR,
+  BUNDLE_MARK,
+  listFiles,
+  planBundle,
+  planSize,
+  writePlan,
+  type Plan,
+} from './bundle'
 import { ASSET_OWNER, ownerOf, ROOT_OWNER, type ViewerData } from './data'
 
 export interface Digest {
@@ -30,19 +38,26 @@ const digest = (files: [string, string | Buffer][]): string =>
       .join('\n'),
   )
 
+type Bytes = string | Buffer
+
+/** The files of each owner: a page, the assets or the root. */
+function byOwner(files: Map<string, Bytes>, data: ViewerData): Map<string, [string, Bytes][]> {
+  const owner = ownerOf(data)
+  const parts = new Map<string, [string, Bytes][]>()
+  for (const [as, bytes] of files) {
+    const part = parts.get(owner(as))
+    if (part) part.push([as, bytes])
+    else parts.set(owner(as), [[as, bytes]])
+  }
+  return parts
+}
+
 /** The digest of each part of a bundle. */
 export function digestOf(files: Map<string, string | Buffer>, data: ViewerData): Digest {
-  const owner = ownerOf(data)
-  const parts = new Map<string, [string, string | Buffer][]>()
-  for (const [as, bytes] of files) {
-    const o = owner(as)
-    parts.set(o, [...(parts.get(o) ?? []), [as, bytes]])
-  }
-  const pages: Record<string, string> = {}
-  for (const [o, list] of [...parts].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
-    if (o !== ASSET_OWNER && o !== ROOT_OWNER) pages[o] = digest(list)
+  const parts = byOwner(files, data)
+  const keys = [...parts.keys()].filter(o => o !== ASSET_OWNER && o !== ROOT_OWNER).sort()
   return {
-    pages,
+    pages: Object.fromEntries(keys.map(o => [o, digest(parts.get(o)!)])),
     root: digest(parts.get(ROOT_OWNER) ?? []),
     assets: (parts.get(ASSET_OWNER) ?? []).map(([as]) => as.slice('assets/'.length)).sort(),
     hash: digest([...files]),
@@ -80,10 +95,12 @@ export interface BundleResult {
 
 const FIRST = ['index.html', 'index.md', 'llms.txt', 'tree.json']
 
-const byPath = (a: string, b: string) => {
-  const [i, j] = [FIRST.indexOf(a), FIRST.indexOf(b)]
-  if (i !== j) return (i < 0 ? 9 : i) - (j < 0 ? 9 : j)
-  return a < b ? -1 : a > b ? 1 : 0
+const rank = (as: string) => (FIRST.includes(as) ? FIRST.indexOf(as) : FIRST.length)
+
+/** The root files first, then the other files in the order of their path. */
+function byPath(a: string, b: string): number {
+  if (rank(a) !== rank(b)) return rank(a) - rank(b)
+  return a < b ? -1 : 1
 }
 
 /** The old data of the folder, when the folder has a bundle. */
@@ -99,38 +116,74 @@ function oldData(dir: string): ViewerData | undefined {
   }
 }
 
+/** The folder of the bundle before this publish. */
+interface OldBundle {
+  data?: ViewerData
+  files: string[]
+  /** The path of a page in the bundle, from its key. */
+  guess?: (key: string) => string | undefined
+}
+
+/** A record that has a digest for each page. */
+type Recorded = Published & { pages: Record<string, string> }
+
+/** The files of the plan that are new or changed since the record. */
+function changedFiles(plan: Plan, record: Recorded, now: Digest): Set<string> {
+  const owner = ownerOf(plan.data)
+  const assets = new Set(record.assets ?? [])
+  const isChanged = (as: string) => {
+    const o = owner(as)
+    if (o === ASSET_OWNER) return !assets.has(as.slice('assets/'.length))
+    if (o === ROOT_OWNER) return record.root !== now.root
+    return record.pages[o] !== now.pages[o]
+  }
+  return new Set([...plan.files.keys()].filter(isChanged))
+}
+
+/**
+ * The page file and the Markdown of each page of the record that the old folder does not have, such
+ * as in a new clone, at the path that its key gives.
+ */
+function lostPages(record: Recorded, old: OldBundle, now: Digest): string[] {
+  const owner = old.data ? ownerOf(old.data) : undefined
+  const shown = new Set(old.files.map(as => owner?.(as)))
+  return Object.keys(record.pages)
+    .filter(key => !(key in now.pages) && !shown.has(key))
+    .map(key => old.guess?.(key))
+    .filter(at => at !== undefined)
+    .flatMap(at => ['index.html', 'index.md'].map(f => posix.join(posix.dirname(at), f)))
+}
+
 /** The change list of a plan against the record of the last publish. */
 export function changesOf(
   plan: Plan,
   record: Published | undefined,
   old: { data?: ViewerData; files: string[]; guess?: (key: string) => string | undefined },
 ): { changed: Set<string>; remove: string[]; replace: boolean } {
+  const { pages } = record ?? {}
+  if (!pages) return { changed: new Set(plan.files.keys()), remove: [], replace: true }
+  const last: Recorded = { ...record!, pages }
   const now = digestOf(plan.files, plan.data)
-  const owner = ownerOf(plan.data)
-  if (!record?.pages) return { changed: new Set(plan.files.keys()), remove: [], replace: true }
-  const assets = new Set(record.assets ?? [])
-  const changed = new Set(
-    [...plan.files.keys()].filter(as => {
-      const o = owner(as)
-      if (o === ASSET_OWNER) return !assets.has(as.slice('assets/'.length))
-      if (o === ROOT_OWNER) return record.root !== now.root
-      return record.pages![o] !== now.pages[o]
-    }),
-  )
   // The files to remove: each asset of the record and each file of the old folder that the bundle
   // does not have. A path that the artifact does not hold does no harm in the remove list.
-  const remove = new Set<string>()
-  for (const name of assets) if (!plan.files.has(`assets/${name}`)) remove.add(`assets/${name}`)
-  for (const as of old.files) if (!plan.files.has(as)) remove.add(as)
-  // A page of the record that the old folder does not have, such as in a new clone: its page file
-  // and its Markdown, at the path that its key gives.
-  const oldOwner = old.data ? ownerOf(old.data) : undefined
-  const shown = new Set(old.files.map(as => oldOwner?.(as)))
-  for (const key of Object.keys(record.pages).filter(k => !(k in now.pages) && !shown.has(k))) {
-    const at = old.guess?.(key)
-    if (at) for (const f of ['index.html', 'index.md']) remove.add(posix.join(posix.dirname(at), f))
+  const gone = [...(last.assets ?? []).map(name => `assets/${name}`), ...old.files].filter(
+    as => !plan.files.has(as),
+  )
+  const remove = new Set([...gone, ...lostPages(last, old, now)])
+  return {
+    changed: changedFiles(plan, last, now),
+    remove: [...remove].sort(byPath),
+    replace: false,
   }
-  return { changed, remove: [...remove].sort(byPath), replace: false }
+}
+
+/** The path of a page in the bundle, from its key: the folder of its kind, then its own folder. */
+function pagePath(repo: ReturnType<typeof readRepo>, key: string): string | undefined {
+  const [kind, folder] = key.split('/')
+  const dir = repo.config.docs[kind as keyof typeof repo.config.docs]
+  if (!dir || !folder) return undefined
+  const rel = posix.relative(repo.dir, dir.split('\\').join('/'))
+  return posix.join(rel, folder === 'index' ? '' : folder, 'index.html')
 }
 
 /**
@@ -145,13 +198,7 @@ export function writeBundle(
   const repo = readRepo(root)
   const record = readTree(root, repo.dir).published[TREE_KEY]
   const data = oldData(plan.dir)
-  const guess = (key: string) => {
-    const [kind, folder] = key.split('/')
-    const dir = repo.config.docs[kind as keyof typeof repo.config.docs]
-    if (!dir || !folder || key === TREE_KEY) return undefined
-    const rel = posix.relative(repo.dir, dir.split('\\').join('/'))
-    return posix.join(rel, folder === 'index' ? '' : folder, 'index.html')
-  }
+  const guess = (key: string) => pagePath(repo, key)
   const old = { data, files: data ? listFiles(plan.dir) : [], guess }
   const { changed, remove, replace } = changesOf(plan, record, old)
   writePlan(root, plan)
@@ -164,12 +211,11 @@ export function writeBundle(
     (n, g) => n + g.projects.reduce((m, p) => m + p.docs.length, 0),
     0,
   )
-  const size = [...plan.files.values()].reduce((n, d) => n + Buffer.byteLength(d), 0)
   return {
     key: TREE_KEY,
     dir: plan.dir,
     pages,
-    size,
+    size: planSize(plan),
     mode: plan.mode,
     replace,
     files,
@@ -199,26 +245,24 @@ export function recordBundle(root: string, url: string): { pages: number; assets
       .map(as => [as, readFileSync(join(dir, ...as.split('/')))]),
   )
   const d = digestOf(files, data)
-  const json = join(root, repo.dir, 'tree.json')
-  readTree(root, repo.dir)
+  const { cli, mode } = data
+  const { hash, pages, assets, root: rootDigest } = d
+  writeRecord(root, repo.dir, { url, hash, pages, assets, root: rootDigest, cli, mode })
+  buildTree(root)
+  const count = Object.keys(pages).filter(k => k !== TREE_KEY && !k.endsWith('/index')).length
+  return { pages: count, assets: assets.length }
+}
+
+/** Writes the record into `published.tree` of tree.json. The other keys stay as they are. */
+function writeRecord(root: string, dir: string, record: Published): void {
+  const json = join(root, dir, 'tree.json')
+  readTree(root, dir)
   const raw = (existsSync(json) ? JSON.parse(readFileSync(json, 'utf8')) : emptyTree()) as Record<
     string,
     unknown
   >
-  const record: Published = {
-    url,
-    hash: d.hash,
-    pages: d.pages,
-    assets: d.assets,
-    root: d.root,
-    cli: data.cli,
-    mode: data.mode,
-  }
   raw.published = { ...(raw.published as object | undefined), [TREE_KEY]: record }
   writeFileSync(json, JSON.stringify(raw, null, 2) + '\n')
-  buildTree(root)
-  const pages = Object.keys(d.pages).filter(k => k !== TREE_KEY && !k.endsWith('/index')).length
-  return { pages, assets: d.assets.length }
 }
 
 /**

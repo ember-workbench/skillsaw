@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { startApp } from '../../src/walkthrough/server'
+import { freePort } from './free-port'
 
 const SERVER = `require('http').createServer((q, s) => s.end('ok')).listen(Number(process.argv[1]))`
 const up = (url: string) =>
@@ -13,7 +14,7 @@ const up = (url: string) =>
 
 describe('startApp', () => {
   it('starts the command, waits for the URL, and stops the process', async () => {
-    const port = 41000 + Math.floor(Math.random() * 2000)
+    const port = await freePort()
     const url = `http://127.0.0.1:${port}/`
     const stop = await startApp(
       [process.execPath, '-e', SERVER, String(port)],
@@ -39,7 +40,7 @@ process.on('SIGTERM', () => setTimeout(() => process.exit(0), 1500))`,
     const runner = `require('child_process').spawn(process.execPath, [${JSON.stringify(slow)}, process.argv[1]], { stdio: 'ignore' })
 process.on('SIGTERM', () => process.exit(0))
 setInterval(() => {}, 1000)`
-    const port = 43000 + Math.floor(Math.random() * 2000)
+    const port = await freePort()
     const url = `http://127.0.0.1:${port}/`
     const stop = await startApp(
       [process.execPath, '-e', runner, String(port)],
