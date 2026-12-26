@@ -211,6 +211,123 @@ describe('polish stack save and restore', () => {
   })
 })
 
+describe('polish stack status after a restack', () => {
+  const NL = '\n'
+  const longFile = (change: Record<number, string> = {}) =>
+    Array.from({ length: 40 }, (_, i) => change[i + 1] ?? `line ${i + 1}`).join(NL) + NL
+  const lines = async (f: ReturnType<typeof fixture>) =>
+    (await run(['status'], f)).out.split(NL).filter(l => /^\d\./.test(l))
+
+  /** Round 1 of a stack where a adds src/long.ts, b changes line 30 of it, and c does not. */
+  async function withSharedFile() {
+    const f = fixture()
+    const { a, b } = { a: f.head('a'), b: f.head('b') }
+    git(f.root, 'checkout', '-q', 'a')
+    commit(f.root, 'src/long.ts', longFile())
+    git(f.root, 'rebase', '-q', '--onto', 'a', a, 'b')
+    commit(f.root, 'src/long.ts', longFile({ 30: 'line 30 of b' }))
+    git(f.root, 'rebase', '-q', '--onto', 'b', b, 'c')
+    await run(['init'], f)
+    await run(['save'], f)
+    return f
+  }
+
+  /** A fix in a, then the restack commands of the status. */
+  async function fixLong(f: ReturnType<typeof fixture>, text: string) {
+    git(f.root, 'checkout', '-q', 'a')
+    commit(f.root, 'src/long.ts', text)
+    const status = await run(['status'], f)
+    for (const l of status.out.split(NL).filter(x => x.startsWith('Restack: ')))
+      git(f.root, ...l.slice('Restack: git '.length).split(' '))
+  }
+
+  it('does not review a branch again when only its head is new', async () => {
+    const f = await inRound1()
+    const old = f.head('c').slice(0, 9)
+    await fixAndRestack(f)
+    const [a, , c] = await lines(f)
+    expect(a).toMatch(/^1\. a #1 on main: changed \(\w+ -> \w+\), 0 open messages, review: yes$/)
+    expect(c).toBe(
+      `3. c #3 on b: restacked (${old} -> ${f.head('c').slice(0, 9)}), its own diff is the same, 0 open messages, review: no`,
+    )
+    expect((await run(['status'], f)).out).toContain(
+      'Stable: no (1 branch changed, 0 open messages, 0 pending decisions)',
+    )
+  })
+
+  it('reviews a branch again when a file of its diff changed below it', async () => {
+    const f = await withSharedFile()
+    await fixLong(f, longFile({ 2: 'line 2, fixed' }))
+    const [, b, c] = await lines(f)
+    expect(b).toContain('its own diff is the same')
+    expect(b).toMatch(/review: yes \(src\/long\.ts changed below\)$/)
+    expect(c).toMatch(/review: no$/)
+  })
+
+  it('reads a change next to the lines of a branch as a change of the branch', async () => {
+    const f = await withSharedFile()
+    // Line 27 is in the context of the change of b, so its diff does not read the same.
+    await fixLong(f, longFile({ 27: 'line 27, fixed' }))
+    const json = JSON.parse((await run(['status', '--json'], f)).out)
+    expect(json.branches[1]).toMatchObject({ changed: true, restacked: false, review: true })
+  })
+
+  it('sees a change of white space, and of a binary file, in the fix of a restacked branch', async () => {
+    for (const [name, before, after] of [
+      ['src/a.py', 'if x:\n  y\n', 'if x:\n    y\n'],
+      ['src/a.bin', 'a\0b', 'a\0c'],
+    ] as const) {
+      const f = fixture()
+      git(f.root, 'checkout', '-q', 'c')
+      commit(f.root, name, before)
+      await run(['init'], f)
+      await run(['save'], f)
+      commit(f.root, name, after)
+      const json = JSON.parse((await run(['status', '--json'], f)).out)
+      expect(json.branches[2], name).toMatchObject({ changed: true, review: true })
+    }
+  })
+
+  it('reviews each user of a contract entry that changed in the round', async () => {
+    const f = await inRound1()
+    f.write(l =>
+      l.contracts.push({
+        id: 'C-1',
+        kind: 'function',
+        name: 'load',
+        owner: 'a',
+        users: ['c'],
+        changed: [1],
+      }),
+    )
+    await fixAndRestack(f)
+    const [, b, c] = await lines(f)
+    expect(b).toMatch(/review: no$/)
+    expect(c).toMatch(/review: yes \(C-1 changed\)$/)
+  })
+
+  it('prints with the saved heads which loop reviews in the round', async () => {
+    const f = fixture()
+    await run(['init', '--rounds', '3'], f)
+    const reviews = (out: string) =>
+      out
+        .split(NL)
+        .slice(1)
+        .map(l => l.replace(/ \w{9}/, ''))
+    expect(reviews((await run(['save'], f)).out)).toEqual([
+      'a review: yes',
+      'b review: yes',
+      'c review: yes',
+    ])
+    await fixAndRestack(f)
+    expect(reviews((await run(['save'], f)).out)).toEqual([
+      'a review: yes',
+      'b review: no',
+      'c review: no',
+    ])
+  })
+})
+
 describe('polish stack status', () => {
   it('tells each loop to review in round 0, and gives no push for a stack that is on the remote', async () => {
     const f = fixture()
@@ -262,7 +379,11 @@ describe('polish stack status', () => {
     const after = await run(['status', '--json'], f)
     const json = JSON.parse(after.out)
     expect(json.stable).toBe(false)
-    expect(json.branches.map((b: { changed: boolean }) => b.changed)).toEqual([true, true, true])
+    // Only a has a new diff. The restack gave b and c a new head, and their own diffs are the same.
+    const flags = (key: string) => json.branches.map((b: Record<string, unknown>) => b[key])
+    expect(flags('changed')).toEqual([true, false, false])
+    expect(flags('restacked')).toEqual([false, true, true])
+    expect(flags('review')).toEqual([true, false, false])
     expect(json.branches.every((b: { restack?: string }) => b.restack === undefined)).toBe(true)
     expect(json.push).toBe(
       'git push --atomic origin a b c --force-with-lease=b --force-with-lease=c',
