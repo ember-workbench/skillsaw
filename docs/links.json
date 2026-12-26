@@ -818,6 +818,13 @@
       "title": "Publish Targets Are Renderers of One Source Page",
       "tracker": null
     },
+    "adr/0002-parallel-build": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0002-parallel-build/index.html",
+      "title": "Build the independent tickets of a PRD at the same time",
+      "tracker": null
+    },
     "one-pager/2026-12-03-artifact-files": {
       "kind": "one-pager",
       "onePager": null,
