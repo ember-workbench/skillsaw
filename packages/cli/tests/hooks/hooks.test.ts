@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs'
@@ -12,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { isTest, languageOf, loadSpec } from '../../src/quality/spec'
+import { guidesFor } from '../../src/review-guide/match'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
 const HOOKS = join(ROOT, 'hooks')
@@ -19,6 +21,7 @@ const HOOKS = join(ROOT, 'hooks')
 let repo: string
 let bin: string
 let data: string
+let home: string
 
 /** Writes a program that prints its name, its arguments and its input, with the exit code 2. */
 function program(path: string, name: string): string {
@@ -32,16 +35,23 @@ beforeEach(() => {
   repo = join(dir, 'repo')
   bin = join(dir, 'bin')
   data = join(dir, 'data')
-  for (const d of [repo, bin, data]) mkdirSync(d)
+  home = join(dir, 'home')
+  for (const d of [repo, bin, data, home]) mkdirSync(d)
 })
 
 function sh(script: string, args: string[], input: string, env: Record<string, string> = {}) {
-  const { CLAUDE_PLUGIN_DATA: _, ...rest } = process.env
+  const { CLAUDE_PLUGIN_DATA: _, CLAUDE_PLUGIN_ROOT: __, ...rest } = process.env
   const r = spawnSync('sh', [join(HOOKS, script), ...args], {
     cwd: env.cwd ?? repo,
     input,
     encoding: 'utf8',
-    env: { ...rest, PATH: `${bin}:${process.env.PATH}`, CLAUDE_PROJECT_DIR: repo, ...env },
+    env: {
+      ...rest,
+      PATH: `${bin}:${process.env.PATH}`,
+      CLAUDE_PROJECT_DIR: repo,
+      HOME: home,
+      ...env,
+    },
   })
   return { code: r.status, out: r.stdout.trim() }
 }
@@ -177,5 +187,65 @@ describe('hooks/hints.sh', () => {
   it('never fails the tool call', () => {
     for (const input of ['', 'not JSON', '{}'])
       expect(sh('hints.sh', [], input), input).toEqual({ code: 0, out: '' })
+  })
+
+  describe('with a review guide', () => {
+    const put = (path: string, text = '') => {
+      mkdirSync(dirname(path), { recursive: true })
+      writeFileSync(path, text)
+    }
+    const guide = (glob: string) => `---\nname: pages\npaths: ["${glob}"]\n---\n\n## Must\n`
+    const files = [
+      'docs/a.md',
+      'src/a.test.ts',
+      'src/ui/page.html',
+      'src/ui/deep/style.css',
+      'README.md',
+    ]
+    /** Each file that has a guide must start the CLI. The CLI can also start for a file with none. */
+    const compare = (env: Record<string, string> = {}) => {
+      const plugin = env.CLAUDE_PLUGIN_ROOT
+      const homes = { home, ...(plugin ? { plugin } : {}) }
+      const matched = files.filter(f => guidesFor(repo, [f], homes).length > 0)
+      expect(matched.length).toBeGreaterThan(0)
+      for (const file of matched) {
+        const r = sh('hints.sh', [], event(join(repo, file)), env)
+        expect(r.out, file).toContain('hints --hook')
+      }
+    }
+
+    it.each(['.claude/review-guides/pages.md', '.agents/review-guides/pages.md'])(
+      'starts the CLI for a page, a document and a test: %s',
+      path => {
+        put(join(repo, path), guide('**'))
+        compare()
+      },
+    )
+
+    it('starts the CLI for a guide of the user, and of the plugin', () => {
+      put(join(home, '.claude/review-guides/pages.md'), guide('docs/**'))
+      compare()
+      rmSync(join(home, '.claude'), { recursive: true })
+      const plugin = join(repo, '../plugin')
+      put(join(plugin, 'review-guides/pages.md'), guide('**/*.html'))
+      compare({ CLAUDE_PLUGIN_ROOT: plugin })
+    })
+
+    it('starts the CLI only below the folder of a nested REVIEW.md', () => {
+      put(join(repo, 'src/ui/review.md'))
+      compare()
+      expect(starts(join(repo, 'src/ui/deep/style.css'))).toBe(true)
+      expect(starts(join(repo, 'docs/a.md'))).toBe(false)
+    })
+
+    it('does not start the CLI for the REVIEW.md of the root: it is not a guide of an area', () => {
+      put(join(repo, 'REVIEW.md'))
+      expect(guidesFor(repo, files, { home })).toEqual([])
+      expect(starts(join(repo, 'docs/a.md'))).toBe(false)
+    })
+
+    it('starts the CLI for a path with a backslash: the script cannot read its folders', () => {
+      expect(starts('C:\\repo\\docs\\a.md')).toBe(true)
+    })
   })
 })
