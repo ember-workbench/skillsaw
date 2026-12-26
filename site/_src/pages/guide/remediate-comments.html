@@ -1,0 +1,153 @@
+<!--
+title: remediate-comments
+nav: remediate-comments
+description: The remediate-comments skill reads the review comments of a pull request that have no answer: people, bots and the open findings of the polish rounds. Each thread gets a verdict, a fix in its own commit and a reply with the state. It asks before the push and before the replies. See a real run.
+-->
+<p class="eyebrow">Review</p>
+<h1><code>remediate-comments</code></h1>
+<p class="lead">One verdict, one commit and one reply for each review comment on a pull request.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#triage">The verdicts</a></li>
+  <li><a href="#reply">The reply</a></li>
+  <li><a href="#interview">The interview</a></li>
+  <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#learned">What we learned</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A reviewer writes ten comments on a pull request. An agent that fixes them in one commit gives
+  the reviewer a second large diff, and the reviewer cannot see which change answers which comment.
+  A comment that the agent did not agree with gets no answer. This skill gives each thread a
+  verdict that you approve. It makes one commit for each fix. It replies in each thread with the
+  state, the change and the commit. The <a href="polish-once.html">polish skills</a> fix the
+  findings of the agent. This skill fixes the comments of other reviewers.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it on a pull request that exists, after a person or a bot wrote review comments. Use
+  <a href="pr.html"><code>pr</code></a> to open a pull request. The skill changes code and posts
+  text that other people read, so start it yourself, for example
+  <code>/skillsaw:remediate-comments pr=42</code>.
+</p>
+<ol>
+  <li><strong>Interview.</strong> Which comments go in the queue, and if the skill resolves a thread. An argument or a config value skips the question.</li>
+  <li><strong>Check the scope.</strong> The branch is the head of the pull request, and the working tree is clean. For a branch of a stack, the skill stops and names <a href="polish-stack.html"><code>polish-stack</code></a>.</li>
+  <li><strong>Read the queue.</strong> <code>remediate threads</code> lists each thread, review body and top-level comment that needs an answer. The agent shows the queue with the verdict that it proposes for each thread, and waits for your yes.</li>
+  <li><strong>Fix each thread.</strong> A test first when the behaviour changes, the smallest change, the gates, then one commit for that thread. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab checks each fix.</li>
+  <li><strong>Gates.</strong> All the gates one time on the last commit.</li>
+  <li><strong>Review the whole branch.</strong> One <a href="polish-once.html"><code>polish-once</code></a> round against the base of the pull request. A fix for a comment can add a new defect, and the reviewer reads the full pull request again after the push.</li>
+  <li><strong>Push.</strong> The agent shows the commits and asks first.</li>
+  <li><strong>Reply.</strong> <code>remediate reply</code> posts one reply in each thread. The agent shows you the replies first.</li>
+  <li><strong>Read the queue again.</strong> New comments can come while the agent works. The skill does up to three rounds.</li>
+</ol>
+<h3>What is in the queue</h3>
+<ul>
+  <li>The threads of people and of bots that are not resolved.</li>
+  <li>The findings of the polish rounds with the state Not fixed. A finding with the state Fixed or Accepted is closed.</li>
+  <li>The review bodies and the top-level comments of other people.</li>
+</ul>
+<p>
+  A thread has an answer when its last comment is a reply of this skill, or of the author of the
+  pull request. It is not in the queue. The command gives the count of the comments that it left
+  out, for each reason.
+</p>
+<h3>With no GitHub</h3>
+<p>
+  If <code>gh</code> is absent, or the remote is not a GitHub host, you give the review comments in
+  one JSON file. <code>remediate threads --from-file</code> reads it as the same queue. The skill
+  writes the replies to <code>.skillsaw/remediate/&lt;branch&gt;/round-&lt;n&gt;.md</code>, and you
+  give them to the reviewer. With no file, the skill stops and tells you the format.
+</p>
+
+<h2 id="triage">The verdicts</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The verdict of a thread">
+  <table>
+    <thead><tr><th>Verdict</th><th>When</th><th>What the agent does</th><th>The reply</th></tr></thead>
+    <tbody>
+      <tr><td>Fix</td><td>The comment asks for a change, and the change is correct.</td><td>A test first when the behaviour changes, the fix, the gates and one commit.</td><td>✅ Fixed, with the commit</td></tr>
+      <tr><td>Decline</td><td>The change is wrong or not necessary, and you agree.</td><td>No commit.</td><td>⏸️ Declined, with the reason</td></tr>
+      <tr><td>Ask</td><td>The comment is not clear, or the agent does not agree with it.</td><td>It asks you. Then the thread gets one of the other verdicts.</td><td>The reply of that verdict</td></tr>
+      <tr><td>Out of scope</td><td>The change is correct, but it is not a part of this pull request.</td><td>With your yes, the <a href="ticket.html"><code>ticket</code></a> skill files a ticket.</td><td>🛠️ Ticket, with the link</td></tr>
+      <tr><td>Answer</td><td>The comment is a question about the code.</td><td>It reads the code and answers with facts.</td><td>💬 Answered</td></tr>
+      <tr><td>No request</td><td>An approval, praise, or a bot report with no finding.</td><td>No commit and no reply. The result lists it.</td><td>None</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The agent does not decline a comment alone, and it does not skip a comment in silence. Each
+  thread of the queue is in the result, with its verdict.
+</p>
+
+<h2 id="reply">The reply in each thread</h2>
+<p>
+  A reply has the state, what changed in the words of the agent, the author line and a hidden
+  marker. The author line names the agent and its AI lab. <code>remediate threads</code> reads the
+  marker, so a thread with a reply is not in the next queue and gets no second reply. When the
+  reviewer writes after the reply, the thread comes back. The marker counts only from a bot, from
+  the author of the pull request or from a person with write access.
+</p>
+<ul>
+  <li>The <code>skillsaw-review</code> GitHub App posts the replies when you made it for <a href="pr.html#review"><code>pr</code></a>. With no app, the replies post as you, and the author line says who wrote them.</li>
+  <li><code>remediate reply</code> refuses a record whose text is not STE.</li>
+  <li>The skill resolves no thread: the reviewer does that after a look at the fix. With <code>resolve=yes</code>, it resolves the thread of each Fixed reply.</li>
+</ul>
+
+<h2 id="interview">The interview from a real run</h2>
+<p>
+  This run used pull request 11 of the skillsaw repo, which is merged. Its first polish round left
+  three findings with the state Not fixed. <strong>The run posted nothing.</strong> It read the
+  threads from GitHub, made the fixes on the branch of this skill, and wrote the replies to files.
+</p>
+<!--@chat remediate-comments-->
+<p class="iv-after">The full record of the same interview, by part:</p>
+<!--@interview remediate-comments 3-->
+
+<h2 id="artifact">The artifact from that run</h2>
+<p>
+  The queue of <code>remediate threads</code>, with the state of the reply to each thread. Nine
+  other findings of the round were closed, and the command left them out.
+</p>
+<!--@remediate queue-->
+<p>
+  The replies of the round, as <code>remediate reply --out</code> wrote them to
+  <code>round-1.md</code>. Each fix is one commit. On GitHub, each reply is a comment in its thread,
+  and the commit is a link.
+</p>
+<!--@remediate replies-->
+
+<h2 id="commands">The commands</h2>
+<!--@commands remediate-comments-->
+
+<h2 id="learned">What we learned from this run</h2>
+<ul class="learned">
+  <li>
+    <b>An old Nit can be a real defect.</b>
+    The two fixed findings were below the level of their round, and stayed open after the merge. Each
+    one needed a test of a few lines and a small change.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the queue needs no GraphQL.</b>
+    The session of the run could not use the GraphQL API of GitHub. The command now reads the REST
+    comments in that case. It gives a warning, because the resolved state is then not known.
+  </li>
+  <li class="fixed">
+    <b>Fixed: the new command had the defect of the comment.</b>
+    <code>remediate</code> took <code>--repo</code> with no check, as <code>polish</code> did. The
+    fix for the comment is one function that the two commands use.
+  </li>
+  <li>
+    <b>One verdict had no user.</b>
+    The skill asks you before it declines a comment. This run had no user, so the record has the
+    Decline as an assumption, and the reply gives the reason.
+  </li>
+</ul>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. The agent reads these keys from <code>.skillsaw/config.json</code>. The CLI does not read them.</p>
+<!--@config remediate. polish.gates polish.reviewer-->
