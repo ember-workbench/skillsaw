@@ -17,6 +17,7 @@ import {
   sectionList,
   dataUri,
   footer,
+  header,
   inline,
   interviewView,
   markdown,
@@ -451,18 +452,41 @@ describe('footer', () => {
 describe('build', () => {
   const first = build(root)
 
+  // The group of a guide page: the label of the menu group that has the current page.
+  const groupOf = name => {
+    const html = first.get(`guide/${name}.html`)
+    const menu = html.slice(html.indexOf('<div class="guide-sidebar">'))
+    const labels = menu.slice(0, menu.indexOf('class="active"')).match(/<li><p>[^<]+<\/p>/g)
+    return labels.at(-1).slice(7, -4)
+  }
+
   it('gives the same bytes when it runs two times', () => {
     assert.deepEqual([...build(root)], [...first])
   })
 
-  it('keeps the bar in 320 px: a narrow phone shows Guide, the search and the theme only', () => {
-    const bar = first.get('index.html').match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0]
-    assert.match(
-      bar,
-      /<li class="narrow-hide"><a href="https:\/\/github\.com\/[^"]+">GitHub<\/a><\/li>/,
-    )
-    const css = readFileSync(join(root, 'site/site.css'), 'utf8')
-    assert.match(css, /@media \(max-width: 399px\) \{\s*\.narrow-hide \{\s*display: none;/)
+  it('puts the shared header on each page, with its search and the CSS of the kit', () => {
+    for (const [name, html] of first) {
+      if (!name.endsWith('.html')) continue
+      const up = name.includes('/') ? '../' : ''
+      assert.ok(html.includes(header(up, name)), name)
+      assert.equal(html.match(/<header class="wb-header/g).length, 1, name)
+      assert.equal(html.match(/data-workbench-search="(?:header|footer)"/g).length, 2, name)
+      const look = up ? 'guide' : 'landing'
+      for (const css of ['site.css', `workbench-${look}.css`, 'workbench-footer.css'])
+        assert.ok(html.includes(`<link rel="stylesheet" href="${up}${css}">`), `${name}: ${css}`)
+    }
+  })
+
+  it('gives each guide page the menu of all pages, and marks the page', () => {
+    for (const [name, html] of first) {
+      if (!name.startsWith('guide/')) continue
+      const menu = /<div class="guide-sidebar">[\s\S]*?<\/nav>/.exec(html)[0]
+      const active = [...menu.matchAll(/<a href="([^"]+)" class="active" aria-current="page">/g)]
+      assert.deepEqual(
+        active.map(m => `guide/${m[1]}`),
+        [name],
+      )
+    }
   })
 
   it('makes the marketing page, one guide page for each skill, and the site files', () => {
@@ -521,7 +545,7 @@ describe('build', () => {
     const url = 'https://ember-workbench.dev/skillsaw/guide/remediate-comments.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [remediate-comments](${url}): `))
-    assert.match(first.get('guide/remediate-comments.html'), /<p class="eyebrow">Review<\/p>/)
+    assert.equal(groupOf('remediate-comments'), 'Review')
   })
 
   it('shows the queue and the replies of a real run on the remediate-comments page', () => {
@@ -552,10 +576,10 @@ describe('build', () => {
       page,
       /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="deploy\.html">deploy<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
     )
-    assert.match(first.get('guide/deploy.html'), /<p class="eyebrow">Rollout<\/p>/)
+    assert.equal(groupOf('deploy'), 'Rollout')
     assert.doesNotMatch(/<li><p>Plan<\/p><ul>[\s\S]*?<\/ul><\/li>/.exec(page)[0], /one-pager/)
-    assert.match(first.get('guide/one-pager.html'), /<p class="eyebrow">Rollout<\/p>/)
-    assert.match(first.get('guide/release-checklist.html'), /<p class="eyebrow">Rollout<\/p>/)
+    assert.equal(groupOf('one-pager'), 'Rollout')
+    assert.equal(groupOf('release-checklist'), 'Rollout')
     const url = 'https://ember-workbench.dev/skillsaw/guide/release-checklist.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [release-checklist](${url}): `))
@@ -571,7 +595,7 @@ describe('build', () => {
       page,
       /<li><p>Build<\/p><ul>\n<li><a href="quick\.html">quick<\/a><\/li>\n<li><a href="repro\.html">repro<\/a><\/li>/,
     )
-    assert.match(first.get('guide/quick.html'), /<p class="eyebrow">Build<\/p>/)
+    assert.equal(groupOf('quick'), 'Build')
   })
 
   it('names the Rollout and Measure phases in the chain of the guide', () => {
@@ -872,7 +896,7 @@ describe('build', () => {
 
   it('gives review guides their own section on the marketing page, with one real finding', () => {
     const page = first.get('index.html')
-    const at = page.indexOf('<section class="section" id="guides"')
+    const at = page.indexOf('<section class="px scn" id="guides"')
     assert.ok(at > 0)
     const section = page.slice(at, page.indexOf('</section>', at))
     assert.match(section, /<h2 id="guides-title">/)
