@@ -102,7 +102,8 @@ function editPage(
  */
 function unlink(root: string, dir: string, review: Review, step: Step): void {
   const page = join(dir, 'index.html')
-  const links = review.links ?? {}
+  const links = review.links
+  if (!links) return
   const left = (key: string) => review.steps.some(s => s.source?.[key])
   const card = step.source?.prd
   if (links.prd && card) {
@@ -115,7 +116,7 @@ function unlink(root: string, dir: string, review: Review, step: Step): void {
     editPage(root, page, { file, target: 'onePager' }, removeOnePagerReview)
     delete links.onePager
   }
-  if (review.links && !Object.keys(review.links).length) delete review.links
+  if (!Object.keys(links).length) delete review.links
 }
 
 /** Removes a step of a draft review, and its link from the PRD card or the one-pager. */

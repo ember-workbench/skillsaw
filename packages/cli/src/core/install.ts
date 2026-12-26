@@ -69,6 +69,23 @@ function withBlock(old: string): string {
     : (old ? old.replace(/\n*$/, '\n\n') : '') + BLOCK + '\n'
 }
 
+/** Each file of the payload, with the path of its copy in the host repo. */
+function copies(repo: string): { file: string; target: string }[] {
+  const payload = payloadDir()
+  return TARGETS.flatMap(([from, to]) => {
+    const source = join(payload, from)
+    return payloadFiles(source, from).map(file => ({
+      file,
+      target: join(repo, to, relative(source, file)),
+    }))
+  })
+}
+
+/** Writes the skillsaw block into AGENTS.md. */
+function writeAgents(path: string): void {
+  writeFileSync(path, withBlock(existsSync(path) ? readFileSync(path, 'utf8') : ''))
+}
+
 /**
  * Copies the skills, rules and procedures into a repo, and replaces older copies.
  * Claude Code reads `.claude/`. Other agents read `.agents/` through a block in `AGENTS.md`.
@@ -78,21 +95,12 @@ export function install(
   repo: string,
   { dryRun = false, keepAgents = false }: { dryRun?: boolean; keepAgents?: boolean } = {},
 ): string[] {
-  const payload = payloadDir()
-  const written: string[] = []
-  for (const [from, to] of TARGETS) {
-    const source = join(payload, from)
-    for (const file of payloadFiles(source, from)) {
-      const target = join(repo, to, relative(source, file))
-      written.push(target)
-      if (!dryRun) cpSync(file, target)
-    }
-  }
+  const files = copies(repo)
+  if (!dryRun) for (const { file, target } of files) cpSync(file, target)
+  const written = files.map(f => f.target)
   // A local install keeps the AGENTS.md of the team as it is.
   if (keepAgents) return written
   const agents = join(repo, 'AGENTS.md')
-  written.push(agents)
-  if (!dryRun)
-    writeFileSync(agents, withBlock(existsSync(agents) ? readFileSync(agents, 'utf8') : ''))
-  return written
+  if (!dryRun) writeAgents(agents)
+  return [...written, agents]
 }

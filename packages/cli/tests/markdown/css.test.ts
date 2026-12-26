@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parse, type Node } from '../../src/core/html'
-import { toMarkdown, type MdNode } from '../../src/markdown/core'
+import { textOf, toMarkdown, type MdNode } from '../../src/markdown/core'
 import { matches, parseSelector, styledTree } from '../../src/markdown/css'
 
 /** The `main` of an HTML fragment, as the parser of the CLI gives it. */
@@ -82,6 +82,20 @@ describe('styledTree', () => {
       children: ['Open ↗'],
     })
     expect(find(t, 'd')!.children[0]).toEqual({ tag: '#before', attrs: {}, children: ['product'] })
+  })
+
+  it('reads an escape that is no character as U+FFFD, as a browser does', () => {
+    const tree = styledTree(
+      page('<p id="a">x</p>'),
+      '#a::before { content: "\\d800 q" } #a::after { content: "\\0 z" }',
+    )
+    expect(textOf(find(tree, 'a')!)).toBe('\ufffdqx\ufffdz')
+  })
+
+  it('takes an element that HTML does not know as inline, also when its name is constructor', () => {
+    const root = page('<constructor id="a">x</constructor>')
+    expect(find(styledTree(root, ''), 'a')!.attrs['#display']).toBe('inline')
+    expect(find(styledTree(root, 'main { display: flex }'), 'a')!.attrs['#display']).toBe('block')
   })
 
   it('takes the rule that wins the cascade: importance, then specificity, then order', () => {

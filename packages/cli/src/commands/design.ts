@@ -1,8 +1,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { flag, parseArgs } from '../core/args'
+import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
-import { UsageError, type Command } from '../core/command'
+import { UsageError, type Command, type IO } from '../core/command'
 import { checkDesign, loadConfig, saveConfig, type Design } from '../core/config'
 import { refreshLocal } from '../core/local'
 import {
@@ -13,18 +13,22 @@ import {
   NOT_MADE,
   refreshMockup,
 } from '../design/design'
+import { givenFlags } from './shared'
 
 /** The text flags of `design set`, and the config key that each one writes. */
-const TEXT_FLAGS = {
-  system: 'system',
-  components: 'components',
-  'fonts-url': 'fontsUrl',
-  chrome: 'chrome',
-  claude: 'claude',
-} as const
+const TEXT_FLAGS = [
+  ['system', 'system'],
+  ['components', 'components'],
+  ['fonts-url', 'fontsUrl'],
+  ['chrome', 'chrome'],
+  ['claude', 'claude'],
+] as const
 
 /** The list flags of `design set`: paths with a comma between them. */
-const LIST_FLAGS = { tokens: 'tokens', rules: 'rules' } as const
+const LIST_FLAGS = [
+  ['tokens', 'tokens'],
+  ['rules', 'rules'],
+] as const
 
 const USAGE = `skillsaw design <action>
 
@@ -62,6 +66,101 @@ const list = (value: string) =>
     .map(p => p.trim())
     .filter(Boolean)
 
+/** What an action reads: the arguments after the action name, the flags and the I/O. */
+interface Call {
+  args: Args
+  files: string[]
+  io: IO
+}
+
+function runShow({ io }: Call): number {
+  const config = loadConfig(io.cwd)
+  io.out(JSON.stringify(config.design, null, 2))
+  // Exit code 1 tells a skill that the repo has no design section, so the skill asks for one.
+  return config.raw.design ? 0 : 1
+}
+
+function runSet({ args, io }: Call): number {
+  const lists = Object.entries(givenFlags(args, LIST_FLAGS)).map(([key, v]) => [key, list(v)])
+  const design: Partial<Design> = {
+    ...givenFlags(args, TEXT_FLAGS),
+    ...Object.fromEntries(lists),
+  }
+  if (!Object.keys(design).length)
+    throw new UsageError('design set needs one flag or more, for example --tokens')
+  // Check the form, then the files, before anything is written.
+  const old = loadConfig(io.cwd).raw.design
+  checkDesign({ ...(typeof old === 'object' ? old : {}), ...design })
+  checkDesignFiles(io.cwd, design)
+  saveConfig(io.cwd, { design })
+  refreshLocal(io.cwd)
+  io.out(JSON.stringify(loadConfig(io.cwd).design, null, 2))
+  return 0
+}
+
+function runMockup({ args, files, io }: Call): number {
+  const out = files[0]
+  if (!out) throw new UsageError('design mockup needs the path of the new file')
+  const design = loadDesign(io.cwd)
+  const file = resolve(io.cwd, out)
+  if (existsSync(file) && args.flags.force !== true)
+    throw new UsageError(`${out} exists; use --force to replace it`)
+  const html = newMockup(io.cwd, design, flag(args, 'title'))
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, html)
+  io.out(out)
+  return 0
+}
+
+/** One mock-up of `refresh` or `check`: the path as the user gave it, the file and its text. */
+interface Mockup {
+  path: string
+  file: string
+  html: string
+}
+
+/** Calls `use` for each mock-up. Returns the exit code: 1 when `use` gives true for one of them. */
+function eachMockup(
+  action: string,
+  { files, io }: Call,
+  use: (design: ReturnType<typeof loadDesign>, m: Mockup) => boolean,
+): number {
+  if (!files.length) throw new UsageError(`design ${action} needs one file or more`)
+  const design = loadDesign(io.cwd)
+  let failed = false
+  for (const path of files) {
+    const file = resolve(io.cwd, path)
+    if (!existsSync(file)) throw new UsageError(`${path} does not exist`)
+    failed = use(design, { path, file, html: readFileSync(file, 'utf8') }) || failed
+  }
+  return failed ? 1 : 0
+}
+
+const runCheck = (c: Call) =>
+  eachMockup('check', c, (design, m) =>
+    printCheck(c.io, m.path, checkMockup(c.io.cwd, design, m.html)),
+  )
+
+const runRefresh = (c: Call) =>
+  eachMockup('refresh', c, (design, m) => {
+    const next = refreshMockup(c.io.cwd, design, m.html)
+    if (next === undefined) {
+      c.io.out(`${m.path}: skipped, ${NOT_MADE}`)
+      return true
+    }
+    if (next !== m.html) writeFileSync(m.file, next)
+    c.io.out(`${m.path}: ${next === m.html ? 'current' : 'refreshed'}`)
+    return false
+  })
+
+const ACTIONS = new Map<string | undefined, (c: Call) => number>([
+  ['show', runShow],
+  ['set', runSet],
+  ['mockup', runMockup],
+  ['refresh', runRefresh],
+  ['check', runCheck],
+])
+
 export const command: Command = {
   name: 'design',
   usage: USAGE,
@@ -70,70 +169,8 @@ export const command: Command = {
   run(argv, io) {
     const args = parseArgs(argv, { booleans: ['force'] })
     const [action, ...files] = args.positionals
-    if (action === 'show') {
-      const config = loadConfig(io.cwd)
-      io.out(JSON.stringify(config.design, null, 2))
-      // Exit code 1 tells a skill that the repo has no design section, so the skill asks for one.
-      return config.raw.design ? 0 : 1
-    }
-    if (action === 'set') {
-      const design: Partial<Record<keyof Design, string | string[]>> = {}
-      for (const [name, key] of Object.entries(TEXT_FLAGS)) {
-        const value = flag(args, name)
-        if (value !== undefined) design[key] = value
-      }
-      for (const [name, key] of Object.entries(LIST_FLAGS)) {
-        const value = flag(args, name)
-        if (value !== undefined) design[key] = list(value)
-      }
-      if (!Object.keys(design).length)
-        throw new UsageError('design set needs one flag or more, for example --tokens')
-      // Check the form, then the files, before anything is written.
-      const old = loadConfig(io.cwd).raw.design
-      checkDesign({ ...(typeof old === 'object' ? old : {}), ...design })
-      checkDesignFiles(io.cwd, design as Partial<Design>)
-      saveConfig(io.cwd, { design })
-      refreshLocal(io.cwd)
-      io.out(JSON.stringify(loadConfig(io.cwd).design, null, 2))
-      return 0
-    }
-    if (action === 'mockup') {
-      const out = files[0]
-      if (!out) throw new UsageError('design mockup needs the path of the new file')
-      const design = loadDesign(io.cwd)
-      const file = resolve(io.cwd, out)
-      if (existsSync(file) && args.flags.force !== true)
-        throw new UsageError(`${out} exists; use --force to replace it`)
-      const html = newMockup(io.cwd, design, flag(args, 'title'))
-      mkdirSync(dirname(file), { recursive: true })
-      writeFileSync(file, html)
-      io.out(out)
-      return 0
-    }
-    if (action === 'refresh' || action === 'check') {
-      if (!files.length) throw new UsageError(`design ${action} needs one file or more`)
-      const design = loadDesign(io.cwd)
-      let failed = false
-      for (const path of files) {
-        const file = resolve(io.cwd, path)
-        if (!existsSync(file)) throw new UsageError(`${path} does not exist`)
-        const html = readFileSync(file, 'utf8')
-        if (action === 'check') {
-          failed = printCheck(io, path, checkMockup(io.cwd, design, html)) || failed
-          continue
-        }
-        const next = refreshMockup(io.cwd, design, html)
-        if (next === undefined) {
-          io.out(`${path}: skipped, ${NOT_MADE}`)
-          failed = true
-        } else if (next === html) io.out(`${path}: current`)
-        else {
-          writeFileSync(file, next)
-          io.out(`${path}: refreshed`)
-        }
-      }
-      return failed ? 1 : 0
-    }
-    throw new UsageError(HINT)
+    const handler = ACTIONS.get(action)
+    if (!handler) throw new UsageError(HINT)
+    return handler({ args, files, io })
   },
 }

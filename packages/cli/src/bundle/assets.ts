@@ -34,21 +34,31 @@ interface PackageScript {
 
 let scripts: Map<string, PackageScript> | undefined
 
+/** The files of this package with the extension, in the asset folder of each kind. */
+function packageFiles(ext: string): PackageScript[] {
+  const root = assetDir()
+  return readdirSync(root, { withFileTypes: true })
+    .filter(d => d.isDirectory() && d.name !== 'payload')
+    .flatMap(d =>
+      readdirSync(join(root, d.name))
+        .filter(name => name.endsWith(ext))
+        .sort()
+        .map(name => ({
+          rel: `assets/${d.name}/${name}`,
+          bytes: readFileSync(join(root, d.name, name)),
+        })),
+    )
+}
+
 /** Each script file of this package, by the text that `buildText` puts in a page for it. */
 export function packageScripts(): Map<string, PackageScript> {
   if (scripts) return scripts
   scripts = new Map()
-  const root = assetDir()
-  for (const dir of readdirSync(root, { withFileTypes: true })) {
-    if (!dir.isDirectory() || dir.name === 'payload') continue
-    for (const name of readdirSync(join(root, dir.name)).sort()) {
-      if (!name.endsWith('.js')) continue
-      const bytes = readFileSync(join(root, dir.name, name))
-      try {
-        scripts.set(inlineJs(bytes.toString('utf8')), { rel: `assets/${dir.name}/${name}`, bytes })
-      } catch {
-        // A file that buildText cannot inline is never in a page as it is.
-      }
+  for (const file of packageFiles('.js')) {
+    try {
+      scripts.set(inlineJs(file.bytes.toString('utf8')), file)
+    } catch {
+      // A file that buildText cannot inline is never in a page as it is.
     }
   }
   return scripts
@@ -59,22 +69,22 @@ let styles: Map<string, PackageScript> | undefined
 /** Each style file of this package, by its text, the longest first. */
 export function packageStyles(): Map<string, PackageScript> {
   if (styles) return styles
-  const root = assetDir()
-  const list = readdirSync(root, { withFileTypes: true })
-    .filter(d => d.isDirectory() && d.name !== 'payload')
-    .flatMap(d =>
-      readdirSync(join(root, d.name))
-        .filter(n => n.endsWith('.css'))
-        .sort()
-        .map(n => {
-          const bytes = readFileSync(join(root, d.name, n))
-          return [bytes.toString('utf8'), { rel: `assets/${d.name}/${n}`, bytes }] as const
-        }),
-    )
+  const list = packageFiles('.css')
+    .map(file => [file.bytes.toString('utf8'), file] as const)
     .filter(([text]) => text.trim())
     .sort((a, b) => b[0].length - a[0].length)
   styles = new Map(list)
   return styles
+}
+
+/** The first place in `css` of a style file of this package, or undefined. */
+function firstKnown(css: string): { at: number; text: string } | undefined {
+  let first: { at: number; text: string } | undefined
+  for (const text of packageStyles().keys()) {
+    const at = css.indexOf(text)
+    if (at !== -1 && at < (first?.at ?? css.length)) first = { at, text }
+  }
+  return first
 }
 
 /**
@@ -83,26 +93,14 @@ export function packageStyles(): Map<string, PackageScript> {
  * order give the same cascade.
  */
 export function splitStyle(css: string): string[] {
-  const known = [...packageStyles().keys()]
   const out: string[] = []
   let rest = css
-  while (rest) {
-    let at = -1
-    let text = ''
-    for (const k of known) {
-      const i = rest.indexOf(k)
-      if (i !== -1 && (at === -1 || i < at)) [at, text] = [i, k]
-    }
-    if (at === -1) {
-      if (rest.trim()) out.push(rest)
-      break
-    }
-    const before = rest.slice(0, at).replace(/\n$/, '')
-    if (before.trim()) out.push(before)
-    out.push(text)
+  for (let known = firstKnown(rest); known; known = firstKnown(rest)) {
+    const { at, text } = known
+    out.push(rest.slice(0, at).replace(/\n$/, ''), text)
     rest = rest.slice(at + text.length).replace(/^\n/, '')
   }
-  return out
+  return [...out, rest].filter(part => part.trim())
 }
 
 /** The version of a vendor file, from the first line of its licence file (`mermaid 11.4.1`). */

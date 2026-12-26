@@ -597,6 +597,24 @@ describe('skillsaw tree', () => {
     expect(loadConfig(root).docs).not.toHaveProperty('tree')
     expect((await run(root, 'docs', 'set', '--tree', '../out')).code).toBe(2)
   })
+
+  it('warns of the folders that an earlier version made inside a folder with a slash at its end', async () => {
+    const root = makeRepo({ docs: { adr: 'docs/adr/' } })
+    mkdirSync(join(root, 'docs/adr/prd'), { recursive: true })
+    const prd =
+      'warning: docs/adr/prd is not read: the prd folder is docs/prd now. Move it, or run `skillsaw docs set --prd docs/adr/prd`'
+    expect((await run(root, 'tree', 'show')).err).toBe(prd)
+    writeFileSync(join(root, 'docs/adr/tree.json'), '{}')
+    expect((await run(root, 'docs', 'show')).err.split('\n').slice(-2)).toEqual([
+      prd,
+      'warning: docs/adr/tree.json is not read: the tree folder is docs now. Move it, or run `skillsaw docs set --tree docs/adr`',
+    ])
+    const set = await run(root, 'docs', 'set', '--prd', 'docs/adr/prd', '--tree', 'docs/adr')
+    expect(set.err).not.toContain('warning')
+    const plain = makeRepo({ docs: { adr: 'docs/adr/', prd: 'docs/prd/' } })
+    mkdirSync(join(plain, 'docs/prd'), { recursive: true })
+    expect((await run(plain, 'tree', 'show')).err).toBe('')
+  })
 })
 
 describe('skillsaw tree: the tech tree of the ideas', () => {

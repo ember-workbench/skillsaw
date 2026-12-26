@@ -156,6 +156,13 @@ describe('skillsaw markdown', () => {
     expect(r.err).toContain('skillsaw quality measure --json')
   })
 
+  it('writes an index page with no rows when its data is not a list', () => {
+    const index = (data: string) =>
+      `<main class="sheet"><h1>PRDs</h1><ul id="rows"></ul><script type="application/json" id="records">${data}</script></main>`
+    for (const data of ['{}', 'null', '3', '[']) expect(pageMarkdown(index(data))).toBe('# PRDs\n')
+    expect(pageMarkdown(index('[{"href":"a/","title":"A","status":"Draft"}]'))).toContain('[A](a/)')
+  })
+
   it('needs one page that exists', async () => {
     expect((await run(root)).err).toBe('error: use `markdown <page> [--item <id>]`')
     expect((await run(root, 'docs/nothing')).err).toMatch(/^error: no page at docs\/nothing/)

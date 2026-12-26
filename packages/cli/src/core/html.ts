@@ -17,38 +17,39 @@ const VOID = new Set([
   'wbr',
 ])
 const RAW = new Set(['script', 'style'])
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  middot: '·',
-  hellip: '…',
-  mdash: '—',
-  ndash: '–',
-  times: '×',
-  rarr: '→',
-  larr: '←',
-  para: '¶',
-  copy: '©',
+const ENTITIES = new Map(
+  Object.entries({
+    amp: '&',
+    lt: '<',
+    gt: '>',
+    quot: '"',
+    apos: "'",
+    nbsp: ' ',
+    middot: '·',
+    hellip: '…',
+    mdash: '—',
+    ndash: '–',
+    times: '×',
+    rarr: '→',
+    larr: '←',
+    para: '¶',
+    copy: '©',
+  }),
+)
+
+/** The character of a numeric reference such as `#39` or `#x27`, or undefined when there is none. */
+function numericEntity(body: string): string | undefined {
+  const code = /^#x/i.test(body) ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10)
+  return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : undefined
 }
 
 /** Changes character references (`&amp;`, `&#39;`, `&#x27;`) to their characters. */
 export function decodeEntities(text: string): string {
-  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, body: string) => {
-    if (body[0] === '#') {
-      const code =
-        body[1] === 'x' || body[1] === 'X'
-          ? parseInt(body.slice(2), 16)
-          : parseInt(body.slice(1), 10)
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff
-        ? String.fromCodePoint(code)
-        : all
-    }
-    return ENTITIES[body.toLowerCase()] ?? all
-  })
+  return text.replace(
+    /&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,
+    (all, body: string) =>
+      (body.startsWith('#') ? numericEntity(body) : ENTITIES.get(body.toLowerCase())) ?? all,
+  )
 }
 
 /** Makes text safe to put into HTML content or an attribute value. */

@@ -10,6 +10,9 @@ import { linkedFile } from './links'
 /** The PRD statuses that need each linked design review applied. */
 const AFTER_REVIEW = ['in-review', 'approved', 'building', 'shipped']
 
+const hasStepFor = (dir: string, card: string): boolean =>
+  readReview(dir).steps.some(s => s.source?.prd === card)
+
 /** A card with "In review" whose review has no step for the card: the step was taken out. */
 function staleLines(doc: Node, path: string, root: string, reviews: string[]): string[] {
   return doc.findAll('article', 'decision').flatMap(card => {
@@ -21,15 +24,21 @@ function staleLines(doc: Node, path: string, root: string, reviews: string[]): s
       .flatMap(a => {
         const file = linkedFile(a.attrs.href ?? '', path, root)
         const dir = file && dirname(file)
-        if (!dir || !reviews.includes(dir)) return []
-        const has = readReview(dir).steps.some(s => s.source?.prd === id)
-        return has
-          ? []
-          : [
-              `${id} says "In review" with a link to ${basename(dir)}, but that review has no step for ${id}; run \`review remove-step\`, or remove the line`,
-            ]
+        if (!dir || !reviews.includes(dir) || hasStepFor(dir, id)) return []
+        return [
+          `${id} says "In review" with a link to ${basename(dir)}, but that review has no step for ${id}; run \`review remove-step\`, or remove the line`,
+        ]
       })
   })
+}
+
+/** The state of a review line agrees with the status of its review. */
+function lineStateErrors(p: Node, a: Node, review: string): string[] {
+  const want = review === 'applied' ? 'applied' : 'in-review'
+  if (p.attrs['data-state'] === want) return []
+  return [
+    `the p.review line of ${a.attrs.href} needs data-state="${want}": the design review is ${review}`,
+  ]
 }
 
 /** One line for each problem of the design review links of the PRD at `path`. */
@@ -40,12 +49,7 @@ export function checkReviews(doc: Node, path: string, root: string, status: stri
   for (const { p, a } of lines) {
     const file = linkedFile(a.attrs.href ?? '', path, root)
     const review = file && statusOf.get(dirname(file))
-    const want = review === 'applied' ? 'applied' : 'in-review'
-    if (review && p.attrs['data-state'] !== want) {
-      errors.push(
-        `the p.review line of ${a.attrs.href} needs data-state="${want}": the design review is ${review}`,
-      )
-    }
+    if (review) errors.push(...lineStateErrors(p, a, review))
   }
   errors.push(...staleLines(doc, path, root, reviews))
   if (!AFTER_REVIEW.includes(status)) return errors
