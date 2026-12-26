@@ -77,6 +77,9 @@ const QUOTED = [
 const IS = String.raw`(?:\\?["'])?\s*(?:=>|[:=])`
 /** The space before a value. The value is not on the next line when that line starts with a name. */
 const TO_VALUE = String.raw`(?:[ \t]*|\s*(?!["']?[\w-]+["']?\s*[:=]))`
+/** The scheme before a value, and the characters of a value that end at a space or a separator. */
+const AUTH = String.raw`(?:(?:bearer|basic)[ \t]+)?`
+const PLAIN = String.raw`[^\s"'&,;\\]*`
 /** The patterns that find more than the two patterns above. The last group of each is the value. */
 const MORE_SECRETS = [
   // A header after a prefix such as `> `, or as a field of a JSON text. A value with no quotes, or
@@ -88,6 +91,12 @@ const MORE_SECRETS = [
   // A key with a full quoted value, or with a scheme before the value.
   new RegExp(
     String.raw`(${NAME}${IS}${TO_VALUE})(${QUOTED}|(?:(?:bearer|basic)[ \t]+)?["']?[^\s"'&,;]+)`,
+    'gi',
+  ),
+  // A key with a quoted value up to its first space or separator, for a line that is cut before the
+  // last quote. It is a pattern of its own, so the pattern above still reads all the text.
+  new RegExp(
+    String.raw`(${NAME}${IS}${TO_VALUE})(\\"${AUTH}${PLAIN}${runs('cut', String.raw`\\(?:\\\\["\\]|[^"\n])${PLAIN}`)}|["']${AUTH}${PLAIN}${runs('open', String.raw`\\.${PLAIN}`)}\\?)`,
     'gi',
   ),
   // The user of a web URL: it can be a token.
