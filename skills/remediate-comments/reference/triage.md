@@ -5,7 +5,7 @@ comment can change the request.
 
 | Verdict | When | Action | Reply state |
 |---------|------|--------|-------------|
-| Fix | The comment asks for a change, and the change is correct. | Step 4 of the skill: a test first when the behaviour changes, the fix, the gates and one commit. | `fixed`, with what changed and the commit. |
+| Fix | The comment asks for a change, and the change is correct. | Step 4 of the skill: a test first when the behaviour changes, the fix, its tests and one commit. | `fixed`, with what changed and the commit. |
 | Decline | The change is wrong or not necessary, and the user agrees. | No commit. | `declined`, with the reason. |
 | Ask | The comment is not clear, or you do not agree with it. | Ask the user (`interview.md`). Then use one of the other verdicts. | The state of that verdict. |
 | Out of scope | The change is correct, but it is not a part of this pull request. | With a yes from the user, file a ticket with the `ticket` skill. | `ticket`, with the link. |
