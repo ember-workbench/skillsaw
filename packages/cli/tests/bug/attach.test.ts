@@ -315,6 +315,30 @@ describe('redactText', () => {
     expect(clean(String.raw`\"token\":\"${long}\"`)).toBe(String.raw`\"token\":\"[removed]\"`)
   })
 
+  it('removes a quoted value with millions of escapes, and keeps the text after it', () => {
+    const start = Date.now()
+    for (const [open, escape, close] of [
+      ['"token":"', String.raw`\"a`, '"'],
+      ['"token":"', String.raw`\\`, '"'],
+      ["'token':'", String.raw`\'a`, "'"],
+      [String.raw`\"token\":\"`, String.raw`\\a`, String.raw`\"`],
+      ['> Authorization: "', String.raw`\"a`, '"'],
+    ] as const) {
+      const r = redactText(`${open}${escape.repeat(5_000_000)}${close} end`)
+      expect(r.text.slice(0, 100)).toBe(`${open}[removed]${close} end`)
+      expect(r.count).toBe(1)
+    }
+    expect(Date.now() - start).toBeLessThan(10_000)
+  })
+
+  it('finds the end of a quoted value for each count of escapes', () => {
+    for (const count of [0, 1, 2, 99_999, 100_000, 100_001, 200_000, 200_001])
+      for (const quote of ['"', "'"]) {
+        const text = `token=${quote}${String.raw`\"a\'`.repeat(count)}b${quote} c`
+        expect(redactText(text)).toEqual({ text: `token=${quote}[removed]${quote} c`, count: 1 })
+      }
+  })
+
   it('reads a long text with no space in a short time', () => {
     const start = Date.now()
     for (const part of ['a.', 'a-', '\n', '://', 'token="', 'x://a:'])

@@ -58,13 +58,20 @@ const NAME = String.raw`(?<![\w-])(?=[\w-]*(?:token|secret|passw(?:or)?d|api[-_]
 /** A key and a value, as key=value, key: value or "key": "value". The value has no space in it. */
 const KEY_VALUE = new RegExp(String.raw`(${NAME}["']?\s*[:=]\s*["']?)([^\s"'&,;]+)`, 'gi')
 /**
+ * Any number of `part`, in runs of 100,000. V8 keeps a way back for each part that repeats, and some
+ * 4 million of them are over its limit. It drops the ways back of a run when the lookahead ends. So
+ * each text must have only one way to match `part`. The name of a group must be free.
+ */
+const runs = (name: string, part: string) =>
+  String.raw`(?:(?=(?<${name}>(?:${part}){1,100000}))\k<${name}>)*`
+/**
  * A quoted text with its quotes. The quotes can have a backslash: a JSON text in a string of a log.
  * Each part that repeats is one set of characters, because a value can have millions of them.
  */
 const QUOTED = [
-  String.raw`\\"[^\\\n]*(?:\\(?!")[^\\\n]*)*\\"`,
-  String.raw`"[^"\\\n]*(?:\\.[^"\\\n]*)*"`,
-  String.raw`'[^'\\\n]*(?:\\.[^'\\\n]*)*'`,
+  String.raw`\\"[^\\\n]*${runs('escaped', String.raw`\\(?!")[^\\\n]*`)}\\"`,
+  String.raw`"[^"\\\n]*${runs('double', String.raw`\\.[^"\\\n]*`)}"`,
+  String.raw`'[^'\\\n]*${runs('single', String.raw`\\.[^'\\\n]*`)}'`,
 ].join('|')
 /** The end of a name and the sign before its value: `":`, `=`, `=>` and so on. */
 const IS = String.raw`(?:\\?["'])?\s*(?:=>|[:=])`
