@@ -147,7 +147,10 @@ const SKILLS = {
     'A state machine and a page that people use before the build.',
   ],
   'code-quality': ['code-quality', 'Metrics with IDs and limits, on changed code only.'],
-  'review-guide': ['review-guide', 'What the reviewers of one area know, in one file.'],
+  'review-guide': [
+    'review-guide',
+    'What the reviewers of one area know, in one file. A hint names it to the coder.',
+  ],
   'polish-once': [
     'polish-once',
     'Four review passes on the diff, one time. Each finding is fixed.',
@@ -164,7 +167,10 @@ const SKILLS = {
     'A test script and a help guide from real screenshots, and a video.',
   ],
   'qa-steps': ['qa-steps', 'A check card for each requirement, with Pass, Fail and Blocked.'],
-  'e2e-tests': ['e2e-tests', 'A Gherkin scenario for each PRD criterion.'],
+  'e2e-tests': [
+    'e2e-tests',
+    'A Gherkin scenario for each PRD criterion, on local, test, staging and production.',
+  ],
 }
 
 /** A part of one skill: the steps of one group of its bank, with a title of its own. */

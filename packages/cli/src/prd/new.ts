@@ -91,8 +91,9 @@ export function newPrd(
     linksBack.push(backLink(root, { ...back, dir: opts.onePager, build }))
   }
   if (opts.idea) {
-    const build = (page: string) => buildIdeaText(page, root)
-    linksBack.push(backLink(root, { ...back, dir: opts.idea, build }))
+    const dir = opts.idea
+    const build = (page: string) => buildIdeaText(page, root, resolve(root, dir))
+    linksBack.push(backLink(root, { ...back, dir, build }))
   }
   mkdirSync(dirname(path), { recursive: true })
   // The runtime blocks stay empty, so the first file that the author reads is small. `build` fills them.

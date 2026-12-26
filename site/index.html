@@ -287,7 +287,7 @@
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
 <li><button type="button" class="lc-pick" data-skill="code-quality"><b>code-quality</b><span>Metrics with IDs and limits, on changed code only.</span><span class="lc-count">8 steps · 3 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="review-guide"><b>review-guide</b><span>What the reviewers of one area know, in one file.</span><span class="lc-count">6 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="review-guide"><b>review-guide</b><span>What the reviewers of one area know, in one file. A hint names it to the coder.</span><span class="lc-count">6 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-once"><b>polish-once</b><span>Four review passes on the diff, one time. Each finding is fixed.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-loop"><b>polish-loop</b><span>The four passes again, until the diff is stable.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-stack"><b>polish-stack</b><span>A stack of pull requests, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
@@ -297,7 +297,7 @@
 <ol data-phase="prove" aria-label="Skills of Prove">
 <li><button type="button" class="lc-pick" data-skill="walkthrough"><b>walkthrough</b><span>A test script and a help guide from real screenshots, and a video.</span><span class="lc-count">26 steps · 7 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="qa-steps"><b>qa-steps</b><span>A check card for each requirement, with Pass, Fail and Blocked.</span><span class="lc-count">8 steps · 4 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="e2e-tests"><b>e2e-tests</b><span>A Gherkin scenario for each PRD criterion.</span><span class="lc-count">6 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="e2e-tests"><b>e2e-tests</b><span>A Gherkin scenario for each PRD criterion, on local, test, staging and production.</span><span class="lc-count">9 steps · 3 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Skills of Rollout">
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
@@ -2785,7 +2785,7 @@
 </ol>
 </section>
 <section data-skill="e2e-tests" id="lc-e2e-tests" aria-label="Steps of e2e-tests">
-<header><h3>e2e-tests<a class="section-link" href="#lc-e2e-tests" aria-label="Link to the steps of e2e-tests">#</a></h3><span>6 steps · 3 always</span><a href="guide/e2e-tests.html">The guide →</a></header>
+<header><h3>e2e-tests<a class="section-link" href="#lc-e2e-tests" aria-label="Link to the steps of e2e-tests">#</a></h3><span>9 steps · 3 always</span><a href="guide/e2e-tests.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-e2e-tests-1">
@@ -2833,12 +2833,39 @@
 <p class="lc-rule">Skipped when: Each criterion has code.</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-e2e-tests-6">
+<li class="lc-step lc-choice" id="lc-e2e-tests-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Do you want me to run the tests and put the results on the pages?<a class="section-link" href="#lc-e2e-tests-6" aria-label="Link to step 6 of e2e-tests">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-q">On which targets do these scenarios run, and what is the URL of each one?<a class="section-link" href="#lc-e2e-tests-6" aria-label="Link to step 6 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The targets that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Local only</li><li><span class="lc-mark" aria-hidden="true"></span>Targets that the user gives</li></ul>
+<p class="lc-rule">Skipped when: <code>tests.targets</code> of the config has the targets.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-e2e-tests-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which environment variable holds the sign-in of the test account of each remote target?<a class="section-link" href="#lc-e2e-tests-7" aria-label="Link to step 7 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The secret names that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>New names</li></ul>
+<p class="lc-rule">Skipped when: The repo has no remote target, or each target of the config has <code>signIn</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-e2e-tests-8">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which scenarios are the smoke tests that also run on production?<a class="section-link" href="#lc-e2e-tests-8" aria-label="Link to step 8 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scenarios that you selected with the checklist<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other scenarios</li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The repo has no remote target.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-e2e-tests-9">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want me to run the tests and put the results on the pages?<a class="section-link" href="#lc-e2e-tests-9" aria-label="Link to step 9 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, on local<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes, on a target that the user names</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
 <p class="lc-rule">Required. Removed when the repo has no test command that writes a report.</p>
 </div>
 </li>
@@ -6249,7 +6276,7 @@
         <p>
           The agent reads each rule for each task, so a rule must be short. A
           <a href="guide/review-guide.html">review guide</a> is long, and it needs judgment: it
-          has the traps of one part of the code, and the reasons. Only the reviewer of that area
+          has the traps of one part of the code, and the reasons. The reviewer of that area
           reads it, and only when a change touches the area.
         </p>
       </div>
@@ -6258,6 +6285,7 @@
         <li>Four starters give the first version for a framework: <code>django</code>, <code>rails</code>, <code>ember</code> and <code>react</code>. Django and Rails also have a starter for migrations.</li>
         <li>A starter is not active. The skill copies it into your repo, and your team edits it.</li>
         <li>A <code>REVIEW.md</code> in a folder is a guide for that folder.</li>
+        <li>After an edit, <a href="guide/code-quality.html#hints"><code>hints</code></a> names the guides of the file to the agent that writes the code. So the coder knows the guide of the area before the review.</li>
         <li>The review guides and the <a href="guide/polish-once.html#reviewer">cross-lab review</a> work together. With <code>reviewer=auto</code>, a model from a different AI lab does each area review.</li>
       </ul>
       <p class="small">
@@ -6411,6 +6439,10 @@
         definitions, with their file and line, and each step that has no definition.
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
+      </p>
+      <p>
+        One scenario runs on four targets: local, test, staging and production. Only read-only
+        smoke scenarios run on production, and only when you name production as the target.
       </p>
       <h3>Build is done when each state is proved</h3>
       <p>
@@ -6626,7 +6658,7 @@
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
-          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
