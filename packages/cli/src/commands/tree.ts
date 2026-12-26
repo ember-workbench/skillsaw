@@ -8,6 +8,7 @@ import { BUNDLE_DIR, BUNDLE_MARK } from '../bundle/bundle'
 import { bundleStale, recordBundle } from '../bundle/record'
 import { TREE_KEY } from '../tree/core'
 import { buildTree, checkTree, publishRecord, showTree, stalePages } from '../tree/tree'
+import { plural } from './shared'
 
 const USAGE = `skillsaw tree <action>
 
@@ -46,17 +47,14 @@ interface Call {
 
 function runBuild(c: Call): number {
   const built = buildTree(c.io.cwd)
-  if (!built) c.io.out('no pages: nothing to build')
-  else {
-    c.io.out(
-      `${built.path}: ${built.pages} ${built.pages === 1 ? 'page' : 'pages'} in ${built.groups} ${built.groups === 1 ? 'group' : 'groups'}`,
-    )
-    const { links } = built
-    if (links)
-      c.io.out(
-        `${links.path}: ${links.issues} ${links.issues === 1 ? 'issue' : 'issues'}, ${links.items} work ${links.items === 1 ? 'item' : 'items'}`,
-      )
+  if (!built) {
+    c.io.out('no pages: nothing to build')
+    return 0
   }
+  const { path, pages, groups, links } = built
+  c.io.out(`${path}: ${plural(pages, 'page')} in ${plural(groups, 'group')}`)
+  if (links)
+    c.io.out(`${links.path}: ${plural(links.issues, 'issue')}, ${plural(links.items, 'work item')}`)
   return 0
 }
 
@@ -77,23 +75,22 @@ function runStale(c: Call): number {
   return 0
 }
 
-function runPublishRecord(c: Call): number {
-  if (!c.rest[0]) throw new UsageError('tree publish-record needs a key, a folder or a file')
-  const url = required(c.args, 'url')
-  // The knowledge base: the bundle of \`publish tree\`, when its folder has one.
-  const viewer = join(c.io.cwd, BUNDLE_DIR, 'index.html')
-  if (
-    c.rest[0] === TREE_KEY &&
-    existsSync(viewer) &&
-    readFileSync(viewer, 'utf8').includes(BUNDLE_MARK)
-  ) {
-    const { pages, assets } = recordBundle(c.io.cwd, url)
-    c.io.out(
-      `${TREE_KEY}: published at ${url}, ${pages} ${pages === 1 ? 'page' : 'pages'}, ${assets} ${assets === 1 ? 'asset' : 'assets'}`,
-    )
+/** True when the publish folder of the knowledge base has a bundle of `publish tree`. */
+function hasBundle(root: string): boolean {
+  const viewer = join(root, BUNDLE_DIR, 'index.html')
+  return existsSync(viewer) && readFileSync(viewer, 'utf8').includes(BUNDLE_MARK)
+}
+
+function runPublishRecord({ args, rest, io }: Call): number {
+  const [page] = rest
+  if (!page) throw new UsageError('tree publish-record needs a key, a folder or a file')
+  const url = required(args, 'url')
+  if (page === TREE_KEY && hasBundle(io.cwd)) {
+    const { pages, assets } = recordBundle(io.cwd, url)
+    io.out(`${TREE_KEY}: published at ${url}, ${plural(pages, 'page')}, ${plural(assets, 'asset')}`)
     return 0
   }
-  c.io.out(`${publishRecord(c.io.cwd, c.rest[0], url)}: published at ${url}`)
+  io.out(`${publishRecord(io.cwd, page, url)}: published at ${url}`)
   return 0
 }
 
