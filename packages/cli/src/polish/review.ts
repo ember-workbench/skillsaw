@@ -12,6 +12,7 @@ import {
   type Pass,
   type RoundFinding,
   type RoundRecord,
+  type StepTime,
 } from './record'
 
 export interface ReviewComment {
@@ -283,6 +284,24 @@ function passSection(r: RoundRecord): string[] {
   return ['#### Passes', mdTable(head, rows)]
 }
 
+/** "45 s", "7 min 5 s" or "1 h 2 min". */
+function duration(seconds: number): string {
+  const [big, small, units] =
+    seconds < 3600
+      ? [Math.floor(seconds / 60), seconds % 60, ['min', 's']]
+      : [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), ['h', 'min']]
+  const parts = [big && `${big} ${units[0]}`, small && `${small} ${units[1]}`].filter(Boolean)
+  return parts.join(' ') || '0 s'
+}
+
+/** The time of the round, then the time of each step. */
+export function timeText(times: StepTime[]): string {
+  const total = times.reduce((sum, t) => sum + t.seconds, 0)
+  return `${duration(total)}. ${times.map(t => `${t.step} ${duration(t.seconds)}`).join(' · ')}`
+}
+
+const timeLine = (r: RoundRecord) => (r.times?.length ? [`**Time:** ${timeText(r.times)}`] : [])
+
 /** The count of each pass and of each state, as the report shows them. */
 function passLines(r: RoundRecord): string[] {
   return passesOf(r).map(p => {
@@ -434,6 +453,7 @@ function body(r: RoundRecord, l: Links, inline: Set<number>, facts: ReviewFacts)
     ...reportLine(r, facts),
     ...healthSection(r),
     ...passSection(r),
+    ...timeLine(r),
     ...findingSection(r, l, inline),
     ...detailsBlock(r),
     ...historySection(r, facts.place),

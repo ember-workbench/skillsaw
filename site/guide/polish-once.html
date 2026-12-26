@@ -271,6 +271,11 @@
   the remediation. The threads stay open for the people who review the pull request.
 </p>
 <p>
+  One line gives the time of the round and of each step, for example <code>Time: 9 min 20 s.
+  Simplify 1 min 5 s · Code review 3 min 15 s · Gates 3 min</code>. <code>polish time</code>
+  measures it, so you can see which step is slow.
+</p>
+<p>
   The first line of the review body is the polish marker, an HTML comment that GitHub does not
   show: <code>&lt;!-- skillsaw:polish {"round":2,"report":"quality/2026-12-04-feat-row-pinning"} --&gt;</code>.
   A review app reads it to find each polish round of a pull request. The marker has the page key

@@ -46,6 +46,7 @@ user, and commit that file with the round.
 | `notes`    | Optional. Lines in your own words for the report, for example why two scores do not compare.
 | `stop`     | Optional. The stop line of `polish-loop`, for example "The loop stopped after round 3: the round changed nothing." The Health section shows it.             |
 | `passes`   | One `{ "pass", "checked" }` for each of the four passes and for each guide of the area review. `checked` says in one or two sentences what the pass read and checked. It is necessary for a pass with no finding. |
+| `times`    | `polish time --record` writes it: the seconds of each step ("The time" below). |
 | `guides`   | The paths that `polish guides` printed: each `REVIEW.md` of the diff. `polish review` refuses a record that leaves one out. The other guides of the area review are not in this list. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
 | `reviewer`, `authors` | Optional. The lab of steps 5 and 6, and the author labs (`../../../procedures/cross-lab-review.md`). |
@@ -89,6 +90,17 @@ Put each explanation in `notes`. The report shows it.
 }
 ```
 
+## The time
+
+The review and the report show how long each step took. You have no clock, so the CLI measures it.
+The steps are `simplify`, `quality`, `review`, `areas` (the area review), `security`, `gates` and
+`verify`. The start of a step ends the step before it.
+
+- Put `npx @skillsaw/cli polish time <step>;` before the first command of the step, so that it
+  adds no turn. A failure of the clock does not stop the step.
+- The time includes each wait, for example for a permission. Name a long wait in `notes`.
+- A step with no time is not an error. Do not write a time of your own.
+
 ## Post it
 
 The CLI checks the record. A bad record exits with code 2 and one message: correct the file.
@@ -102,48 +114,16 @@ The CLI checks the record. A bad record exits with code 2 and one message: corre
 
 ## The body
 
-The CLI writes it. Its first line is the hidden polish marker for review apps:
-`<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`, with `report` only for a page
-key. The crumbs and the history come from the ladder of the branch in `docs/tree.json`. The
-base is `--base`, else the base of the last quality report of the branch.
+The CLI writes it, in this order:
 
-```markdown
-### 🪚 Polish round 2 of 5 · level medium
-
-<sub>Jobs › Retry of failed jobs › PRD › WI-3 › #7 › Round 2</sub>
-
-| Status | Health | Commit | Base | Date | Report |
-|--------|--------|--------|------|------|--------|
-| ▲ UP · 74 | 71 → 74 | `3f9c2ab` | `main` at `118c42c5b` | 2026-12-02 | [Round 2](https://claude.ai/artifact/…) |
-
-#### Health
-
-**71 → 74** (▲ UP, +3). The loop continues: round 3 of 5.
-
-#### Passes
-
-| Pass | Result | Checked |
-|------|--------|---------|
-| 🧹 Simplify | No finding | The round 1 fixes. |
-| 📏 Code quality | 1 finding: 1 ⏸️ | The changed functions. |
-| 🔍 Code review | 1 finding: 1 ✅ | The retry. |
-| 🛡️ Security review | No finding | The new input. |
-| 📘 Guide: jobs (user) | No finding | The retry, against each Must line. |
-
-#### Findings of the round
-
-| # | Severity | Pass | Location | Finding | State |
-|---|----------|------|----------|---------|-------|
-| 1 | 🟠 Important | 🔍 Code review | `src/jobs/retry.ts:42` 💬 | The retry count does not go back to zero after a success. | ✅ Fixed in `3f9c2ab` |
-| 2 | 🟡 Nit | 📏 Code quality | `src/jobs/old.ts:3` | The docstring is not in the package style. | ⏸️ Not fixed: Below the level. · 🛠️ level high |
-
-<details><summary>Notes (1) · Review guides (1) · Gates (1) · Verify: confirmed</summary>
-
-…the notes, the guides, the gates and the verify result…
-
-</details>
-```
-
-- The table has 20 rows or fewer, by severity. One line names the other findings.
-- 💬 marks an inline comment. A finding with no inline comment has its reason and its
-  remediation in its row.
+1. The hidden polish marker for review apps:
+   `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`, with `report` only for a
+   page key.
+2. The title, the crumbs and the header table. The crumbs and the history come from the ladder of
+   the branch in `docs/tree.json`. The base is `--base`, else the base of the last quality report
+   of the branch.
+3. Health, with the stop line. Passes, with `checked`. Then the time.
+4. The findings, by severity: 20 rows or fewer. One line names the other findings. 💬 marks an
+   inline comment. A finding with no inline comment has its reason and its remediation in its row.
+5. A `<details>` block: the notes, the guides, the gates and the verify result.
+6. The history of the branch.
