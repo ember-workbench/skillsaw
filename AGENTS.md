@@ -77,6 +77,15 @@ checks this, and that each cited section number and quoted heading is there.
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- A test run has a target: `local` (the default), `test`, `staging` (or `sandbox`) or
+  `production` (`src/tests/targets.ts`). `build --run --target <name>` gives it to the test
+  command in `E2E_TARGET`, and `run.json` records it. Only the argument selects the target: the
+  environment and the config do not. `tests.targets` of the config has `baseUrl` and `signIn` (the
+  name of an environment variable) for each target, and never a secret value. `tests check`
+  (`src/tests/smoke.ts`) refuses a `@smoke` scenario with a step that calls `writes()`, and a
+  step with `writes('local')` in a scenario with no `@local-only`. A run on production stops
+  while that check finds a problem. The target text is only in
+  `skills/e2e-tests/reference/targets.md`.
 - `e2e verify` (`src/e2e/`) proves a feature end to end. `read.ts` reads a Playwright JSON
   report (the `design-match: <ref>` attachments of `@harnessed-ts/playwright/design` and the
   `switchyard-trace` attachments of `@switchyard-ts/test`) and the `#sd-data` of a Switchyard
@@ -88,11 +97,18 @@ checks this, and that each cited section number and quoted heading is there.
   `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
   types and their order are only in `skills/tickets/reference/categories.md`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
-  rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
-  is the one definition of its format, of the severity of its sections, of the nested
+  rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
+  of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
   `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
   of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
+- `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
+  chain, the globs of `paths` and the nested `REVIEW.md`. `hints` and `polish guides --areas`
+  use it. A test compares its globs with the `:(glob)` pathspec of git.
+- `hints` names the guides of a file after the structure hints: the name, the level, the path
+  and the section headings. In hook mode, it names a guide one time for each session and repo.
+  The state is one small file in `skillsaw-hints/` of the temporary folder of the system. With
+  no session id, the hook names each guide in one line.
 - A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
   the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
   `review-guides/` of the plugin: that folder makes a guide active in each repo.
@@ -283,6 +299,17 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   disabled controls for a check that waits), each requirement chip (a requirement id of a PRD
   page) and the optional `a.loom` link. A Q/A steps page that `note new` made still passes
   `note check`.
+- An idea page records feedback (`src/idea/feedback.ts`). `feedback.json` in the folder of the
+  idea is the record: one entry for each comment of a reviewer, on an element (`anchor`, and an
+  optional `quote`) or on the document, with a state (`open`, `in-page`, `for-prd`, `declined`)
+  and the result text of the owner. `idea feedback add` and `idea feedback set` write it.
+  `applyFeedback` in `idea build` gives a stable id to each paragraph, list item and figure of a
+  `div.authored` (`<section>-p<n>`) and to each mock-up (`mockup-<name>`). Then it writes the
+  feedback parts between `<!-- skillsaw:feedback -->` or `<!-- skillsaw:fb -->` markers, and
+  each quote in `mark.fb-quote`. It removes the parts of the last build first, so a second build
+  gives the same text. The page has no script and no store for comments. `idea check` fails for
+  an invalid record and for a page that does not show it, and warns about an unknown anchor.
+  The record has the names of reviewers, and `publish` copies no `.json`.
 - An ADR or a one-pager can have the optional header cell
   `dd[data-meta="tracker"][data-tracker]` (`epic` or `project`) with one http(s) link.
   `adr new` and `one-pager new` write it with `--epic <url>` or `--project <url>`. `check`
