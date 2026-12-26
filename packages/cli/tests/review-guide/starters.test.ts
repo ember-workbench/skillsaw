@@ -10,7 +10,17 @@ import { install, payloadDir } from '../../src/core/install'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const DIR = join(ROOT, 'skills/review-guide/starters')
-const NAMES = ['django-migrations', 'django', 'ember', 'rails-migrations', 'rails', 'react']
+const NAMES = [
+  'django-migrations',
+  'django-package',
+  'django',
+  'ember-addon',
+  'ember',
+  'rails-engine',
+  'rails-migrations',
+  'rails',
+  'react',
+]
 const SEVERITY = /^(.+) \((Important|Nit)\)$/
 
 /** The `name`, the `paths` and the text of a guide file. */
@@ -29,7 +39,7 @@ const starters = () =>
     .sort()
 
 describe('the starters of the review-guide skill', () => {
-  it('are the six guides of the frameworks', () => {
+  it('are the nine guides of the frameworks', () => {
     expect(starters()).toEqual(NAMES.map(n => `${n}.md`))
   })
 
@@ -59,7 +69,7 @@ describe('the starters of the review-guide skill', () => {
       expect(item.trim(), `${name}: ${item}`).toMatch(/ \((Important|Nit)\)\.$/)
   })
 
-  it.each(['django', 'rails', 'ember', 'react'])('%s ends with the Ethos section', name => {
+  it.each(NAMES.filter(n => !n.endsWith('-migrations')))('%s ends with the Ethos section', name => {
     const { text } = guide(join(DIR, `${name}.md`))
     expect(
       text

@@ -85,9 +85,10 @@ other task. `review-guide/reference/guide-format.md` defines its
 format, the severity of its sections and the four folders where an agent looks for it. A
 `REVIEW.md` in a folder below the repo root is a review guide for that folder.
 
-skillsaw ships no active review guide. It ships six starters in `review-guide/starters/`:
-`django`, `django-migrations`, `rails`, `rails-migrations`, `ember` and `react`. A starter is a
-guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
+skillsaw ships no active review guide. It ships nine starters in `review-guide/starters/`.
+Three are for an app: `django`, `rails` and `ember`. Three are for a library that an app
+installs: `django-package`, `rails-engine` and `ember-addon`. The others are
+`django-migrations`, `rails-migrations` and `react`. A starter is a guide only after the `review-guide` skill copies it into a repo (`starter=<name>`), because a
 team owns its guide.
 
 ## Config keys
@@ -169,7 +170,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `polish.rounds` | `5` | The default round limit of `polish-loop` and `polish-stack`. | Agent: `polish-loop`, `polish-stack`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. `polish-stack` writes each review to a file, and posts it only after the user pushed. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of `polish-stack` goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
-| `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once`, `remediate-comments` |
+| `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. `gates run` does not run a gate again that passed on the same code. | CLI: `src/commands/gates.ts`. Agent: `implement`, `polish-once`, `remediate-comments` |
 | `tests.visual.designs` | `[]` | The Switchyard design pages (`machine.html`, or its folder) of the feature. `e2e verify` checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design. | CLI: `src/commands/e2e.ts`. `--design`. |
 | `tests.visual.threshold` | `0.01` | The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify. | CLI: `src/commands/e2e.ts`. `--threshold`. |
 | `tests.visual.ui` | The common UI file types | The globs of the files of a screen. Tests and stories never count. A branch that changes one fails `e2e verify` when no test compared a screen with a design. `--no-design "<reason>"` accepts a change that needs no design. | CLI: `src/e2e/screens.ts`. |
