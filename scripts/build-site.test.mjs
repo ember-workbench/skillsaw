@@ -619,7 +619,7 @@ describe('build', () => {
     assert.match(first.get('index.html'), /href="guide\/review-guide\.html"/)
   })
 
-  it('shows the section form, the nested REVIEW.md and the six starters on the review-guide page', () => {
+  it('shows the section form, the nested REVIEW.md and the nine starters on the review-guide page', () => {
     const page = first.get('guide/review-guide.html')
     for (const id of ['sections', 'nested', 'starters'])
       assert.match(page, new RegExp(`<h2 id="${id}">`), id)
@@ -627,7 +627,17 @@ describe('build', () => {
     const rows = starterRows(root)
     assert.deepEqual(
       rows.map(r => r.name),
-      ['django', 'django-migrations', 'rails', 'rails-migrations', 'ember', 'react'],
+      [
+        'django',
+        'django-package',
+        'django-migrations',
+        'rails',
+        'rails-engine',
+        'rails-migrations',
+        'ember',
+        'ember-addon',
+        'react',
+      ],
     )
     for (const { name, sections } of rows) {
       assert.match(page, new RegExp(`role="tab" id="starters-tab-\\d"[^>]*>${name}</button>`), name)
@@ -817,7 +827,9 @@ describe('build', () => {
       )
       const panel = page.slice(
         page.indexOf(`id="starters-panel-${i}"`),
-        i === 5 ? page.indexOf('<h3 id="copy">') : page.indexOf(`id="starters-panel-${i + 1}"`),
+        i === starterRows(root).length - 1
+          ? page.indexOf('<h3 id="copy">')
+          : page.indexOf(`id="starters-panel-${i + 1}"`),
       )
       assert.match(panel, /<p class="starter-covers">/, name)
       const { paths } = starterRows(root)[i]

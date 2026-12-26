@@ -302,6 +302,11 @@
   <li>The versions of a framework are different. A line that is correct for one version is wrong for a different one.</li>
 </ul>
 <p>
+  Three starters are for a library that an app installs: <code>django-package</code>,
+  <code>rails-engine</code> and <code>ember-addon</code>. A library has different risks from an
+  app. It runs in projects that its authors do not see, and its public API is a contract.
+</p>
+<p>
   The sections of a starter are risks. Each main starter ends with a short Ethos section for
   the philosophy of the framework. The Tests section has no severity on its heading: each of
   its lines has its own.
@@ -312,7 +317,7 @@
   sections and the text from the starter file.
 </p>
 <p>
-  Each example is a real run. The change is small and is for Shelfmark, an invented library
+  Five starters have an example. Each example is a real run. The change is small and is for Shelfmark, an invented library
   app. It breaks some sections of the starter, and it has one case of a
   <code>Do not flag:</code> list. A subagent got the prompt of the
   <a href="#area-review">area review</a> with the starter text and the change. The page shows
@@ -322,11 +327,14 @@
 <div class="tabs" data-tabs>
 <div role="tablist" aria-label="The starters">
 <button type="button" role="tab" id="starters-tab-0" aria-controls="starters-panel-0" aria-selected="true">django</button>
-<button type="button" role="tab" id="starters-tab-1" aria-controls="starters-panel-1" aria-selected="false">django-migrations</button>
-<button type="button" role="tab" id="starters-tab-2" aria-controls="starters-panel-2" aria-selected="false">rails</button>
-<button type="button" role="tab" id="starters-tab-3" aria-controls="starters-panel-3" aria-selected="false">rails-migrations</button>
-<button type="button" role="tab" id="starters-tab-4" aria-controls="starters-panel-4" aria-selected="false">ember</button>
-<button type="button" role="tab" id="starters-tab-5" aria-controls="starters-panel-5" aria-selected="false">react</button>
+<button type="button" role="tab" id="starters-tab-1" aria-controls="starters-panel-1" aria-selected="false">django-package</button>
+<button type="button" role="tab" id="starters-tab-2" aria-controls="starters-panel-2" aria-selected="false">django-migrations</button>
+<button type="button" role="tab" id="starters-tab-3" aria-controls="starters-panel-3" aria-selected="false">rails</button>
+<button type="button" role="tab" id="starters-tab-4" aria-controls="starters-panel-4" aria-selected="false">rails-engine</button>
+<button type="button" role="tab" id="starters-tab-5" aria-controls="starters-panel-5" aria-selected="false">rails-migrations</button>
+<button type="button" role="tab" id="starters-tab-6" aria-controls="starters-panel-6" aria-selected="false">ember</button>
+<button type="button" role="tab" id="starters-tab-7" aria-controls="starters-panel-7" aria-selected="false">ember-addon</button>
+<button type="button" role="tab" id="starters-tab-8" aria-controls="starters-panel-8" aria-selected="false">react</button>
 </div>
 <div role="tabpanel" id="starters-panel-0" aria-labelledby="starters-tab-0" tabindex="0">
 <p class="starter-covers">The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.</p>
@@ -484,6 +492,122 @@
 </details>
 </div>
 <div role="tabpanel" id="starters-panel-1" aria-labelledby="starters-tab-1" tabindex="0">
+<p class="starter-covers">The Python code of a package that Django projects install: startup, settings, models, more than one database, and async.</p>
+<p class="starter-files"><strong>Files.</strong> <code>src/**/*.py</code></p>
+<ul class="starter-sections">
+<li>Startup <span class="sev important">Important</span></li>
+<li>Settings <span class="sev important">Important</span></li>
+<li>Models and migrations <span class="sev important">Important</span></li>
+<li>Databases <span class="sev important">Important</span></li>
+<li>Access and fields <span class="sev important">Important</span></li>
+<li>Queries <span class="sev important">Important</span></li>
+<li>Async and threads <span class="sev important">Important</span></li>
+<li>The project <span class="sev nit">Nit</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<p class="small">This starter has no example run on this page.</p>
+<details class="starter-text">
+<summary>The full text of <code>django-package.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> django-package
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'src/**/*.py'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Django package</h4>
+<h5>Startup (Important)</h5>
+<p>The code of a package runs at the start of each management command of the project. A query there can read the production database in a test run.</p>
+<p>Flag:</p>
+<ul>
+<li>A query in <code>AppConfig.ready()</code> or in the scope of a module.</li>
+<li>An import of a model in the scope of <code>apps.py</code> or of the <code>__init__.py</code> of the package.</li>
+<li>Work in <code>ready()</code> that is wrong when <code>ready()</code> runs two times, such as a signal handler with no <code>dispatch_uid</code>.</li>
+</ul>
+<h5>Settings (Important)</h5>
+<p>The project owns its settings, and its tests change them with <code>override_settings</code>.</p>
+<p>Flag:</p>
+<ul>
+<li>A setting that the package reads in the scope of a module, so a later change has no effect.</li>
+<li>A new setting with no prefix of the package, no default and no text in the docs.</li>
+<li>A wrong or missing value that gives an error only in a request, where a system check or <code>ImproperlyConfigured</code> is correct.</li>
+<li>A change to the settings of the project.</li>
+</ul>
+<h5>Models and migrations (Important)</h5>
+<p>The migrations of a package run in databases that its authors do not see.</p>
+<p>Flag:</p>
+<ul>
+<li>A package with models and no <code>default_auto_field</code> in its <code>AppConfig</code>.</li>
+<li>A relation to <code>auth.User</code>, where <code>settings.AUTH_USER_MODEL</code> is correct.</li>
+<li>A change to a model with no migration in the same change.</li>
+<li>A change to a migration that is in a release. Add a new migration.</li>
+<li>A change to the <code>label</code> of an app that is in a release.</li>
+<li>A migration that cannot go back, with no reason in a comment.</li>
+</ul>
+<h5>Databases (Important)</h5>
+<p>A project can have more than one database, and a database that is not yours.</p>
+<p>Flag:</p>
+<ul>
+<li><code>transaction.atomic()</code>, <code>on_commit</code> or <code>connection</code> with no alias, when the query can use a different database.</li>
+<li>Raw SQL for one database, with no check of the vendor and no text in the docs.</li>
+<li>Raw SQL with a value in the string, where a parameter is correct.</li>
+<li>A check and then a write, with no constraint or lock that stops a second request.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>SQL for one database in a module that the docs give for that database only.</li>
+</ul>
+<h5>Access and fields (Important)</h5>
+<p>The package cannot know who can see a row. The project must be able to say it.</p>
+<p>Flag:</p>
+<ul>
+<li>An endpoint that accepts an id from the user, with no filter or permission hook, or with no test that a user with no access is refused.</li>
+<li>A view whose default permits each user, when the docs do not say so.</li>
+<li>A serializer or a form with <code>fields = '__all__'</code>, or with a writable field that the server must own.</li>
+</ul>
+<h5>Queries (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A loop over rows that reads a related object, with no <code>select_related</code> or <code>prefetch_related</code>.</li>
+<li>A list endpoint or a task with no test that its query count is the same for few rows and for many rows.</li>
+</ul>
+<h5>Async and threads (Important)</h5>
+<p>A project can run the package in threads and under ASGI.</p>
+<p>Flag:</p>
+<ul>
+<li>A call of the sync ORM or of blocking I/O in an async function.</li>
+<li>State of one request in a module variable or a class attribute.</li>
+<li>A middleware that supports only one of sync and async, and does not say so.</li>
+<li>A task that is enqueued in a transaction and not in <code>transaction.on_commit</code>, or that gives a wrong result when it runs two times.</li>
+</ul>
+<h5>The project (Nit)</h5>
+<p>Flag:</p>
+<ul>
+<li>A patch of Django or of a different package (Important).</li>
+<li>The use of an API that is newer than the lowest version of Django or Python that the manifest gives (Important).</li>
+<li>URLs with no <code>app_name</code>, or a template or a static file outside the folder of the package.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour that no test uses (Important).</li>
+<li>Behaviour that is tested only through mocks (Important).</li>
+<li>Test style (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Use the ORM, the auth and the checks of Django before custom code.</li>
+<li>Let the project replace a part through a setting, a subclass or a hook.</li>
+<li>Prefer explicit code. A reader must find the behaviour from the call.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-2" aria-labelledby="starters-tab-2" tabindex="0">
 <p class="starter-covers">The migration files of a Django app. A migration has its own risks, so it has its own guide and its own reviewer.</p>
 <p class="starter-files"><strong>Files.</strong> <code>**/migrations/*.py</code></p>
 <ul class="starter-sections">
@@ -572,7 +696,7 @@
 </div>
 </details>
 </div>
-<div role="tabpanel" id="starters-panel-2" aria-labelledby="starters-tab-2" tabindex="0">
+<div role="tabpanel" id="starters-panel-3" aria-labelledby="starters-tab-3" tabindex="0">
 <p class="starter-covers">The Ruby code and the views of a Rails app: models, controllers, jobs, mailers, helpers, the routes and <code>lib/</code>.</p>
 <p class="starter-files"><strong>Files.</strong> <code>app/models/**/*.rb</code> <code>app/controllers/**/*.rb</code> <code>app/jobs/**/*.rb</code> <code>app/mailers/**/*.rb</code> <code>app/helpers/**/*.rb</code> <code>app/views/**</code> <code>config/routes.rb</code> <code>lib/**/*.rb</code></p>
 <ul class="starter-sections">
@@ -735,7 +859,134 @@
 </div>
 </details>
 </div>
-<div role="tabpanel" id="starters-panel-3" aria-labelledby="starters-tab-3" tabindex="0">
+<div role="tabpanel" id="starters-panel-4" aria-labelledby="starters-tab-4" tabindex="0">
+<p class="starter-covers">The Ruby code of a gem or an engine that Rails apps install: load order, code reload, the namespace, threads and migrations.</p>
+<p class="starter-files"><strong>Files.</strong> <code>lib/**/*.rb</code> <code>app/**/*.rb</code> <code>app/**/*.erb</code> <code>config/**/*.rb</code> <code>db/migrate/*.rb</code></p>
+<ul class="starter-sections">
+<li>Load order <span class="sev important">Important</span></li>
+<li>Code reload <span class="sev important">Important</span></li>
+<li>Namespace <span class="sev important">Important</span></li>
+<li>Threads <span class="sev important">Important</span></li>
+<li>Migrations and data <span class="sev important">Important</span></li>
+<li>Access and input <span class="sev important">Important</span></li>
+<li>Queries and jobs <span class="sev important">Important</span></li>
+<li>The package <span class="sev nit">Nit</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<p class="small">This starter has no example run on this page.</p>
+<details class="starter-text">
+<summary>The full text of <code>rails-engine.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> rails-engine
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'lib/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.erb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'config/**/*.rb'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'db/migrate/*.rb'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Rails gem or engine</h4>
+<h5>Load order (Important)</h5>
+<p>A gem loads before the app has its configuration. A framework class that loads too early makes the boot slow, and it can ignore the settings of the app.</p>
+<p>Flag:</p>
+<ul>
+<li>A reference to a framework class, such as <code>ActiveRecord::Base</code>, that runs when the gem loads, where <code>ActiveSupport.on_load</code> is correct.</li>
+<li>A read of the configuration of the app when the gem loads, where an initializer is correct.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A subclass of a framework class in <code>app/</code> of an engine. The autoloader loads it later.</li>
+</ul>
+<h5>Code reload (Important)</h5>
+<p>In development, Rails replaces each class of the app after a change. A class that the gem keeps is then an old class.</p>
+<p>Flag:</p>
+<ul>
+<li>A class of the app in a constant, a class variable or the configuration, where its name as a string is correct.</li>
+<li>A module of <code>app/</code> that goes into a framework class, or a middleware of <code>app/</code>. Rails does not replace it there.</li>
+<li>A <code>to_prepare</code> block that gives a wrong result when it runs two times.</li>
+</ul>
+<h5>Namespace (Important)</h5>
+<p>The app and the gem share one process. The app must always win.</p>
+<p>Flag:</p>
+<ul>
+<li>An engine with no <code>isolate_namespace</code>.</li>
+<li>A class, a helper, a table, a route or an asset of the gem outside its namespace.</li>
+<li>A patch of Ruby, Rails or a different gem.</li>
+<li>A link from a view of the engine to a page of the app, with no <code>main_app</code>.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An extension through a hook of Rails, such as a concern that the app includes.</li>
+</ul>
+<h5>Threads (Important)</h5>
+<p>The server of the app runs many requests in one process.</p>
+<p>Flag:</p>
+<ul>
+<li>State of one request in a class variable, or in an instance variable of a class or a module.</li>
+<li>A shared cache or registry that changes after the boot, with no lock.</li>
+<li>State in <code>Thread.current</code> that nothing clears, where <code>ActiveSupport::CurrentAttributes</code> is correct.</li>
+</ul>
+<h5>Migrations and data (Important)</h5>
+<p>An app copies the migrations of an engine one time. It does not get a later change to the same file.</p>
+<p>Flag:</p>
+<ul>
+<li>A change to a migration that is in a release. Add a new migration.</li>
+<li>A migration that cannot go back, with no reason in a comment.</li>
+<li>A uniqueness validation, or a check and then a write, with no unique index or lock.</li>
+<li>A relation to a class of the app with its name in the code, where the app must set it.</li>
+</ul>
+<h5>Access and input (Important)</h5>
+<p>The gem cannot know who can see a record. The app must be able to say it.</p>
+<p>Flag:</p>
+<ul>
+<li>An action or a job that accepts an id from the user, with no scope or authorization hook, or with no test that a user with no access is refused.</li>
+<li>A controller that permits each user by default, when the docs do not say so.</li>
+<li><code>permit!</code>, or a permitted attribute that the server must own.</li>
+<li><code>raw</code>, <code>html_safe</code> or <code>&lt;%==</code> on user data.</li>
+<li>String interpolation in a SQL fragment.</li>
+</ul>
+<h5>Queries and jobs (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li>A loop over a relation that reads an association with no <code>includes</code> or <code>preload</code>.</li>
+<li>A job that is enqueued in a transaction before the commit.</li>
+<li>A job that gives a wrong result when it runs two times.</li>
+<li>A callback that the gem adds to a model of the app, with no text in the docs.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>An enqueue in a transaction, when Active Job holds the enqueue until the commit (<code>enqueue_after_transaction_commit</code>).</li>
+</ul>
+<h5>The package (Nit)</h5>
+<p>Flag:</p>
+<ul>
+<li>The use of an API that is newer than the lowest version of Rails or Ruby that the gemspec gives (Important).</li>
+<li>A file that the gem needs and <code>spec.files</code> does not include (Important).</li>
+<li>A dependency on <code>rails</code>, where <code>railties</code> and the frameworks that the gem uses are sufficient.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour that no test uses (Important).</li>
+<li>Behaviour that is tested only through mocks, where a small app in the tests can run it (Important).</li>
+<li>Test style (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Use convention before configuration. A new option has a default that is safe.</li>
+<li>Use a feature of Rails before a gem. Each dependency is also a dependency of the app.</li>
+<li>Let the app replace a part through a class name, a block or a subclass.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-5" aria-labelledby="starters-tab-5" tabindex="0">
 <p class="starter-covers">The migration files of a Rails app, in <code>db/migrate/</code>. The lines about locks are for PostgreSQL.</p>
 <p class="starter-files"><strong>Files.</strong> <code>db/migrate/**/*.rb</code></p>
 <ul class="starter-sections">
@@ -798,7 +1049,7 @@
 </div>
 </details>
 </div>
-<div role="tabpanel" id="starters-panel-4" aria-labelledby="starters-tab-4" tabindex="0">
+<div role="tabpanel" id="starters-panel-6" aria-labelledby="starters-tab-6" tabindex="0">
 <p class="starter-covers">The components, routes, services and templates of an Ember app, in <code>.gts</code>, <code>.gjs</code>, TypeScript, JavaScript and <code>.hbs</code> files.</p>
 <p class="starter-files"><strong>Files.</strong> <code>app/**/*.gts</code> <code>app/**/*.gjs</code> <code>app/**/*.ts</code> <code>app/**/*.js</code> <code>app/**/*.hbs</code></p>
 <ul class="starter-sections">
@@ -926,7 +1177,128 @@
 </div>
 </details>
 </div>
-<div role="tabpanel" id="starters-panel-5" aria-labelledby="starters-tab-5" tabindex="0">
+<div role="tabpanel" id="starters-panel-7" aria-labelledby="starters-tab-7" tabindex="0">
+<p class="starter-covers">The components, modifiers, helpers and services of an addon that Ember apps install: the public API, cleanup, server rendering and accessibility.</p>
+<p class="starter-files"><strong>Files.</strong> <code>src/**/*.gts</code> <code>src/**/*.gjs</code> <code>src/**/*.ts</code> <code>src/**/*.js</code></p>
+<ul class="starter-sections">
+<li>Args and derived state <span class="sev important">Important</span></li>
+<li>Cleanup <span class="sev important">Important</span></li>
+<li>Public API <span class="sev important">Important</span></li>
+<li>The package and the app <span class="sev important">Important</span></li>
+<li>Server rendering <span class="sev important">Important</span></li>
+<li>Accessibility <span class="sev important">Important</span></li>
+<li>Output of data <span class="sev important">Important</span></li>
+<li>Tests <span class="sev lines">On each line</span></li>
+<li>Ethos <span class="sev nit">Nit</span></li>
+</ul>
+<p class="small">This starter has no example run on this page.</p>
+<details class="starter-text">
+<summary>The full text of <code>ember-addon.md</code></summary>
+<div class="install">
+  <pre><code><span class="tok-cmd">---</span>
+<span class="tok-cmd">name:</span> ember-addon
+<span class="tok-cmd">paths:</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'src/**/*.gts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'src/**/*.gjs'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'src/**/*.ts'</span>
+  <span class="tok-cmd">-</span> <span class="tok-str">'src/**/*.js'</span>
+<span class="tok-cmd">---</span></code></pre>
+</div>
+<div class="review">
+<div class="review-body md">
+<h4>Review guide: Ember addon</h4>
+<h5>Args and derived state (Important)</h5>
+<p>The app owns an arg. A copy of state is correct only until its source changes.</p>
+<p>Flag:</p>
+<ul>
+<li>An assignment to an arg, or a mutation of an object or an array that came in as an arg, where the component must call an action.</li>
+<li>A tracked property that copies an arg or other tracked state, where a getter is correct.</li>
+<li>A write to tracked state that the same render already read. Ember throws an error for it.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>The internal state of a component that the app can control or leave alone, when the docs say which arg gives the first value.</li>
+</ul>
+<h5>Cleanup (Important)</h5>
+<p>An addon runs in apps that its authors do not see. A listener that stays is a memory leak in each of them.</p>
+<p>Look for <code>addEventListener</code>, <code>setTimeout</code>, <code>setInterval</code>, <code>requestAnimationFrame</code>, an observer and a subscription.</p>
+<p>Flag:</p>
+<ul>
+<li>One of these in a modifier, a service, a helper or a component, with no removal when its owner is destroyed.</li>
+<li>Async work that sets state after the owner is destroyed.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>A listener that <code>{{on}}</code> adds, or one with <code>once</code> or a <code>signal</code> that the cleanup aborts.</li>
+</ul>
+<h5>Public API (Important)</h5>
+<p>A name that an app can import is a contract. A change to it breaks an app at its next update.</p>
+<p>Flag:</p>
+<ul>
+<li>The removal or the rename of an export, an arg, a block param or a CSS hook, with no deprecation and no note of a breaking change.</li>
+<li>A component, a helper or a modifier that is public and has no signature, or that has <code>any</code> in its signature.</li>
+<li>A component with a root element and no <code>...attributes</code>.</li>
+<li>A new module that the <code>exports</code> of the package do not give, or a private module that they do give.</li>
+</ul>
+<h5>The package and the app (Important)</h5>
+<p>The app builds the addon with its own versions and its own settings.</p>
+<p>Flag:</p>
+<ul>
+<li>An import of a package that is not in <code>dependencies</code> or <code>peerDependencies</code>.</li>
+<li>The use of an Ember API that is newer than the lowest version that the package supports.</li>
+<li>A lookup of a component, a helper or a modifier by its name, where an import is correct.</li>
+<li>A change to global state when a module loads: a prototype, a global or a global style.</li>
+</ul>
+<h5>Server rendering (Important)</h5>
+<p>A component also runs on a server that has no DOM. Modifiers do not run there.</p>
+<p>Flag:</p>
+<ul>
+<li>The use of <code>window</code>, <code>document</code> or a storage API in the scope of a module, a constructor, a getter or a helper, with no check.</li>
+<li>An <code>id</code> that is random, so the server and the browser give different values.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li>The use of the DOM in a modifier or an event handler.</li>
+</ul>
+<h5>Accessibility (Important)</h5>
+<p>A defect in a component of an addon is a defect in each app that uses it.</p>
+<p>Flag:</p>
+<ul>
+<li>A click handler on an HTML element that is not interactive, with no role and no keyboard handler.</li>
+<li>A control with no accessible name, or with no way for the app to give one.</li>
+<li>A widget that does not have the keys and the ARIA states of its pattern in the ARIA Authoring Practices Guide.</li>
+<li>A dialog or a menu that does not move the focus in, or does not give it back.</li>
+</ul>
+<h5>Output of data (Important)</h5>
+<p>Flag:</p>
+<ul>
+<li><code>htmlSafe</code> or triple curlies on a value that an app gives, with no sanitizer and no note in the docs.</li>
+<li>A URL or a style from an arg that goes into the page with no check.</li>
+</ul>
+<p>Do not flag:</p>
+<ul>
+<li><code>htmlSafe</code> on a constant, or on numbers that the component calculates.</li>
+</ul>
+<h5>Tests</h5>
+<p>Flag:</p>
+<ul>
+<li>New behaviour of a component, with no rendering test that checks it (Important).</li>
+<li>A keyboard action or a focus change with no test (Important).</li>
+<li>Cleanup with no test that destroys the component (Nit).</li>
+<li>A wait on a timer (Nit).</li>
+</ul>
+<h5>Ethos (Nit)</h5>
+<ul>
+<li>Data down, actions up.</li>
+<li>New code has no classic syntax: classic classes, mixins, observers, computed properties.</li>
+<li>Use a framework primitive before a library. Each dependency is also a dependency of the app.</li>
+<li>Give the app a block or an arg before a new option for one case.</li>
+</ul>
+</div>
+</div>
+</details>
+</div>
+<div role="tabpanel" id="starters-panel-8" aria-labelledby="starters-tab-8" tabindex="0">
 <p class="starter-covers">The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.</p>
 <p class="starter-files"><strong>Files.</strong> <code>**/*.tsx</code> <code>**/*.jsx</code> <code>**/hooks/**/*.ts</code> <code>**/hooks/**/*.js</code> <code>**/route.ts</code> <code>**/route.js</code> <code>**/actions.ts</code> <code>**/actions.js</code></p>
 <ul class="starter-sections">

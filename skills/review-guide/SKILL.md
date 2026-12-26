@@ -96,9 +96,16 @@ becomes a guide only when this skill copies it into a repo.
 | Starter | Offer it when |
 |---------|---------------|
 | `django`, `django-migrations` | A `pyproject.toml` or a `requirements*.txt` names `django`. |
+| `django-package` | A `pyproject.toml` has a `[build-system]` and names `django` in its dependencies, also the optional ones. |
 | `rails`, `rails-migrations` | A `Gemfile` names `rails`. |
+| `rails-engine` | A `*.gemspec` has a dependency on `rails` or `railties`, or a file in `lib/` of the gem has a `Railtie` or an `Engine`. |
 | `ember` | A `package.json` names `ember-source`. |
+| `ember-addon` | A `package.json` has `ember-addon` in its `keywords`. |
 | `react` | A `package.json` names `react`. |
+
+`django-package`, `rails-engine` and `ember-addon` are for a library that an app installs. For
+a manifest of a library, offer its library starter and not the starter for an app. A repo with
+an app and a library can have the two guides: give each one only the globs of its own folders.
 
 Find the manifests with `git ls-files`. The files are in `starters/` of the folder of this
 skill.
@@ -113,7 +120,8 @@ With `starter=<name>`, or when the user selects a starter in the interview:
    `paths` and its sections.
 3. Copy the file to the folder of step 3 of the procedure. Then apply the answers.
 4. Check each glob as step 4 of the procedure says. When the manifest is in a folder below
-   the repo root, put that folder before each glob that does not start with `**`. Tell the
+   the repo root, put that folder before each glob that does not start with `**`. When more
+   than one manifest matches, write each glob one time for each of their folders. Tell the
    user each glob that matches nothing, then remove it. If no glob stays, do not write the
    guide.
 5. Tell the user to edit the text. A guide is the knowledge of the team, and the starter is
