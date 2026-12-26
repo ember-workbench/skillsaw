@@ -14,7 +14,7 @@ import { checkDiagrams, inside } from '../prd/diagrams'
 import { addDecisionAdr, backLink, linkedFile } from '../prd/links'
 import { checkNames, pageLink, type NewPage } from '../prd/new'
 
-const SECTIONS = [
+export const SECTIONS = [
   'context',
   'drivers',
   'options',
