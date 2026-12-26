@@ -19,9 +19,12 @@ test('no label is in capitals', () => {
   assert.doesNotMatch(css, /text-transform:\s*uppercase/)
 })
 
-test('the headline is one colour, and the hero has no grid and no glow', () => {
+test('the headline has the flat colour of the tool, and the hero has no grid and no glow', () => {
   assert.match(home, /<h1>[^<]+<\/h1>/)
   assert.match(card, /<h1>[^<]+<\/h1>/)
+  const colour = css.match(/--band-headline: (#[0-9a-f]{6});/)[1]
+  assert.match(css, /\.hero h1 \{[^}]*color: var\(--band-headline\);/)
+  assert.match(card, new RegExp(`h1 \\{\\s+color: ${colour};`))
   assert.doesNotMatch(css, /\.hero-band::(?:before|after)/)
   for (const text of [css, card]) {
     assert.doesNotMatch(text, /background-clip:\s*text/)

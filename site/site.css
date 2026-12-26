@@ -33,6 +33,8 @@
   --band-ink: #f8fafc;
   --band-text: #cbd5e1;
   --band-accent: #94a3b8;
+  /* The steel of the gem, one step lighter, so the headline is brighter than the text. */
+  --band-headline: #a9bdd8;
   --band-line: rgb(255 255 255 / 0.12);
 
   /* The code blocks follow the theme. The colours are the GitHub high-contrast pair,
@@ -396,12 +398,13 @@ code {
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  color: var(--band-accent);
+  color: var(--band-text);
 }
 
+/* The headline has the colour of the tool, flat (BRAND.md, section 3). */
 .hero h1 {
   margin-bottom: 1.25rem;
-  color: var(--band-ink);
+  color: var(--band-headline);
   font-size: clamp(2.4rem, 6vw, 4.25rem);
   font-weight: 600;
   line-height: 1.05;
