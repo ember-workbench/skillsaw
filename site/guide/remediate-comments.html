@@ -367,7 +367,7 @@
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code>, <code>remediate-comments</code></td></tr>
-<tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code>, <code>remediate-comments</code></td></tr>
+<tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list. <code>gates run</code> does not run a gate again that passed on the same code.</td><td>CLI: <code>src/commands/gates.ts</code>. Agent: <code>implement</code>, <code>polish-once</code>, <code>remediate-comments</code></td></tr>
 <tr><td><code>remediate.from</code></td><td><code>all</code></td><td>Which comments go in the queue: <code>people</code>, <code>bots</code> (with the open polish findings) or <code>all</code>.</td><td>Agent: <code>remediate-comments</code></td></tr>
 <tr><td><code>remediate.resolve</code></td><td><code>false</code></td><td><code>true</code>: the skill resolves the thread of each Fixed reply.</td><td>Agent: <code>remediate-comments</code></td></tr>
 </tbody>
