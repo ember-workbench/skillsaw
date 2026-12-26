@@ -29,6 +29,10 @@ Do not edit it.
 `ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. The settings of
 the site footer are in `workbench-footer.json`; `scripts/build-site.mjs` renders the footer.
 
+The interview map of the landing page is `scripts/site-interview-map.mjs`. Its counts and its
+examples come from `site/examples/interviews/`; `MAP_RUNS` gives the result, the people and the
+sources of each run. Run `pnpm site` after a change to a record.
+
 Before a change to the site, read https://ember-workbench.dev/BRAND.md. It gives the type, the
 code colours, the copy rules and the checks of each Workbench site.
 
