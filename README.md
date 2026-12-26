@@ -112,9 +112,11 @@ folder. The CLI writes the index again each time it builds a page.
   CLI needs `ffmpeg` on PATH and never installs a program. `walkthrough doctor` shows what is
   missing.
 
-The rules that ship with the skills: `state-machines`, `enum-comparisons`
-and `simplified-technical-english` (ASD-STE100, so that text is clear to all readers). The first
-two load only for a code file.
+The rules that ship with the skills: `state-machines`, `enum-comparisons`,
+`simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
+`workbench-repos` (only for a repo of the Ember Workbench) and `workbench-tools` (only for an
+app that uses a Workbench package). `simplified-technical-english` loads in each session. The
+others in this list load only for the files of their `paths`.
 
 The procedures that the skills share load only when a skill names one: the interviews, the setup
 of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
