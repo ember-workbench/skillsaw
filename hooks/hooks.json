@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx @skillsaw/cli prose hook",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/cli.sh\" prose hook",
             "timeout": 30
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "input=$(cat); case \"$input\" in *'gh pr '*|*'gh issue '*|*'gh api '*'/pulls'*|*'gh api '*'/issues'*) printf '%s' \"$input\" | npx @skillsaw/cli prose hook ;; esac",
+            "command": "input=$(cat); case \"$input\" in *'gh pr '*|*'gh issue '*|*'gh api '*'/pulls'*|*'gh api '*'/issues'*) printf '%s' \"$input\" | sh \"${CLAUDE_PLUGIN_ROOT}/hooks/cli.sh\" prose hook ;; esac",
             "timeout": 30
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "npx @skillsaw/cli hints --hook",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/hints.sh\"",
             "timeout": 30
           }
         ]
