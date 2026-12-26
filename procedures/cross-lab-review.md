@@ -2,7 +2,8 @@
 
 A model reviews its own code with its own blind spots. With the `reviewer` argument, a review
 pass runs on the CLI of a different AI lab. This rule applies only when `reviewer` is not
-`self`. The skill that reads it says which passes use it.
+`self`. The skill that reads it says which passes use it. `remediate-comments` uses it for the
+check of each fix.
 
 **Values**
 

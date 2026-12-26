@@ -99,8 +99,14 @@ function junitEntries(xml: string): ReportEntry[] {
 
 /** Parses a report. A `.json` file is the Playwright JSON reporter; any other is JUnit XML. */
 export function parseReport(text: string, path: string): ReportEntry[] {
-  if (path.endsWith('.json')) return ((JSON.parse(text) as PwSuite).suites ?? []).flatMap(pwEntries)
-  return junitEntries(text)
+  if (!path.endsWith('.json')) return junitEntries(text)
+  let report: PwSuite | null
+  try {
+    report = JSON.parse(text) as PwSuite | null
+  } catch {
+    throw new UsageError(`the report ${path} is not JSON`)
+  }
+  return (report?.suites ?? []).flatMap(pwEntries)
 }
 
 /**

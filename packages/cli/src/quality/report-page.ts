@@ -182,44 +182,48 @@ export function exemptSection(m: Measurement): string {
   )
 }
 
+/** The colour and the word of each direction of the health. */
+const DIRECTIONS: Record<Measurement['score']['direction'], { state: string; word: string }> = {
+  UP: { state: 'up', word: 'UP' },
+  DOWN: { state: 'down', word: 'DOWN' },
+  SAME: { state: 'warn', word: 'No change' },
+  NEW: { state: 'warn', word: 'New code' },
+}
+
+function trendLine(runs: HistoryRun[], after: number | null): string {
+  const measured = runs.filter(r => r.score !== null).length
+  const now = after === null ? '' : ` The health now is ${after}.`
+  return `${plural(measured, 'run')} of this branch.${now}`
+}
+
+const couplingLine = (coupling: Measurement['coupling']) =>
+  coupling
+    ? `${plural(coupling.nodes.length, 'module')} and ${plural(coupling.edges.length, 'import')} in the graph.`
+    : 'The coupling was not measured for this change.'
+
 export function pageFill(d: PageData): Record<string, string> {
-  const { m, review } = d
+  const { m, review, spec } = d
+  const { after, direction } = m.score
+  const { state, word } = DIRECTIONS[direction]
+  const lead = `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`
+  const data = { schema: 1, m, findings: d.findings, history: d.runs, healthy: spec.healthy }
   return {
     TITLE: e(`Code quality: ${m.branch}`),
-    LEAD: e(
-      `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`,
-    ),
-    STATE: { UP: 'up', DOWN: 'down', SAME: 'warn', NEW: 'warn' }[m.score.direction],
-    STATUS: e(
-      m.score.after === null
-        ? 'Not measured'
-        : `${{ UP: 'UP', DOWN: 'DOWN', SAME: 'No change', NEW: 'New code' }[m.score.direction]} · ${m.score.after}`,
-    ),
+    LEAD: e(lead),
+    STATE: state,
+    STATUS: e(after === null ? 'Not measured' : `${word} · ${after}`),
     OWNER: e(d.owner),
     BRANCH: e(m.branch),
     BASE: e(`${m.base} (${m.baseSha})`),
     DATE: d.date,
-    NOT_MEASURED: notMeasured(d.spec, m) + exemptSection(m),
+    NOT_MEASURED: notMeasured(spec, m) + exemptSection(m),
     COMMANDS: commandsHtml(review),
-    TREND_LINE: e(
-      `${plural(d.runs.filter(r => r.score !== null).length, 'run')} of this branch.` +
-        (m.score.after === null ? '' : ` The health now is ${m.score.after}.`),
-    ),
-    COUPLING_LINE: e(
-      m.coupling
-        ? `${plural(m.coupling.nodes.length, 'module')} and ${plural(m.coupling.edges.length, 'import')} in the graph.`
-        : 'The coupling was not measured for this change.',
-    ),
-    GLOSSARY: glossary(d.spec, m),
-    TIPS: tips(d.spec),
+    TREND_LINE: e(trendLine(d.runs, after)),
+    COUPLING_LINE: e(couplingLine(m.coupling)),
+    GLOSSARY: glossary(spec, m),
+    TIPS: tips(spec),
     INTERVIEW: interviewHtml(review?.interview ?? []),
     CHANGELOG: changelogHtml(d.runs),
-    DATA: inlineJson({
-      schema: 1,
-      m,
-      findings: d.findings,
-      history: d.runs,
-      healthy: d.spec.healthy,
-    }),
+    DATA: inlineJson(data),
   }
 }

@@ -12,6 +12,7 @@ import glimmerJs from 'shiki/langs/glimmer-js.mjs'
 import glimmerTs from 'shiki/langs/glimmer-ts.mjs'
 import javascript from 'shiki/langs/javascript.mjs'
 import typescript from 'shiki/langs/typescript.mjs'
+import { UsageError } from '../core/command'
 import { escapeHtml } from '../core/html'
 import { findScenario, stepDefinitions, type StepDefinition } from './gherkin'
 import {
@@ -205,7 +206,12 @@ export function readRun(dir: string): RunFile | undefined {
   const file = join(dir, 'run.json')
   if (!existsSync(file)) return undefined
   // run.json is a file of the repo that anyone can edit: read only the values that the page needs.
-  const raw = JSON.parse(readFileSync(file, 'utf8')) as Partial<Record<string, unknown>>
+  let raw: Partial<Record<string, unknown>>
+  try {
+    raw = (JSON.parse(readFileSync(file, 'utf8')) ?? {}) as typeof raw
+  } catch {
+    throw new UsageError(`${file} is not JSON: run the tests again with --run`)
+  }
   const tests: Record<string, RunResult> = {}
   for (const [ref, r] of Object.entries((raw.tests ?? {}) as Record<string, Partial<RunResult>>)) {
     if (!r || !['pass', 'fail', 'skip'].includes(r.status as string)) continue

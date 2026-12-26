@@ -27,7 +27,6 @@ export const max = (values: number[]) => (values.length ? Math.max(...values) : 
 export const round2 = (n: number) => Math.round(n * 100) / 100
 export const whole = (n: number | undefined) => (n === undefined ? null : Math.round(n))
 
-/** Runs lizard on the files, in `cwd`. `undefined` when lizard gives no output. */
 /** Corrects the functions of one file from its source text. `exempt.ts` gives the corrections. */
 export type Tune = (file: string, source: string, fns: Fn[]) => Fn[]
 
@@ -48,21 +47,27 @@ function tuned(cwd: string, fns: Record<string, Fn[]>, tune: Tune | undefined): 
   }
 }
 
-export function lizard(run: Run, bin: string, cwd: string, files: string[], tune?: Tune) {
-  const embedded = files.filter(copyExt)
-  const out = lizardRun(run, bin, cwd, embedded.length ? files.filter(f => !copyExt(f)) : files)
-  if (out) tuned(cwd, out.fns, tune)
-  if (!out || !embedded.length) return out
-  // lizard reads a copy of each file with no template. The templates are counted here.
-  const c = copies(cwd, embedded)
-  const part = lizardRun(
-    run,
-    bin,
-    c.dir,
-    Object.keys(c.sources).map(f => f + copyExt(f)),
-  )
+interface Lizard {
+  fns: Record<string, Fn[]>
+  loc: Record<string, number>
+}
+
+/** How one side of a measurement runs lizard. */
+interface Setup {
+  run: Run
+  bin: string
+  cwd: string
+  tune: Tune | undefined
+}
+
+/** Runs lizard on a copy of each file with no template, and counts the templates here. */
+function embeddedFns({ run, bin, cwd, tune }: Setup, files: string[]): Lizard | undefined {
+  const c = copies(cwd, files)
+  const list = Object.keys(c.sources).map(f => f + copyExt(f))
+  const part = lizardRun(run, bin, c.dir, list)
   c.done()
   if (!part) return undefined
+  const out: Lizard = { fns: {}, loc: {} }
   for (const [file, source] of Object.entries(c.sources)) {
     const copy = file + copyExt(file)
     const templates = templateFns(source)
@@ -73,8 +78,24 @@ export function lizard(run: Run, bin: string, cwd: string, files: string[], tune
   return out
 }
 
+/** Runs lizard on the files, in `cwd`. `undefined` when lizard gives no output. */
+// skillsaw-exempt CQ-PARAM: a public function; a change of its parameters breaks each caller
+export function lizard(run: Run, bin: string, cwd: string, files: string[], tune?: Tune) {
+  const embedded = files.filter(copyExt)
+  const plain = embedded.length ? files.filter(f => !copyExt(f)) : files
+  const out = lizardRun(run, bin, cwd, plain)
+  if (!out) return undefined
+  tuned(cwd, out.fns, tune)
+  if (!embedded.length) return out
+  const part = embeddedFns({ run, bin, cwd, tune }, embedded)
+  if (!part) return undefined
+  Object.assign(out.fns, part.fns)
+  Object.assign(out.loc, part.loc)
+  return out
+}
+
 function lizardRun(run: Run, bin: string, cwd: string, files: string[]) {
-  const out = { fns: {} as Record<string, Fn[]>, loc: {} as Record<string, number> }
+  const out: Lizard = { fns: {}, loc: {} }
   for (let i = 0; i < files.length; i += 200) {
     const r = run(bin, ['-ENS', ...files.slice(i, i + 200)], { cwd })
     if (!r) return undefined
@@ -97,25 +118,33 @@ export function stats(graph: Graph | undefined, node: string): Stats | null {
   const ca = Object.entries(graph.deps).filter(
     ([id, deps]) => id !== node && deps.includes(node),
   ).length
-  return { ce, ca, instability: ce + ca ? round2(ce / (ce + ca)) : 0 }
+  return { ce, ca, instability: instabilityOf(ce, ca) }
 }
+
+const NO_STATS = { ce: null, ca: null, instability: null }
 
 export function side(m: ReturnType<typeof lizard>, file: string, s: Stats | null): FileSide {
   const fns = m?.fns[file]
-  const measured = m !== undefined && (fns !== undefined || m.loc[file] !== undefined)
-  const top = (key: FnKey) => (measured ? max((fns ?? []).map(f => f[key])) : null)
+  const loc = m?.loc[file]
+  const measured = fns !== undefined || loc !== undefined
+  const list = fns ?? []
+  const top = (key: FnKey) => (measured ? max(list.map(f => f[key])) : null)
+  const { ce, ca, instability } = s ?? NO_STATS
   return {
-    loc: measured ? (m.loc[file] ?? null) : null,
-    functions: measured ? (fns ?? []).length : null,
+    loc: loc ?? null,
+    functions: measured ? list.length : null,
     cc: top('cc'),
     floc: top('floc'),
     param: top('param'),
     nest: top('nest'),
-    ce: s?.ce ?? null,
-    ca: s?.ca ?? null,
-    instability: s?.instability ?? null,
+    ce,
+    ca,
+    instability,
   }
 }
+
+/** The instability of a module with `ce` imports and `ca` importers. */
+const instabilityOf = (ce: number, ca: number) => (ce + ca ? round2(ce / (ce + ca)) : 0)
 
 export function overallSide(sides: FileSide[]): FileSide {
   const of = (key: keyof FileSide, join: (v: number[]) => number) => {
@@ -134,6 +163,6 @@ export function overallSide(sides: FileSide[]): FileSide {
     nest: of('nest', max),
     ce,
     ca,
-    instability: ce === null || ca === null ? null : ce + ca ? round2(ce / (ce + ca)) : 0,
+    instability: ce === null || ca === null ? null : instabilityOf(ce, ca),
   }
 }

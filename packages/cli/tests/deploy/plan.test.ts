@@ -84,6 +84,80 @@ describe('readDeploy and planFor', () => {
   })
 })
 
+describe('each error of readDeploy', () => {
+  const KEY = '.skillsaw/config.json: deploy'
+  const item = { id: 'a', title: 'A', run: 'a' }
+  const step = (over: Record<string, unknown>) => ({
+    targets: { web: { steps: [{ ...item, ...over }] } },
+  })
+  const web = (over: Record<string, unknown>) => ({ targets: { web: over } })
+
+  it.each<[unknown, string]>([
+    [[], ' must be an object'],
+    [{ owner: 1 }, '.owner must be text'],
+    [{ version: 1, repo: 'x' }, '.version must be text'],
+    [{ repo: 'x' }, '.repo must be owner/name'],
+    [{ version: '/etc/x', targets: 1 }, '.version must be a path in the repo'],
+    [{ version: 'a/../..' }, '.version must be a path in the repo'],
+    [{ targets: [] }, '.targets must have at least one target'],
+    [{ targets: { 'a b': {} } }, '.targets.a b must have a name of letters, digits and hyphens'],
+    [{ targets: { web: 1 } }, '.targets.web must be an object'],
+    [web({ title: 1 }), '.targets.web.title must be text'],
+    [web({ paths: 'x' }), '.targets.web.paths must be a list of globs'],
+    [web({ since: 1 }), '.targets.web.since must be a command'],
+    [web({ checklistFile: 1 }), '.targets.web.checklistFile must be a path'],
+    [web({ vars: { a: 1 } }), '.targets.web.vars must be an object of text values'],
+    [web({ vars: [] }), '.targets.web.vars must be an object of text values'],
+    [web({ checklist: 1 }), '.targets.web.checklist must be an object with deploy and release'],
+    [web({ checklist: { deploy: 1 } }), '.targets.web.checklist.deploy must be a list of items'],
+    [web({ record: 'x' }), '.targets.web.record must be a list of commands'],
+    [web({ steps: [1] }), '.targets.web.steps[0] must be an object'],
+    [step({ title: 1 }), '.targets.web.steps[0].title must be text'],
+    [step({ run: 1 }), '.targets.web.steps[0] must have one of run or ask, as text'],
+    [step({ blocking: 1 }), '.targets.web.steps[0].blocking must be true or false'],
+    [step({ local: 1 }), '.targets.web.steps[0].local must be true or false'],
+    [
+      step({ retry: { times: '1' } }),
+      '.targets.web.steps[0].retry must be an object with the numbers times and every',
+    ],
+    [
+      step({ retry: { every: -1 } }),
+      '.targets.web.steps[0].retry must be an object with the numbers times and every',
+    ],
+    [
+      step({ retry: null }),
+      '.targets.web.steps[0].retry must be an object with the numbers times and every',
+    ],
+    [step({ when: 1 }), '.targets.web.steps[0].when must be an object'],
+    [step({ when: { paths: 1 } }), '.targets.web.steps[0].when.paths must be a list of globs'],
+    [step({ when: { run: 1 } }), '.targets.web.steps[0].when.run must be text'],
+    [{ targets: { web: {} }, vars: 1 }, '.vars must be an object of text values'],
+    [{ targets: { web: {} }, record: 1 }, '.record must be a list of commands'],
+    [
+      { targets: { web: {} }, checklist: { release: [{}] } },
+      '.checklist.release[0].id must be a word with letters, digits and hyphens',
+    ],
+  ])('%j', (value, message) => {
+    expect(() => readDeploy(value)).toThrow(new Error(`${KEY}${message}`))
+  })
+
+  it('keeps the values of a good key', () => {
+    const steps = [{ ...item, retry: { times: 2 }, when: { rung: 'fix', paths: ['a'], run: 'b' } }]
+    const good = { owner: 'sam', vars: { a: 'b' }, targets: { web: { title: 'W', steps } } }
+    expect(readDeploy(good)).toEqual(good)
+    const empty = readDeploy({ targets: { web: {} } })
+    expect(planFor(empty, 'web', repo())).toEqual({
+      name: 'web',
+      target: { vars: undefined },
+      paths: ['**'],
+      deploy: [],
+      steps: [],
+      release: [],
+      record: [],
+    })
+  })
+})
+
 const FILE = `---
 app: web
 paths:
@@ -150,6 +224,28 @@ describe('parseChecklistFile', () => {
     expect(f.release[0]!.ask).toBe(
       'The error rate stays at its usual level for 30 minutes. Check: the error dashboard.',
     )
+  })
+
+  it('reads a file with no front matter, two marks in one line and a title with no letter', () => {
+    const text =
+      '# x\n- [ ] Not in a stage\n## Other\n- [ ] No\n## BEFORE the release\ntext\n' +
+      '- [x] Tell them. Check: `run <tag> now`. Only when: it is late.\n- [ ] ***\n' +
+      '- [ ] Look. Check: `one`\n- [ ] Run. Check: `do <version>`\n'
+    const f = parseChecklistFile(text, 'x.md')
+    expect([f.app, f.paths, f.steps, f.release]).toEqual([undefined, [], [], []])
+    expect(f.deploy).toEqual([
+      {
+        id: 'tell-them',
+        title: 'Tell them.',
+        ask: 'Only when it is late: Tell them. Check: `run <tag> now`.',
+        blocking: false,
+      },
+      { id: 'item', title: '***', ask: '***', blocking: false },
+      { id: 'look', title: 'Look.', ask: 'Look. Check: `one`', blocking: false },
+      { id: 'run', title: 'Run.', run: 'do {version}', blocking: false },
+    ])
+    const keys = '---\npaths:\n  - a\nowner:\n  - b\n\napp: "w"\n  - c\n---\n'
+    expect(parseChecklistFile(keys, 'x.md')).toMatchObject({ app: 'w', paths: ['a'] })
   })
 
   it('adds the items of the file to the plan, and its paths when the target has none', () => {

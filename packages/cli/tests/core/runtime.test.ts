@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -66,6 +66,18 @@ describe('buildText', () => {
     const out = buildText(page(), { root, markdown: false })
     expect(/<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/.exec(out)![0]).not.toContain(
       '<script>',
+    )
+  })
+
+  it('links the web fonts of the livery, before the styles', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    mkdirSync(join(repo, '.skillsaw'))
+    const livery = { fontsUrl: 'https://fonts.x.test/css?a=b' }
+    writeFileSync(join(repo, '.skillsaw/config.json'), JSON.stringify({ livery }))
+    expect(
+      buildText(page(), { root: repo, markdown: false, vendor: ['<i></i>', '<b></b>'] }),
+    ).toMatch(
+      /"><link rel="stylesheet" href="https:\/\/fonts\.x\.test\/css\?a=b"><style>[\s\S]*<!-- skillsaw:script --><i><\/i>\n<b><\/b><script>\nwindow\.SKILLSAW=/,
     )
   })
 

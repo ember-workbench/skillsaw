@@ -210,6 +210,84 @@ describe('skillsaw triage', () => {
     }
   })
 
+  it('check gives a problem line, not a crash, for an item with no signals and an item that is null', async () => {
+    const root = await started()
+    const r = read(root)
+    const { signals: _signals, ...bare } = r.items[0]!
+    write(root, { ...r, items: [bare as Item, null as unknown as Item, r.items[1]!] })
+    const res = await run(root, 'triage', 'check', DIR)
+    expect(res.code).toBe(1)
+    expect(res.out.split('\n').slice(1)).toEqual([
+      '  - ACME-1: it needs signals',
+      '  - an item has no id',
+    ])
+  })
+
+  it('add refuses signals that are not an object, and then writes nothing', async () => {
+    const root = await started()
+    const before = readFileSync(join(root, DIR, 'triage.json'), 'utf8')
+    for (const signals of [[], null, 'x']) {
+      writeFileSync(join(root, 'bad.json'), JSON.stringify([{ ...ITEMS[0], id: 'N', signals }]))
+      const res = await run(root, 'triage', 'add', DIR, '--file', 'bad.json')
+      expect(res).toMatchObject({ code: 2, err: 'error: bad.json: the item N needs signals' })
+    }
+    writeFileSync(join(root, 'bad.json'), JSON.stringify([ITEMS[0], { id: ' ' }]))
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).err).toBe(
+      'error: bad.json: item 2 needs an id',
+    )
+    writeFileSync(join(root, 'bad.json'), '{}')
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'bad.json')).err).toContain(
+      'must be a JSON list of items',
+    )
+    expect(readFileSync(join(root, DIR, 'triage.json'), 'utf8')).toBe(before)
+  })
+
+  it('add takes items whose signals have no date, and check reports them', async () => {
+    const root = await started()
+    const { updated: _updated, ...signals } = ITEMS[0]!.signals
+    const items = ['N-1', 'N-2'].map(id => ({ ...ITEMS[0], id, signals }))
+    writeFileSync(join(root, 'items.json'), JSON.stringify(items))
+    expect((await run(root, 'triage', 'add', DIR, '--file', 'items.json')).code).toBe(0)
+    const res = await run(root, 'triage', 'check', DIR)
+    expect(res.out).toContain('N-1: signals.updated must be YYYY-MM-DD')
+  })
+
+  it('shows each part of a verdict, the target date and a writer with no link', async () => {
+    const root = await started()
+    const r = read(root)
+    r.items[0] = {
+      ...r.items[0]!,
+      state: 'applied',
+      verdict: {
+        kind: 'prd',
+        reason: 'Big.',
+        prd: 'inline',
+        prdPage: 'docs/prd/a',
+        until: '2027-01-01',
+      },
+      applied: [{ action: 'comment', date: '2026-12-01', detail: 'Posted <it>.' }],
+      interview: [{ question: 'Why?', answer: 'Money.', source: 'User' }],
+    }
+    r.items[0].signals.targetDate = '2026-12-24'
+    write(root, r)
+    expect((await run(root, 'triage', 'build', DIR)).code).toBe(0)
+    const html = page(root)
+    expect(html).toContain(
+      '<div class="tr-verdict"><p><span class="tag">prd</span> Big.</p>\n<p>PRD: inline</p>\n<p>Page: <code>docs/prd/a</code></p>\n<p>Look again on 2027-01-01</p></div>',
+    )
+    expect(html).toContain(
+      '<li>2026-12-01 <strong>comment</strong>: Posted &lt;it&gt;.</li></ul>\n</article>',
+    )
+    expect(html).toContain(
+      'Updated 2026-11-20 · Description: ok · Owner: Sam · Target 2026-12-24 · Issues: 2 open, 1 done',
+    )
+    expect(html).toContain('<tr><td>ACME-1: Why?</td><td>Money.</td><td>User</td></tr>')
+    expect(html).toContain(
+      '<p class="tr-signals">Updated 2026-05-01 · Description: none · Owner: none · Issues: 0 open, 0 done</p>\n<ul class="tr-reasons">',
+    )
+    expect((await run(root, 'triage', 'publish-record', DIR, '--url', 'http://x')).code).toBe(2)
+  })
+
   it('next gives a decided item first, with the reason to continue its writes', async () => {
     const root = makeRepo()
     await run(
@@ -347,6 +425,8 @@ describe('skillsaw triage', () => {
     const html = page(root)
     expect(html).not.toMatch(/href="javascript:/)
     expect(html).toContain('javascript:alert(1)')
+    expect(html).toContain('<p>Merge into ACME-1 <code>javascript:alert(2)</code></p></div>')
+    expect(html).not.toContain('<p>PRD:')
     const check = await run(root, 'triage', 'check', DIR)
     expect(check.code).toBe(1)
     expect(check.out).toContain('ACME-1: url must be an absolute http(s) URL')
