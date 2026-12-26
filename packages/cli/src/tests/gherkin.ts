@@ -132,6 +132,19 @@ function scenarioEnd(lines: string[], start: number): number {
   return end
 }
 
+/**
+ * The Background of the feature, then the Background of the rule of the scenario at `start`, each
+ * as its lines. The Background of a different rule does not go with the scenario.
+ */
+function backgroundsOf(lines: string[], start: number): string[][] {
+  const at = (line: RegExp) => lines.flatMap((l, i) => (line.test(l) ? [i] : []))
+  const rules = at(/^\s*Rule:/)
+  const rule = rules.findLast(i => i < start) ?? -1
+  return at(/^\s*Background:/)
+    .filter(i => i < (rules[0] ?? lines.length) || (i > rule && i < start))
+    .map(i => lines.slice(i, scenarioEnd(lines, i)))
+}
+
 /** The tag lines (and comment lines) just above line `at`. */
 function tagsAbove(lines: string[], at: number): number {
   let i = at
@@ -194,14 +207,13 @@ export function findScenario(
   if (start < 0) return undefined
   const from = tagsAbove(lines, start)
   const scenario = lines.slice(from, scenarioEnd(lines, start))
-  const bg = lines.findIndex(l => /^\s*Background:/.test(l))
-  const background = bg < 0 ? [] : lines.slice(bg, scenarioEnd(lines, bg))
+  const blocks = [...backgroundsOf(lines, start), scenario]
   const feature = lines.findIndex(l => /^\s*Feature:/.test(l))
   const tags = tagLines([
     ...lines.slice(tagsAbove(lines, Math.max(feature, 0)), Math.max(feature, 0)),
     ...scenario,
   ])
-  const steps = [...background, ...scenario].flatMap(l => {
+  const steps = blocks.flat().flatMap(l => {
     const m = STEP.exec(l)
     return m ? [{ keyword: m[1]!, text: m[2]! }] : []
   })
@@ -222,7 +234,7 @@ export function findScenario(
   return {
     file,
     line: start + 1,
-    source: background.length ? `${dedent(background)}\n\n${dedent(scenario)}` : dedent(scenario),
+    source: blocks.map(dedent).join('\n\n'),
     planned: tags.some(l => /(^|\s)@planned\b/.test(l)),
     tags: tags.flatMap(l => l.match(/@[^\s@]+/g) ?? []),
     steps,

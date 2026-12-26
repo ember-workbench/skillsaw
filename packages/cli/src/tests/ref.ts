@@ -111,17 +111,20 @@ export function blockAt(lines: string[], start: number): { line: number; source:
 /** The imports of a file: each imported name and its source. */
 function importsOf(text: string): Map<string, string> {
   const out = new Map<string, string>()
-  for (const m of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+['"]([^'"]+)['"]/g))
-    for (const part of m[1]!.split(','))
+  const statement =
+    /import\s+(?:type\s+)?(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\}\s*)?from\s+['"]([^'"]+)['"]/g
+  for (const [, whole, names = '', source] of text.matchAll(statement)) {
+    if (whole) out.set(whole, source!)
+    for (const part of names.split(','))
       out.set(
         part
           .trim()
+          .replace(/^type\s+/, '')
           .split(/\s+as\s+/)
-          .at(-1)!
-          .trim(),
-        m[2]!,
+          .at(-1)!,
+        source!,
       )
-  for (const m of text.matchAll(/import\s+(\w+)\s+from\s+['"]([^'"]+)['"]/g)) out.set(m[1]!, m[2]!)
+  }
   return out
 }
 

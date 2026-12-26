@@ -31,6 +31,14 @@ function lines(w: Work): string[] {
   ]
 }
 
+/** The lines of each feature and each bug that has a next step. */
+function openLines(open: Work[]): string[] {
+  if (!open.length) return ['no open work']
+  return open.map(
+    w => `${dir(w.path)}  ${w.title}  ${w.owner}  next: ${w.next!.title} (${w.next!.skill})`,
+  )
+}
+
 export const command: Command = {
   name: 'next',
   usage: USAGE,
@@ -46,10 +54,7 @@ export const command: Command = {
     }
     const open = openWork(io.cwd)
     if (json) io.out(JSON.stringify(open, null, 2))
-    else if (!open.length) io.out('no open work')
-    else
-      for (const w of open)
-        io.out(`${dir(w.path)}  ${w.title}  ${w.owner}  next: ${w.next!.title} (${w.next!.skill})`)
+    else for (const line of openLines(open)) io.out(line)
     return 0
   },
 }

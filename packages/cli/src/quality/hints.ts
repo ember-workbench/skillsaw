@@ -8,9 +8,9 @@ import { guideSections, guidesFor, type Guide, type GuideHomes } from '../review
 import { exemptConfig, tune } from './exempt'
 import { changedRanges, type Range } from './git'
 import { FN_KEYS, limitsOf } from './health'
-import { mergeHits } from './measure-lint'
+import { mergeHits, metricOf } from './measure-lint'
 import { lizard as measureFns, type Tune } from './measure-stats'
-import { parseLint } from './parse'
+import { parseLint, type Hit } from './parse'
 import { findTool, toolHome, type Run } from './run'
 import { isTest, languageOf, loadSpec, thresholdsFor, type Linter, type Thresholds } from './spec'
 
@@ -64,25 +64,29 @@ function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touche
     })
 }
 
-function linterHints({ root, file, run }: Target, l: Linter, touched: Touched): string[] {
+/** The findings of a linter in one file, with paths from the repo root. */
+function linterHits({ root, file, run }: Target, l: Linter): Hit[] {
   const spec = loadSpec()
   // The linter of the folder of an app, else the linter of the repo root.
   const home = toolHome(spec, l.tool, root, file) ?? {
     dir: '.',
     bin: findTool(spec, l.tool, root, run),
   }
+  if (!home.bin) return []
   const cwd = join(root, home.dir)
-  const linted =
-    home.bin &&
-    run(home.bin, [...l.args, relative(cwd, join(root, file))], { cwd, timeout: TIMEOUT })
+  const args = [...l.args, relative(cwd, join(root, file))]
+  const linted = run(home.bin, args, { cwd, timeout: TIMEOUT })
   const hits = (linted ? parseLint(l.format, linted.stdout, cwd) : undefined) ?? []
-  const out: string[] = []
-  for (const h of mergeHits(hits.map(x => ({ ...x, file: join(home.dir, x.file) })))) {
-    const id = Object.keys(l.rules).find(i => l.rules[i]!.some(rule => h.rule.startsWith(rule)))
-    if (id && !h.fatal && h.file === file && touched(h.line, h.end))
-      out.push(`${file}:${h.line} ${id} ${h.rule} ${h.message}`)
-  }
-  return out
+  return mergeHits(hits.map(x => ({ ...x, file: join(home.dir, x.file) })))
+}
+
+function linterHints(target: Target, l: Linter, touched: Touched): string[] {
+  const { file } = target
+  return linterHits(target, l).flatMap(h => {
+    const id = metricOf(l, h.rule)
+    const counts = id && !h.fatal && h.file === file && touched(h.line, h.end)
+    return counts ? [`${file}:${h.line} ${id} ${h.rule} ${h.message}`] : []
+  })
 }
 
 function lintHints(target: Target, lang: string, touched: Touched): string[] {

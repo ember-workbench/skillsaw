@@ -5,7 +5,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
 import { screenFiles } from '../../src/e2e/screens'
-import { coverageOf, verify, type DesignData, type RunFacts } from '../../src/e2e/verify'
+import { readDesign, readRun } from '../../src/e2e/read'
+import {
+  coverageOf,
+  formatVerdict,
+  verify,
+  type DesignData,
+  type RunFacts,
+} from '../../src/e2e/verify'
 import { io } from '../prd/helpers'
 
 // A payment machine: unpaid -> authorizing -> paid | declined, and retry [hasRetries] back.
@@ -180,6 +187,186 @@ describe('verify', () => {
         [],
       ).gaps,
     ).toEqual(['1 test(s) failed'])
+  })
+})
+
+describe('the text and the gaps of a verdict', () => {
+  it('gives one line for each result, and one gap for each kind of problem', () => {
+    const run = fullRun()
+    run.tests = [
+      { title: 'pay', status: 'pass' },
+      { title: 'later', status: 'skip' },
+      { title: 'boom', status: 'fail', message: 'first line\nsecond line' },
+      { title: 'quiet', status: 'fail' },
+    ]
+    const p = (s: string) => `payment.${s}`
+    // The test reaches three states. It compares one of them, and the comparison has no message.
+    run.traces = [
+      {
+        machine: 'PaymentMachine',
+        states: [[p('unpaid')], [p('authorizing')], [p('syncing')]],
+        events: [step('pay', p('unpaid'), p('authorizing'))],
+      },
+      { machine: 'OtherMachine', states: [[p('paid')]], events: [] },
+    ]
+    run.matches = [
+      { ref: 'screens/pay.html#unpaid', pass: false, ratio: 0.5 },
+      { ref: 'x/screens/pay.html#gone', pass: false, ratio: 1 },
+      { ref: 'x/other', pass: false, ratio: 1, message: 'not there\nmore' },
+      { ref: 'x/wide', pass: true, ratio: 0, threshold: 0.2 },
+      { ref: 'x/good', pass: true, ratio: 0 },
+    ]
+    const screens = { ...DATA.screens }
+    delete screens['payment.declined']
+    const v = verify(run, [{ path: 'designs/pay', data: { ...DATA, screens } }])
+    expect(formatVerdict(v)).toEqual([
+      'Threshold  1% per region',
+      'Tests      1 passed, 2 failed, 1 skipped',
+      '  ✗ boom: first line',
+      '  ✗ quiet',
+      '',
+      'Design     designs/pay (PaymentMachine)',
+      '✗ payment.unpaid       design 50%',
+      '! payment.authorizing  no test compared this screen with its design',
+      '! payment.paid         no test reached this state',
+      '✗ payment.declined     the design gives this state no screen',
+      '· payment.syncing      no UI: The server holds this state.',
+      'States 4/6  Transitions 1/5  Guards 0/2',
+      '',
+      'Not ready:',
+      '  2 test(s) failed',
+      '  design x/screens/pay.html#gone: does not match',
+      '  design x/other: not there',
+      '  design x/wide: the test allowed 20%, the limit is 1%',
+      '  PaymentMachine: screens that fail: payment.unpaid, payment.declined',
+      '  PaymentMachine: screens no test compared: payment.authorizing',
+      '  PaymentMachine: states no test reached: payment.paid, payment.declined',
+      '  PaymentMachine: transitions no test took: payment.authorizing -> payment.paid: approved; payment.authorizing -> payment.declined: declined; payment.declined -> payment.authorizing: retry [hasRetries]; payment.paid -> payment.syncing: sync',
+      '  PaymentMachine: guard branches no test ran: payment.declined -> payment.authorizing: retry [hasRetries] (allowed); payment.declined -> payment.authorizing: retry [hasRetries] (blocked)',
+    ])
+  })
+
+  it('counts an eventless transition, a transition with no target and an event of a parent state', () => {
+    const data: DesignData = {
+      ...DATA,
+      graph: {
+        root: DATA.graph.root,
+        transitions: [
+          {
+            source: 'payment.paid',
+            target: 'payment.syncing',
+            event: 'always',
+            label: 'always',
+          },
+          { source: 'payment', event: 'note', guard: 'canNote', label: 'note [canNote]' },
+          { source: '', target: 'payment.unpaid', event: 'reset', label: 'reset' },
+        ],
+      },
+    }
+    const cov = coverageOf(data, [
+      {
+        machine: 'PaymentMachine',
+        states: [],
+        events: [
+          {
+            event: 'approved',
+            from: ['payment.authorizing'],
+            taken: [
+              { source: 'payment.authorizing', target: 'payment.paid' },
+              { source: 'payment.paid', target: 'payment.syncing' },
+            ],
+          },
+          {
+            event: 'note',
+            from: ['payment.unpaid'],
+            taken: [{ source: 'payment', target: 'payment' }],
+          },
+          { event: 'note', from: ['payments.x'], taken: [] },
+        ],
+      },
+    ])
+    expect(cov.transitions.missing).toEqual(['(root) -> payment.unpaid: reset'])
+    expect(cov.guards.missing).toEqual(['payment -> payment: note [canNote] (blocked)'])
+  })
+})
+
+describe('coverageOf', () => {
+  it('counts a guard as blocked when the event takes a different transition of the state', () => {
+    const p = (s: string) => `payment.${s}`
+    const trace = {
+      machine: 'PaymentMachine',
+      states: [],
+      events: [step('retry', p('declined'), p('unpaid'))],
+    }
+    expect(coverageOf(DATA, [trace]).guards.missing).toEqual([
+      'payment.declined -> payment.authorizing: retry [hasRetries] (allowed)',
+    ])
+  })
+})
+
+describe('the files of a run', () => {
+  const dir = () => mkdtempSync(join(tmpdir(), 'skillsaw-e2e-'))
+  const report = (root: string, attachments: unknown[], error?: string) => {
+    const file = join(root, 'report.json')
+    const result = {
+      status: error ? 'failed' : 'passed',
+      attachments,
+      ...(error ? { error: { message: error } } : {}),
+    }
+    const spec = { title: 'pay', file: 'pay.spec.ts', tests: [{ results: [result] }] }
+    writeFileSync(file, JSON.stringify({ suites: [{ specs: [spec] }] }))
+    return file
+  }
+
+  it('reads an attachment from its file, and leaves out one that is missing or not JSON', () => {
+    const root = dir()
+    const match = { ref: 'a', pass: true, ratio: 0 }
+    writeFileSync(join(root, 'match.json'), JSON.stringify(match))
+    writeFileSync(join(root, 'bad.json'), 'no json')
+    const facts = readRun(
+      report(
+        root,
+        [
+          { name: 'design-match: a', path: 'match.json' },
+          { name: 'design-match: b', path: 'bad.json' },
+          { name: 'design-match: c', path: 'gone.json' },
+          { name: 'design-match: d' },
+          { name: 'screenshot', path: 'match.json' },
+        ],
+        'boom',
+      ),
+    )
+    expect(facts).toEqual({
+      tests: [{ title: 'pay', status: 'fail', message: 'boom' }],
+      matches: [match],
+      traces: [],
+    })
+  })
+
+  it('refuses a file that is not a report', () => {
+    const root = dir()
+    const file = join(root, 'x.json')
+    expect(() => readRun(file)).toThrow('does not exist: run the tests first')
+    for (const text of ['no json', '[]', '{}', 'null']) {
+      writeFileSync(file, text)
+      expect(() => readRun(file)).toThrow('is not a Playwright JSON report')
+    }
+  })
+
+  it('refuses a page that is not a design page, or that has no screens', () => {
+    const root = dir()
+    const file = join(root, 'machine.html')
+    const page = (json: string) =>
+      writeFileSync(file, `<script type="application/json" id="sd-data">${json}</script>`)
+    expect(() => readDesign(root)).toThrow('has no design page')
+    writeFileSync(file, '<p>x</p>')
+    expect(() => readDesign(file)).toThrow('is not a Switchyard design page')
+    for (const json of ['{}', '{"leaves":[]}', '{"leaves":[],"screens":{}}']) {
+      page(json)
+      expect(() => readDesign(root)).toThrow('gives no screens')
+    }
+    page('{"leaves":["a"],"screens":{"a":"b"}}')
+    expect(readDesign(root)).toEqual({ leaves: ['a'], screens: { a: 'b' } })
   })
 })
 

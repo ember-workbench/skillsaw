@@ -153,7 +153,7 @@ describe('qa-steps build and check', () => {
     [
       'a not-ready check with live buttons',
       t => t.replace('data-covers="FR-1"', 'data-covers="FR-1" data-ready="no"'),
-      'QA-1 is not ready',
+      'QA-1 is not ready (data-ready="no"), so each result button',
     ],
     [
       'a ready check with a disabled button',
@@ -209,11 +209,91 @@ describe('qa-steps build and check', () => {
       'section #coverage has no <h2>',
     ],
     [
+      'an id chip that is not the id of the check',
+      t => t.replace(/(class="qa-id"[^>]*>)QA-1/, '$1QA-2'),
+      'QA-1: span.qa-id in the h3 must say QA-1',
+    ],
+    [
+      'a check with no title',
+      t => t.replace(/<span class="qa-title">[^<]*<\/span>/, ''),
+      'QA-1: span.qa-title in the h3 is missing or empty',
+    ],
+    [
+      'an empty Do',
+      t => t.replace(/<dt>Do<\/dt>\s*<dd>[\s\S]*?<\/dd>/, '<dt>Do</dt><dd></dd>'),
+      'QA-1 needs a Do and an Expect',
+    ],
+    [
+      'an unknown value of data-ready',
+      t => t.replace('data-covers="FR-1"', 'data-covers="FR-1" data-ready="yes"'),
+      'QA-1: data-ready must be "no", or the check has no data-ready',
+    ],
+    [
+      'a not-ready check with no pill',
+      t => t.replace('data-covers="FR-1"', 'data-covers="FR-1" data-ready="no"'),
+      'QA-1 is not ready: put the pill',
+    ],
+    [
+      'data-covers with a word that is not a requirement',
+      t => t.replace('data-covers="FR-1"', 'data-covers="FR-1 all"'),
+      'QA-1: data-covers must list the requirement IDs',
+    ],
+    [
+      'an empty data-covers',
+      t => t.replace('data-covers="FR-1"', 'data-covers=""'),
+      'QA-1: data-covers must list the requirement IDs',
+    ],
+    [
+      'two videos',
+      t =>
+        t.replace(
+          '<p class="qa-progress" aria-live',
+          `<p>${`<a class="loom" href="${LOOM}">Video</a>`.repeat(2)}</p><p class="qa-progress" aria-live`,
+        ),
+      'the page has more than one a.loom',
+    ],
+    [
+      'a section with no id',
+      t => t.replace('</main>', '<section><h2>More</h2></section></main>'),
+      'a section has no id',
+    ],
+    [
+      'a page with no main.sheet',
+      t => t.replace('<main class="sheet', '<main class="paper'),
+      'the page has no main.sheet',
+    ],
+    [
       'prose that is not STE',
       t => t.replace('Made the first draft.', 'We utilize the queue in order to facilitate holds.'),
       'utilize',
     ],
   ]
+  it('passes a check that waits: disabled controls and the pill in the h3', async () => {
+    const r = await fillBuildCheck(t =>
+      t
+        .replace('data-covers="FR-1"', 'data-covers="FR-1" data-ready="no"')
+        .replace(/(<button\b[^>]*data-result|<input\b[^>]*qa-note)/g, m =>
+          m.replace(/^<\w+/, '$& disabled'),
+        )
+        .replace(
+          '</h3>',
+          '<span data-status="planned"><span class="tag">Not ready yet</span></span></h3>',
+        ),
+    )
+    expect(r.out).toBe(`${DIR}: ok`)
+  })
+
+  it('refuses a chip that links a file of the PRD folder other than index.html', async () => {
+    writeFileSync(join(root, PRD, 'notes.html'), '<p id="FR-1">FR-1</p>')
+    const r = await fillBuildCheck(t => t.replaceAll('index.html#FR-1', 'notes.html#FR-1'))
+    expect(r.out).toContain('notes.html#FR-1 does not point to the index.html of a PRD')
+  })
+
+  it('reports a page with no runtime markers', async () => {
+    write(fillQa(read()).replace('<!-- skillsaw:style -->', ''))
+    expect((await run(root, 'qa-steps', 'check', DIR)).out).toContain('missing runtime markers')
+  })
+
   for (const [name, change, message] of cases)
     it(`reports ${name}`, async () => {
       const r = await fillBuildCheck(change)

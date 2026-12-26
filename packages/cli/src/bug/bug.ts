@@ -125,6 +125,54 @@ export interface StatusChange {
   date: string
 }
 
+/** The new status. Throws when a value of the change is bad. */
+function checkChange(change: StatusChange): string {
+  const status = change.status.toLowerCase()
+  if (!BUG_STATUSES.includes(status))
+    throw new UsageError(`the status must be one of: ${BUG_STATUSES.join(', ')}`)
+  if (!flat(change.by)) throw new UsageError('the change needs an author: give --by')
+  if (!DATE.test(change.date)) throw new UsageError(`date must be YYYY-MM-DD: ${change.date}`)
+  if (change.pr !== undefined && !HTTPS.test(change.pr))
+    throw new UsageError(`--pr ${change.pr} is not an https link`)
+  return status
+}
+
+/** The page with the status in its header. */
+function withStatus(text: string, status: string): string {
+  const cell = /<dd data-meta="status"[^>]*>[\s\S]*?<\/dd>/
+  if (!cell.test(text)) throw new UsageError('the page has no dd[data-meta="status"]')
+  return text.replace(
+    cell,
+    `<dd data-meta="status" data-status="${status}"><span class="tag">${label(status)}</span></dd>`,
+  )
+}
+
+/** The page with `html` as the text of the section, after its h2. */
+function withSection(text: string, id: string, html: string): string {
+  if (!SECTION(id).test(text)) throw new UsageError(`the page has no section#${id}`)
+  return text.replace(SECTION(id), (_, head: string, end: string) => `${head}\n  ${html}\n${end}`)
+}
+
+/** The page with the failing test and the link to the fix, each when the change gives it. */
+function withProof(text: string, { test, pr }: StatusChange): string {
+  const name = flat(test ?? '')
+  const tested = name
+    ? withSection(text, 'repro', `<p>The failing test: <code>${escapeHtml(name)}</code></p>`)
+    : text
+  if (pr === undefined) return tested
+  const url = escapeHtml(pr)
+  return withSection(tested, 'fix', `<p>The fix: <a href="${url}">${url}</a></p>`)
+}
+
+/** The page with one more row at the end of the changelog. */
+function withRow(text: string, date: string, by: string, change: string): string {
+  const log = text.indexOf('<section id="changelog"')
+  const end = log === -1 ? -1 : text.indexOf('</tbody>', log)
+  if (end === -1) throw new UsageError('the page has no table in section#changelog')
+  const row = `<tr><td>${date}</td><td>${escapeHtml(flat(by))}</td><td>${change}</td></tr>\n    `
+  return text.slice(0, end) + row + text.slice(end)
+}
+
 /**
  * Sets the status of the report at `path`, writes the failing test or the fix link when given, adds
  * a changelog row, and writes the bug index again. Writes nothing when the new page is not
@@ -133,33 +181,9 @@ export interface StatusChange {
  * @throws UsageError when the status is unknown, a link is not https, or a section is missing.
  */
 export function setBugStatus(root: string, path: string, change: StatusChange): string {
-  const status = change.status.toLowerCase()
-  if (!BUG_STATUSES.includes(status))
-    throw new UsageError(`the status must be one of: ${BUG_STATUSES.join(', ')}`)
-  if (!flat(change.by)) throw new UsageError('the change needs an author: give --by')
-  if (!DATE.test(change.date)) throw new UsageError(`date must be YYYY-MM-DD: ${change.date}`)
-  if (change.pr !== undefined && !HTTPS.test(change.pr))
-    throw new UsageError(`--pr ${change.pr} is not an https link`)
-  let text = readFileSync(path, 'utf8')
-  const cell = /<dd data-meta="status"[^>]*>[\s\S]*?<\/dd>/
-  if (!cell.test(text)) throw new UsageError('the page has no dd[data-meta="status"]')
-  text = text.replace(
-    cell,
-    `<dd data-meta="status" data-status="${status}"><span class="tag">${label(status)}</span></dd>`,
-  )
-  const fill = (id: string, html: string) => {
-    if (!SECTION(id).test(text)) throw new UsageError(`the page has no section#${id}`)
-    text = text.replace(SECTION(id), (_, head: string, end: string) => `${head}\n  ${html}\n${end}`)
-  }
-  if (change.test !== undefined && flat(change.test))
-    fill('repro', `<p>The failing test: <code>${escapeHtml(flat(change.test))}</code></p>`)
-  if (change.pr !== undefined)
-    fill('fix', `<p>The fix: <a href="${escapeHtml(change.pr)}">${escapeHtml(change.pr)}</a></p>`)
-  const log = text.indexOf('<section id="changelog"')
-  const end = log === -1 ? -1 : text.indexOf('</tbody>', log)
-  if (end === -1) throw new UsageError('the page has no table in section#changelog')
-  const row = `<tr><td>${change.date}</td><td>${escapeHtml(flat(change.by))}</td><td>Set the status to ${label(status)}.</td></tr>\n    `
-  text = text.slice(0, end) + row + text.slice(end)
+  const status = checkChange(change)
+  const page = withProof(withStatus(readFileSync(path, 'utf8'), status), change)
+  const text = withRow(page, change.date, change.by, `Set the status to ${label(status)}.`)
   const problems = statusErrors(parse(text))
   if (problems.length) throw new UsageError(problems.join('; '))
   writeFileSync(path, text)
@@ -167,84 +191,121 @@ export function setBugStatus(root: string, path: string, change: StatusChange): 
   return label(status)
 }
 
+const text0 = (node: Node | undefined) => flat(node?.text() ?? '')
+
+/** The messages of the rules that do not hold. */
+const broken = (rules: [ok: unknown, message: string][]): string[] =>
+  rules.filter(([ok]) => !ok).map(([, message]) => message)
+
+const namesTest = (repro: Node) => !repro.findAll('p', 'bug-none').length && !!sectionBody(repro)
+const linksFix = (fix: Node) => fix.findAll('a').some(a => HTTPS.test(a.attrs.href ?? ''))
+
 /** A reproduced report names its test, and a fixed or released report links its fix. */
 function statusErrors(doc: Node): string[] {
   const state = doc.findAll('dd').find(d => d.attrs['data-meta'] === 'status')?.attrs['data-status']
   const at = BUG_STATUSES.indexOf(state ?? '')
-  const out: string[] = []
-  const repro = doc.byId('repro')
-  if (at >= 1 && repro && (repro.findAll('p', 'bug-none').length || !sectionBody(repro)))
-    out.push(
+  /** True for a report that is before the status `from`, or whose section is complete. */
+  const holds = (from: number, id: string, complete: (section: Node) => boolean) => {
+    const section = doc.byId(id)
+    return at < from || !section || complete(section)
+  }
+  return broken([
+    [
+      holds(1, 'repro', namesTest),
       'a reproduced bug names its failing test in section#repro: run `skillsaw bug status <page> reproduced --test <path>`',
-    )
-  const fix = doc.byId('fix')
-  if (at >= 2 && fix && !fix.findAll('a').some(a => HTTPS.test(a.attrs.href ?? '')))
-    out.push(
+    ],
+    [
+      holds(2, 'fix', linksFix),
       'a fixed bug links the fix in section#fix: run `skillsaw bug status <page> fixed --pr <url>`',
+    ],
+  ])
+}
+
+const hasStatus = (status: Node | undefined): boolean =>
+  BUG_STATUSES.includes(status?.attrs['data-status'] ?? '') &&
+  text0(status!.findAll('span', 'tag')[0]) !== ''
+
+/** The related cell is optional. It has the links to pages of the repo, or None. */
+function relatedErrors(related: Node | undefined, path: string, root: string): string[] {
+  if (!related) return []
+  const links = related.findAll('a')
+  if (!links.length)
+    return broken([
+      [
+        text0(related) === 'None',
+        'dd[data-meta="related"] must link a page of the repo or say None',
+      ],
+    ])
+  return links
+    .filter(a => !isPage(linkedFile(a.attrs.href ?? '', path, root), path, root))
+    .map(
+      a =>
+        `the related link ${a.attrs.href} does not point to the index.html of a page of the repo`,
     )
-  return out
 }
 
 /** The header: the h1, the status, the reporter, the date and the related cell. */
 function headerErrors(doc: Node, path: string, root: string): string[] {
-  const out: string[] = []
   const cells = doc.findAll('dd').filter(dd => dd.attrs['data-meta'])
   const meta = (name: string) => cells.find(dd => dd.attrs['data-meta'] === name)
-  if (!flat(doc.findAll('h1')[0]?.text() ?? '')) out.push('the header has no h1')
-  const status = meta('status')
-  if (
-    !status ||
-    !BUG_STATUSES.includes(status.attrs['data-status'] ?? '') ||
-    !flat(status.findAll('span', 'tag')[0]?.text() ?? '')
-  )
-    out.push(
-      `dd[data-meta="status"] must have a span.tag and a data-status from: ${BUG_STATUSES.join(', ')}`,
-    )
-  if (!flat(meta('owner')?.text() ?? '')) out.push('dd[data-meta="owner"] is missing or empty')
-  const date = flat(meta('date')?.text() ?? '')
-  if (!DATE.test(date)) out.push(`dd[data-meta="date"] must be YYYY-MM-DD, not "${date}"`)
-  const related = meta('related')
-  if (related) {
-    const links = related.findAll('a')
-    if (!links.length && flat(related.text()) !== 'None')
-      out.push('dd[data-meta="related"] must link a page of the repo or say None')
-    for (const a of links)
-      if (!isPage(linkedFile(a.attrs.href ?? '', path, root), path, root))
-        out.push(
-          `the related link ${a.attrs.href} does not point to the index.html of a page of the repo`,
-        )
+  const date = text0(meta('date'))
+  return [
+    ...broken([
+      [text0(doc.findAll('h1')[0]), 'the header has no h1'],
+      [
+        hasStatus(meta('status')),
+        `dd[data-meta="status"] must have a span.tag and a data-status from: ${BUG_STATUSES.join(', ')}`,
+      ],
+      [text0(meta('owner')), 'dd[data-meta="owner"] is missing or empty'],
+      [DATE.test(date), `dd[data-meta="date"] must be YYYY-MM-DD, not "${date}"`],
+    ]),
+    ...relatedErrors(meta('related'), path, root),
+  ]
+}
+
+/** The sections that need text, with what to write. */
+const CORE: [id: string, what: string][] = [
+  ['summary', 'write one paragraph'],
+  ['happened', 'write what happened'],
+  ['expected', 'write what the reporter expected'],
+]
+
+/** The four core sections have text, and the frequency is a known word. */
+function contentErrors(main: Node): string[] {
+  const filled = (id: string) => {
+    const section = main.byId(id)
+    return !section || flat(sectionBody(section))
   }
-  return out
+  const steps = main.byId('steps')
+  const hasStep = (ol: Node) => ol.findAll('li').some(li => text0(li))
+  const frequency = main
+    .byId('frequency')
+    ?.findAll('p')
+    .find(p => 'data-frequency' in p.attrs)?.attrs['data-frequency']
+  return broken([
+    ...CORE.map(([id, what]): [unknown, string] => [filled(id), `section#${id} is empty: ${what}`]),
+    [
+      !steps || steps.findAll('ol').some(hasStep),
+      'section#steps needs an ol with one step or more',
+    ],
+    [
+      frequency === undefined || FREQUENCIES.includes(frequency),
+      `data-frequency must be one of: ${FREQUENCIES.join(', ')}`,
+    ],
+  ])
 }
 
 /** The fixed sections are there in order, each with an h2, and the four core sections have text. */
 function sectionErrors(main: Node): string[] {
-  const out: string[] = []
   const sections = main.findAll('section')
-  for (const s of sections)
-    if (!s.elements().some(c => c.tag === 'h2'))
-      out.push(`section #${s.attrs.id ?? '(no id)'} has no <h2>`)
   const ids = new Set(sections.map(s => s.attrs.id))
-  for (const id of BUG_SECTIONS) if (!ids.has(id)) out.push(`section#${id} is missing`)
-  const empty: Record<string, string> = {
-    summary: 'write one paragraph',
-    happened: 'write what happened',
-    expected: 'write what the reporter expected',
-  }
-  for (const [id, what] of Object.entries(empty)) {
-    const s = main.byId(id)
-    if (s && !flat(sectionBody(s))) out.push(`section#${id} is empty: ${what}`)
-  }
-  const steps = main.byId('steps')
-  if (steps && !steps.findAll('ol').some(ol => ol.findAll('li').some(li => flat(li.text()))))
-    out.push('section#steps needs an ol with one step or more')
-  const frequency = main
-    .byId('frequency')
-    ?.findAll('p')
-    .find(p => 'data-frequency' in p.attrs)
-  if (frequency && !FREQUENCIES.includes(frequency.attrs['data-frequency']!))
-    out.push(`data-frequency must be one of: ${FREQUENCIES.join(', ')}`)
-  return out
+  return [
+    ...sections
+      .filter(s => !s.elements().some(c => c.tag === 'h2'))
+      .map(s => `section #${s.attrs.id ?? '(no id)'} has no <h2>`),
+    ...BUG_SECTIONS.filter(id => !ids.has(id)).map(id => `section#${id} is missing`),
+    ...contentErrors(main),
+  ]
 }
 
 function runtimeErrors(text: string, root: string): string[] {

@@ -53,16 +53,51 @@ function need(args: Args, name: string): string {
 
 const rel = (io: IO, path: string) => relative(io.cwd, path)
 
-/** `feedback add <dir>` and `feedback set <dir> <id>`: the record of the comments of an idea. */
-function feedback(args: Args, [action, path, id]: string[], io: IO): number {
-  if (!path || (action !== 'add' && action !== 'set')) throw new UsageError(HINT)
-  const page = pageFile(io.cwd, path)
-  if (action === 'set') {
-    if (!id) throw new UsageError('feedback set needs the id of a comment, for example FB-1')
-    setState(dirname(page), id, need(args, 'state'), flag(args, 'result'))
-    io.out(id)
-    return 0
-  }
+/** What an action reads: the arguments after the action name, the flags and the I/O. */
+interface Call {
+  args: Args
+  rest: string[]
+  io: IO
+}
+
+function runNew({ args, rest, io }: Call): number {
+  if (!rest[0]) throw new UsageError(HINT)
+  const file = newIdea(io.cwd, {
+    slug: rest[0],
+    title: need(args, 'title'),
+    owner: need(args, 'owner'),
+    date: flag(args, 'date'),
+  })
+  updateIndex(io.cwd, 'idea')
+  io.out(rel(io, file))
+  return 0
+}
+
+function runUi({ args, rest, io }: Call): number {
+  if (!rest[0] || !rest[1]) throw new UsageError(HINT)
+  io.out(rel(io, newUi(io.cwd, rest[0], rest[1], need(args, 'title'))))
+  return 0
+}
+
+function runBuild({ rest, io }: Call): number {
+  if (!rest.length) throw new UsageError(HINT)
+  for (const path of rest)
+    for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
+  updateIndex(io.cwd, 'idea')
+  return 0
+}
+
+function runCheck({ rest, io }: Call): number {
+  if (!rest.length) throw new UsageError(HINT)
+  // No `some`: each page must print its result.
+  const failed = rest.map(path =>
+    printCheck(io, path, checkFile(io.cwd, path), checkWarnings(io.cwd, path)),
+  )
+  return failed.includes(true) ? 1 : 0
+}
+
+/** `feedback add <dir>`: records one comment and prints its id. */
+function addFeedback(args: Args, page: string, io: IO): void {
   const date = flag(args, 'date') ?? today()
   if (!DATE.test(date)) throw new UsageError(`--date "${date}" must be YYYY-MM-DD`)
   const comment = addComment(dirname(page), {
@@ -74,48 +109,34 @@ function feedback(args: Args, [action, path, id]: string[], io: IO): number {
     source: flag(args, 'source'),
   })
   // The comment is in the record now. An anchor with no element is only a warning.
-  for (const line of unknownAnchors(readFileSync(page, 'utf8'), {
-    version: 1,
-    comments: [comment],
-  }))
-    io.err(`warning: ${line}`)
+  const record = { version: 1 as const, comments: [comment] }
+  for (const line of unknownAnchors(readFileSync(page, 'utf8'), record)) io.err(`warning: ${line}`)
   io.out(comment.id)
+}
+
+/** `feedback set <dir> <id>`: writes the state of a comment and prints its id. */
+function setFeedback(args: Args, page: string, id: string | undefined, io: IO): void {
+  if (!id) throw new UsageError('feedback set needs the id of a comment, for example FB-1')
+  setState(dirname(page), id, need(args, 'state'), flag(args, 'result'))
+  io.out(id)
+}
+
+/** `feedback add` and `feedback set`: the record of the comments of an idea. */
+function runFeedback({ args, rest: [action, path, id], io }: Call): number {
+  if (!path || (action !== 'add' && action !== 'set')) throw new UsageError(HINT)
+  const page = pageFile(io.cwd, path)
+  if (action === 'set') setFeedback(args, page, id, io)
+  else addFeedback(args, page, io)
   return 0
 }
 
-function run(args: Args, io: IO): number {
-  const [action, ...rest] = args.positionals
-  if (action === 'new' && rest[0]) {
-    const file = newIdea(io.cwd, {
-      slug: rest[0],
-      title: need(args, 'title'),
-      owner: need(args, 'owner'),
-      date: flag(args, 'date'),
-    })
-    updateIndex(io.cwd, 'idea')
-    io.out(rel(io, file))
-    return 0
-  }
-  if (action === 'ui' && rest[0] && rest[1]) {
-    io.out(rel(io, newUi(io.cwd, rest[0], rest[1], need(args, 'title'))))
-    return 0
-  }
-  if (action === 'build' && rest.length) {
-    for (const path of rest)
-      for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
-    updateIndex(io.cwd, 'idea')
-    return 0
-  }
-  if (action === 'check' && rest.length) {
-    // No `some`: each page must print its result.
-    const failed = rest.map(path =>
-      printCheck(io, path, checkFile(io.cwd, path), checkWarnings(io.cwd, path)),
-    )
-    return failed.includes(true) ? 1 : 0
-  }
-  if (action === 'feedback') return feedback(args, rest, io)
-  throw new UsageError(HINT)
-}
+const ACTIONS = new Map<string | undefined, (c: Call) => number>([
+  ['new', runNew],
+  ['ui', runUi],
+  ['build', runBuild],
+  ['check', runCheck],
+  ['feedback', runFeedback],
+])
 
 export const command: Command = {
   name: 'idea',
@@ -123,12 +144,10 @@ export const command: Command = {
   summary:
     'Idea one-pager: idea new <slug> --title T --owner O | ui <dir> <name> --title T | build <file>… | check <file>… | feedback add|set <dir> …',
   run(argv, io) {
-    let args: Args
-    try {
-      args = parseArgs(argv)
-    } catch (e) {
-      throw new UsageError((e as Error).message)
-    }
-    return run(args, io)
+    const args = parseArgs(argv)
+    const [action, ...rest] = args.positionals
+    const handler = ACTIONS.get(action)
+    if (!handler) throw new UsageError(HINT)
+    return handler({ args, rest, io })
   },
 }

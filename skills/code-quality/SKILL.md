@@ -83,9 +83,11 @@ npx @skillsaw/cli quality measure [--base <ref>] [--json]   # the changed files 
 npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new page, a history point, the index
 npx @skillsaw/cli quality report --no-save   # the summary only
 npx @skillsaw/cli quality check docs/quality/<id>/index.html   # `<path>: ok`, or one line for each problem
+npx @skillsaw/cli quality gate [--json]   # each package against its minimum health, for CI
 npx @skillsaw/cli hints <file>…         # the findings on the changed lines, and the review guides of the file
 ```
 
+- **The gate** (`quality.gate`: `min`, `margin`, `packages`, `ignore`) is in `reference/gate.md`.
 - In JSON, `score` has `before`, `after`, `delta` and `direction`; `null` is not measured.
 - **The base** is `--base`, else `quality.base`, else the pull request base from `gh`, else the
   first of `origin/main`, `origin/master`, `main` and `master` that is not `HEAD`. Tell the

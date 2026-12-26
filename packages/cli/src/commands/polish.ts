@@ -181,6 +181,27 @@ interface DiffSource {
   repo: string | undefined
 }
 
+type Result = ReturnType<Exec>
+
+/** The output of a program that worked, or undefined when it failed or is not installed. */
+const outputOf = (r: Result): string | undefined => (r?.code === 0 ? r.stdout : undefined)
+
+/** Why a program did not work. */
+const reasonOf = (r: Result, cmd: string) => r?.stderr.trim() || `${cmd} is not installed`
+
+const repoOf = (exec: Exec, args: Args, cwd: string) => flag(args, 'repo') ?? resolveRepo(exec, cwd)
+
+/** The GitHub repo of `--repo` or of the remote. @throws UsageError when there is none. */
+function needRepo(exec: Exec, args: Args, cwd: string): string {
+  const repo = repoOf(exec, args, cwd)
+  if (!repo) throw new UsageError(NO_REPO)
+  return repo
+}
+const NO_REPO = 'cannot find the GitHub repo: give --repo OWNER/NAME'
+
+/** The absolute path of a path that the user gave from the repo root. */
+const pathOf = (io: IO, path: string) => (isAbsolute(path) ? path : join(io.cwd, path))
+
 /** The command that prints the diff of the round: of the pull request, else of the base and the head. */
 function diffCommand(s: DiffSource): [string, string[]] {
   if (s.pr)
@@ -194,9 +215,9 @@ function diffCommand(s: DiffSource): [string, string[]] {
 function diff(exec: Exec, s: DiffSource): string {
   const [cmd, args] = diffCommand(s)
   const res = exec(cmd, args)
-  if (!res || res.code !== 0)
-    throw new UsageError(`cannot get the diff: ${res?.stderr.trim() || `${cmd} is not installed`}`)
-  return res.stdout
+  const text = outputOf(res)
+  if (text === undefined) throw new UsageError(`cannot get the diff: ${reasonOf(res, cmd)}`)
+  return text
 }
 
 const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
@@ -209,10 +230,8 @@ const checkPr = (pr: string | undefined) => {
 }
 
 /** The output of a git command in the repo, or '' when it fails. */
-function git(exec: Exec, cwd: string, args: string[]): string {
-  const res = exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])
-  return res && res.code === 0 ? res.stdout : ''
-}
+const git = (exec: Exec, cwd: string, args: string[]): string =>
+  outputOf(exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])) ?? ''
 
 /** Prints each review guide that matches a file, with the files of its area. A deleted file has no review. */
 function areaGuides(io: IO, files: string[], homes: GuideHomes): number {
@@ -237,7 +256,7 @@ function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   checkPr(pr)
   const base = flag(args, 'base')
   if (!pr && !base) throw new UsageError('polish guides needs --pr NUMBER or --base REF')
-  const repo = pr ? (flag(args, 'repo') ?? resolveRepo(exec, io.cwd)) : undefined
+  const repo = pr ? repoOf(exec, args, io.cwd) : undefined
   const files = [
     ...changedFiles(diff(exec, { cwd: io.cwd, pr, base, head: 'HEAD', repo })),
     ...changedFiles(git(exec, io.cwd, ['diff', '--no-color', '--no-ext-diff', 'HEAD'])),
@@ -276,10 +295,15 @@ async function post(
     postReview({ ...input, exec, out: io.out, ...(t ? { token: t } : {}) })
     return 0
   } catch (e) {
-    if (e instanceof UsageError) throw e
-    io.err(`error: ${(e as Error).message}`)
-    return 1
+    return failed(io, e)
   }
+}
+
+/** Prints an error of GitHub or of gh. Returns the exit code 1. An error of the user goes to the caller. */
+function failed(io: IO, e: unknown): number {
+  if (e instanceof UsageError) throw e
+  io.err(`error: ${(e as Error).message}`)
+  return 1
 }
 
 /** Prints the plan, or writes it to `out`. */
@@ -288,11 +312,29 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
     io.out(json)
     return 0
   }
-  const path = isAbsolute(out) ? out : join(io.cwd, out)
+  const path = pathOf(io, out)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, `${json}\n`)
   io.out(`Plan: ${out}`)
   return 0
+}
+
+/** The base of the last quality report of a branch. */
+const lastBase = (cwd: string, branch: string): string | undefined =>
+  readHistory(cwd)
+    .runs.filter(r => r.branch === branch)
+    .at(-1)?.base
+
+/** The date of the head commit, else today. */
+function dayOf(exec: Exec, cwd: string, head: string, now: () => number): string {
+  const day = git(exec, cwd, ['show', '-s', '--format=%cs', head]).trim()
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today(new Date(now()))
+}
+
+/** The base of the round, and the short SHA of where the branch leaves it. */
+function baseFacts(exec: Exec, cwd: string, ref: string, head: string): ReviewFacts['base'] {
+  const sha = git(exec, cwd, ['merge-base', ref, head]).trim().slice(0, 9)
+  return { ref, ...(sha ? { sha } : {}) }
 }
 
 /**
@@ -303,26 +345,20 @@ function writePlan(io: IO, json: string, out: string | undefined): number {
 function reviewFacts(
   exec: Exec,
   cwd: string,
-  record: RoundRecord,
-  base: string | undefined,
-  now: () => number,
+  { record, base, now }: { record: RoundRecord; base: string | undefined; now: () => number },
 ): ReviewFacts {
   const branch = git(exec, cwd, ['branch', '--show-current']).trim()
   const place = branch ? reviewPlace(cwd, branch, record.round) : undefined
-  const ref =
-    base ??
-    (branch
-      ? readHistory(cwd)
-          .runs.filter(r => r.branch === branch)
-          .at(-1)?.base
-      : undefined)
-  const sha = ref ? git(exec, cwd, ['merge-base', ref, record.head]).trim().slice(0, 9) : ''
-  const day = git(exec, cwd, ['show', '-s', '--format=%cs', record.head]).trim()
-  return {
-    date: place?.date ?? (/^\d{4}-\d{2}-\d{2}$/.test(day) ? day : today(new Date(now()))),
-    ...(ref ? { base: { ref, ...(sha ? { sha } : {}) } } : {}),
-    ...(place ? { place } : {}),
-  }
+  const ref = base ?? (branch ? lastBase(cwd, branch) : undefined)
+  const baseOf = ref ? { base: baseFacts(exec, cwd, ref, record.head) } : {}
+  const day = dayOf(exec, cwd, record.head, now)
+  return { date: place?.date ?? day, ...baseOf, ...(place ? { place } : {}) }
+}
+
+/** The report page that the page key of the record names, or undefined with no page key. */
+function pageOf(cwd: string, record: RoundRecord): ReviewFacts['report'] {
+  const key = reportKey(record)
+  return key ? reportPage(cwd, key) : undefined
 }
 
 function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
@@ -330,63 +366,73 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   checkPr(pr)
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
   const file = required(args, 'record')
-  const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
+  const record = readRecord(pathOf(io, file))
   // People read this text on the pull request: it must be STE before the plan or the post.
   const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
-  if (prose.length) return printCheck(io, file, prose) ? 1 : 0
+  if (prose.length) return refuse(io, file, prose)
   // A page key must name a report page of the quality folder, so the link of the review opens.
-  const key = reportKey(record)
-  const page = key ? reportPage(io.cwd, key) : undefined
+  const page = pageOf(io.cwd, record)
   if (page && !existsSync(join(io.cwd, page.path)))
-    return printCheck(io, file, [`${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`]) ? 1 : 0
-  const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
-  if (args.flags.post && !repo)
-    throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
-  const source = { cwd: io.cwd, pr, base: flag(args, 'base'), head: record.head, repo }
-  const text = diff(exec, source)
+    return refuse(io, file, [`${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`])
+  return reviewDiff(exec, { args, io, deps }, { file, record, page })
+}
+
+/** Prints the problems of a file. Returns the exit code 1. */
+function refuse(io: IO, file: string, problems: string[]): number {
+  printCheck(io, file, problems)
+  return 1
+}
+
+/** The second half of `review`, for a record that is good: the diff, the guides, then the plan or the post. */
+function reviewDiff(
+  exec: Exec,
+  { args, io, deps }: { args: Args; io: IO; deps: AppDeps },
+  { file, record, page }: { file: string; record: RoundRecord; page: ReviewFacts['report'] },
+): Promise<number> | number {
+  const pr = flag(args, 'pr')
+  const base = flag(args, 'base')
+  const repo = repoOf(exec, args, io.cwd)
+  if (args.flags.post && !repo) throw new UsageError(NO_REPO)
+  const text = diff(exec, { cwd: io.cwd, pr, base, head: record.head, repo })
   // The code review must read each review guide of the diff before the review posts.
   const missing = missingGuides(reviewGuides(io.cwd, changedFiles(text)), record.guides)
   if (missing.length)
-    return printCheck(
+    return refuse(
       io,
       file,
       missing.map(g => `${g}: ${GUIDE_PROBLEM}`),
     )
-      ? 1
-      : 0
   const lines = diffLines(text)
   const facts = {
-    ...reviewFacts(exec, io.cwd, record, flag(args, 'base'), deps.now),
+    ...reviewFacts(exec, io.cwd, { record, base, now: deps.now }),
     ...(page ? { report: page } : {}),
   }
   if (args.flags.post)
     return post(exec, deps, io, { record, lines, repo: repo!, pr: Number(pr), facts })
-  return writePlan(
-    io,
-    JSON.stringify(buildPlan(record, { repo, lines, facts }), null, 2),
-    flag(args, 'out'),
-  )
+  const plan = JSON.stringify(buildPlan(record, { repo, lines, facts }), null, 2)
+  return writePlan(io, plan, flag(args, 'out'))
+}
+
+/** The full SHA of the head of a pull request. */
+function headOfPr(exec: Exec, repo: string, pr: string): string {
+  const r = exec('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '.head.sha'])
+  const head = outputOf(r)
+  if (head === undefined)
+    throw new UsageError(`cannot read pull request ${pr}: ${reasonOf(r, 'gh')}`)
+  return head.trim()
 }
 
 /** The full SHA of the new head: of the pull request, else of the ref. */
 function newHead(exec: Exec, args: Args, cwd: string): string {
   const pr = flag(args, 'pr')
-  const ref = flag(args, 'head')
   checkPr(pr)
-  if (pr !== undefined) {
-    const repo = flag(args, 'repo') ?? resolveRepo(exec, cwd)
-    if (!repo) throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
-    const r = exec('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '.head.sha'])
-    if (!r || r.code !== 0)
-      throw new UsageError(
-        `cannot read pull request ${pr}: ${r?.stderr.trim() || 'gh is not installed'}`,
-      )
-    return r.stdout.trim()
-  }
+  if (pr !== undefined) return headOfPr(exec, needRepo(exec, args, cwd), pr)
+  const ref = flag(args, 'head')
   if (ref === undefined) throw new UsageError('polish remap needs --pr NUMBER or --head REF')
-  const r = exec('git', ['-C', cwd, 'rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
-  if (!r || r.code !== 0) throw new UsageError(`cannot find the commit ${ref}`)
-  return r.stdout.trim()
+  const commit = ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]
+  const head = outputOf(exec('git', ['-C', cwd, ...commit]))
+  if (head === undefined) throw new UsageError(`cannot find the commit ${ref}`)
+  return head.trim()
 }
 
 function moveLine(f: RoundFinding, m: Move): string {
@@ -397,7 +443,7 @@ function moveLine(f: RoundFinding, m: Move): string {
 /** Moves the line of each finding to the new head by its anchor, and sets the new head. */
 function remap(exec: Exec, args: Args, io: IO): number {
   const file = required(args, 'record')
-  const path = isAbsolute(file) ? file : join(io.cwd, file)
+  const path = pathOf(io, file)
   const record = readRecord(path)
   const head = newHead(exec, args, io.cwd)
   if (head === record.head) {
@@ -409,10 +455,7 @@ function remap(exec: Exec, args: Args, io: IO): number {
     head: string
     findings: { line?: number }[]
   }
-  const show = (name: string) => {
-    const r = exec('git', ['-C', io.cwd, 'show', `${head}:${name}`])
-    return r?.code === 0 ? r.stdout : undefined
-  }
+  const show = (name: string) => outputOf(exec('git', ['-C', io.cwd, 'show', `${head}:${name}`]))
   io.out(`head ${record.head} -> ${head}`)
   let lost = 0
   record.findings.forEach((f, i) => {
@@ -438,64 +481,57 @@ function remap(exec: Exec, args: Args, io: IO): number {
 /** Posts one comment on a pull request, as the app or as the user. Returns its URL. */
 async function comment(
   exec: Exec,
-  deps: AppDeps,
-  io: IO,
-  repo: string,
-  pr: number,
+  { io, deps }: { io: IO; deps: AppDeps },
+  { repo, pr }: { repo: string; pr: number },
   body: (byUser: boolean) => string,
 ): Promise<string> {
   const t = await token(deps, io, repo)
   const input = JSON.stringify({ body: body(!t) })
-  const path = `repos/${repo}/issues/${pr}/comments`
-  const r = exec(
-    'gh',
-    ['api', '-X', 'POST', path, '--input', '-'],
-    input,
-    t ? { GH_TOKEN: t } : undefined,
-  )
-  if (!r || r.code !== 0)
-    throw new UsageError(`cannot post the summary: ${r?.stderr.trim() || 'gh is not installed'}`)
-  return (JSON.parse(r.stdout) as { html_url: string }).html_url
+  const args = ['api', '-X', 'POST', `repos/${repo}/issues/${pr}/comments`, '--input', '-']
+  const r = exec('gh', args, input, t ? { GH_TOKEN: t } : undefined)
+  const text = outputOf(r)
+  if (text === undefined) throw new UsageError(`cannot post the summary: ${reasonOf(r, 'gh')}`)
+  return (JSON.parse(text) as { html_url: string }).html_url
+}
+
+/** The actions of a stack run that need only git, gh and the ledger. */
+const STACK_ACTIONS = new Map<string, (exec: Exec, args: Args, io: IO) => number>([
+  ['init', stackInit],
+  ['check', stackCheck],
+  ['save', stackSave],
+  ['restore', stackRestore],
+  ['status', stackStatus],
+  ['owner', stackOwner],
+])
+
+/** Prints the stack, with no action. */
+function printStack(exec: Exec, args: Args, io: IO): number {
+  const list = stackOf(exec, args, io.cwd)
+  if (args.flags.json) io.out(JSON.stringify(list, null, 2))
+  else list.forEach((p, i) => io.out(stackLine(p, i)))
+  return 0
 }
 
 /** `polish stack`: lists a stack, or one action of a stack run (`polish-stack`). */
 function stack(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> | number {
   checkPr(flag(args, 'pr'))
   const action = args.positionals[1]
-  if (action === 'summary') {
-    const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
+  if (action === undefined) return printStack(exec, args, io)
+  if (action === 'summary')
     return stackSummaryCommand(
       exec,
       args,
       io,
-      (r, pr, body) => comment(exec, deps, io, r, pr, body),
-      repo,
+      (repo, pr, body) => comment(exec, { io, deps }, { repo, pr }, body),
+      repoOf(exec, args, io.cwd),
     )
-  }
-  if (action === 'report') {
-    const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
-    return stackReportCommand(exec, args, io, deps.now, repo)
-  }
-  const actions = {
-    init: stackInit,
-    check: stackCheck,
-    save: stackSave,
-    restore: stackRestore,
-    status: stackStatus,
-    owner: stackOwner,
-  }
-  if (action !== undefined) {
-    const run = actions[action as keyof typeof actions]
-    if (!run)
-      throw new UsageError(
-        `use \`polish stack\` with no action, or with ${Object.keys(actions).join(', ')}, summary or report`,
-      )
-    return run(exec, args, io)
-  }
-  const list = stackOf(exec, args, io.cwd)
-  if (args.flags.json) io.out(JSON.stringify(list, null, 2))
-  else list.forEach((p, i) => io.out(stackLine(p, i)))
-  return 0
+  if (action === 'report')
+    return stackReportCommand(exec, args, io, deps.now, repoOf(exec, args, io.cwd))
+  const run = STACK_ACTIONS.get(action)
+  if (run) return run(exec, args, io)
+  throw new UsageError(
+    `use \`polish stack\` with no action, or with ${[...STACK_ACTIONS.keys()].join(', ')}, summary or report`,
+  )
 }
 
 const SETUP = `To post the review as the app skillsaw-review, do these steps one time:
@@ -518,25 +554,25 @@ async function app(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<numbe
     io.out(`Posts as: you (no app is set up)\n\n${SETUP}`)
     return 0
   }
-  const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
-  if (!repo) throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
+  const repo = needRepo(exec, args, io.cwd)
   try {
     await installation(a, readKey(a, deps, io.cwd), repo, deps)
   } catch (e) {
-    if (e instanceof UsageError) throw e
-    io.err(`error: ${(e as Error).message}`)
-    return 1
+    return failed(io, e)
   }
   io.out(`Posts as: app ${a.slug} (id ${a.id}), installed on ${repo}`)
   return 0
 }
 
+/** The slug of polish.app in the config. */
+const configSlug = (cwd: string): unknown =>
+  ((loadConfig(cwd).raw.polish ?? {}) as { app?: { slug?: unknown } }).app?.slug
+
 /** Writes polish.app into the config. With no --slug, an earlier slug stays. */
 function appSet(args: Args, io: IO): number {
   const id = required(args, 'id')
   if (!/^[1-9]\d*$/.test(id)) throw new UsageError('--id must be the app ID, a positive integer')
-  const old = ((loadConfig(io.cwd).raw.polish ?? {}) as { app?: { slug?: unknown } }).app?.slug
-  const slug = flag(args, 'slug') ?? old
+  const slug = flag(args, 'slug') ?? configSlug(io.cwd)
   const given = { id: Number(id), ...(slug === undefined ? {} : { slug }) }
   const checked = readApp({ polish: { app: given } }, {})!
   const polish = (loadConfig(io.cwd).raw.polish ?? {}) as Record<string, unknown>
@@ -554,6 +590,16 @@ function ladder(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   throw new UsageError('use `polish ladder open`, `polish ladder add` or `polish ladder sync`')
 }
 
+type Action = (exec: Exec, args: Args, io: IO, deps: AppDeps) => Promise<number> | number
+const ACTIONS = new Map<string | undefined, Action>([
+  ['review', review],
+  ['guides', guides],
+  ['remap', remap],
+  ['stack', stack],
+  ['app', app],
+  ['ladder', ladder],
+])
+
 /** The `polish` command with a given runner of git and gh, and of the app. Tests give fakes. */
 export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Command {
   return {
@@ -563,7 +609,7 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
       'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish', 'areas'] })
-      const action = { review, guides, remap, stack, app, ladder }[args.positionals[0] ?? '']
+      const action = ACTIONS.get(args.positionals[0])
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
         'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',

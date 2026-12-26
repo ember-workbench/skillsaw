@@ -11,5 +11,11 @@
   "design": {
     "system": "skillsaw page runtime",
     "tokens": ["packages/cli/assets/runtime/base.css"]
+  },
+  "quality": {
+    "gate": {
+      "min": 95,
+      "margin": 1
+    }
   }
 }

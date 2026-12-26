@@ -6,7 +6,14 @@ import { flag, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type IO } from '../core/command'
 import type { Exec } from './exec'
-import { ledgerPath, ledgerProblems, newLedger, type Ledger, type StackBranch } from './ledger'
+import {
+  ledgerPath,
+  ledgerProblems,
+  newLedger,
+  type Ledger,
+  type StackBranch,
+  type Wave,
+} from './ledger'
 import { readStack, type StackPr } from './stack'
 import { stackSummary } from './summary'
 import { reportPage } from '../tree/tree'
@@ -40,6 +47,16 @@ export const stackOf = (exec: Exec, args: Args, cwd: string) =>
     ...(flag(args, 'top') === undefined ? {} : { top: flag(args, 'top')! }),
   })
 
+/** True when the file is a ledger with the branch. With no branch, each ledger is correct. */
+function hasBranch(path: string, branch: string): boolean {
+  try {
+    const l = JSON.parse(readFileSync(path, 'utf8')) as Partial<Ledger>
+    return Array.isArray(l.branches) && (!branch || l.branches.some(b => b?.branch === branch))
+  } catch {
+    return false
+  }
+}
+
 /** The path of the ledger from the repo root: of `--ledger`, else the one with the current branch. */
 function findLedger(exec: Exec, args: Args, cwd: string): string {
   const given = flag(args, 'ledger')
@@ -49,20 +66,13 @@ function findLedger(exec: Exec, args: Args, cwd: string): string {
   const dirs = existsSync(join(cwd, POLISH)) ? readdirSync(join(cwd, POLISH)) : []
   const found = dirs
     .map(d => `${POLISH}/${d}/ledger.json`)
-    .filter(p => existsSync(join(cwd, p)))
-    .filter(p => {
-      try {
-        const l = JSON.parse(readFileSync(join(cwd, p), 'utf8')) as Partial<Ledger>
-        return Array.isArray(l.branches) && (!branch || l.branches.some(b => b?.branch === branch))
-      } catch {
-        return false
-      }
-    })
+    .filter(p => existsSync(join(cwd, p)) && hasBranch(join(cwd, p), branch))
   if (found.length === 1) return found[0]!
+  const name = branch || '(none)'
   throw new UsageError(
     found.length
-      ? `${found.length} ledgers have the branch ${branch || '(none)'}: give --ledger FILE`
-      : `no ledger has the branch ${branch || '(none)'}: run \`polish stack init\`, or give --ledger FILE`,
+      ? `${found.length} ledgers have the branch ${name}: give --ledger FILE`
+      : `no ledger has the branch ${name}: run \`polish stack init\`, or give --ledger FILE`,
   )
 }
 
@@ -104,24 +114,30 @@ export function readLedger(exec: Exec, args: Args, cwd: string): Opened & { ledg
 export const write = (path: string, ledger: Ledger) =>
   writeFileSync(path, `${JSON.stringify(ledger, null, 2)}\n`)
 
+/** The round limit of `--rounds`, or undefined with no limit. */
+function roundLimit(args: Args): number | undefined {
+  const rounds = flag(args, 'rounds')
+  if (rounds === undefined) return undefined
+  if (!/^[1-9]\d*$/.test(rounds)) throw new UsageError('--rounds must be a number, 1 or more')
+  return Number(rounds)
+}
+
 /** `polish stack init`: writes the ledger of a new stack run. A ledger that is there stays. */
 export function stackInit(exec: Exec, args: Args, io: IO): number {
   const stack = stackOf(exec, args, io.cwd)
-  const rounds = flag(args, 'rounds')
-  if (rounds !== undefined && !/^[1-9]\d*$/.test(rounds))
-    throw new UsageError('--rounds must be a number, 1 or more')
-  for (const p of stack)
-    if (!sha(exec, io.cwd, `refs/heads/${p.head}`))
-      throw new UsageError(
-        `the branch ${p.head} is not in the local repo: run \`git fetch\`, then \`git branch ${p.head} origin/${p.head}\``,
-      )
+  const rounds = roundLimit(args)
+  const absent = stack.find(p => !sha(exec, io.cwd, `refs/heads/${p.head}`))?.head
+  if (absent !== undefined)
+    throw new UsageError(
+      `the branch ${absent} is not in the local repo: run \`git fetch\`, then \`git branch ${absent} origin/${absent}\``,
+    )
   const file = ledgerPath(stack.at(-1)!.head)
   if (existsSync(join(io.cwd, file))) {
     io.out(`Ledger: ${file} (it is there already, and it did not change)`)
     return 0
   }
   mkdirSync(dirname(join(io.cwd, file)), { recursive: true })
-  write(join(io.cwd, file), newLedger(stack, rounds === undefined ? undefined : Number(rounds)))
+  write(join(io.cwd, file), newLedger(stack, rounds))
   io.out(`Ledger: ${file}`)
   stack.forEach((p, i) => io.out(stackLine(p, i)))
   return 0
@@ -149,22 +165,31 @@ export function stackSave(exec: Exec, args: Args, io: IO): number {
   const { ledger, path } = readLedger(exec, args, io.cwd)
   if (git(exec, io.cwd, ['status', '--porcelain', '--untracked-files=no']) !== '')
     throw new UsageError('the working tree has changes: commit or stash them before a round')
-  const finish = args.flags.finish === true
-  if (!finish && ledger.rounds !== undefined && ledger.round >= ledger.rounds)
-    throw new UsageError(`round ${ledger.round} is the round limit`)
-  const start = heads(exec, io.cwd, ledger)
-  const round = finish ? ledger.round : ledger.round + 1
-  ledger.round = round
-  ledger.waves.push({ round, ...(finish ? { finish: true as const } : {}), start })
+  const save = args.flags.finish === true ? saveFinish : saveRound
+  const text = save(ledger, () => heads(exec, io.cwd, ledger))
   write(path, ledger)
-  const n = plural(ledger.branches.length, 'branch', 'branches')
-  io.out(
-    finish
-      ? `Saved the heads of ${n} for the report pass.`
-      : `Round ${round}: saved the heads of ${n}.`,
-  )
+  io.out(text)
+  const { start } = ledger.waves.at(-1)!
   for (const b of ledger.branches) io.out(`${b.branch} ${short(start[b.branch]!)}`)
   return 0
+}
+
+const branchCount = (n: number) => plural(n, 'branch', 'branches')
+
+/** Adds the heads of the report pass to the ledger. Returns the line to print. */
+function saveFinish(ledger: Ledger, now: () => Record<string, string>): string {
+  ledger.waves.push({ round: ledger.round, finish: true, start: now() })
+  return `Saved the heads of ${branchCount(ledger.branches.length)} for the report pass.`
+}
+
+/** Adds the heads of the next round to the ledger. Returns the line to print. */
+function saveRound(ledger: Ledger, now: () => Record<string, string>): string {
+  if (ledger.rounds !== undefined && ledger.round >= ledger.rounds)
+    throw new UsageError(`round ${ledger.round} is the round limit`)
+  const start = now()
+  ledger.round += 1
+  ledger.waves.push({ round: ledger.round, start })
+  return `Round ${ledger.round}: saved the heads of ${branchCount(ledger.branches.length)}.`
 }
 
 /** Stops a rebase, a merge or a cherry-pick that did not complete. */
@@ -178,39 +203,50 @@ function stopOperation(exec: Exec, cwd: string): void {
   if (has('CHERRY_PICK_HEAD')) git(exec, cwd, ['cherry-pick', '--abort'])
 }
 
+/** The last saved heads of the ledger, with a head for each branch. */
+function savedHeads(ledger: Ledger): Wave {
+  const wave = ledger.waves.at(-1)
+  if (!wave) throw new UsageError('the ledger has no saved heads: `polish stack save` writes them')
+  const lost = ledger.branches.find(b => !wave.start[b.branch])
+  if (lost) throw new UsageError(`the saved heads do not have the branch ${lost.branch}`)
+  return wave
+}
+
+/** The line of a branch that is at its saved head. */
+function movedLine(branch: string, from: string | undefined, to: string): string {
+  if (from === to) return `${branch}: no change`
+  return `${branch}: ${from ? short(from) : 'absent'} -> ${short(to)}`
+}
+
+/** Puts a branch back to a head and prints its line. Returns false when git cannot move it. */
+function moveBranch(
+  exec: Exec,
+  io: IO,
+  { branch, to, here }: { branch: string; to: string; here: boolean },
+): boolean {
+  const from = sha(exec, io.cwd, `refs/heads/${branch}`)
+  // The current branch also gets its files back. `branch -f` refuses a branch of a different worktree.
+  const move = here ? ['reset', '--hard', '--quiet', to] : ['branch', '--force', branch, to]
+  const done = (!here && from === to) || git(exec, io.cwd, move) !== undefined
+  io.out(done ? movedLine(branch, from, to) : `${branch}: cannot move it to ${short(to)}`)
+  return done
+}
+
 /**
  * `polish stack restore`: puts each branch back to its last saved head, so the stack never has
  * branches from different rounds. The changes of tracked files that are not committed go too.
  */
 export function stackRestore(exec: Exec, args: Args, io: IO): number {
   const { ledger, path } = readLedger(exec, args, io.cwd)
-  const wave = ledger.waves.at(-1)
-  if (!wave) throw new UsageError('the ledger has no saved heads: `polish stack save` writes them')
+  // Before the first move: a stop in the middle leaves branches from different rounds.
+  const wave = savedHeads(ledger)
   stopOperation(exec, io.cwd)
   const current = git(exec, io.cwd, ['branch', '--show-current'])
-  const failed: string[] = []
-  for (const b of ledger.branches) {
-    const to = wave.start[b.branch]
-    const from = sha(exec, io.cwd, `refs/heads/${b.branch}`)
-    if (!to) throw new UsageError(`the saved heads do not have the branch ${b.branch}`)
-    const here = b.branch === current
-    // The current branch also gets its files back. `branch -f` refuses a branch of a different worktree.
-    const done = here
-      ? git(exec, io.cwd, ['reset', '--hard', '--quiet', to])
-      : from === to || git(exec, io.cwd, ['branch', '--force', b.branch, to])
-    if (done === undefined) failed.push(b.branch)
-    io.out(
-      done === undefined
-        ? `${b.branch}: cannot move it to ${short(to)}`
-        : from === to
-          ? `${b.branch}: no change`
-          : `${b.branch}: ${from ? short(from) : 'absent'} -> ${short(to)}`,
-    )
-  }
+  const failed = ledger.branches
+    .map(b => b.branch)
+    .filter(b => !moveBranch(exec, io, { branch: b, to: wave.start[b]!, here: b === current }))
   if (failed.length) {
-    io.err(
-      `error: ${plural(failed.length, 'branch', 'branches')} did not move: ${failed.join(', ')}`,
-    )
+    io.err(`error: ${branchCount(failed.length)} did not move: ${failed.join(', ')}`)
     return 1
   }
   // The stack report shows the restore of the round.
@@ -253,56 +289,73 @@ function pushCommand(exec: Exec, cwd: string, states: BranchState[]): string | u
     const remote = sha(exec, cwd, `refs/remotes/origin/${b.branch}`)
     if (remote === b.head) continue
     names.push(b.branch)
-    if (remote && !isAncestor(exec, cwd, remote, b.head))
-      leases.push(`--force-with-lease=${b.branch}`)
+    const rebased = remote && !isAncestor(exec, cwd, remote, b.head)
+    if (rebased) leases.push(`--force-with-lease=${b.branch}`)
   }
   return names.length ? ['git push --atomic origin', ...names, ...leases].join(' ') : undefined
 }
 
-/** The state of the round: which branch changed, which loop reviews again, and if the stack is stable. */
-export function stackState(exec: Exec, cwd: string, ledger: Ledger): StackState {
+/** The last round of the ledger that is not the report pass. */
+const lastRound = (ledger: Ledger) => ledger.waves.filter(w => !w.finish).at(-1)
+const openMessages = (ledger: Ledger) => ledger.messages.filter(m => m.state === 'open')
+const pendingCount = (ledger: Ledger) => ledger.decisions.filter(d => d.state === 'pending').length
+
+/** The state of a branch against its saved head of the round, with no restack command. */
+function reviewState(b: StackBranch, head: string, ledger: Ledger): BranchState {
+  const wave = lastRound(ledger)
+  const start = wave?.start[b.branch]
+  const changed = start !== undefined && start !== head
+  const open = openMessages(ledger).filter(m => m.to.includes(b.branch)).length
+  return {
+    ...b,
+    ...(start === undefined ? {} : { start }),
+    head,
+    changed,
+    open,
+    review: !wave || changed || open > 0,
+  }
+}
+
+/** The command that puts a branch on the new head of its parent, or undefined when git has no base. */
+function restackOf(
+  exec: Exec,
+  cwd: string,
+  { parent, saved, b }: { parent: string; saved: string | undefined; b: BranchState },
+): string | undefined {
+  // The commits of the branch start after the saved head of its parent, else where the two part.
+  const from =
+    saved && isAncestor(exec, cwd, saved, b.head)
+      ? saved
+      : git(exec, cwd, ['merge-base', parent, b.branch])
+  return from ? `git rebase --onto ${parent} ${from} ${b.branch}` : undefined
+}
+
+/** The state of each branch, with the restack command of the branches that need it. */
+function branchStates(exec: Exec, cwd: string, ledger: Ledger): BranchState[] {
   const now = heads(exec, cwd, ledger)
-  const wave = ledger.waves.filter(w => !w.finish).at(-1)
   const last = ledger.waves.at(-1)
   // A branch needs the restack when its parent has a new head, or when its parent needs it.
   let moved = false
-  const branches = ledger.branches.map((b, i): BranchState => {
-    const head = now[b.branch]!
-    const start = wave?.start[b.branch]
-    const changed = start !== undefined && start !== head
-    const open = ledger.messages.filter(m => m.state === 'open' && m.to.includes(b.branch)).length
-    const parent = ledger.branches[i - 1]
-    moved = parent !== undefined && (moved || !isAncestor(exec, cwd, now[parent.branch]!, head))
-    // The commits of the branch start after the saved head of its parent, else where the two part.
-    const saved = parent && last?.start[parent.branch]
-    const from =
-      parent && moved
-        ? saved && isAncestor(exec, cwd, saved, head)
-          ? saved
-          : git(exec, cwd, ['merge-base', parent.branch, b.branch])
-        : undefined
-    return {
-      ...b,
-      ...(start === undefined ? {} : { start }),
-      head,
-      changed,
-      open,
-      review: !wave || changed || open > 0,
-      ...(parent && from
-        ? { restack: `git rebase --onto ${parent.branch} ${from} ${b.branch}` }
-        : {}),
-    }
+  return ledger.branches.map((it, i): BranchState => {
+    const b = reviewState(it, now[it.branch]!, ledger)
+    const parent = ledger.branches[i - 1]?.branch
+    if (parent === undefined) return b
+    moved = moved || !isAncestor(exec, cwd, now[parent]!, b.head)
+    if (!moved) return b
+    const restack = restackOf(exec, cwd, { parent, saved: last?.start[parent], b })
+    return restack ? { ...b, restack } : b
   })
-  const pending = ledger.decisions.filter(d => d.state === 'pending').length
+}
+
+/** The state of the round: which branch changed, which loop reviews again, and if the stack is stable. */
+export function stackState(exec: Exec, cwd: string, ledger: Ledger): StackState {
+  const branches = branchStates(exec, cwd, ledger)
   const push = pushCommand(exec, cwd, branches)
+  const waits = openMessages(ledger).length + pendingCount(ledger)
   return {
     round: ledger.round,
     ...(ledger.rounds === undefined ? {} : { rounds: ledger.rounds }),
-    stable:
-      wave !== undefined &&
-      !branches.some(b => b.changed) &&
-      !ledger.messages.some(m => m.state === 'open') &&
-      pending === 0,
+    stable: lastRound(ledger) !== undefined && !branches.some(b => b.changed) && waits === 0,
     branches,
     ...(push ? { push } : {}),
   }
@@ -311,6 +364,20 @@ export function stackState(exec: Exec, cwd: string, ledger: Ledger): StackState 
 function changeText(b: BranchState): string {
   if (b.start === undefined) return 'no saved head'
   return b.changed ? `changed (${short(b.start)} -> ${short(b.head)})` : 'no change'
+}
+
+/** The line of one branch of the status. */
+function statusLine(b: BranchState, i: number): string {
+  const pr = b.pr === undefined ? '' : ` #${b.pr}`
+  const review = b.review ? 'yes' : 'no'
+  return `${i + 1}. ${b.branch}${pr} on ${b.base}: ${changeText(b)}, ${plural(b.open, 'open message')}, review: ${review}`
+}
+
+/** Why a stack is not stable: the counts of what is open. */
+function whyNot(s: StackState, ledger: Ledger): string {
+  if (s.branches.every(b => b.start === undefined)) return 'no round is complete'
+  const changed = branchCount(s.branches.filter(b => b.changed).length)
+  return `${changed} changed, ${plural(openMessages(ledger).length, 'open message')}, ${plural(pendingCount(ledger), 'pending decision')}`
 }
 
 /** `polish stack status`: the state of the round, the restack commands and the push command. */
@@ -322,20 +389,49 @@ export function stackStatus(exec: Exec, args: Args, io: IO): number {
     return 0
   }
   io.out(`Round ${s.round}${s.rounds === undefined ? '' : ` of ${s.rounds}`}`)
-  s.branches.forEach((b, i) =>
-    io.out(
-      `${i + 1}. ${b.branch}${b.pr === undefined ? '' : ` #${b.pr}`} on ${b.base}: ${changeText(b)}, ${plural(b.open, 'open message')}, review: ${b.review ? 'yes' : 'no'}`,
-    ),
-  )
+  s.branches.forEach((b, i) => io.out(statusLine(b, i)))
   for (const b of s.branches) if (b.restack) io.out(`Restack: ${b.restack}`)
-  const open = ledger.messages.filter(m => m.state === 'open').length
-  const pending = ledger.decisions.filter(d => d.state === 'pending').length
-  const why = s.branches.some(b => b.start !== undefined)
-    ? `${plural(s.branches.filter(b => b.changed).length, 'branch', 'branches')} changed, ${plural(open, 'open message')}, ${plural(pending, 'pending decision')}`
-    : 'no round is complete'
-  io.out(`Stable: ${s.stable ? 'yes' : `no (${why})`}`)
+  io.out(`Stable: ${s.stable ? 'yes' : `no (${whyNot(s, ledger)})`}`)
   io.out(`Push: ${s.push ?? 'nothing to push'}`)
   return 0
+}
+
+/** The path and the line of PATH:LINE. */
+function placeOf(text: string | undefined): { path: string; line: string } {
+  const place = /^(.+):([1-9]\d*)$/.exec(text ?? '')
+  if (!place) throw new UsageError('give the place as PATH:LINE, for example src/api.ts:42')
+  return { path: place[1]!, line: place[2]! }
+}
+
+/** The commit that last changed a line of a file at a head. */
+function blamed(
+  exec: Exec,
+  cwd: string,
+  head: string,
+  { path, line }: { path: string; line: string },
+): string | undefined {
+  const range = ['-L', `${line},${line}`]
+  return git(exec, cwd, ['blame', '--porcelain', ...range, head, '--', path])?.split(/\s/)[0]
+}
+
+/** The branch whose commit range has the commit, or undefined for a commit of the trunk. */
+function ownerOf(
+  exec: Exec,
+  cwd: string,
+  { ledger, start, commit }: { ledger: Ledger; start: Record<string, string>; commit: string },
+): StackBranch | undefined {
+  const bottom = start[ledger.branches[0]!.branch]!
+  // The stack starts where the bottom branch leaves the trunk: of the remote, else the local one.
+  const trunk = [`refs/remotes/origin/${ledger.trunk}`, `refs/heads/${ledger.trunk}`]
+    .map(ref => git(exec, cwd, ['merge-base', ref, bottom]))
+    .find(Boolean)
+  if (trunk && isAncestor(exec, cwd, commit, trunk)) return undefined
+  return ledger.branches.find(b => isAncestor(exec, cwd, commit, start[b.branch]!))
+}
+
+function ownerName(owner: StackBranch | undefined, trunk: string): string {
+  if (!owner) return `${trunk} (not in the stack)`
+  return `${owner.branch}${owner.pr === undefined ? '' : ` (#${owner.pr})`}`
 }
 
 /**
@@ -344,43 +440,50 @@ export function stackStatus(exec: Exec, args: Args, io: IO): number {
  */
 export function stackOwner(exec: Exec, args: Args, io: IO): number {
   const { ledger } = readLedger(exec, args, io.cwd)
-  const place = /^(.+):([1-9]\d*)$/.exec(args.positionals[2] ?? '')
-  if (!place) throw new UsageError('give the place as PATH:LINE, for example src/api.ts:42')
-  const [, path, line] = place as unknown as [string, string, string]
+  const place = placeOf(args.positionals[2])
   const at = flag(args, 'at') ?? ledger.branches.at(-1)!.branch
   if (!ledger.branches.some(b => b.branch === at))
     throw new UsageError(`${at} is not a branch of the stack`)
   const start = ledger.waves.at(-1)?.start ?? heads(exec, io.cwd, ledger)
-  const blame = git(exec, io.cwd, [
-    'blame',
-    '--porcelain',
-    '-L',
-    `${line},${line}`,
-    start[at]!,
-    '--',
-    path,
-  ])
-  const commit = blame?.split(/\s/)[0]
-  if (!commit) throw new UsageError(`cannot find ${path}:${line} at ${at}`)
-  const bottom = start[ledger.branches[0]!.branch]!
-  // The stack starts where the bottom branch leaves the trunk: of the remote, else the local one.
-  const trunk = [`refs/remotes/origin/${ledger.trunk}`, `refs/heads/${ledger.trunk}`]
-    .map(ref => git(exec, io.cwd, ['merge-base', ref, bottom]))
-    .find(Boolean)
-  const owner =
-    trunk && isAncestor(exec, io.cwd, commit, trunk)
-      ? undefined
-      : ledger.branches.find(b => isAncestor(exec, io.cwd, commit, start[b.branch]!))
-  const name = owner
-    ? `${owner.branch}${owner.pr === undefined ? '' : ` (#${owner.pr})`}`
-    : `${ledger.trunk} (not in the stack)`
-  io.out(`Owner: ${name}, commit ${short(commit)}`)
+  const commit = blamed(exec, io.cwd, start[at]!, place)
+  if (!commit) throw new UsageError(`cannot find ${place.path}:${place.line} at ${at}`)
+  const owner = ownerOf(exec, io.cwd, { ledger, start, commit })
+  io.out(`Owner: ${ownerName(owner, ledger.trunk)}, commit ${short(commit)}`)
   return 0
 }
 
 /** The problem of a page key whose folder has no stack report page. The folder comes before it. */
 const NO_STACK_REPORT =
   '"report" names this folder, and it has no stack report page. Run `polish stack report` with no --out.'
+
+/** The stack report that the ledger names: its page in the repo, else its link. */
+function reportOfLedger(cwd: string, report: string | undefined): StackReportLink | undefined {
+  if (report?.startsWith('quality/')) return reportPage(cwd, report)
+  return report ? { url: report } : undefined
+}
+type StackReportLink = { url?: string; path?: string }
+
+/** Writes a text to the file of `--out`, else prints it. */
+function printOrWrite(io: IO, out: string | undefined, text: string): void {
+  if (!out) return io.out(text)
+  const path = isAbsolute(out) ? out : join(io.cwd, out)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, `${text}\n`)
+  io.out(`Summary: ${out}`)
+}
+
+/** Refuses a pull request whose head on GitHub is not the local head of its branch. */
+function checkHead(exec: Exec, repo: string, pr: number, top: { branch: string; head: string }) {
+  const r = exec('gh', ['api', `repos/${repo}/pulls/${pr}`, '--jq', '.head.sha'])
+  if (r?.code !== 0)
+    throw new UsageError(
+      `cannot read pull request ${pr}: ${r?.stderr.trim() || 'gh is not installed'}`,
+    )
+  if (r.stdout.trim() !== top.head)
+    throw new UsageError(
+      `the head of pull request ${pr} is not the local head of ${top.branch}. Push the stack, then post again.`,
+    )
+}
 
 /**
  * `polish stack summary`: the stack summary of the ledger, for the top pull request. It prints
@@ -389,6 +492,7 @@ const NO_STACK_REPORT =
  *
  * @throws UsageError when `--post` is given and the remote does not have the local head of the top.
  */
+// skillsaw-exempt CQ-PARAM: a public function; a change of its parameters breaks each caller
 export async function stackSummaryCommand(
   exec: Exec,
   args: Args,
@@ -400,39 +504,22 @@ export async function stackSummaryCommand(
   if (printCheckProblems(io, o)) return 1
   const ledger = o.raw as Ledger
   const now = heads(exec, io.cwd, ledger)
+  const report = reportOfLedger(io.cwd, ledger.report)
   // A page key must name a stack report page, so the link of the summary opens.
-  const page = ledger.report?.startsWith('quality/') ? reportPage(io.cwd, ledger.report) : undefined
-  if (page && !existsSync(join(io.cwd, page.path)))
-    return printCheck(io, o.file, [`${posix.dirname(page.path)}: ${NO_STACK_REPORT}`]) ? 1 : 0
-  const report = page ?? (ledger.report ? { url: ledger.report } : undefined)
+  if (report?.path && !existsSync(join(io.cwd, report.path))) {
+    printCheck(io, o.file, [`${posix.dirname(report.path)}: ${NO_STACK_REPORT}`])
+    return 1
+  }
   if (!args.flags.post) {
-    const text = stackSummary(ledger, now, { report })
-    const out = flag(args, 'out')
-    if (!out) {
-      io.out(text)
-      return 0
-    }
-    const path = isAbsolute(out) ? out : join(io.cwd, out)
-    mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, `${text}\n`)
-    io.out(`Summary: ${out}`)
+    printOrWrite(io, flag(args, 'out'), stackSummary(ledger, now, { report }))
     return 0
   }
-  const top = ledger.branches.at(-1)!
-  if (top.pr === undefined) throw new UsageError(`the top branch ${top.branch} has no pull request`)
+  const { branch, pr } = ledger.branches.at(-1)!
+  if (pr === undefined) throw new UsageError(`the top branch ${branch} has no pull request`)
   if (!repo) throw new UsageError('cannot find the GitHub repo: give --repo OWNER/NAME')
-  const r = exec('gh', ['api', `repos/${repo}/pulls/${top.pr}`, '--jq', '.head.sha'])
-  if (!r || r.code !== 0)
-    throw new UsageError(
-      `cannot read pull request ${top.pr}: ${r?.stderr.trim() || 'gh is not installed'}`,
-    )
-  if (r.stdout.trim() !== now[top.branch])
-    throw new UsageError(
-      `the head of pull request ${top.pr} is not the local head of ${top.branch}. Push the stack, then post again.`,
-    )
-  io.out(
-    `Summary: ${await post(repo, top.pr, byUser => stackSummary(ledger, now, { byUser, report }))}`,
-  )
+  checkHead(exec, repo, pr, { branch, head: now[branch]! })
+  const url = await post(repo, pr, byUser => stackSummary(ledger, now, { byUser, report }))
+  io.out(`Summary: ${url}`)
   return 0
 }
 

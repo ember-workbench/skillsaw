@@ -1,11 +1,20 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { main } from '../../src/cli'
+import { branchChange } from '../../src/ladder/diff'
 import { matchesAny } from '../../src/ladder/glob'
-import { countDiff, decide, defaultLadder, readLadder, type Ladder } from '../../src/ladder/ladder'
+import {
+  countDiff,
+  decide,
+  decisionText,
+  defaultLadder,
+  readLadder,
+  type Ladder,
+} from '../../src/ladder/ladder'
+import { realExec } from '../../src/polish/exec'
 
 const LADDER: Ladder = readLadder({
   limits: { lines: 200, files: 10, ignore: ['**/tests/**', '**/*.test.*', 'pnpm-lock.yaml'] },
@@ -56,6 +65,11 @@ describe('the globs of the ladder', () => {
     expect(matchesAny('a.test.ts', ['**/*.test.*'])).toBe(true)
     expect(matchesAny('src/a.ts', ['src/*.ts'])).toBe(true)
     expect(matchesAny('src/x/a.ts', ['src/*.ts'])).toBe(false)
+    expect(matchesAny('src/ab.ts', ['src/?b.ts', 'src/?.ts'])).toBe(true)
+    expect(matchesAny('src/ab.ts', ['src/?.ts'])).toBe(false)
+    expect(matchesAny('src//b', ['src/?b'])).toBe(false)
+    expect(matchesAny('src/a/b.ts', ['src/**'])).toBe(true)
+    expect(matchesAny('src/a', ['s**/a'])).toBe(true)
     expect(matchesAny('docs/indexXhtml', ['docs/index.html'])).toBe(false)
     expect(matchesAny('src/{a,b}.ts', ['src/{a,b}.ts'])).toBe(true)
     expect(matchesAny('src/a.ts', ['src/{a,b}.ts'])).toBe(false)
@@ -221,6 +235,167 @@ async function run(root: string, ...argv: string[]) {
 }
 
 const lines = (n: number) => Array.from({ length: n }, (_, i) => `line ${i}`).join('\n') + '\n'
+
+describe('each error of readLadder', () => {
+  const rule = { id: 'a', to: 'fix', why: 'A', size: true }
+  const good = { limits: { lines: 1, files: 1 }, rungs: {} }
+  const KEY = '.skillsaw/config.json: ladder'
+
+  it.each([
+    [3, ' must be an object'],
+    [{ ...good, limits: [] }, '.limits must be an object'],
+    [{ ...good, limits: { lines: 1, files: -1 } }, '.limits.files must be a number'],
+    [
+      { ...good, limits: { lines: 1, files: 1, ignore: [2] } },
+      '.limits.ignore must be a list of globs',
+    ],
+    [{ ...good, rungs: null }, '.rungs must be an object'],
+    [{ ...good, rungs: { win: 'x' } }, '.rungs.win must be an object'],
+    [{ ...good, raise: {} }, '.raise must be a list of rules'],
+    [{ ...good, raise: [rule, null] }, '.raise[1] must be an object'],
+    [{ ...good, raise: [{ ...rule, id: '' }] }, '.raise[0].id must be text'],
+    [{ ...good, raise: [{ ...rule, id: 4 }] }, '.raise[0].id must be text'],
+    [{ ...good, raise: [{ ...rule, why: undefined }] }, '.raise[0].why must be text'],
+    [{ ...good, raise: [{ ...rule, paths: 'a' }] }, '.raise[0].paths must be a list of globs'],
+    [{ ...good, raise: [{ ...rule, ask: 1 }] }, '.raise[0].ask must be text'],
+    [{ ...good, raise: [{ ...rule, size: 1 }] }, '.raise[0].size must be true or false'],
+    [{ ...good, raise: [{ ...rule, security: 1 }] }, '.raise[0].security must be text'],
+    [
+      { ...good, raise: [{ ...rule, size: false, paths: [], ask: '' }] },
+      '.raise[0] needs a trigger: paths, ask or size',
+    ],
+    [{ ...good, raise: [rule, rule] }, '.raise has the id a two times'],
+    [{ ...good, branch: 1 }, '.branch must be text'],
+    [{ ...good, label: null }, '.label must be text'],
+    // The first bad key gives the error.
+    [{ ...good, raise: [{ to: 'x', paths: 1 }], label: 1 }, '.raise[0].id must be text'],
+  ])('%j', (value, message) => {
+    expect(() => readLadder(value)).toThrow(new Error(`${KEY}${message}`))
+  })
+
+  it('gives a default for each key that is not there', () => {
+    expect(readLadder({ ...good, raise: [rule] })).toEqual({
+      limits: { lines: 1, files: 1, ignore: [] },
+      rungs: { patch: {}, fix: {}, win: {}, feature: {} },
+      raise: [rule],
+      branch: '{rung}/{slug}',
+      label: 'rung:{rung}',
+    })
+  })
+})
+
+describe('the default ladder', () => {
+  it('is a new value for each call', () => {
+    const docs = { adr: 'docs/adr', prd: 'docs/prd' }
+    const [a, b] = [defaultLadder(docs), defaultLadder(docs)]
+    expect(a).toEqual(b)
+    expect(readLadder(JSON.parse(JSON.stringify(a)))).toEqual(a)
+    expect(a.limits.ignore).not.toBe(b.limits.ignore)
+    expect(a.rungs.patch).not.toBe(b.rungs.patch)
+    expect(a.raise[0]).not.toBe(b.raise[0])
+  })
+})
+
+describe('the security level and the text of a decision', () => {
+  const rules = (levels: (string | undefined)[]) =>
+    readLadder({
+      limits: { lines: 5, files: 1 },
+      rungs: { win: { retries: 3, changeset: false, chain: ['a', 'b'] } },
+      raise: levels.map((security, i) => ({
+        id: `r${i}`,
+        to: i ? 'fix' : 'win',
+        why: `Rule ${i}`,
+        paths: ['a.ts'],
+        security,
+      })),
+      branch: '{rung}/{slug}-{other}',
+    })
+  const one = countDiff([{ path: 'a.ts', lines: 1 }], [])
+
+  it('takes the highest level, and puts a level that it does not know last', () => {
+    const level = (...levels: (string | undefined)[]) =>
+      decide(rules(levels), one, { claim: 'patch', answers: {} }).security
+    expect(level('low', 'max', 'high')).toBe('max')
+    expect(level('odd', 'low')).toBe('low')
+    expect(level('odd')).toBe('odd')
+    expect(level(undefined)).toBe(undefined)
+  })
+
+  it('gives each line in order', () => {
+    const ladder = readLadder({
+      ...rules(['high', undefined]),
+      raise: [
+        ...rules(['high', undefined]).raise,
+        { id: 'asked', to: 'fix', why: 'Asked', ask: 'Yes?' },
+        { id: 'big', to: 'fix', why: 'Big', size: true },
+        { id: 'open', to: 'feature', why: 'Open', ask: 'Really?' },
+        { id: 'low', to: 'fix', why: 'Low', ask: 'Not shown?' },
+      ],
+    })
+    const change = countDiff(
+      ['a.ts', 'b.ts', 'c.md'].map(path => ({ path, lines: 1 })),
+      ['*.md'],
+    )
+    const d = decide(ladder, change, { claim: 'patch', answers: { asked: true } })
+    expect(d.size).toEqual({ lines: 2, files: 2, overLines: false, overFiles: true })
+    expect(decisionText(ladder, d, change, 'x')).toEqual([
+      'Rung: win',
+      'Claim: patch',
+      'Size: 2 lines in 2 files. Limits: 5 lines, 1 file. Not counted: 1 file.',
+      'Raised to win by r0: Rule 0. Files: a.ts.',
+      'Raised to fix by r1: Rule 1. Files: a.ts.',
+      'Raised to fix by asked: Asked. The person answered yes.',
+      'Raised to fix by big: Big.',
+      'Security pass: high.',
+      'Settings of win: retries 3, changeset no, chain a → b.',
+      'Branch: win/x-{other}',
+      'Label: rung:win',
+      'Open question (open): Really?',
+      '  A yes raises the change to feature. Run again with --answer open=yes or --answer open=no.',
+    ])
+    const kept = decide(ladder, one, { claim: 'win', answers: {}, keep: 'fix', reason: ' small ' })
+    expect(
+      decisionText(ladder, kept, one, undefined).filter(l => /^(Over|Bran|Sett)/.test(l)),
+    ).toEqual(['Override: the rung stays at fix, not win. Reason: small', 'Settings of fix: none.'])
+    const higher = decide(ladder, one, { claim: 'win', answers: {}, keep: 'feature' })
+    expect([higher.rung, higher.override]).toEqual(['feature', undefined])
+  })
+})
+
+describe('branchChange', () => {
+  it('counts the lines of each kind of new file, and a deleted and a binary file', () => {
+    const root = mkdtempSync(join(tmpdir(), 'skillsaw-ladder-'))
+    git(root, 'init', '-q', '-b', 'main')
+    git(root, 'config', 'user.name', 'Sam')
+    git(root, 'config', 'user.email', 'sam@example.com')
+    writeFileSync(join(root, 'old.txt'), 'a\nb\n')
+    writeFileSync(join(root, 'image.bin'), 'a\0b')
+    git(root, 'add', '-A')
+    git(root, 'commit', '-q', '-m', 'start')
+    rmSync(join(root, 'old.txt'))
+    writeFileSync(join(root, 'image.bin'), 'a\0c')
+    writeFileSync(join(root, 'tab\tname.txt'), 'x\n')
+    git(root, 'add', '-A')
+    writeFileSync(join(root, 'empty.txt'), '')
+    writeFileSync(join(root, 'new.bin'), 'a\0\n\n')
+    writeFileSync(join(root, 'no-newline.txt'), 'a\nb')
+    writeFileSync(join(root, 'z.txt'), 'a\nb\n')
+    symlinkSync('nowhere', join(root, 'link'))
+    expect(branchChange(realExec, root, 'HEAD')).toEqual([
+      { path: 'empty.txt', lines: 0 },
+      { path: 'image.bin', lines: 0 },
+      { path: 'link', lines: 0 },
+      { path: 'new.bin', lines: 0 },
+      { path: 'no-newline.txt', lines: 2 },
+      { path: 'old.txt', lines: 2 },
+      { path: 'tab\tname.txt', lines: 1 },
+      { path: 'z.txt', lines: 2 },
+    ])
+    expect(() => branchChange(realExec, root, 'nothing')).toThrow(
+      'git cannot compare nothing with the working tree',
+    )
+  })
+})
 
 describe('skillsaw ladder check', () => {
   it('counts the committed, the changed and the new files against the base', async () => {

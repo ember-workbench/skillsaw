@@ -62,6 +62,31 @@ function buildOne(page: { file: string; path: string }, kind: PageKind, inline: 
   io.out(`built ${relative(io.cwd, copy)}`)
 }
 
+/** `prd build --run`: runs the tests of the criteria before the build reads their results. */
+function runPageTests(root: string, path: string, args: Args, io: IO): void {
+  const items = prdRunItems(readFileSync(path, 'utf8'))
+  const target = targetName(flag(args, 'target'))
+  runTests(root, dirname(path), items, m => io.err(`warning: ${m}`), target)
+}
+
+/** What `build` and `check` do with one page. True: the check found a problem. */
+type PageAction = (page: { file: string; path: string }) => boolean
+
+function buildAction(kind: PageKind, args: Args, io: IO): PageAction {
+  return page => {
+    if (args.flags.run === true && kind === 'prd') runPageTests(io.cwd, page.path, args, io)
+    buildOne(page, kind, args.flags.inline === true, io)
+    return false
+  }
+}
+
+function checkAction(kind: PageKind, hooks: PageHooks, io: IO): PageAction {
+  return ({ file, path }) => {
+    const warnings = kind === 'prd' ? prdTestWarnings(readFileSync(path, 'utf8')) : []
+    return printCheck(io, file, hooks.check(path, io.cwd), warnings)
+  }
+}
+
 /**
  * Runs `new`, `build` or `check` for the PRD or ADR pages of the repo at `io.cwd`.
  * A file argument is a page or its folder, relative to the repo root. `build` also writes the
@@ -71,30 +96,16 @@ function buildOne(page: { file: string; path: string }, kind: PageKind, inline: 
 export function runPages(kind: PageKind, argv: string[], io: IO, hooks: PageHooks): number {
   const args = readArgs(argv, ['inline', 'run', ...(hooks.booleans ?? [])])
   const [action, ...rest] = args.positionals
-  const root = io.cwd
   if (action === 'new') {
     if (!rest[0]) throw new UsageError(`${kind} new needs a slug`)
-    io.out(relative(root, hooks.create(args)))
+    io.out(relative(io.cwd, hooks.create(args)))
     return 0
   }
   requireFiles(kind, action, rest)
+  const isBuild = action === 'build'
+  const run = isBuild ? buildAction(kind, args, io) : checkAction(kind, hooks, io)
   let failed = false
-  for (const file of rest) {
-    const path = pagePath(root, file)
-    if (action === 'build' && args.flags.run === true && kind === 'prd')
-      runTests(
-        root,
-        dirname(path),
-        prdRunItems(readFileSync(path, 'utf8')),
-        m => io.err(`warning: ${m}`),
-        targetName(flag(args, 'target')),
-      )
-    if (action === 'build') buildOne({ file, path }, kind, args.flags.inline === true, io)
-    else {
-      const warnings = kind === 'prd' ? prdTestWarnings(readFileSync(path, 'utf8')) : []
-      failed = printCheck(io, file, hooks.check(path, root), warnings) || failed
-    }
-  }
-  if (action === 'build') updateIndex(root, kind)
+  for (const file of rest) failed = run({ file, path: pagePath(io.cwd, file) }) || failed
+  if (isBuild) updateIndex(io.cwd, kind)
   return failed ? 1 : 0
 }

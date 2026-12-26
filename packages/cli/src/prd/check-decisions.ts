@@ -1,5 +1,5 @@
 import { type Node } from '../core/html'
-import { ADR_HREF, DECISION_KINDS, sectionOf, unknownReqErrors } from './check-base'
+import { ADR_HREF, broken, DECISION_KINDS, sectionOf, unknownReqErrors } from './check-base'
 
 export function chosenLinkErrors(
   did: string,
@@ -28,31 +28,32 @@ export function optionErrors(
   rows: Node[],
   ids: Set<string | undefined>,
 ): string[] {
-  const errors: string[] = []
-  if (rows.length < 2) errors.push(`${did} needs at least two options in table.options`)
   const chosen = rows.filter(tr => tr.classes().has('chosen'))
-  if (chosen.length !== 1)
-    errors.push(`${did} needs exactly one tr.chosen option, not ${chosen.length}`)
-  errors.push(...chosenLinkErrors(did, chosen, ids))
-  if (
-    rows.some(
-      tr =>
-        tr.findAll('td').length < 3 ||
-        !tr
-          .findAll('td')
-          .slice(0, 3)
-          .every(c => c.text().trim()),
-    )
-  ) {
-    errors.push(`${did}: each option needs its name, cost and verdict`)
-  }
   const doNothing = rows.some(tr => tr.classes().has('do-nothing'))
-  if (kind === 'product' && !doNothing) {
-    errors.push(`${did} is a product decision, so it needs a do nothing option (tr.do-nothing)`)
-  }
-  if (kind === 'technical' && doNothing)
-    errors.push(`${did}: do nothing is an option for product decisions only`)
-  return errors
+  return [
+    ...broken([
+      [rows.length >= 2, `${did} needs at least two options in table.options`],
+      [chosen.length === 1, `${did} needs exactly one tr.chosen option, not ${chosen.length}`],
+    ]),
+    ...chosenLinkErrors(did, chosen, ids),
+    ...broken([
+      [rows.every(hasOptionCells), `${did}: each option needs its name, cost and verdict`],
+      [
+        kind !== 'product' || doNothing,
+        `${did} is a product decision, so it needs a do nothing option (tr.do-nothing)`,
+      ],
+      [
+        kind !== 'technical' || !doNothing,
+        `${did}: do nothing is an option for product decisions only`,
+      ],
+    ]),
+  ]
+}
+
+/** True when the first three cells of an option have text. */
+function hasOptionCells(tr: Node): boolean {
+  const cells = tr.findAll('td').slice(0, 3)
+  return cells.length === 3 && cells.every(c => c.text().trim())
 }
 
 export function decisionErrors(
@@ -60,26 +61,32 @@ export function decisionErrors(
   ids: Set<string | undefined>,
   reqIds: string[],
 ): string[] {
-  const errors: string[] = []
   const did = card.attrs.id ?? ''
-  if (!/^DEC-\d+$/.test(did)) errors.push(`decision id "${did}" must look like DEC-1`)
   const kind = card.attrs['data-kind'] ?? ''
-  if (!DECISION_KINDS.includes(kind))
-    errors.push(`${did} needs data-kind: ${DECISION_KINDS.join(' or ')}`)
-  errors.push(...unknownReqErrors(card, did, reqIds))
   const rows = card
     .findAll('table', 'options')
     .flatMap(t => t.findAll('tr'))
     .filter(tr => tr.findAll('td').length)
-  errors.push(...optionErrors(did, kind, rows, ids))
-  if (!card.findAll('p', 'revisit').some(p => p.text().replace('Revisit if:', '').trim())) {
-    errors.push(`${did} needs p.revisit: the signal that opens the decision again`)
-  }
-  for (const a of card.findAll('p', 'adr').flatMap(p => p.findAll('a'))) {
-    if (!ADR_HREF.test(a.attrs.href ?? ''))
-      errors.push(`${did}: the ADR link must be a relative link to NNNN-slug/index.html of an ADR`)
-  }
-  return errors
+  const signals = card.findAll('p', 'revisit').map(p => p.text().replace('Revisit if:', '').trim())
+  return [
+    ...broken([
+      [/^DEC-\d+$/.test(did), `decision id "${did}" must look like DEC-1`],
+      [DECISION_KINDS.includes(kind), `${did} needs data-kind: ${DECISION_KINDS.join(' or ')}`],
+    ]),
+    ...unknownReqErrors(card, did, reqIds),
+    ...optionErrors(did, kind, rows, ids),
+    ...broken([
+      [signals.some(Boolean), `${did} needs p.revisit: the signal that opens the decision again`],
+    ]),
+    ...adrLinkErrors(card, did),
+  ]
+}
+
+function adrLinkErrors(card: Node, did: string): string[] {
+  const links = card.findAll('p', 'adr').flatMap(p => p.findAll('a'))
+  return links
+    .filter(a => !ADR_HREF.test(a.attrs.href ?? ''))
+    .map(() => `${did}: the ADR link must be a relative link to NNNN-slug/index.html of an ADR`)
 }
 
 /** Alternatives are decision cards: one question each, its options, and the chosen one with a link into the page. */

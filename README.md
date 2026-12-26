@@ -203,6 +203,7 @@ npx @skillsaw/cli help
 | `ladder check`, `init`, `show`                   | Find the rung of a change on the change ladder: patch, fix, win or feature.                                                                              |
 | `deploy show`, `check`, `run`, `release`, `init` | The rollout of a deploy target: the deploy checklist, the steps, the release checklist, then the record of the deploy.                                   |
 | `quality doctor`, `measure`, `report`, `check`   | Find the measuring tools, measure a change, and write the report.                                                                                        |
+| `quality gate`                                   | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
 | `hints`                                          | Advisory structure hints on the files that an agent changed, and the review guides that match each file. It never blocks.                                |
 | `prose check`, `prose hook`                      | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
 | `index`                                          | Write the index page of an artifact type.                                                                                                                |

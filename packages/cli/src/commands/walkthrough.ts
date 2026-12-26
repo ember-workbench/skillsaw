@@ -18,7 +18,7 @@ import {
 } from '../walkthrough/page'
 import { runTests } from '../tests/run'
 import { targetName } from '../tests/targets'
-import { loadPlaywright, playwrightDriver } from '../walkthrough/playwright'
+import { loadPlaywright, playwrightDriver, type DriverOptions } from '../walkthrough/playwright'
 import { loadProfile, PHONE, saveProfile, SIGN_INS, type Profile } from '../walkthrough/profile'
 import { startApp } from '../walkthrough/server'
 import { AUDIENCES, loadSteps, type Audience } from '../walkthrough/steps'
@@ -80,13 +80,6 @@ const need = (args: Args, name: string): string => {
   return value
 }
 
-const int = (args: Args, name: string): number | undefined => {
-  const value = flag(args, name)
-  if (value !== undefined && !/^\d+$/.test(value))
-    throw new UsageError(`--${name} must be a whole number`)
-  return value === undefined ? undefined : Number(value)
-}
-
 function profileShow(io: IO): number {
   const { exists, ...shown } = loadProfile(io.cwd)
   io.out(JSON.stringify(shown, null, 2))
@@ -112,52 +105,39 @@ function viewportPatch(viewport: string): Pick<Profile, 'viewportWidth' | 'viewp
   return { viewportWidth: Number(size[1]), viewportHeight: Number(size[2]) }
 }
 
+const wholeNumber = (value: string, name: string): number => {
+  if (!/^\d+$/.test(value)) throw new UsageError(`--${name} must be a whole number`)
+  return Number(value)
+}
+
+/** What each flag of `profile set` changes. saveProfile checks each value. */
+const PATCHES: [flag: string, patch: (value: string, flag: string) => Partial<Profile>][] = [
+  ['start-command', v => ({ start: startPatch(v) })],
+  ['viewport', viewportPatch],
+  ['sign-in', v => ({ signIn: v as (typeof SIGN_INS)[number] })],
+  ['base-url', v => ({ baseUrl: v })],
+  ['storage-state', v => ({ storageState: v })],
+  ['seed', v => ({ seed: v })],
+  ['locale', v => ({ locale: v })],
+  // A text that is not a number becomes NaN, which saveProfile refuses.
+  ['settle', v => ({ settle: v === 'animations' ? v : Number(v) })],
+  ['start-timeout', (v, name) => ({ startTimeout: wholeNumber(v, name) })],
+  ['action-timeout', (v, name) => ({ actionTimeout: wholeNumber(v, name) })],
+  ['navigation-timeout', (v, name) => ({ navigationTimeout: wholeNumber(v, name) })],
+  ['scale', (v, name) => ({ deviceScale: wholeNumber(v, name) })],
+]
+
 /** The profile keys that the flags of `profile set` change. */
 function profilePatch(args: Args): Partial<Profile> {
   const patch: Partial<Profile> = {}
-  const start = flag(args, 'start-command')
-  if (start !== undefined) patch.start = startPatch(start)
-  const viewport = flag(args, 'viewport')
-  if (viewport !== undefined) Object.assign(patch, viewportPatch(viewport))
-  const signIn = flag(args, 'sign-in')
-  if (signIn !== undefined) patch.signIn = signIn as (typeof SIGN_INS)[number] // saveProfile checks the value
-  const text = {
-    'base-url': 'baseUrl',
-    'storage-state': 'storageState',
-    seed: 'seed',
-    locale: 'locale',
-  } as const
-  for (const [name, key] of Object.entries(text) as [
-    keyof typeof text,
-    (typeof text)[keyof typeof text],
-  ][]) {
+  for (const [name, patchOf] of PATCHES) {
     const value = flag(args, name)
-    if (value !== undefined) patch[key] = value
-  }
-  const settle = flag(args, 'settle')
-  // saveProfile checks the value: a text that is not a number becomes NaN there.
-  if (settle !== undefined) patch.settle = settle === 'animations' ? settle : Number(settle)
-  const numbers = {
-    'start-timeout': 'startTimeout',
-    'action-timeout': 'actionTimeout',
-    'navigation-timeout': 'navigationTimeout',
-    scale: 'deviceScale',
-  } as const
-  for (const [name, key] of Object.entries(numbers) as [
-    keyof typeof numbers,
-    (typeof numbers)[keyof typeof numbers],
-  ][]) {
-    const value = int(args, name)
-    if (value !== undefined) patch[key] = value
+    if (value !== undefined) Object.assign(patch, patchOf(value, name))
   }
   return patch
 }
 
-function profile(args: Args, io: IO): number {
-  const action = args.positionals[1]
-  if (action === 'show') return profileShow(io)
-  if (action !== 'set')
-    throw new UsageError('use `walkthrough profile show` or `walkthrough profile set`')
+function profileSet(args: Args, io: IO): number {
   const patch = profilePatch(args)
   if (!Object.keys(patch).length)
     throw new UsageError('walkthrough profile set needs one flag or more, for example --base-url')
@@ -169,6 +149,13 @@ function profile(args: Args, io: IO): number {
     )
   }
   return 0
+}
+
+function profile(args: Args, io: IO): number {
+  const action = args.positionals[1]
+  if (action === 'show') return profileShow(io)
+  if (action === 'set') return profileSet(args, io)
+  throw new UsageError('use `walkthrough profile show` or `walkthrough profile set`')
 }
 
 function gitIgnores(root: string, path: string): boolean {
@@ -194,23 +181,12 @@ interface CaptureSetup {
   video: boolean
 }
 
-/** Checks everything that needs no browser: the steps, the profile and the storage state. */
-function captureSetup(args: Args, io: IO): CaptureSetup {
-  const root = io.cwd
-  const dir = pageDir(io, args.positionals[1], 'capture')
-  const file = loadSteps(dir)
-  const p = loadProfile(root)
-  if (!p.baseUrl) {
-    throw new UsageError(
-      'the capture needs the address of the app; run `skillsaw walkthrough profile set --base-url http://localhost:3000`',
-    )
-  }
-  const only = flag(args, 'step')
-  preflight(file, p.baseUrl, process.env, only)
-  const video = args.flags.video === true
-  if (video && only !== undefined)
-    throw new UsageError('--video records all the steps; it does not work with --step')
-
+/** The path of the storage state file, and if the capture writes it or loads it. */
+function storageState(
+  args: Args,
+  root: string,
+  p: CaptureSetup['p'],
+): Pick<CaptureSetup, 'saveState' | 'statePath' | 'loadState'> {
   const saveState = args.flags['save-state'] === true
   const statePath = p.storageState ? join(root, p.storageState) : ''
   if (saveState && !statePath)
@@ -218,58 +194,78 @@ function captureSetup(args: Args, io: IO): CaptureSetup {
       '--save-state needs a path; run `skillsaw walkthrough profile set --storage-state PATH`',
     )
   const loadState = p.signIn === 'storage-state' && !saveState
-  if (loadState && !existsSync(statePath)) {
+  if (loadState && !existsSync(statePath))
     throw new UsageError(
       `the storage state file ${p.storageState} is not there; run the capture of the sign-in steps with --save-state`,
     )
-  }
+  return { saveState, statePath, loadState }
+}
+
+/** Checks everything that needs no browser: the steps, the profile and the storage state. */
+function captureSetup(args: Args, io: IO): CaptureSetup {
+  const dir = pageDir(io, args.positionals[1], 'capture')
+  const file = loadSteps(dir)
+  const p = loadProfile(io.cwd)
+  if (!p.baseUrl)
+    throw new UsageError(
+      'the capture needs the address of the app; run `skillsaw walkthrough profile set --base-url http://localhost:3000`',
+    )
+  const only = flag(args, 'step')
+  preflight(file, p.baseUrl, process.env, only)
+  const video = args.flags.video === true
+  if (video && only !== undefined)
+    throw new UsageError('--video records all the steps; it does not work with --step')
   return {
     dir,
     file,
     p,
     only,
-    saveState,
-    statePath,
-    loadState,
+    ...storageState(args, io.cwd, p),
     headed: args.flags.headed === true,
     start: args.flags.start === true,
     video,
   }
 }
 
-/** One set of screenshots: the desktop set, or the phone set. With `video`, the desktop set is recorded. */
+/** One set of screenshots. With `video`, the capture is recorded. */
+interface ShotSet {
+  sub: string
+  width: number
+  height: number
+  video?: { run: VideoRun; prepared: Prepared }
+}
+
+const driverOptionsOf = (s: CaptureSetup, set: ShotSet): DriverOptions => ({
+  headed: s.headed,
+  width: set.width,
+  height: set.height,
+  scale: s.p.deviceScale,
+  locale: s.p.locale,
+  timeout: s.p.actionTimeout,
+  navigationTimeout: s.p.navigationTimeout,
+  storageState: s.loadState ? s.statePath : '',
+})
+
+const captureOptionsOf = (s: CaptureSetup, set: ShotSet, io: IO) => ({
+  dir: s.dir,
+  baseUrl: s.p.baseUrl,
+  accent: loadConfig(io.cwd).livery.accent,
+  env: process.env,
+  only: s.only,
+  sub: set.sub,
+  settle: s.p.settle,
+  log: (line: string) => io.out(line),
+})
+
+/** Takes one set of screenshots: the desktop set, or the phone set. */
 async function captureSet(
   s: CaptureSetup,
   pw: Awaited<ReturnType<typeof loadPlaywright>>,
-  set: {
-    sub: string
-    width: number
-    height: number
-    video?: { run: VideoRun; prepared: Prepared }
-  },
+  set: ShotSet,
   io: IO,
-) {
-  const { p } = s
-  const driverOptions = {
-    headed: s.headed,
-    width: set.width,
-    height: set.height,
-    scale: p.deviceScale,
-    locale: p.locale,
-    timeout: p.actionTimeout,
-    navigationTimeout: p.navigationTimeout,
-    storageState: s.loadState ? s.statePath : '',
-  }
-  const captureOptions = {
-    dir: s.dir,
-    baseUrl: p.baseUrl,
-    accent: loadConfig(io.cwd).livery.accent,
-    env: process.env,
-    only: s.only,
-    sub: set.sub,
-    settle: p.settle,
-    log: (line: string) => io.out(line),
-  }
+): Promise<void> {
+  const driverOptions = driverOptionsOf(s, set)
+  const captureOptions = captureOptionsOf(s, set, io)
   if (set.video) {
     const options = { pw, driver: driverOptions, capture: captureOptions }
     return void (await produceVideo(set.video.run, set.video.prepared, options))
@@ -280,11 +276,19 @@ async function captureSet(
     if (s.saveState && !set.sub) {
       mkdirSync(dirname(s.statePath), { recursive: true })
       await driver.saveState(s.statePath)
-      io.out(`saved the session to ${p.storageState}`)
+      io.out(`saved the session to ${s.p.storageState}`)
     }
   } finally {
     await driver.close()
   }
+}
+
+/** The desktop set, and the phone set when the steps file wants one. */
+function setsOf(s: CaptureSetup, video: ShotSet['video']): ShotSet[] {
+  const { viewportWidth: width, viewportHeight: height } = s.p
+  const desktop = { sub: '', width, height, video }
+  if (!s.file.phone) return [desktop]
+  return [desktop, { sub: 'phone', width: PHONE.viewportWidth, height: PHONE.viewportHeight }]
 }
 
 async function runCapture(args: Args, io: IO): Promise<number> {
@@ -294,12 +298,7 @@ async function runCapture(args: Args, io: IO): Promise<number> {
   const video = s.video ? await videoRun(s, io) : undefined
   const stop = s.start ? await startApp(p.start, io.cwd, p.baseUrl, p.startTimeout) : undefined
   try {
-    const sets: Parameters<typeof captureSet>[2][] = [
-      { sub: '', width: p.viewportWidth, height: p.viewportHeight, video },
-    ]
-    if (s.file.phone)
-      sets.push({ sub: 'phone', width: PHONE.viewportWidth, height: PHONE.viewportHeight })
-    for (const set of sets) await captureSet(s, pw, set, io)
+    for (const set of setsOf(s, video)) await captureSet(s, pw, set, io)
   } catch (e) {
     if (!(e instanceof StepError)) throw e
     io.err(e.message)
@@ -370,31 +369,26 @@ const ACTIONS = new Map<string, (args: Args, io: IO) => number | Promise<number>
   ...VIDEO_ACTIONS,
 ])
 
+const BOOLEANS = [
+  'headed',
+  'start',
+  'save-state',
+  'inline',
+  'help',
+  'video',
+  'yes',
+  'cards',
+  'no-cards',
+  'run',
+]
+
 export const command: Command = {
   name: 'walkthrough',
   usage: USAGE,
   summary:
     'Test script, help guide and narrated video from real screenshots: walkthrough profile | new | capture | build | check | voice | video | doctor',
   async run(argv, io) {
-    let args: Args
-    try {
-      args = parseArgs(argv, {
-        booleans: [
-          'headed',
-          'start',
-          'save-state',
-          'inline',
-          'help',
-          'video',
-          'yes',
-          'cards',
-          'no-cards',
-          'run',
-        ],
-      })
-    } catch (e) {
-      throw new UsageError((e as Error).message)
-    }
+    const args = parseArgs(argv, { booleans: BOOLEANS })
     const action = args.positionals[0]
     if (args.flags.help || !action || action === 'help') {
       io.out(USAGE)
