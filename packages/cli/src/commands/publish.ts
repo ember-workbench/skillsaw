@@ -3,12 +3,15 @@ import { UsageError, type Command, type IO } from '../core/command'
 import { ASSET_MODES, type AssetMode } from '../bundle/assets'
 import { shown } from '../bundle/bundle'
 import { writeBundle } from '../bundle/record'
+import { lumberyardOf, lumberyardStatus, lumberyardUrl } from '../publish/lumberyard'
 import { publishFolder, shownDir, sizeOf } from '../publish/publish'
 import { TREE_KEY } from '../tree/core'
+import { keyOf, readRepo } from '../tree/tree'
 import { plural } from './shared'
 
 const USAGE = `skillsaw publish <page> [--json]
 skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]
+skillsaw publish check [<page>] [--json]
 
   Write the publish folder of a page: the files that go to claude.ai as one artifact. The folder
   is .skillsaw/publish/<key>/, which git ignores. The page in the repo does not change.
@@ -27,6 +30,10 @@ skillsaw publish tree [--assets cdn|files] [--out DIR] [--json]
   for all the pages. index.html is the viewer: the tree, the search and the page in a frame.
   Each page is at its path under the docs folder, with its Markdown. index.md and llms.txt are
   the map of the pages, for an agent. Each style and script is in assets/ one time.
+
+  publish check is for the doc target lumberyard. Lumberyard reads the default branch of the
+  repo after each push, so no file goes to it. The check reads the index of the team and says
+  if Lumberyard has the repo and, with <page>, the page. It exits 1 with the problem.
 
   <page>    A key (prd/2026-12-01-slug, prd/index), a page folder or its index.html.
   --assets  tree only. cdn (default): the scripts of skillsaw and Mermaid come from jsDelivr,
@@ -91,12 +98,29 @@ function publishPage(args: Args, io: IO): number {
   return 0
 }
 
+async function publishCheck(args: Args, io: IO): Promise<number> {
+  const [, page, extra] = args.positionals
+  if (extra !== undefined) throw new UsageError('use `publish check [<page>] [--json]`')
+  const { place, repo } = lumberyardOf(io.cwd)
+  const key = page === undefined ? undefined : keyOf(readRepo(io.cwd), page)
+  const status = await lumberyardStatus(place, repo, key)
+  const url = page !== undefined && status.ok ? lumberyardUrl(io.cwd, page) : undefined
+  if (args.flags.json === true) io.out(JSON.stringify({ ...status, url }, null, 2))
+  else {
+    ;(status.ok ? io.out : io.err)(status.message)
+    if (url) io.out(url)
+  }
+  return status.ok ? 0 : 1
+}
+
 export const command: Command = {
   name: 'publish',
   usage: USAGE,
   summary: 'Write the files of a page for claude.ai, or the bundle of the knowledge base',
   run(argv, io) {
     const args = parseArgs(argv, { booleans: ['json'] })
-    return args.positionals[0] === TREE_KEY ? publishTree(args, io) : publishPage(args, io)
+    if (args.positionals[0] === TREE_KEY) return publishTree(args, io)
+    if (args.positionals[0] === 'check') return publishCheck(args, io)
+    return publishPage(args, io)
   },
 }
