@@ -622,6 +622,28 @@ a.chip:hover{background:var(--line-strong)}
 
 .slice-links{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-family:var(--font-sans);font-size:14px}
 .slice-links .chips{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted)}
+
+/* The feedback of an idea page: the count in the header, the marker on an element with
+   comments, the quoted words, the open questions from comments and the record. A mark has a
+   text and a line or a border, so it does not use colour alone. */
+.fb-count{margin:var(--space-3) 0 0;font:500 13px/1.5 var(--font-sans)}
+.sheet .fb-count{font-family:var(--font-sans)}
+.fb-n,.fb-from{display:inline-block;font:500 12px/1.6 var(--font-sans);padding:0 8px;border:1px solid var(--accent-line);border-radius:24px;background:var(--accent-soft);color:var(--accent-ink);text-decoration:none;white-space:nowrap;vertical-align:1px}
+.fb-n:hover,.fb-from:hover{border-color:var(--accent);color:var(--accent-ink);text-decoration:underline}
+.fb-at{margin:0 0 var(--space-3)}
+.mockup>.fb-at{margin:0 0 var(--space-2)}
+mark.fb-quote{background:var(--accent-soft);color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:3px;border-radius:2px}
+.fb-questions li{margin:var(--space-2) 0}
+.fb-table td{vertical-align:top}
+.fb-table td:first-child{min-width:110px}
+.fb-table td:nth-child(3),.fb-table td:nth-child(5){min-width:180px}
+.fb-table time{display:block;white-space:nowrap;font-size:13px;color:var(--muted)}
+.fb-text{white-space:pre-line}
+.fb-q{display:block;margin-bottom:4px;padding-left:var(--space-3);border-left:3px solid var(--accent-line);color:var(--muted);font-style:italic}
+.fb-state{display:inline-block;font:600 12px/1.6 var(--font-sans);padding:0 8px;border:1px solid var(--line-strong);border-radius:24px;white-space:nowrap}
+.fb-state[data-state="open"]{border-style:dashed;border-color:var(--accent);color:var(--accent-ink)}
+.fb-table tr:target>td{background:var(--accent-soft)}
+@media print{.fb-n,.fb-from{border:0;padding:0;background:none}}
 </style><!-- /skillsaw:style -->
 </head>
 <body>
@@ -636,60 +658,85 @@ a.chip:hover{background:var(--line-strong)}
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="in-review"><span class="tag">In review</span></dd></div>
     <div><dt>Owner</dt><dd data-meta="owner">Sam Rivera</dd></div>
-    <div><dt>Updated</dt><dd data-meta="date">2026-03-01</dd></div>
+    <div><dt>Updated</dt><dd data-meta="date">2026-03-03</dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
   </dl>
+<!-- skillsaw:feedback -->
+<p class="fb-count"><a href="#feedback">Feedback: 2 open, 4 closed</a></p>
+<!-- /skillsaw:feedback -->
 </header>
 
 <!-- Each div.authored holds the words of the user from the interview, after the user accepts
      the polish. data-author="agent" marks a section that the user asked the agent to write.
      A fact that the agent added goes in <span class="added" data-source="Code: path">…</span>. -->
 <section id="idea">
-  <h2>the idea</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Let staff tag a lot of books at once. You search, tick the ones you want, pick a tag and it's done. And you can undo it if you got it wrong.</p></div>
+  <h2>The Idea</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="idea-p1">Let staff tag a lot of books at once. You search, tick the ones you want, pick a tag and it's done. And <mark class="fb-quote">you can undo it if you got it wrong</mark>.<!-- skillsaw:fb --> <a class="fb-n" href="#FB-1">1 comment</a><!-- /skillsaw:fb --></p></div>
 </section>
 
 <section id="problem">
-  <h2>who has the problem</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Branch staff who build displays. Today they open each book and add the tag by hand, so a summer reading list of 40 books takes most of an afternoon.</p></div>
+  <h2>Who Has the Problem</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="problem-p1"><mark class="fb-quote">Branch staff who build displays</mark> and the book lists for school visits. Today they open each book and add the tag by hand, so a summer reading list of 40 books takes most of an afternoon.<!-- skillsaw:fb --> <a class="fb-n" href="#FB-2">1 comment</a><!-- /skillsaw:fb --></p></div>
 </section>
 
 <section id="blast-radius">
-  <h2>blast radius</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Every branch can use it. It writes tags on books, and the public catalogue shows those tags, so readers see a wrong tag right away. <span class="added" data-source="Code: src/catalogue/tags.ts">Tags also feed the "More like this" list on each book page.</span></p></div>
+  <h2>Blast Radius</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="blast-radius-p1">Every branch can use it. It writes tags on books, and the public catalogue shows those tags, so readers see a wrong tag right away. <span class="added" data-source="Code: src/catalogue/tags.ts">Tags also feed the "More like this" list on each book page.</span></p></div>
 </section>
 
 <section id="worst-case">
-  <h2>worst case</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Someone tags the wrong 400 books and the catalogue is a mess for a day before anyone notices.</p></div>
+  <h2>Worst Case</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="worst-case-p1">Someone tags the wrong 400 books and the catalogue is a mess for a day before anyone notices.</p></div>
 </section>
 
 <section id="success">
-  <h2>how we know it worked</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>A display list takes ten minutes, not an afternoon. Branch managers stop asking us for a script.</p></div>
+  <h2>How We Know It Worked</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="success-p1">A display list takes ten minutes, not an afternoon. Branch managers stop asking us for a script.</p></div>
 </section>
 
 <section id="scope">
-  <h2>not part of this idea</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>No bulk delete of tags, no tags for members, no new tag colours.</p></div>
+  <h2>Not Part of This Idea</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="scope-p1">No bulk delete of tags, <mark class="fb-quote">no tags for members</mark>, no new tag colours.<!-- skillsaw:fb --> <a class="fb-n" href="#FB-4">1 comment</a><!-- /skillsaw:fb --></p></div>
 </section>
 
 <!-- One article.mockup for each screen that the user described. Make each rough mock-up with
      `npx @skillsaw/cli idea ui <dir> <name> --title …`. With no screen, delete the articles and
      put data-ui="none" on the section. -->
 <section id="mockups">
-  <h2>rough mock-ups</h2>
+  <h2>Rough Mock-ups</h2>
   <p>One screen changes: the search results get a tag action.</p>
-  <article class="mockup" data-mockup="tag-picker"><p class="viewer-say">A check box on each search result, and a "Tag N books" button that asks for one tag. A message with Undo shows after the tag action.</p><p><a href="ui/tag-picker.html">Open the rough mock-up</a></p></article>
+  <article class="mockup" data-mockup="tag-picker" id="mockup-tag-picker"><!-- skillsaw:fb --><p class="fb-at"><a class="fb-n" href="#FB-3">1 comment</a></p><!-- /skillsaw:fb --><div class="viewer"><div class="viewer-bar"><p class="viewer-say">A check box on each search result, and a "Tag N books" button that asks for one tag. A message with Undo shows after the tag action.</p><a href="ui/tag-picker.html">Open the rough mock-up</a></div><iframe src="ui/tag-picker.html" title="Rough mock-up: tag picker" loading="lazy"></iframe></div></article>
 </section>
 
 <section id="open-questions">
-  <h2>open questions</h2>
-  <div class="authored" data-author="human" data-ste="off"><p>Is there a limit on how many books one tag action can change? Does the undo need to work after the page reloads?</p></div>
+  <h2>Open Questions</h2>
+  <div class="authored" data-author="human" data-ste="off"><p id="open-questions-p1">Is there a limit on how many books one tag action can change? Does the undo need to work after the page reloads?</p></div>
+<!-- skillsaw:feedback -->
+<ul class="fb-questions">
+<li id="oq-FB-1"><span data-ste="off">How long can staff undo a tag action? Dana often sees a wrong tag only the next morning.</span> <a class="fb-from" href="#FB-1">From feedback: <span data-ste="off">Dana Okafor</span></a></li>
+</ul>
+<!-- /skillsaw:feedback -->
 </section>
 
+<!-- skillsaw:feedback -->
+<section id="feedback">
+  <h2>Feedback</h2>
+  <p>6 comments: 2 open, 4 closed.</p>
+  <div class="table-wrap"><table class="fb-table">
+    <thead><tr><th scope="col">Where</th><th scope="col">From</th><th scope="col">Comment</th><th scope="col">State</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr id="FB-1"><td><a href="#idea-p1">The Idea, paragraph 1</a></td><td><span data-ste="off">Dana Okafor</span> <time>2026-03-02</time></td><td class="fb-text" data-ste="off"><span class="fb-q">“you can undo it if you got it wrong”</span> For how long? I usually spot a wrong tag the next morning, when a reader asks about it. Is the undo still there then?</td><td><span class="fb-state" data-state="for-prd">For the PRD</span></td><td class="fb-text" data-ste="off">How long can staff undo a tag action? Dana often sees a wrong tag only the next morning.</td></tr>
+      <tr id="FB-2"><td><a href="#problem-p1">Who Has the Problem, paragraph 1</a></td><td><span data-ste="off">Ravi Patel</span> <time>2026-03-02</time></td><td class="fb-text" data-ste="off"><span class="fb-q">“Branch staff who build displays”</span> It&#39;s not only displays. We tag books for school visits too, and that&#39;s 100 books or more each time.</td><td><span class="fb-state" data-state="in-page">In the page</span></td><td class="fb-text" data-ste="off">True. I added the book lists for school visits to the sentence.</td></tr>
+      <tr id="FB-3"><td><a href="#mockup-tag-picker">Rough Mock-ups, mock-up tag-picker</a></td><td><span data-ste="off">Mei Tanaka</span> <time>2026-03-02</time></td><td class="fb-text" data-ste="off">The Undo message is easy to miss down there. Can it stay until I close it?</td><td><span class="fb-state" data-state="open">Open</span></td><td class="fb-text" data-ste="off"></td></tr>
+      <tr id="FB-4"><td><a href="#scope-p1">Not Part of This Idea, paragraph 1</a></td><td><span data-ste="off">Lukas Brandt</span> <time>2026-03-03</time></td><td class="fb-text" data-ste="off"><span class="fb-q">“no tags for members”</span> Why not member tags too? It would be the same picker.</td><td><span class="fb-state" data-state="declined">Declined</span></td><td class="fb-text" data-ste="off">Member tags have privacy rules that book tags don&#39;t. That is its own idea.</td></tr>
+      <tr id="FB-5"><td>The document</td><td><span data-ste="off">Ravi Patel</span> <time>2026-03-03</time></td><td class="fb-text" data-ste="off">The page never says how many books is &#39;a lot&#39;. The worst case says 400. Is that the real top end?</td><td><span class="fb-state" data-state="declined">Declined</span></td><td class="fb-text" data-ste="off">The open question about the limit already asks this.</td></tr>
+      <tr id="FB-6"><td>The document</td><td><span data-ste="off">Mei Tanaka</span> <time>2026-03-03</time></td><td class="fb-text" data-ste="off">Can we show this at the Thursday branch call before it goes to a PRD?</td><td><span class="fb-state" data-state="open">Open</span></td><td class="fb-text" data-ste="off"></td></tr>
+    </tbody>
+  </table></div>
+</section>
+<!-- /skillsaw:feedback -->
 <section id="interview">
-  <h2>Interview record</h2>
+  <h2>Interview Record</h2>
   <p>8 questions made this idea.</p>
   <details class="more"><summary>Show the questions</summary><div class="more-body"><div class="table-wrap"><table class="interview">
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
@@ -714,6 +761,7 @@ a.chip:hover{background:var(--line-strong)}
     <tbody>
       <tr><td>2026-03-01</td><td>Sam Rivera (agent)</td><td>Draft from the interview.</td></tr>
       <tr><td>2026-03-01</td><td>Sam Rivera (agent)</td><td>Sent for review.</td></tr>
+      <tr><td>2026-03-03</td><td>Sam Rivera (agent)</td><td>Recorded six comments. Sam Rivera added the school visits to "who has the problem" (FB-2), and one comment became an open question (FB-1).</td></tr>
     </tbody>
   </table></div>
 </section>

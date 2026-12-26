@@ -450,6 +450,54 @@ describe('polish guides', () => {
   })
 })
 
+describe('polish guides --areas', () => {
+  const GUIDE = (name: string, glob: string) => `---\nname: ${name}\npaths:\n  - '${glob}'\n---\n`
+  function areaRepo() {
+    const root = repo()
+    const put = (file: string, text: string) => {
+      mkdirSync(join(root, file, '..'), { recursive: true })
+      writeFileSync(join(root, file), text)
+    }
+    put('.claude/review-guides/jobs.md', GUIDE('jobs', 'src/jobs/**'))
+    put('.claude/review-guides/unused.md', GUIDE('unused', 'nothing/**'))
+    put('lib/REVIEW.md', '# Lib\n')
+    put('REVIEW.md', '# Root\n')
+    put('src/jobs/retry.ts', 'x\n')
+    put('lib/new.ts', 'x\n')
+    return root
+  }
+  const withNew = () =>
+    remote(c => (c.args.includes('ls-files') ? { stdout: 'lib/new.ts\nlib/gone.ts\n' } : undefined))
+
+  it('prints each review guide that matches the diff, as its pass, with its path and its files', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'polish-home-'))
+    mkdirSync(join(home, '.claude/review-guides'), { recursive: true })
+    writeFileSync(join(home, '.claude/review-guides/mine.md'), GUIDE('mine', '**/*.ts'))
+    const plugin = mkdtempSync(join(tmpdir(), 'polish-plugin-'))
+    mkdirSync(join(plugin, 'review-guides'))
+    writeFileSync(join(plugin, 'review-guides/jobs.md'), GUIDE('jobs', '**'))
+    const deps = noApp({ home, env: { CLAUDE_PLUGIN_ROOT: plugin } })
+    const r = await run(['guides', '--base', 'main', '--areas'], withNew().exec, areaRepo(), deps)
+    expect(r.code).toBe(0)
+    expect(r.out.split('\n')).toEqual([
+      'Guide: jobs (repo) .claude/review-guides/jobs.md',
+      '  src/jobs/retry.ts',
+      'Guide: mine (user) ~/.claude/review-guides/mine.md',
+      '  lib/new.ts',
+      '  src/jobs/retry.ts',
+      'Guide: lib (repo) lib/REVIEW.md',
+      '  lib/new.ts',
+    ])
+  })
+
+  it('says when no review guide matches, and keeps the list of each REVIEW.md with no --areas', async () => {
+    const r = await run(['guides', '--pr', '7', '--areas'], remote().exec)
+    expect(r.out).toBe('No review guide matches the diff.')
+    const plain = await run(['guides', '--base', 'main'], withNew().exec, areaRepo())
+    expect(plain.out.split('\n')).toEqual(['REVIEW.md', 'lib/REVIEW.md'])
+  })
+})
+
 /** A repo whose config names the app 42. */
 function appRepo(app: unknown = { id: 42 }) {
   const root = repo()

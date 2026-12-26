@@ -7,6 +7,7 @@ import {
   renderFold,
   renderPill,
   renderShot,
+  readRun,
   renderSummary,
   resolveTest,
   type RunFile,
@@ -152,5 +153,20 @@ describe('the blocks', () => {
     expect(html).toContain('<summary>Show the harnesses and the run</summary>')
     expect(html).toContain('<h3>The custom harnesses</h3>')
     expect(html).toContain('<code>tests/harnesses/hold-form.ts:1</code>')
+  })
+
+  it('tells the target of the run in the summary', () => {
+    const html = renderSummary([view()], { ...RUN, target: 'staging' }, 'checks', 1, root)
+    expect(html).toContain('Run on 2026-12-08 on the target staging at <code>a1b2c3d</code>')
+  })
+
+  it('reads the target of run.json only when it is one of the four names', () => {
+    const run = (target: unknown) => {
+      writeFileSync(join(root, 'run.json'), JSON.stringify({ ...RUN, target }))
+      return readRun(root)!.target
+    }
+    expect(run('production')).toBe('production')
+    expect(run('<b>x</b>')).toBeUndefined()
+    expect(run(undefined)).toBeUndefined()
   })
 })

@@ -10,7 +10,7 @@ needs judgment.
 |------|--------------|-------------|
 | A rule | The agent, for each task, or for the files of its `paths`. It is in the main context. | `.claude/rules/`, `.agents/rules/` |
 | The root `REVIEW.md` | The code-review pass, for each change. | The repo root |
-| A review guide | Only the reviewer of its area, and only when a change touches the area. | The four levels of "The chain", or a nested `REVIEW.md` |
+| A review guide | The reviewer of its area, when a change touches the area. Also the agent that edits a file of the area: `hints` names the guide after the edit. | The four levels of "The chain", or a nested `REVIEW.md` |
 
 Do not put a review guide in `.claude/rules/`: it must stay out of the main context.
 
@@ -140,4 +140,11 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 7. Add each nested `REVIEW.md` that is above a file that you review, as "A nested `REVIEW.md`"
    says. Leave out one whose `name` a guide of step 3 has.
 
-Read the text of a guide only when it matches, and only as the reviewer of its area.
+The CLI does these steps with one copy of this rule:
+
+- `npx @skillsaw/cli polish guides --base <base> --areas` prints each guide that matches the
+  changed files of a branch: `Guide: <name> (<level>) <path>`, then its matched files.
+- `npx @skillsaw/cli hints <file>` names the guides of one file, with their section headings.
+
+Read the text of a guide only when it matches: as the reviewer of its area, or before you
+change more code of that area.

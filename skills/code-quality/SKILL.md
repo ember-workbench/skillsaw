@@ -84,7 +84,7 @@ npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new
 npx @skillsaw/cli quality report --no-save   # the summary only
 npx @skillsaw/cli quality check docs/quality/<id>/index.html   # `<path>: ok`, or one line for each problem
 npx @skillsaw/cli quality gate [--json]   # each package against its minimum health, for CI
-npx @skillsaw/cli hints <file>…         # the findings on the changed lines
+npx @skillsaw/cli hints <file>…         # the findings on the changed lines, and the review guides of the file
 ```
 
 - **The gate** (`quality.gate`: `min`, `margin`, `packages`, `ignore`) is in `reference/gate.md`.
@@ -104,6 +104,10 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines
 
 After each edit of a source file, run `hints` on it, unless the Claude Code hook does. Fix a
 finding when the fix makes the code easier to read; else say why in the hand-off.
+
+`hints` also names each review guide that matches the file, with its section headings
+(`review-guide/reference/guide-format.md`). Read a guide that it names before you change more
+code of its area.
 
 ## 6. Roles
 

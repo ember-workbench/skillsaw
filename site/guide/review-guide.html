@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>review-guide · skillsaw guide</title>
-<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="review-guide · skillsaw guide">
-<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. Only the reviewer of that area reads it, in the area review of each polish round. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -108,7 +108,7 @@
 <main id="main" class="doc">
 <p class="eyebrow">Review</p>
 <h1><code>review-guide</code></h1>
-<p class="lead">What the reviewers of one area know, in one file that only the reviewer of that area reads.</p>
+<p class="lead">What the reviewers of one area know, in one file for the reviewer and the coder of that area.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -133,8 +133,14 @@
 </p>
 <p>
   A review guide keeps that knowledge in one file for one area of responsibility. The agent
-  reads only its first lines to see which files it is for. The full text goes only to the
-  reviewer of that area, and only when a change touches the area.
+  reads only its first lines to see which files it is for. The full text goes to the reviewer
+  of that area, and only when a change touches the area.
+</p>
+<p>
+  The agent that writes the code gets the guide too, at the time when it helps. After an edit
+  of a file of the area, <a href="code-quality.html#hints"><code>hints</code></a> names the
+  guide, its path and its section headings. The agent then reads the guide before it changes
+  more code of that area. A task that does not touch the area never pays for the guide.
 </p>
 
 <h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
@@ -1444,7 +1450,12 @@
 </div>
 
 <h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
-<p>The skill uses git and the prose check. It has no command of its own.</p>
+<p>The skill uses git, the prose check and <code>hints</code>. It has no command of its own.</p>
+<ul>
+  <li><code>npx @skillsaw/cli hints &lt;file&gt;</code> names the guides that match one file, with their section headings.</li>
+  <li><code>npx @skillsaw/cli polish guides --base &lt;base&gt; --areas</code> prints each guide that matches the changed files of a branch, with its files.</li>
+  <li>The two commands use one match: the <a href="#chain">chain</a>, the globs of <code>paths</code> and each <a href="#nested">nested <code>REVIEW.md</code></a>.</li>
+</ul>
 <pre class="term" tabindex="0" role="group" aria-label="The commands of the run"><code><span class="c"># 1. read</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">ls</span> .claude/review-guides .agents ~/.claude/review-guides<span class="c">   # no such folder: the chain has no guide</span>
 <span class="p" aria-hidden="true">$ </span><span class="tok-cmd">git</span> ls-files <span class="tok-op">|</span> <span class="tok-cmd">grep</span> <span class="tok-flag">-i</span> <span class="tok-str">'REVIEW.md\|CODEOWNERS\|AGENTS.md\|CONTRIBUTING'</span><span class="c">   # nothing: CLAUDE.md has the rules</span>
