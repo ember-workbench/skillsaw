@@ -12,6 +12,8 @@ docs/
 # The Workbench footer kit: a copy, locked by scripts/workbench-footer/lock.json
 scripts/workbench-footer/
 site/workbench-footer.css
+site/workbench-landing.css
+site/workbench-guide.css
 # Hand-written skills, rules and assets stay ignored on purpose. Tests compare tables, comment
 # markers and placeholders byte for byte. The Switchyard copies are locked by
 # scripts/switchyard.lock.json. Assets include the generated payload/ copy.

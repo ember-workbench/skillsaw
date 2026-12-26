@@ -6,10 +6,9 @@ branch. `<ledger>` is the path of the ledger.
 ## 1. Save
 
 1. Run `npx @skillsaw/cli polish stack save`. It refuses a working tree with a change. It adds
-   1 to the round, and writes the head of each branch into the ledger.
-2. Run `npx @skillsaw/cli polish stack status`. A loop reviews in this round when its line has
-   `review: yes`.
-3. Make the snapshot. For each loop that reviews, run
+   1 to the round, and writes the head of each branch into the ledger. It prints one line for each
+   branch. A loop reviews in this round when its line has `review: yes`.
+2. Make the snapshot. For each loop that reviews, run
    `git worktree add --detach <tmp>/<branch-slug> <saved head>`. `<tmp>` is a new temporary
    folder outside the repo (`mktemp -d`). The reviewers read only these folders.
 
@@ -95,8 +94,10 @@ If a gate fails and you cannot fix the cause in this branch, restore and stop.
 3. A hard conflict: the two sides changed the same logic. Restore and stop.
 4. Check out the top branch and run the gates: it has all the code. If a gate fails, restore
    and stop.
-5. Add one `restack` message from the lowest changed branch to each rebased branch, with the
-   state `open`. Its text names the files that changed below.
+5. Run `npx @skillsaw/cli polish stack status` again. Add one `restack` message from the lowest
+   changed branch to the rebased branches that have `review: yes`, with the state `open`. Its text
+   names what changed below. A rebased branch with `review: no` gets no message: its own diff is
+   the same, and no file of its diff and no contract entry that it uses changed.
 
 ## 6. Seam review
 

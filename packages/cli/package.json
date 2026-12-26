@@ -29,7 +29,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "skillsaw": "./dist/cli.js"
+    "skillsaw": "./dist/bin.js"
   },
   "files": [
     "dist",

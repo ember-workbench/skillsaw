@@ -33,10 +33,12 @@ import { command as tests } from './commands/tests'
 import { command as tracker } from './commands/tracker'
 import { command as tree } from './commands/tree'
 import { command as triage } from './commands/triage'
+import { command as vendor } from './commands/vendor'
 import { command as walkthrough } from './commands/walkthrough'
 
 export const COMMANDS: Command[] = [
   install,
+  vendor,
   local,
   livery,
   docs,
@@ -122,10 +124,8 @@ async function exit(code: number): Promise<void> {
   process.exit(code)
 }
 
-const invoked = process.argv[1]
-  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
-  : false
-if (invoked) {
+/** Runs the arguments of the process, then ends it with the exit code. */
+export function start(): void {
   // Commands work on the repo that contains the current folder.
   const io: IO = {
     cwd: repoRoot(process.cwd()),
@@ -138,3 +138,8 @@ if (invoked) {
     return exit(70)
   })
 }
+
+const invoked = process.argv[1]
+  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false
+if (invoked) start()
