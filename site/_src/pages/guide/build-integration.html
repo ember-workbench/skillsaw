@@ -1,0 +1,48 @@
+<!--
+title: build-integration
+nav: build-integration
+description: The build-integration skill joins components and back-end units that exist into one flow of the user. It proves the flow with Playwright through harnesses, with each screen compared with its design.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>build-integration</code></h1>
+<p class="lead">One flow of the user, from parts that exist, proved from the screen to the database.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#unit">One unit</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#next">The full stack</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  When the components and the endpoints are done and tested, the last part is small: it connects
+  them. This skill does only that. A missing part stops the work, because a part that the agent
+  writes here hides in a diff about something else.
+</p>
+
+<h2 id="unit">One unit</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="What is in an integration ticket">
+  <table>
+    <thead><tr><th>In the ticket</th><th>In a different ticket</th></tr></thead>
+    <tbody>
+      <tr><td>The screen that holds the components</td><td>A new component, or a new state of one: <a href="build-component.html"><code>build-component</code></a></td></tr>
+      <tr><td>The calls to the API, and the mapping of its data</td><td>A new field or a new endpoint: <a href="build-backend.html"><code>build-backend</code></a></td></tr>
+      <tr><td>The loading, the empty and the error case of the flow</td><td>A second flow</td></tr>
+      <tr><td>The flag check, and the scenarios of the flow</td><td>The change of the flag</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Find each part.</strong> You confirm the flow: the steps of the user, the components and the operations.</li>
+  <li><strong>Write the scenarios first.</strong> One for the flow that works, and one for each error that the user can see. Each step goes through a harness.</li>
+  <li><strong>Join the parts.</strong> When the two sides do not agree, the fix goes in the branch that owns the part.</li>
+  <li><strong>Prove the flow.</strong> Playwright runs the app with its real back end. Each screen is compared with its design, and <a href="implement.html#verify"><code>e2e verify</code></a> names each state that no test ran.</li>
+</ol>
+
+<h2 id="next">The full stack</h2>
+<p>
+  The last integration completes the stack of the PRD. Then <a href="polish-stack.html"><code>polish-stack</code></a> polishes all the
+  layers as one change, before the first one merges.
+</p>

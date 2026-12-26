@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { COMMANDS, main } from '../src/cli'
+import { UsageError } from '../src/core/command'
 
 function run(argv: string[], cwd = mkdtempSync(join(tmpdir(), 'skillsaw-'))) {
   const out: string[] = []
@@ -57,6 +58,35 @@ describe('skillsaw', () => {
     }
   })
 
+  it('prints the help for no command, help, --help and -h', async () => {
+    const help = run(['help'])
+    expect(await help.code).toBe(0)
+    for (const argv of [[], [''], ['--help'], ['-h'], ['help', 'x']]) {
+      const r = run(argv)
+      expect(await r.code).toBe(0)
+      expect(r.out).toEqual(help.out)
+    }
+  })
+
+  it('gives a defect of a command to the caller, and an error of the user to stderr', async () => {
+    const errors = [new Error('a defect'), new UsageError('a wrong flag')]
+    COMMANDS.push({
+      name: 'throws',
+      summary: '',
+      run: () => {
+        throw errors.shift()!
+      },
+    })
+    try {
+      await expect(run(['throws']).code).rejects.toThrow('a defect')
+      const user = run(['throws'])
+      expect(await user.code).toBe(2)
+      expect(user.err).toEqual(['error: a wrong flag'])
+    } finally {
+      COMMANDS.pop()
+    }
+  })
+
   it('docs set writes the folders, and docs show prints the folder of each kind', async () => {
     const r = run(['docs', 'set', '--adr', 'decisions', '--one-pager', 'plans'])
     expect(await r.code).toBe(0)
@@ -77,7 +107,9 @@ describe('skillsaw', () => {
       triage: 'docs/triage',
       note: 'docs/notes',
       'qa-steps': 'docs/qa-steps',
+      bug: 'docs/bugs',
       tree: 'docs',
+      target: 'claude',
     })
     expect(shown.err.join('\n')).toContain('adr: decisions (config)')
     expect(shown.err.join('\n')).toContain('tree: docs (default)')

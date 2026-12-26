@@ -43,6 +43,12 @@ function addFileRow(line: string, loc: Record<string, number>): void {
   if (m) loc[m[2]!] = +m[1]!
 }
 
+/** The part of the output that starts at a line: 1 is the files, 2 is the rest. `undefined` for a line in a part. */
+function partAt(line: string, part: number, loc: Record<string, number>): number | undefined {
+  if (/^\d+ file analyzed/.test(line)) return 1
+  return part === 1 && /^={20,}\s*$/.test(line) && Object.keys(loc).length ? 2 : undefined
+}
+
 /**
  * Reads the default text output of `lizard -ENS`: the function table (NLOC, CCN, token, PARAM,
  * length, NS, location), then the file table (NLOC … file). The warnings table after them repeats
@@ -56,15 +62,9 @@ export function parseLizard(text: string): {
   const loc: Record<string, number> = {}
   let part = 0 // 0: functions, 1: files, 2: the rest
   for (const line of text.split('\n')) {
-    if (/^\d+ file analyzed/.test(line)) {
-      part = 1
-      continue
-    }
-    if (part === 1 && /^={20,}\s*$/.test(line) && Object.keys(loc).length) {
-      part = 2
-      continue
-    }
-    if (part === 0) addFnRow(line, fns)
+    const next = partAt(line, part, loc)
+    if (next !== undefined) part = next
+    else if (part === 0) addFnRow(line, fns)
     else if (part === 1) addFileRow(line, loc)
   }
   return { fns, loc }
@@ -87,12 +87,30 @@ const lines = (text: string): Json[] =>
     }
   })
 
-const LINT: Record<
-  string,
-  (
-    out: string,
-  ) => { file: string; line: number; end?: number; rule: string; message: string; fatal?: true }[]
-> = {
+/** One finding as a reader gives it. */
+type RawHit = Omit<Hit, 'end'> & { end?: number }
+
+/** The finding of one line of cargo: a lint, or an error of the compiler. */
+function cargoHit(i: Json): RawHit[] {
+  const { message = {} } = i
+  const span = (message?.spans as Json[] | undefined)?.find(s => s.is_primary)
+  const rule = (message?.code?.code ?? '') as string
+  // An error of the compiler has a code such as E0425, or no code. A lint has a name.
+  const fatal = message?.level === 'error' && /^(?:E\d+)?$/.test(rule)
+  if (i.reason !== 'compiler-message' || !span || !(rule || fatal)) return []
+  return [
+    {
+      file: span.file_name,
+      line: span.line_start,
+      end: span.line_end,
+      rule,
+      message: message.message,
+      ...(fatal ? { fatal: true as const } : {}),
+    },
+  ]
+}
+
+const LINT: Record<string, (out: string) => RawHit[]> = {
   'eslint-json': out =>
     (JSON.parse(out) as Json[]).flatMap(f =>
       (f.messages as Json[])
@@ -132,6 +150,15 @@ const LINT: Record<
       end: i.end?.line || undefined,
       rule: i.code,
       message: i.message,
+      ...(i.code === 'compile' ? { fatal: true as const } : {}),
+    })),
+  // `gocognit -over N -json`: one entry for each function above N. Go writes an empty list as null.
+  'gocognit-json': out =>
+    ((JSON.parse(out) as Json[] | null) ?? []).map(f => ({
+      file: f.Pos.Filename,
+      line: f.Pos.Line,
+      rule: 'gocognit',
+      message: `\`${f.FuncName}\` has a cognitive complexity of ${f.Complexity}.`,
     })),
   'pmd-json': out =>
     ((JSON.parse(out) as Json).files as Json[]).flatMap(f =>
@@ -156,21 +183,7 @@ const LINT: Record<
       .filter(m => !seen.has(m[0].trim()) && seen.add(m[0].trim()))
       .map(m => ({ file: m[1]!, line: +m[2]!, rule: m[3]!, message: m[4]! }))
   },
-  'cargo-jsonl': out =>
-    lines(out).flatMap(i => {
-      const span = (i.message?.spans as Json[] | undefined)?.find(s => s.is_primary)
-      const rule = i.message?.code?.code as string | undefined
-      if (i.reason !== 'compiler-message' || !span || !rule) return []
-      return [
-        {
-          file: span.file_name,
-          line: span.line_start,
-          end: span.line_end,
-          rule,
-          message: i.message.message,
-        },
-      ]
-    }),
+  'cargo-jsonl': out => lines(out).flatMap(cargoHit),
 }
 
 /** The findings in the output of a linter, with paths relative to `root`. `undefined`: the output is not readable. */
@@ -214,28 +227,14 @@ export function parseLintConfig(format: string, stdout: string): Set<string> | u
   }
 }
 
-const GRAPH: Record<string, (out: string, root: string) => Graph> = {
+const GRAPH: Record<string, (out: string) => Graph> = {
   'ruff-graph': out => ({ byFolder: false, deps: JSON.parse(out) as Record<string, string[]> }),
-  'go-list': (out, root) => {
-    // `go list -json` prints one JSON object after the other, with no separator.
-    const pkgs = JSON.parse(`[${out.replace(/\}\s*\n\{/g, '},{')}]`) as Json[]
-    const dirs = new Map(pkgs.map(p => [p.ImportPath as string, rel(root, p.Dir) || '.']))
-    return {
-      byFolder: true,
-      deps: Object.fromEntries(
-        pkgs.map(p => [
-          dirs.get(p.ImportPath)!,
-          ((p.Imports ?? []) as string[]).flatMap(i => (dirs.has(i) ? [dirs.get(i)!] : [])),
-        ]),
-      ),
-    }
-  },
 }
 
 /** The dependency graph in the output of a tool, or `undefined` when the output is not readable. */
-export function parseGraph(format: string, stdout: string, root: string): Graph | undefined {
+export function parseGraph(format: string, stdout: string): Graph | undefined {
   try {
-    const graph = GRAPH[format]?.(stdout, root)
+    const graph = GRAPH[format]?.(stdout)
     return graph && typeof graph.deps === 'object' && graph.deps !== null ? graph : undefined
   } catch {
     return undefined

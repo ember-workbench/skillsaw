@@ -255,6 +255,14 @@ code {
   }
 }
 
+/* A narrow phone (320 px) has room for the brand, Guide, the search and the theme only. The
+   hero and the footer link GitHub. */
+@media (max-width: 399px) {
+  .narrow-hide {
+    display: none;
+  }
+}
+
 /* ---------- buttons, chips ---------- */
 
 .button {
@@ -665,6 +673,49 @@ code {
 
 .card > :last-child {
   margin-bottom: 0;
+}
+
+/* The steps of a feature, in one direction: each step has its number. */
+.direction {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.6rem;
+  margin: 0 0 var(--gap);
+  padding: 0;
+  list-style: none;
+  counter-reset: direction;
+}
+
+.direction li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  counter-increment: direction;
+}
+
+.direction b::before {
+  content: counter(direction) '. ';
+}
+
+.direction span {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* A card list or a table after a card list keeps the gap of the grid between them. */
+.cards + .cards,
+.cards + .table-wrap {
+  margin-top: var(--gap);
+}
+
+.cards + .review-actions {
+  margin-top: var(--gap);
 }
 
 /* The why: what is slow or skipped, and what skillsaw does. */
@@ -1803,7 +1854,7 @@ pre .tok-ph {
 }
 
 .doc h4 {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
   font-size: 1rem;
 }
 
@@ -2353,7 +2404,7 @@ td:first-child code {
 }
 
 .iv-after {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
   color: var(--muted);
   font-size: 0.92rem;
 }
@@ -2783,9 +2834,10 @@ td:first-child code {
   font-weight: 600;
 }
 
+/* The accent, the green and the amber of the dark theme are light, so a badge takes the dark text of the surface. */
 .lc-must .lc-num {
   background: var(--accent);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 .lc-free.lc-step .lc-num {
@@ -2799,7 +2851,7 @@ td:first-child code {
 .lc-approve .lc-num {
   border-color: var(--amber);
   background: var(--amber);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 .lc-agent .lc-num,
@@ -2956,7 +3008,7 @@ td:first-child code {
 .lc-approve li.lc-rec {
   border-color: var(--amber);
   background: var(--amber);
-  color: #fff;
+  color: light-dark(#fff, var(--surface));
 }
 
 /* A free-text answer: a text field with the words of the user in it. */
@@ -2985,6 +3037,72 @@ td:first-child code {
 
 .lc-aside {
   margin-top: 0.35rem;
+}
+
+/* The files that a person attached to a free-text answer: screenshots, recordings and logs. */
+.lc-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.lc-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+
+.lc-file-kind {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.3rem;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lc-file-image .lc-file-kind {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* The workflows: one map for each, in the form of the skills map, with a head above it. */
+.lc-flow {
+  margin-top: 2.5rem;
+}
+
+.lc-flow-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.lc-flow-title h3 {
+  margin: 0;
+}
+
+.lc-flow-head p {
+  max-width: 62ch;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.lc-flows {
+  margin-top: 1rem;
 }
 
 .lc-chip {
@@ -3033,7 +3151,7 @@ td:first-child code {
 
 .lc-skills ol + ol,
 .lc-detail section + section {
-  margin-top: 1.5rem;
+  margin-top: var(--gap);
 }
 
 .lc-pick {
@@ -3243,5 +3361,51 @@ h2:hover > .section-link,
 @media (hover: none) {
   .section-link {
     opacity: 0.6;
+  }
+}
+
+/* ---------- the type of work, above the skills map ---------- */
+
+.lc-work > [role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: var(--bg);
+}
+
+.lc-work > [role='tablist'] > [role='tab'] {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.lc-work > [role='tablist'] > [role='tab'] > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.lc-work > [role='tablist'] > [role='tab'][aria-selected='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+}
+
+.lc-work > [role='tabpanel'] {
+  padding-top: 1.75rem;
+}
+
+@media (max-width: 575px) {
+  .lc-work > [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

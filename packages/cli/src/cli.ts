@@ -4,14 +4,19 @@ import { fileURLToPath } from 'node:url'
 import { UsageError, type Command, type IO } from './core/command'
 import { repoRoot } from './core/repo'
 import { command as adr } from './commands/adr'
+import { command as bug } from './commands/bug'
+import { command as deploy } from './commands/deploy'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
+import { command as e2e } from './commands/e2e'
 import { command as hints } from './commands/hints'
 import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
+import { command as ladder } from './commands/ladder'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
+import { command as next } from './commands/next'
 import { command as livery } from './commands/livery'
 import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
@@ -44,11 +49,16 @@ export const COMMANDS: Command[] = [
   hints,
   prose,
   walkthrough,
+  e2e,
   review,
   triage,
   note,
   qaSteps,
+  bug,
+  ladder,
+  deploy,
   tree,
+  next,
   markdown,
   publish,
 ]
@@ -62,11 +72,23 @@ function help(io: IO): number {
 }
 
 const wantsHelp = (argv: string[]) => argv.includes('--help') || argv.includes('-h')
+const isHelp = (name: string | undefined) => !name || ['help', '--help', '-h'].includes(name)
+
+/** Runs one command. A usage error prints as one line, with the exit code 2. */
+async function runCommand(command: Command, argv: string[], io: IO): Promise<number> {
+  try {
+    return await command.run(argv, io)
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e
+    io.err(`error: ${e.message}`)
+    return 2
+  }
+}
 
 /** Runs the CLI. Returns the exit code: 0 for success, 1 for a failed check, 2 for a usage error. */
 export async function main(argv: string[], io: IO): Promise<number> {
   const [name, ...rest] = argv
-  if (!name || name === 'help' || name === '--help' || name === '-h') return help(io)
+  if (isHelp(name)) return help(io)
   const found = COMMANDS.find(c => c.name === name)
   if (!found) {
     io.err(`error: skillsaw has no command "${name}". Run \`skillsaw help\`.`)
@@ -76,13 +98,22 @@ export async function main(argv: string[], io: IO): Promise<number> {
     io.out(found.usage ?? found.summary)
     return 0
   }
-  try {
-    return await found.run(rest, io)
-  } catch (e) {
-    if (!(e instanceof UsageError)) throw e
-    io.err(`error: ${e.message}`)
-    return 2
-  }
+  return runCommand(found, rest, io)
+}
+
+/** Waits until the reader of `stream` has all its text, or until it stops, as `| head -1` does. */
+function written(stream: NodeJS.WriteStream): Promise<void> {
+  stream.on('error', () => {})
+  return new Promise(done => stream.write('', () => done()))
+}
+
+/**
+ * Stops the process. A pipe holds 64 KB, and `process.exit` drops the text that waits behind it. A
+ * command can leave a browser or a timer open, so the end of the text does not stop the process.
+ */
+async function exit(code: number): Promise<void> {
+  await Promise.all([written(process.stdout), written(process.stderr)])
+  process.exit(code)
 }
 
 const invoked = process.argv[1]
@@ -96,11 +127,8 @@ if (invoked) {
     err: l => console.error(l),
     stdin: () => readFileSync(0, 'utf8'),
   }
-  main(process.argv.slice(2), io).then(
-    code => process.exit(code),
-    e => {
-      console.error(e)
-      process.exit(70)
-    },
-  )
+  main(process.argv.slice(2), io).then(exit, e => {
+    console.error(e)
+    return exit(70)
+  })
 }

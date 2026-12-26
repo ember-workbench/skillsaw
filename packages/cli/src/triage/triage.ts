@@ -15,12 +15,16 @@ import {
   byScore,
   HTTP_RE,
   itemSlug,
+  openItems,
   RUN_STATUSES,
   runErrors,
   score,
   summary,
+  type Applied,
   type Item,
   type Run,
+  type Signals,
+  type Verdict,
 } from './core'
 import { fieldErrors } from '../prose/prose'
 
@@ -43,12 +47,13 @@ function readJson(file: string): unknown {
   }
 }
 
+const isObject = (v: unknown): boolean => typeof v === 'object' && v !== null && !Array.isArray(v)
+
 /** Reads `triage.json`. The lists that are absent become empty lists. */
 export function readRun(dir: string): Run {
   const file = join(dir, 'triage.json')
   const value = readJson(file)
-  if (typeof value !== 'object' || value === null || Array.isArray(value))
-    throw new UsageError(`${file} must be a JSON object`)
+  if (!isObject(value)) throw new UsageError(`${file} must be a JSON object`)
   const r = value as Run
   return { ...r, items: r.items ?? [], changelog: r.changelog ?? [] }
 }
@@ -61,8 +66,7 @@ export function readRun(dir: string): Run {
 export function readRankable(dir: string): Run {
   const run = readRun(dir)
   for (const [i, item] of run.items.entries()) {
-    const s = (item as Partial<typeof item> | null)?.signals
-    if (typeof s !== 'object' || s === null || Array.isArray(s))
+    if (!isObject((item as Partial<Item> | null)?.signals))
       throw new UsageError(
         `${item?.id || `item ${i + 1}`}: signals must be an object; run \`triage check\``,
       )
@@ -128,49 +132,57 @@ function summaryHtml(run: Run): string {
   return rows(counts)
 }
 
-function verdictDetail(item: Item): string {
-  const v = item.verdict!
-  const out: string[] = []
-  if (v.kind === 'prd' && v.prd) out.push(`<p>PRD: ${esc(v.prd)}</p>`)
-  if (v.prdPage) out.push(`<p>Page: <code>${esc(v.prdPage)}</code></p>`)
-  if (v.description) out.push(`<pre class="tr-desc">${esc(v.description)}</pre>`)
-  if (v.into) out.push(`<p>Merge into ${link(v.into.url, v.into.id)}</p>`)
-  if (v.parts?.length)
-    out.push(
-      `<p class="tr-label">Parts</p><ul class="tr-parts">${v.parts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`,
-    )
-  if (v.until) out.push(`<p>Look again on ${esc(v.until)}</p>`)
-  return out.join('\n')
+/** The parts of a verdict that its kind has: one line for each part. */
+function verdictDetail(v: Verdict): string {
+  const lines: [has: unknown, html: () => string][] = [
+    [v.kind === 'prd' && v.prd, () => `<p>PRD: ${esc(v.prd)}</p>`],
+    [v.prdPage, () => `<p>Page: <code>${esc(v.prdPage)}</code></p>`],
+    [v.description, () => `<pre class="tr-desc">${esc(v.description)}</pre>`],
+    [v.into, () => `<p>Merge into ${link(v.into!.url, v.into!.id)}</p>`],
+    [
+      v.parts?.length,
+      () =>
+        `<p class="tr-label">Parts</p><ul class="tr-parts">${v.parts!.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`,
+    ],
+    [v.until, () => `<p>Look again on ${esc(v.until)}</p>`],
+  ]
+  return lines
+    .filter(([has]) => has)
+    .map(([, html]) => html())
+    .join('\n')
 }
 
-function itemHtml(item: Item, runDate: string): string {
-  const s = item.signals
-  const { score: n, reasons } = score(item, runDate)
-  const verdict = item.verdict
-    ? `<div class="tr-verdict"><p><span class="tag">${esc(item.verdict.kind)}</span> ${esc(item.verdict.reason)}</p>\n${verdictDetail(item)}</div>`
-    : ''
-  const applied = (item.applied ?? []).length
-    ? `<p class="tr-label">Writes to the tracker</p><ul class="tr-applied">${item
-        .applied!.map(
-          a =>
-            `<li>${esc(a.date)} <strong>${esc(a.action)}</strong>: ${a.url ? link(a.url, a.detail) : esc(a.detail)}</li>`,
-        )
-        .join('')}</ul>`
-    : ''
-  const signals = [
+const verdictHtml = (v: Verdict): string =>
+  `<div class="tr-verdict"><p><span class="tag">${esc(v.kind)}</span> ${esc(v.reason)}</p>\n${verdictDetail(v)}</div>`
+
+function appliedHtml(list: Applied[]): string {
+  if (!list.length) return ''
+  const row = (a: Applied) =>
+    `<li>${esc(a.date)} <strong>${esc(a.action)}</strong>: ${a.url ? link(a.url, a.detail) : esc(a.detail)}</li>`
+  return `<p class="tr-label">Writes to the tracker</p><ul class="tr-applied">${list.map(row).join('')}</ul>`
+}
+
+const signalsText = (s: Signals): string =>
+  [
     `Updated ${s.updated}`,
     `Description: ${s.description}`,
     `Owner: ${s.owner || 'none'}`,
     ...(s.targetDate ? [`Target ${s.targetDate}`] : []),
     `Issues: ${s.openIssues} open, ${s.doneIssues} done`,
   ]
-  return `<article class="item card" id="${esc(itemSlug(item.id))}" data-state="${esc(item.state)}" data-verdict="${esc(item.verdict?.kind ?? '')}">
+    .map(esc)
+    .join(' · ')
+
+function itemHtml(item: Item, runDate: string): string {
+  const { score: n, reasons } = score(item, runDate)
+  const kind = item.verdict?.kind ?? ''
+  return `<article class="item card" id="${esc(itemSlug(item.id))}" data-state="${esc(item.state)}" data-verdict="${esc(kind)}">
 <h3><span class="id">${esc(item.id)}</span>${link(item.url, item.title)}</h3>
 <p class="tr-sub">${esc(item.type)} · score ${n} · ${esc(item.state)}</p>
-<p class="tr-signals">${signals.map(esc).join(' · ')}</p>
+<p class="tr-signals">${signalsText(item.signals)}</p>
 ${reasons.length ? `<ul class="tr-reasons">${reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
-${verdict}
-${applied}
+${item.verdict ? verdictHtml(item.verdict) : ''}
+${appliedHtml(item.applied ?? [])}
 </article>`
 }
 
@@ -246,6 +258,22 @@ export function newRun(root: string, o: NewRun): string {
   return dir
 }
 
+/** Reads a JSON list of items. Each one needs an id that is new in the list, and signals. */
+function readItems(root: string, file: string): Item[] {
+  const list = readJson(resolve(root, file))
+  if (!Array.isArray(list)) throw new UsageError(`${file} must be a JSON list of items`)
+  const seen = new Set<string>()
+  for (const [n, value] of list.entries()) {
+    const { id, signals } = (value ?? {}) as Partial<Item>
+    if (typeof id !== 'string' || !id.trim())
+      throw new UsageError(`${file}: item ${n + 1} needs an id`)
+    if (seen.has(id)) throw new UsageError(`${file}: the id ${id} is in the list two times`)
+    if (!isObject(signals)) throw new UsageError(`${file}: the item ${id} needs signals`)
+    seen.add(id)
+  }
+  return list as Item[]
+}
+
 /**
  * Merges a JSON list of items by id. A new id comes in as pending. A known id gets its title, url
  * and signals again, and keeps its type, state, verdict, interview and applied list.
@@ -255,39 +283,18 @@ export function addItems(
   dir: string,
   file: string,
 ): { added: number; updated: number } {
-  const list = readJson(resolve(root, file))
-  if (!Array.isArray(list)) throw new UsageError(`${file} must be a JSON list of items`)
-  const seen = new Set<string>()
-  for (const [n, i] of list.entries()) {
-    const id = (i as Partial<Item> | null)?.id
-    if (typeof id !== 'string' || !id.trim())
-      throw new UsageError(`${file}: item ${n + 1} needs an id`)
-    if (seen.has(id)) throw new UsageError(`${file}: the id ${id} is in the list two times`)
-    const signals = (i as Partial<Item>).signals
-    if (typeof signals !== 'object' || signals === null)
-      throw new UsageError(`${file}: the item ${id} needs signals`)
-    seen.add(id)
-  }
+  const list = readItems(root, file)
   const run = readRun(dir)
   let added = 0
-  let updated = 0
-  for (const i of list as Item[]) {
-    const known = run.items.find(k => k.id === i.id)
-    if (known) {
-      Object.assign(known, { title: i.title, url: i.url, signals: i.signals })
-      updated++
-    } else {
-      run.items.push({
-        id: i.id,
-        type: i.type,
-        title: i.title,
-        url: i.url,
-        signals: i.signals,
-        state: 'pending',
-      })
+  for (const { id, type, title, url, signals } of list) {
+    const known = run.items.find(k => k.id === id)
+    if (known) Object.assign(known, { title, url, signals })
+    else {
+      run.items.push({ id, type, title, url, signals, state: 'pending' })
       added++
     }
   }
+  const updated = list.length - added
   save(root, dir, run, `Added ${added} items and updated ${updated} items from the tracker.`)
   return { added, updated }
 }
@@ -297,7 +304,7 @@ export function setStatus(root: string, dir: string, status: string): void {
   if (!(RUN_STATUSES as readonly string[]).includes(status))
     throw new UsageError(`the status must be ${RUN_STATUSES.join(' or ')}`)
   const run = readRun(dir)
-  const open = run.items.filter(i => i.state === 'pending' || i.state === 'decided')
+  const open = openItems(run)
   if (status === 'done' && open.length)
     throw new UsageError(
       `the run cannot be done: ${open.map(i => i.id).join(', ')} are pending or decided`,
@@ -315,14 +322,14 @@ export function publishRecord(root: string, dir: string, url: string, date = tod
   save(root, dir, run, `Published on claude.ai: ${url}.`)
 }
 
-/** The problems of one run folder: triage.json, and the page against a new build. */
 /**
  * The STE problems of the text that the agent writes: the verdicts, the descriptions for the
  * tracker and the changelog. The titles and the signals come from the tracker: not in scope.
  */
 function proseOfRun(run: Run): string[] {
+  const items = run.items.filter(isObject)
   return fieldErrors([
-    ...run.items.flatMap((item): [string, string | undefined][] => [
+    ...items.flatMap((item): [string, string | undefined][] => [
       [`triage.json ${item.id} reason`, item.verdict?.reason],
       [`triage.json ${item.id} description`, item.verdict?.description],
     ]),
@@ -330,9 +337,12 @@ function proseOfRun(run: Run): string[] {
   ])
 }
 
+/** The problems of one run folder: triage.json, and the page against a new build. */
 export function checkRun(root: string, dir: string): string[] {
   const run = readRun(dir)
   const errors = [...runErrors(run), ...proseOfRun(run)]
+  // The page needs the signals of each item. `runErrors` reports an item with none.
+  if (!run.items.every(item => isObject((item as Item | null)?.signals))) return errors
   const page = join(dir, 'index.html')
   if (!existsSync(page) || stripCrumbs(readFileSync(page, 'utf8')) !== renderPage(root, run)) {
     errors.push(`${relative(root, page)} is not current; run \`triage build\``)

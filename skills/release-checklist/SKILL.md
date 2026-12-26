@@ -1,6 +1,6 @@
 ---
 name: release-checklist
-description: Write the release checklist of one application, then check each release against it. Each application of the repo has its own checklist file, with the items before, during and after the release, the items that block the release, and how the agent checks each item. A check gives each item a state with its proof, and a verdict (Ready or Not ready). Use when the user asks for a release checklist, a check before a release or a deploy, or runs /skillsaw:release-checklist.
+description: Write the release checklist of one application, then check each release against it. Each application of the repo has its own checklist file, with the items before, during and after the release, the items that block the release, and how the agent checks each item. A check gives each item a state with its proof, and a verdict (Ready or Not ready). Use when the user asks for a release checklist, a check before or after a deploy, or runs /skillsaw:release-checklist.
 argument-hint: "[app=NAME] [stage=before|after] [release=REF|ONE-PAGER] [edit]"
 ---
 
@@ -13,17 +13,31 @@ migrations and alarms, and a mobile app has a store review. So each application 
 checklist file, `.skillsaw/release-checklists/<app>.md`. The team writes it one time and commits
 it. Then each release of that application gets the same check.
 
-This skill comes after the release one-pager (`one-pager` skill). It reads the one-pager of the
-release: the flag, the release steps and the point of no rollback. After a check with the
-verdict Ready, the team releases and turns on the flag in its own flag tool.
+This skill comes after the release one-pager (`one-pager` skill) and the deploy (`deploy`
+skill). The rollout has five steps: the one-pager, the deploy checklist, the deploy of the code,
+the release checklist, then the feature flags. It reads the one-pager of the release: the flag,
+the release steps and the point of no rollback. The check after the release must say Done before
+the team turns on the flag in its own flag tool.
 
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank of the two procedures |
 | [reference/checklist-format.md](reference/checklist-format.md) | How to find the applications, the format of a checklist, the items to propose, and the format of the result |
 
-This skill has no CLI command and no config key. The checklist files are the configuration of
-each application.
+The checklist files are the configuration of each application. When `.skillsaw/config.json`
+has a `deploy` key (the `deploy` skill), `npx @skillsaw/cli deploy` runs the checks. A target of
+`deploy.targets` names its file in `checklistFile`, or keeps its items in `checklist.deploy` and
+`checklist.release`. The two forms map one to one:
+
+| The checklist file | The `deploy` key | The command |
+|--------------------|------------------|-------------|
+| Before the release | `checklist.deploy` | `deploy check <target>` |
+| The release | `steps` | `deploy run <target>` |
+| After the release | `checklist.release` | `deploy release <target>` |
+| `Check: <command>` | `run` | The command runs it. |
+| No `Check:` | `ask` | A person answers with `--answer <id>=done\|no\|na`. |
+| `**Blocking.**` | `blocking`, the default in the `deploy` key | A blocking item that is not done stops the stage. |
+| `owner` | `deploy.owner` | Only the owner can `--accept` a blocking item, with a reason. |
 
 | Argument | Values | Default |
 |----------|--------|---------|
@@ -31,6 +45,8 @@ each application.
 | `stage` | `before`, `after` | `before` |
 | `release` | A git ref, a range of tags, or the folder of a one-pager | The release that the agent finds |
 | `edit` | No value | Write or change a checklist, and check no release |
+
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Safety
 
@@ -45,7 +61,7 @@ Do this with `edit`, or when a release changes an application that has no checkl
 
 1. **Read.** The sources of `reference/interview.md`. Find the applications as
    `reference/checklist-format.md` says.
-2. **Interview.** Do the interview as `skillsaw-interviews.md` says, with the questions of
+2. **Interview.** Do the interview as `../../procedures/skillsaw-interviews.md` says, with the questions of
    "Write the checklist of an application" in `reference/interview.md`.
 3. **Write.** `.skillsaw/release-checklists/<app>.md`, as `reference/checklist-format.md` says.
    Write one item for each thing to check, and only items that the repo or the user gives.
@@ -77,7 +93,10 @@ change the file, then do step 4 again.
    | `before` | The items of "Before the release" | The items of "The release", in order, as the steps for the person who releases |
    | `after` | The items of "The release" and "After the release" | Nothing more |
 
-6. **Check each item.**
+6. **Check each item.** With a `deploy` key, run the command of the stage for each target with
+   a change: `deploy check <target>` for `before`, and `deploy release <target>` for `after`.
+   Ask each `ask` item of its report with the question of the bank, then run the command again
+   with `--answer`. Then go to step 7. Without a `deploy` key, do these steps for each item:
    1. If its `Only when:` condition is false for this release, the state is Does not apply.
       Give the reason.
    2. If it has a `Check:` that only reads, run it or read it. Give the state and the proof in
@@ -91,7 +110,8 @@ change the file, then do step 4 again.
 9. **Show the result.** Post it to the place that the user chose, after a yes.
 
 After a `before` check, tell the user to run the skill again with `stage=after` when the release
-is in production.
+is in production. The flag step starts only after the `after` check says Done. With a `deploy`
+key, `deploy release` then records the deploy.
 
 ## Result
 

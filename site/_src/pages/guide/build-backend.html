@@ -1,0 +1,54 @@
+<!--
+title: build-backend
+nav: build-backend
+description: The build-backend skill builds one unit of the back end: the data model, the contract, one operation or one event. The data model is always separate from the endpoint that uses it.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>build-backend</code></h1>
+<p class="lead">One unit of the back end in each pull request. The data model is always separate from the endpoint.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#unit">The units</a></li>
+  <li><a href="#how">What it does</a></li>
+  <li><a href="#next">The next layer</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A migration, a model and its endpoints in one pull request are hard to review. The migration is
+  frequently the part that is hard to undo, and it is a few lines of a large diff. This skill
+  puts each unit in its own pull request, and each one can deploy with nothing above it.
+</p>
+
+<h2 id="unit">The units, in order</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The units of the back end">
+  <table>
+    <thead><tr><th>Unit</th><th>It has</th><th>It can ship alone because</th></tr></thead>
+    <tbody>
+      <tr><td>Data model</td><td>One table or one change of the schema, its migration and its model</td><td>No code reads the table yet.</td></tr>
+      <tr><td>Contract</td><td>The shape of each operation, who can call it, the errors and a stub</td><td>The stub says that it is not ready.</td></tr>
+      <tr><td>Operation</td><td>The logic of one operation</td><td>No screen calls it yet, or the flag is off.</td></tr>
+      <tr><td>Event</td><td>One consumer, or one producer</td><td>Consumers deploy first.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  A small contract can go with its first operation, when the ticket says so. Each other ticket with
+  two rows stops the skill, and the agent offers
+  <a href="tickets.html"><code>tickets</code></a> to cut it.
+</p>
+
+<h2 id="how">What the skill does</h2>
+<ol>
+  <li><strong>Name the unit.</strong> You confirm which row the ticket is. When the unit below is not there, that one comes first.</li>
+  <li><strong>Test through the public side.</strong> A model for a data model, a request for an operation, a queue for an event. The tests use the real unit below.</li>
+  <li><strong>Make it safe to deploy alone.</strong> The old code must work with the new schema. A backfill is its own unit.</li>
+  <li><strong>Write the contract down.</strong> The pull request lists what the next layer uses: the names, the types, the errors and the status codes.</li>
+</ol>
+
+<h2 id="next">The next layer</h2>
+<p>
+  <a href="build-integration.html"><code>build-integration</code></a> joins the operations with the components. <a href="polish-stack.html"><code>polish-stack</code></a> reads the
+  list of each pull request for its contract map. <a href="implement.html"><code>implement</code></a> gives the steps, the commits
+  and the gate.
+</p>

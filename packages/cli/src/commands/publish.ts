@@ -1,4 +1,4 @@
-import { flag, parseArgs } from '../core/args'
+import { flag, parseArgs, type Args } from '../core/args'
 import { UsageError, type Command, type IO } from '../core/command'
 import { ASSET_MODES, type AssetMode } from '../bundle/assets'
 import { shown } from '../bundle/bundle'
@@ -6,6 +6,7 @@ import { writeBundle } from '../bundle/record'
 import { linearFolder, playwrightShoot } from '../publish/linear'
 import { publishFolder, shownDir, sizeOf } from '../publish/publish'
 import { TREE_KEY } from '../tree/core'
+import { plural } from './shared'
 
 const USAGE = `skillsaw publish <page> [--json]
 skillsaw publish <page> --to linear [--no-shots] [--json]
@@ -62,38 +63,53 @@ const size = (bytes: number) => {
   return kb < 1024 ? `${Math.ceil(kb)} KB` : `${(kb / 1024).toFixed(1).replace(/\.0$/, '')} MB`
 }
 
-function publishTree(argv: string[], io: IO): number {
-  const args = parseArgs(argv, { booleans: ['json'] })
-  const [, extra] = args.positionals
-  if (extra !== undefined)
-    throw new UsageError('use `publish tree [--assets cdn|files] [--out DIR] [--json]`')
-  const assets = flag(args, 'assets')
-  if (assets !== undefined && !ASSET_MODES.includes(assets as AssetMode))
+/** The asset mode of `--assets`, or undefined for the default. */
+function assetMode(args: Args): AssetMode | undefined {
+  const assets = flag(args, 'assets') as AssetMode | undefined
+  if (assets !== undefined && !ASSET_MODES.includes(assets))
     throw new UsageError(`--assets must be ${ASSET_MODES.join(' or ')}`)
-  const out = writeBundle(io.cwd, {
-    assets: assets as AssetMode | undefined,
-    out: flag(args, 'out'),
-  })
+  return assets
+}
+
+/** The lines of a bundle: its folder with the counts, then each file to send or to remove. */
+function bundleLines(root: string, out: ReturnType<typeof writeBundle>): string[] {
+  return [
+    `${shown(root, out.dir)}: ${plural(out.pages, 'page')}, ${out.files.length} files, ${size(out.size)}`,
+    ...(out.replace
+      ? ['  tree.json records no bundle: publish each file, with the mode replace']
+      : []),
+    ...out.files.filter(f => f.changed).map(f => `  changed ${f.as}`),
+    ...out.remove.map(r => `  remove ${r}`),
+  ]
+}
+
+function publishTree(args: Args, io: IO): number {
+  if (args.positionals[1] !== undefined)
+    throw new UsageError('use `publish tree [--assets cdn|files] [--out DIR] [--json]`')
+  const out = writeBundle(io.cwd, { assets: assetMode(args), out: flag(args, 'out') })
   for (const w of out.warnings) io.err(`warning: ${w}`)
+  if (args.flags.json === true) io.out(JSON.stringify(out, null, 2))
+  else for (const line of bundleLines(io.cwd, out)) io.out(line)
+  return 0
+}
+
+function publishPage(args: Args, io: IO): number {
+  const [target, extra] = args.positionals
+  if (!target || extra !== undefined) throw new UsageError('use `publish <page> [--json]`')
+  for (const name of ['assets', 'out'])
+    if (args.flags[name] !== undefined) throw new UsageError(`--${name} is for \`publish tree\``)
+  const out = publishFolder(io.cwd, target)
   if (args.flags.json === true) {
     io.out(JSON.stringify(out, null, 2))
     return 0
   }
-  io.out(
-    `${shown(io.cwd, out.dir)}: ${out.pages} ${out.pages === 1 ? 'page' : 'pages'}, ${out.files.length} files, ${size(out.size)}`,
-  )
-  if (out.replace) io.out('  tree.json records no bundle: publish each file, with the mode replace')
-  for (const f of out.files) if (f.changed) io.out(`  changed ${f.as}`)
-  for (const r of out.remove) io.out(`  remove ${r}`)
+  io.out(`${shownDir(io.cwd, out.dir)}: ${out.files.length} files, ${size(sizeOf(out.files))}`)
+  for (const f of out.files) io.out(`  ${f.as}`)
   return 0
 }
 
-async function publishLinear(
-  target: string | undefined,
-  extra: string | undefined,
-  flags: Record<string, string | true>,
-  io: IO,
-): Promise<number> {
+async function publishLinear({ positionals, flags }: Args, io: IO): Promise<number> {
+  const [target, extra] = positionals
   if (!target || extra !== undefined) throw new UsageError('use `publish <page> --to linear`')
   for (const name of ['assets', 'out'])
     if (flags[name] !== undefined) throw new UsageError(`--${name} is for \`publish tree\``)
@@ -123,23 +139,11 @@ export const command: Command = {
   summary: 'Write the files of a page for claude.ai, or the bundle of the knowledge base',
   run(argv, io) {
     const args = parseArgs(argv, { booleans: ['json', 'no-shots'] })
-    const [target, extra] = args.positionals
     const to = flag(args, 'to') ?? 'claude'
     if (to !== 'claude' && to !== 'linear') throw new UsageError('--to must be claude or linear')
-    if (to === 'linear') return publishLinear(target, extra, args.flags, io)
+    if (to === 'linear') return publishLinear(args, io)
     if (args.flags['no-shots'] !== undefined)
       throw new UsageError('--no-shots is for `publish <page> --to linear`')
-    if (target === TREE_KEY) return publishTree(argv, io)
-    if (!target || extra !== undefined) throw new UsageError('use `publish <page> [--json]`')
-    for (const name of ['assets', 'out'])
-      if (args.flags[name] !== undefined) throw new UsageError(`--${name} is for \`publish tree\``)
-    const out = publishFolder(io.cwd, target)
-    if (args.flags.json === true) {
-      io.out(JSON.stringify(out, null, 2))
-      return 0
-    }
-    io.out(`${shownDir(io.cwd, out.dir)}: ${out.files.length} files, ${size(sizeOf(out.files))}`)
-    for (const f of out.files) io.out(`  ${f.as}`)
-    return 0
+    return args.positionals[0] === TREE_KEY ? publishTree(args, io) : publishPage(args, io)
   },
 }

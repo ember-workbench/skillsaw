@@ -1,0 +1,67 @@
+<!--
+title: quick
+nav: quick
+description: The quick skill takes a small change to a merged pull request on the change ladder. Patch, Fix and Win each get only their own steps. A migration, auth, a new dependency, a decision, a business process or the size moves a change up.
+-->
+<p class="eyebrow">Build</p>
+<h1><code>quick</code></h1>
+<p class="lead">A short path for small changes: the steps of the risk of the change, and no more.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#ladder">The ladder</a></li>
+  <li><a href="#raise">What moves a change up</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A copy change does not need an idea, a PRD and a one-pager. A small change can still touch a
+  migration or a token, and then it needs more care. The change ladder gives each change the steps
+  of its risk. The CLI measures the diff, so the rung does not depend on a guess.
+</p>
+
+<h2 id="ladder">The ladder</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The rungs of the change ladder">
+  <table>
+    <thead><tr><th>Rung</th><th>The change</th><th>Test</th><th>Polish</th><th>Release</th></tr></thead>
+    <tbody>
+      <tr><td>Patch</td><td>Copy or style only.</td><td>The tests that exist pass.</td><td>None</td><td>The gate, then the next deploy.</td></tr>
+      <tr><td>Fix</td><td>A defect.</td><td>A test that fails first (<a href="repro.html"><code>repro</code></a>).</td><td><code>polish-once</code> at <code>medium</code></td><td>The deploy and the release checklist.</td></tr>
+      <tr><td>Win</td><td>A small new behavior.</td><td>The test first.</td><td><code>polish-once</code> at <code>medium</code></td><td>A changeset, the deploy and the release checklist.</td></tr>
+      <tr><td>Feature</td><td>Anything larger.</td><td>The chain decides.</td><td>The chain decides.</td><td>The full chain, then the five steps of the rollout.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="raise">What moves a change up</h2>
+<ul>
+  <li><strong>A migration or a schema change:</strong> at least Win, with a <code>high</code> security pass.</li>
+  <li><strong>Auth, tokens or secrets:</strong> at least Win, with a <code>high</code> security pass.</li>
+  <li><strong>A new dependency:</strong> Feature.</li>
+  <li><strong>A recorded decision:</strong> Feature, when the change goes against an ADR or a decision card.</li>
+  <li><strong>A business process:</strong> Feature, when the change materially changes how a person does their work. A person answers this question.</li>
+  <li><strong>The size:</strong> Feature, over 200 lines or 10 files. Tests, the lockfile and generated files do not count.</li>
+</ul>
+<p>A change never moves down by itself. Only the owner can keep a lower rung, with a reason in the pull request.</p>
+
+<h2 id="when">When to use it</h2>
+<ol>
+  <li><strong>Read.</strong> The request, the bug page or the ticket, and <code>ladder check --json</code>.</li>
+  <li><strong>Interview.</strong> Required each time: the rung to start on, and your yes for the plan. Each question of a rule that the diff cannot answer.</li>
+  <li><strong>Branch.</strong> <code>{rung}/{slug}</code>, and the label <code>rung:{rung}</code> on the pull request. The deploy reads the label.</li>
+  <li><strong>Test, then code.</strong> As the rung says.</li>
+  <li><strong>Measure again.</strong> <code>ladder check --claim &lt;rung&gt;</code> after the code. A change that goes up gets the steps of its new rung.</li>
+  <li><strong>Pull request.</strong> <a href="pr.html"><code>pr</code></a> with the polish of the rung. The body has the rung and each reason.</li>
+  <li><strong>Release.</strong> <a href="deploy.html"><code>deploy</code></a> for a Fix and a Win.</li>
+</ol>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli ladder check --claim fix --slug coverage-nested-states
+npx @skillsaw/cli ladder check --claim fix --answer business-process=no</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the ladder commands">Copy</button>
+</div>
+<p>The command prints the rung, each reason with its file, the size against the limits, the branch and the label. A rule with a question gives the question, and the command exits 1 until it has the answer.</p>
+
+<h2 id="config">Config keys</h2>
+<p>The <a href="configure.html"><code>configure</code></a> skill sets them. <code>ladder init</code> writes the defaults.</p>
+<!--@config ladder.-->

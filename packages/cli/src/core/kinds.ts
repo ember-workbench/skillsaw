@@ -74,6 +74,13 @@ export const KINDS = {
     dir: 'docs/qa-steps',
     skill: 'qa-steps',
   },
+  bug: {
+    label: 'Bug report',
+    emoji: '\u{1F41E}',
+    title: 'Bug reports',
+    dir: 'docs/bugs',
+    skill: 'bug-report',
+  },
 } as const
 
 export type Kind = keyof typeof KINDS

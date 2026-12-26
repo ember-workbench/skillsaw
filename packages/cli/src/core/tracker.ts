@@ -14,7 +14,7 @@ export interface TrackerTarget {
 }
 
 /** The trackers that `tracker set --kind` accepts. `other` is any tracker with web links. */
-export const TRACKERS = ['linear', 'github', 'jira', 'other'] as const
+export const TRACKERS = ['linear', 'github', 'jira', 'kiln', 'other'] as const
 
 const HTTP = /^https?:\/\/[^\s"<>]+$/
 
@@ -23,10 +23,11 @@ export function trackerTarget(args: Args): TrackerTarget | undefined {
   const epic = flag(args, 'epic')
   const project = flag(args, 'project')
   if (epic && project) throw new UsageError('use --epic or --project, not both')
+  const kind = epic !== undefined ? 'epic' : 'project'
   const url = epic ?? project
   if (url === undefined) return undefined
-  if (!HTTP.test(url)) throw new UsageError(`--${epic ? 'epic' : 'project'} must be an http(s) URL`)
-  return { kind: epic ? 'epic' : 'project', url }
+  if (!HTTP.test(url)) throw new UsageError(`--${kind} must be an http(s) URL`)
+  return { kind, url }
 }
 
 /** Adds the header cell of the target before the first `</dl>` of the page: the header list. */

@@ -81,3 +81,22 @@ export function write(root: string, rel: string, text: string): void {
   mkdirSync(dirname(join(root, rel)), { recursive: true })
   writeFileSync(join(root, rel), text)
 }
+
+/** A git repo with `base` on the branch `main`, then the files of `head`, not committed, on a branch. */
+export function repoOf(base: Record<string, string>, head: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'skillsaw-q-'))
+  git(root, 'init', '-q', '-b', 'main')
+  for (const [file, text] of Object.entries(base)) write(root, file, text)
+  git(root, 'add', '-A')
+  git(root, 'commit', '-q', '-m', 'base')
+  git(root, 'checkout', '-q', '-b', 'feature/x')
+  for (const [file, text] of Object.entries(head)) write(root, file, text)
+  return root
+}
+
+/** A folder with the given files, and no git. */
+export function treeOf(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'skillsaw-q-'))
+  for (const [file, text] of Object.entries(files)) write(root, file, text)
+  return root
+}

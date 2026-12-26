@@ -445,6 +445,15 @@ a.chip:hover{background:var(--line-strong)}
 .sk-feature-toggle:hover{background:var(--surface-2);color:var(--ink)}
 .sk-feature[data-collapsed="true"] .sk-feature-toggle{border:1px solid var(--line-strong);border-radius:99px;color:var(--ink);padding:7px 11px}
 @media print{.sk-feature{display:none}}
+.sk-steps{margin:var(--space-6) 0 0;max-width:var(--wide);font:500 13px/1.3 var(--font-sans)}
+.sk-steps ol{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.sk-steps li{display:flex;flex-direction:column;gap:3px;flex:1 1 96px;padding:8px 10px;border-radius:8px;border:1px solid var(--line-strong);border-top:3px solid var(--line-strong);background:var(--paper);color:var(--muted)}
+.sk-steps li[data-state="done"]{border-top-color:var(--ok);color:var(--ink)}
+.sk-steps li[data-state="current"]{border-color:var(--accent);background:var(--tile);color:var(--ink)}
+.sk-steps li[data-state="skipped"]{border-style:dashed}
+.sk-steps .sk-step{color:inherit;font-weight:600}
+.sk-steps .sk-step-state{font-size:11.5px;font-weight:400}
+.sk-steps-next{margin:8px 0 0;font:400 13px/1.4 var(--font-sans);color:var(--muted)}
 
 /* the density switch, in the shared top of each page (base.js) */
 .sk-modes{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}

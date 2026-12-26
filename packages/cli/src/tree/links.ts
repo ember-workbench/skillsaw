@@ -4,14 +4,15 @@
 // plan of an issue with one read, and the CLI never calls a tracker.
 //
 // Version 2 (FR-7 of the Kiln Tracker PRD) adds the three estimates, the team and the state of
-// each work item, so the story stick of Kiln draws a plan with no server.
+// each work item, so the story stick of Kiln draws a plan with no server. Version 3 (2026-12-14)
+// has the estimates in calendar days to Live, not in points: optimistic, likely and pessimistic.
 //
 // The file has sorted keys and no time, so a build with no change to a plan page writes nothing.
 import { cardTitle, type Node } from '../core/html'
 import type { Page } from './core'
 
 export const LINKS_FILE = 'links.json'
-export const LINKS_VERSION = 2
+export const LINKS_VERSION = 3
 
 /** The kinds of the plan. A quality report or a walkthrough does not change the file. */
 const PLAN_KINDS = new Set(['prd', 'adr', 'one-pager'])
@@ -32,11 +33,11 @@ export interface LinkedItem {
   /** The page keys of the p.adr links of those decision cards. */
   adrs: string[]
   depends: string[]
-  /** The 10th percentile of the difficulty (data-estimate-min), or null. */
+  /** The optimistic days to Live, the 10th percentile (data-estimate-min), or null. */
   min: number | null
-  /** The median of the difficulty (data-estimate). */
+  /** The likely days to Live (data-estimate). */
   median: number
-  /** The 90th percentile of the difficulty (data-estimate-max), or null. */
+  /** The pessimistic days to Live, the 90th percentile (data-estimate-max), or null. */
   max: number | null
   /** The data-team of the card. */
   team: string
@@ -77,21 +78,23 @@ export interface PlanSource {
  */
 export function issueId(value: string): string {
   if (ISSUE_ID.test(value)) return value
-  if (!HTTP.test(value)) return value
+  if (!HTTP.test(value) || !URL.canParse(value)) return value
   const url = new URL(value)
   const parts = url.pathname.split('/').filter(Boolean)
-  if (
-    url.hostname === 'github.com' &&
-    /^(issues|pull)$/.test(parts[2] ?? '') &&
-    /^\d+$/.test(parts[3] ?? '')
-  )
-    return `${parts[0]}/${parts[1]}#${parts[3]}`
-  return parts.find(part => ISSUE_ID.test(part)) ?? value
+  const github = url.hostname === 'github.com' ? githubIssue(parts) : undefined
+  return github ?? parts.find(part => ISSUE_ID.test(part)) ?? value
+}
+
+/** `owner/name#123` from the path of a GitHub issue or pull request, or undefined. */
+function githubIssue([owner, name, type = '', number = '']: string[]): string | undefined {
+  return /^(issues|pull)$/.test(type) && /^\d+$/.test(number)
+    ? `${owner}/${name}#${number}`
+    : undefined
 }
 
 const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
-/** The number of an attribute of points, or null when the card has none. */
-const points = (value: string | undefined) =>
+/** The days of an estimate attribute, or null when the card has none. */
+const days = (value: string | undefined) =>
   value === undefined || value.trim() === '' ? null : Number(value)
 const words = (value: string | undefined) => (value ?? '').split(/\s+/).filter(Boolean)
 
@@ -113,75 +116,105 @@ function headerTracker(doc: Node): LinkedPage['tracker'] {
   return dd && href ? { kind: dd.attrs['data-tracker'] ?? '', url: href } : null
 }
 
+/** Gives the page key of a relative link in the page at the repo path `from`. */
+type KeyOf = (from: string, href: string) => string | undefined
+
+/** The page keys of the links of some elements. */
+const linkKeys = (els: Node[], path: string, keyOf: KeyOf): string[] =>
+  els
+    .flatMap(el => el.findAll('a'))
+    .map(a => keyOf(path, a.attrs.href ?? ''))
+    .filter((key): key is string => key !== undefined)
+
+function linkedPage({ page, path, doc }: PlanSource, keyOf: KeyOf): LinkedPage {
+  const cell = doc.findAll('dd').find(d => d.attrs['data-meta'] === 'one-pager')
+  const onePager = cell && page.kind === 'prd' ? linkKeys([cell], path, keyOf).find(Boolean) : null
+  return {
+    title: page.title,
+    kind: page.kind,
+    path,
+    onePager: onePager ?? null,
+    tracker: headerTracker(doc),
+  }
+}
+
+interface Decision {
+  id: string
+  reqs: string[]
+  adrs: string[]
+}
+
+const decisionsOf = ({ path, doc }: PlanSource, keyOf: KeyOf): Decision[] =>
+  doc.findAll('article', 'decision').map(card => ({
+    id: card.attrs.id ?? '',
+    reqs: words(card.attrs['data-reqs']),
+    adrs: linkKeys(card.findAll('p', 'adr'), path, keyOf),
+  }))
+
+/** The estimates of a card, in days to Live. */
+const estimatesOf = ({ attrs }: Node): Pick<LinkedItem, 'min' | 'median' | 'max'> => ({
+  min: days(attrs['data-estimate-min']),
+  median: days(attrs['data-estimate']) ?? 0,
+  max: days(attrs['data-estimate-max']),
+})
+
+/** The title of a card with no id at its start. */
+function itemTitle(card: Node, id: string): string {
+  const heading = cardTitle(card.findAll('h3')[0])
+  return heading.startsWith(id) ? heading.slice(id.length).trim() : heading
+}
+
+/** One work item card, with the decisions of its PRD that share a requirement with it. */
+function linkedItem(card: Node, decisions: Decision[]): LinkedItem {
+  const text = (name: string) => flat(card.attrs[`data-${name}`] ?? '')
+  const reqs = words(card.attrs['data-reqs'])
+  const shared = decisions.filter(d => d.reqs.some(r => reqs.includes(r)))
+  return {
+    title: itemTitle(card, card.attrs.id ?? ''),
+    issue: text('issue') || null,
+    reqs,
+    decisions: shared.map(d => d.id),
+    adrs: [...new Set(shared.flatMap(d => d.adrs))],
+    depends: words(card.attrs['data-depends']),
+    ...estimatesOf(card),
+    team: text('team'),
+    state: text('state') || null,
+  }
+}
+
+/** The work items of each issue. A map: an issue can have a name such as `constructor`. */
+function issuesOf(items: [key: string, item: LinkedItem][]): Links['issues'] {
+  const issues = new Map<string, string[]>()
+  for (const [key, { issue }] of items) {
+    if (issue === null) continue
+    const id = issueId(issue)
+    issues.set(id, [...(issues.get(id) ?? []), key])
+  }
+  return Object.fromEntries([...issues].map(([id, keys]) => [id, keys.sort()]))
+}
+
 /**
  * The links of the plan pages of a repo. `keyOf(from, href)` gives the page key of a relative
  * link in the page at the repo path `from`.
  */
-export function linksOf(
-  sources: PlanSource[],
-  raw: Record<string, unknown>,
-  keyOf: (from: string, href: string) => string | undefined,
-): Links {
-  const links: Links = {
+export function linksOf(sources: PlanSource[], raw: Record<string, unknown>, keyOf: KeyOf): Links {
+  const pages: Links['pages'] = {}
+  const items: [key: string, item: LinkedItem][] = []
+  for (const source of sources.filter(s => PLAN_KINDS.has(s.page.kind))) {
+    const { key, kind } = source.page
+    pages[key] = linkedPage(source, keyOf)
+    if (kind !== 'prd') continue
+    const decisions = decisionsOf(source, keyOf)
+    for (const card of source.doc.findAll('article', 'work'))
+      items.push([`${key}#${card.attrs.id ?? ''}`, linkedItem(card, decisions)])
+  }
+  return {
     version: LINKS_VERSION,
     tracker: trackerOf(raw),
-    issues: {},
-    items: {},
-    pages: {},
+    issues: issuesOf(items),
+    items: Object.fromEntries(items),
+    pages,
   }
-  for (const { page, path, doc } of sources) {
-    if (!PLAN_KINDS.has(page.kind)) continue
-    const cell = (name: string) => doc.findAll('dd').find(d => d.attrs['data-meta'] === name)
-    const onePager =
-      page.kind === 'prd'
-        ? (cell('one-pager')
-            ?.findAll('a')
-            .map(a => keyOf(path, a.attrs.href ?? ''))
-            .find(Boolean) ?? null)
-        : null
-    links.pages[page.key] = {
-      title: page.title,
-      kind: page.kind,
-      path,
-      onePager,
-      tracker: headerTracker(doc),
-    }
-    if (page.kind !== 'prd') continue
-
-    const decisions = doc.findAll('article', 'decision').map(card => ({
-      id: card.attrs.id ?? '',
-      reqs: words(card.attrs['data-reqs']),
-      adrs: card
-        .findAll('p', 'adr')
-        .flatMap(p => p.findAll('a'))
-        .map(a => keyOf(path, a.attrs.href ?? ''))
-        .filter((key): key is string => key !== undefined),
-    }))
-    for (const card of doc.findAll('article', 'work')) {
-      const id = card.attrs.id ?? ''
-      const heading = cardTitle(card.findAll('h3')[0])
-      const reqs = words(card.attrs['data-reqs'])
-      const shared = decisions.filter(d => d.reqs.some(r => reqs.includes(r)))
-      const issue = flat(card.attrs['data-issue'] ?? '') || null
-      const key = `${page.key}#${id}`
-      links.items[key] = {
-        title: heading.startsWith(id) ? heading.slice(id.length).trim() : heading,
-        issue,
-        reqs,
-        decisions: shared.map(d => d.id),
-        adrs: [...new Set(shared.flatMap(d => d.adrs))],
-        depends: words(card.attrs['data-depends']),
-        min: points(card.attrs['data-estimate-min']),
-        median: points(card.attrs['data-estimate']) ?? 0,
-        max: points(card.attrs['data-estimate-max']),
-        team: flat(card.attrs['data-team'] ?? ''),
-        state: flat(card.attrs['data-state'] ?? '') || null,
-      }
-      if (issue !== null) (links.issues[issueId(issue)] ??= []).push(key)
-    }
-  }
-  for (const keys of Object.values(links.issues)) keys.sort()
-  return links
 }
 
 /** A copy of a value with the keys of each object in sorted order. Arrays keep their order. */

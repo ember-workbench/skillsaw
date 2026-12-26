@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>publish · skillsaw guide</title>
+<meta name="description" content="The publish skill sends one skillsaw page to Notion or Linear as a native page or document. The copy keeps the section emoji, the grids and the folds, has each diagram as static Mermaid text, and links back to the interactive page on claude.ai.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/publish.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="publish · skillsaw guide">
+<meta property="og:description" content="The publish skill sends one skillsaw page to Notion or Linear as a native page or document. The copy keeps the section emoji, the grids and the folds, has each diagram as static Mermaid text, and links back to the interactive page on claude.ai.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/publish.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0b14">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<nav class="site-nav" aria-label="Site">
+<div class="container">
+<a href="../index.html" class="brand-link"><img src="../skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<ul>
+<li class="wide-only"><a href="../index.html#why">Why</a></li>
+<li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
+<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+</ul>
+</div>
+</nav>
+<div class="container guide-shell">
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
+<li><a href="tree.html">tree</a></li>
+<li><a href="publish.html" aria-current="page">publish</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+<main id="main" class="doc">
+<p class="eyebrow">Start</p>
+<h1><code>publish</code></h1>
+<p class="lead">Your pages in the tool where your team reads.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#targets">The targets</a></li>
+  <li><a href="#configure">Configure</a></li>
+  <li><a href="#form">The form of each part</a></li>
+  <li><a href="#diagrams">Diagrams</a></li>
+  <li><a href="#limits">Limits</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  The pages of skillsaw are interactive HTML, and claude.ai shows them well. But many teams read
+  their plans in Notion or Linear. This skill makes a copy of a page there, so the team reads it
+  in its own tool. The HTML page in the repo stays the source.
+</p>
+
+<h2 id="targets"><a class="anchor" href="#targets">The publish targets</a></h2>
+<p>
+  A repo has one doc target for its pages, and one task target for its tickets.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The publish targets">
+  <table>
+    <thead><tr><th>Target</th><th>State</th><th>What the team gets</th></tr></thead>
+    <tbody>
+      <tr><td>claude.ai</td><td>The default</td><td>All the pages as one artifact, with a tree, a search and interactive diagrams. See <a href="tree.html#bundle">the bundle</a>.</td></tr>
+      <tr><td>Notion</td><td>Available</td><td>One page for each skillsaw page, under the parent page that you name.</td></tr>
+      <tr><td>Linear</td><td>Available</td><td>One project for each feature. The idea is the description of the project, and each other page is a document of it.</td></tr>
+      <tr><td>Kiln</td><td>Coming soon</td><td>Pages in the review app of the Ember Workbench. The configuration accepts Kiln as the task target now.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The task target is the issue tracker of the repo: Linear, GitHub Issues, Jira or Kiln. The
+  <a href="tickets.html"><code>tickets</code></a> skill writes the tickets there.
+</p>
+
+<h2 id="configure"><a class="anchor" href="#configure">Configure the target</a></h2>
+<p>
+  The <a href="configure.html"><code>configure</code></a> skill asks one question: where does the
+  team read the pages? It saves the answer with this command.
+</p>
+<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli docs set <span class="tok-flag">--target</span> notion <span class="tok-flag">--place</span> https://www.notion.so/acme/Specs-1a2b
+<span class="tok-cmd">npx</span> @skillsaw/cli tracker set <span class="tok-flag">--kind</span> linear <span class="tok-flag">--space</span> ENG</code></pre>
+<p>
+  After that, each skill that builds a page sends it to the target and asks no question: the
+  configuration is the approval. The pages also go to claude.ai, so each copy can link back.
+  To send one page to a different target, run <code>/skillsaw:publish</code>. The agent then asks
+  for a yes before it sends.
+</p>
+
+<h2 id="form"><a class="anchor" href="#form">The form of each part</a></h2>
+<p>
+  A target cannot show each part of a page, so each part has a fixed form. The copy has no
+  contents rail, no breadcrumb and no Share button.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The form of each part on each target">
+  <table>
+    <thead><tr><th>Part of the page</th><th>Notion</th><th>Linear</th></tr></thead>
+    <tbody>
+      <tr><td>Section heading</td><td>Heading 2, with the section emoji first</td><td>Heading 2, with the section emoji first</td></tr>
+      <tr><td>Fold</td><td>A toggle block</td><td>A collapsible section</td></tr>
+      <tr><td>Grid</td><td>A column list</td><td>A table</td></tr>
+      <tr><td>Status</td><td>The emoji and the word, with a colour</td><td>The emoji and the word in bold</td></tr>
+      <tr><td>Requirement or decision card</td><td>A callout block with a toggle</td><td>Heading 3 with a collapsible section</td></tr>
+      <tr><td>Work item</td><td>A child page</td><td>One line that links its issue</td></tr>
+      <tr><td>Diagram</td><td>Static Mermaid text</td><td>Static Mermaid text</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The first block of each copy names the source file and links the interactive page. A person
+  does not edit a copy: the next publish replaces it.
+</p>
+
+<h2 id="diagrams"><a class="anchor" href="#diagrams">Diagrams</a></h2>
+<ul>
+  <li><strong>Static.</strong> A target draws the Mermaid text with its own theme. It has no click, toggle or zoom, so each diagram links back to its figure on claude.ai.</li>
+  <li><strong>Each state.</strong> A diagram with a Current state and a Proposed state shows the two, one after the other.</li>
+  <li><strong>Colours.</strong> A flowchart and a state diagram keep the green, orange and red strokes of the Added, Changed and Removed marks.</li>
+  <li><strong>Words.</strong> The list of elements is in a fold, and each changed element has its mark in words.</li>
+</ul>
+
+<h2 id="limits"><a class="anchor" href="#limits">Limits</a></h2>
+<ul>
+  <li>The publish goes in one direction. An edit in Notion or Linear does not come back to the repo.</li>
+  <li>With no tool for the target, the agent writes the copy to a file in <code>.skillsaw/publish/</code> and tells you.</li>
+  <li><code>.skillsaw/targets.json</code> records the link of each copy, so the next publish updates the same page.</li>
+</ul>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="tree.html" rel="prev"><span>Before</span>tree</a>
+<a class="pager-next" href="idea.html" rel="next"><span>Next</span>idea</a>
+</nav>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</footer>
+</body>
+</html>

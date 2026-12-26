@@ -18,7 +18,7 @@ A finished PRD has the status `approved`, `building` or `shipped`, and each ADR 
 accepted or rejected. `one-pager new --prd` refuses a PRD that is not finished.
 
 **The words of the user.** The user writes each section in the interview. The agent proposes a
-polish and adds facts, each with its source (`skillsaw-interviews.md`, section 11). The title is
+polish and adds facts, each with its source (`../../procedures/skillsaw-page-interviews.md`). The title is
 in lower case and starts with one emoji for the work. Keep the free text at 500 words or fewer:
 `check` gives a warning over that.
 
@@ -32,9 +32,11 @@ prints on 2 Letter pages or fewer, so keep the visible text short.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
+**Design system.** Before each mock-up, do the design system procedure of `../../procedures/skillsaw-mockups.md`.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
+
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Rules of this skill
 
@@ -50,14 +52,14 @@ prints on 2 Letter pages or fewer, so keep the visible text short.
 2. Read all of it, with its ADRs and its idea. They are the sources of the facts that you add.
 3. If the PRD is not approved, or an ADR is still proposed, tell the user and stop.
 4. If `docs/one-pagers/` has a one-pager of the same release, change it. Do not make a second.
-5. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
+5. Do the livery procedure and the folder check of `../../procedures/skillsaw-setup.md`.
 
 ### 2. Interview
 
-Do the free-text interview of `skillsaw-interviews.md` (section 11) with
+Do the free-text interview of `../../procedures/skillsaw-page-interviews.md` with
 `reference/interview.md`: the title, then one question for each section of the release
 template. Then ask the gaps of the choice questions of `reference/interview.md` (the tracker,
-the flag, the slices), as section 4 of `skillsaw-interviews.md` says.
+the flag, the slices), as section 4 of `../../procedures/skillsaw-interviews.md` says.
 
 ### 3. Make the page
 
@@ -70,7 +72,7 @@ The command links the two pages: `dd[data-meta="prd"]` in the one-pager, and a l
 
 For an epic or a project of the issue tracker:
 
-1. Do the tracker procedure of `skillsaw-interviews.md` (section 8) first.
+1. Do the tracker procedure of `../../procedures/skillsaw-setup.md` first.
 2. Use `--epic <url>` or `--project <url>`. The command adds the header cell
    `dd[data-meta="tracker"]`.
 3. After a yes from the user, add the link of the one-pager to the epic or project with the
@@ -82,7 +84,7 @@ For an epic or a project of the issue tracker:
 
 ### 4. Write the sections
 
-Propose the polish of each section (section 11 of `skillsaw-interviews.md`). Put the result
+Propose the polish of each section (`../../procedures/skillsaw-page-interviews.md`). Put the result
 that the user chooses into the `div.authored` of the section, then write the parts of the
 agent under it. Replace each placeholder and remove each `todo` class. Do not remove or move a
 section.
@@ -99,7 +101,7 @@ section.
 | `#migrations` | One sentence: the migrations, and the one that cannot go back. |
 | `#infrastructure` | One sentence: jobs, flags, alarms, services and cost. |
 | `#interview` | One sentence ("N questions made this plan."), then the table in a closed fold. |
-| `#changelog` | Date, author, change. An agent row has the owner name with "(agent)" (`skillsaw-interviews.md`, section 5). |
+| `#changelog` | Date, author, change. An agent row has the owner name with "(agent)" (`../../procedures/skillsaw-interviews.md`, section 5). |
 
 A section that does not apply stays, with "none" and the reason of the user.
 

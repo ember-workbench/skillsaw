@@ -39,6 +39,8 @@ at that part. Each page has a **Share** button that copies its links.
   rung for each round of `polish-once`. Each rung links the quality report of its round.
   `polish ladder add` writes them. Pull requests with no plan go in the Maintenance group.
 
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
+
 ## Procedure
 
 1. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree show`. `tree show` prints
@@ -47,7 +49,7 @@ at that part. Each page has a **Share** button that copies its links.
    each page under *Not placed*.
 3. Write the answers into `tree.json` (`reference/tree-json.md`).
 4. Run `npx @skillsaw/cli tree build`, then `npx @skillsaw/cli tree check`. Fix each problem.
-5. Do the publish procedure of `skillsaw-interviews.md` (section 9).
+5. Do the publish procedure of `../../procedures/skillsaw-publish.md`.
 6. Tell the user the link of the knowledge base, and the count of pages in each group.
 
 ## Where is a document?

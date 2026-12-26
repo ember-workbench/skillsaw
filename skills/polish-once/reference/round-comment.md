@@ -48,7 +48,7 @@ user, and commit that file with the round.
 | `passes`   | One `{ "pass", "checked" }` for each of the four passes and for each guide of the area review. `checked` says in one or two sentences what the pass read and checked. It is necessary for a pass with no finding. |
 | `guides`   | The paths that `polish guides` printed: each `REVIEW.md` of the diff. `polish review` refuses a record that leaves one out. The other guides of the area review are not in this list. |
 | `verify`   | Optional. `{ "by", "result", "notes" }`: the result of the verify phase. `result` is `confirmed` or `corrected`. |
-| `reviewer`, `authors` | Optional. The lab of steps 5 and 6, and the author labs (`cross-lab-review.md`). |
+| `reviewer`, `authors` | Optional. The lab of steps 5 and 6, and the author labs (`../../../procedures/cross-lab-review.md`). |
 | `findings` | A list. Each finding has `pass`, `severity`, `file`, `finding`, `remediation`, `state`, and optionally `id`, `line`, `reason` and `sha`.                              |
 
 | Finding field | Contents                                                                 |

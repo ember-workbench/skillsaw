@@ -7,22 +7,19 @@ function newPath(header: string): string | undefined {
   return p === '/dev/null' ? undefined : p.replace(/^b\//, '')
 }
 
+/** The byte of each escape of git that is not an octal number, as in C. */
+const ESCAPES = new Map(
+  Object.entries({ a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, '\\': 92 }),
+)
+
 /** Decodes a path that git quotes: `\303\251` is the UTF-8 bytes of "é". */
 export function unquote(s: string): string {
-  const named: Record<string, number> = { n: 10, t: 9, '"': 34, '\\': 92 }
-  const bytes: number[] = []
-  for (let i = 0; i < s.length; i++) {
-    if (s[i] !== '\\') {
-      bytes.push(...Buffer.from(s[i]!))
-    } else if (/[0-7]/.test(s[i + 1] ?? '')) {
-      bytes.push(parseInt(s.slice(i + 1, i + 4), 8))
-      i += 3
-    } else {
-      bytes.push(named[s[i + 1]!] ?? s.charCodeAt(i + 1))
-      i += 1
-    }
-  }
-  return Buffer.from(bytes).toString('utf8')
+  const parts = [...s.matchAll(/\\([0-7][\s\S]{0,2})|\\([\s\S]?)|[^\\]+/g)].map(m => {
+    if (m[1] !== undefined) return Buffer.from([parseInt(m[1], 8)])
+    if (m[2] !== undefined) return Buffer.from([ESCAPES.get(m[2]) ?? m[2].charCodeAt(0)])
+    return Buffer.from(m[0])
+  })
+  return Buffer.concat(parts).toString('utf8')
 }
 
 interface Hunk {
@@ -40,6 +37,9 @@ function hunkLine(h: Hunk, mark: string | undefined): number | undefined {
   h.newLeft--
   return h.line++
 }
+
+/** True when the hunk has more lines, by the counts of its header. */
+const isOpen = (h: Hunk) => h.oldLeft > 0 || h.newLeft > 0
 
 /** The hunk that a header starts, or undefined. */
 function hunkHeader(text: string): Hunk | undefined {
@@ -67,7 +67,7 @@ export function diffLines(diff: string): Map<string, Set<number>> {
   let hunk: Hunk | undefined
   for (const text of diff.split('\n')) {
     // The counts of the hunk header end the hunk, so an added line "++x" is not a "+++" header.
-    if (hunk && (hunk.oldLeft > 0 || hunk.newLeft > 0)) {
+    if (hunk && isOpen(hunk)) {
       const n = hunkLine(hunk, text[0])
       if (n !== undefined) lines?.add(n)
     } else if (text.startsWith('+++ ')) {
@@ -76,6 +76,5 @@ export function diffLines(diff: string): Map<string, Set<number>> {
       hunk = hunkHeader(text) ?? hunk
     }
   }
-  for (const [f, s] of out) if (!s.size) out.delete(f)
-  return out
+  return new Map([...out].filter(([, found]) => found.size))
 }

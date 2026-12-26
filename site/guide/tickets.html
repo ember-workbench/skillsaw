@@ -38,8 +38,9 @@
 <ul>
 <li class="wide-only"><a href="../index.html#why">Why</a></li>
 <li class="wide-only"><a href="../index.html#skills">Skills</a></li>
+<li class="wide-only"><a href="../index.html#workflows">Workflows</a></li>
 <li><a href="../guide/index.html">Guide</a></li>
-<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><div data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div></li>
 <li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
 </ul>
@@ -51,7 +52,12 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
 </ul></li>
 <li><p>Plan</p><ul>
 <li><a href="idea.html">idea</a></li>
@@ -61,10 +67,18 @@
 <li><a href="design-review.html">design-review</a></li>
 </ul></li>
 <li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="ticket.html">ticket</a></li>
 <li><a href="tickets.html" aria-current="page">tickets</a></li>
-<li><a href="bug-report.html">bug-report</a></li>
 <li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -81,6 +95,7 @@
 </ul></li>
 <li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="deploy.html">deploy</a></li>
 <li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
 <li><p>More</p><ul>
@@ -103,8 +118,8 @@
 <h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
 <p>
   A large ticket gives a large pull request, and a reviewer cannot read it well. This skill cuts
-  the work by its type. The types are the data model, the contract, the implementation, the flag
-  rollout, the UI and the teardown. Each ticket has a blocked-by relation to the work that it
+  the work into small units in three layers: components, the back end and integrations. The data
+  model is always separate from the endpoints. Each ticket has a blocked-by relation to the work that it
   needs. So the team can see what can start now.
 </p>
 
@@ -112,7 +127,7 @@
 <ol>
   <li><strong>Read.</strong> The work items of a PRD, the release steps of an approved one-pager, or a feature in words. Also, the open tickets of the target.</li>
   <li><strong>Interview.</strong> Required each time: the target, each bundle, the path, and the titles, sizes and priorities before you file. Then the gaps: a medium task, 4 to 10 questions, for example the dependencies on other epics or projects.</li>
-  <li><strong>Cut.</strong> One ticket for each type of work, with the rules of <a href="ticket.html"><code>ticket</code></a>.</li>
+  <li><strong>Cut.</strong> One ticket for each unit, small units first. Two layers are never in one ticket. It uses the rules of <a href="ticket.html"><code>ticket</code></a>.</li>
   <li><strong>Show the path.</strong> The agent shows the tickets in order before it files them.</li>
   <li><strong>File.</strong> After your yes, in the order of the path. For a PRD, the URL of each ticket goes into its work item.</li>
 </ol>
@@ -125,14 +140,21 @@
   only the relations that the change needs.
 </p>
 <div class="install" data-copy-block>
-  <pre><code data-lang="tree"><span class="tok-cmd">[Epic]</span> Export jobs <span class="tok-com">(5 tickets, 13 points)</span>
-  <span class="tok-num">1.</span> Decide the job queue <span class="tok-com">(decision, 1)</span>
-    <span class="tok-num">2.</span> Add the export_jobs table <span class="tok-com">(build, 3)</span>          <span class="tok-op">blocked by</span> <span class="tok-num">1</span>
-      <span class="tok-num">3.</span> Endpoints to start and read a job <span class="tok-com">(build, 3)</span> <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
-      <span class="tok-num">4.</span> Worker that renders the file <span class="tok-com">(build, 5)</span>     <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
-        <span class="tok-num">5.</span> Set the flag to on in production <span class="tok-com">(build, 1)</span>  <span class="tok-op">blocked by</span> <span class="tok-num">3</span>, <span class="tok-num">4</span></code></pre>
+  <pre><code data-lang="tree"><span class="tok-cmd">[Epic]</span> Export jobs <span class="tok-com">(7 tickets, likely 10 days)</span>
+  <span class="tok-num">1.</span> Progress bar with four states <span class="tok-com">(component)</span>
+  <span class="tok-num">2.</span> Decide the job queue <span class="tok-com">(decision)</span>
+    <span class="tok-num">3.</span> Add the export_jobs table <span class="tok-com">(back end)</span>              <span class="tok-op">blocked by</span> <span class="tok-num">2</span>
+      <span class="tok-num">4.</span> Endpoints to start and read a job <span class="tok-com">(back end)</span>    <span class="tok-op">blocked by</span> <span class="tok-num">3</span>
+      <span class="tok-num">5.</span> Worker that renders the file <span class="tok-com">(back end)</span>         <span class="tok-op">blocked by</span> <span class="tok-num">3</span>
+        <span class="tok-num">6.</span> Start an export and download it <span class="tok-com">(integration)</span> <span class="tok-op">blocked by</span> <span class="tok-num">1</span>, <span class="tok-num">4</span>, <span class="tok-num">5</span>
+          <span class="tok-num">7.</span> Set the flag to on in production <span class="tok-com">(rollout)</span>  <span class="tok-op">blocked by</span> <span class="tok-num">6</span></code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the example path">Copy</button>
 </div>
+
+<p>
+  The order of the list is also the order of the stack of pull requests. The flag rollout and the
+  teardown come after the merge, so they are not in the stack.
+</p>
 
 <h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
@@ -147,7 +169,7 @@
 </table></div>
 <nav class="pager" aria-label="Guide pages">
 <a class="pager-prev" href="ticket.html" rel="prev"><span>Before</span>ticket</a>
-<a class="pager-next" href="bug-report.html" rel="next"><span>Next</span>bug-report</a>
+<a class="pager-next" href="triage.html" rel="next"><span>Next</span>triage</a>
 </nav>
 </main>
 </div>

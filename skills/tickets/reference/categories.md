@@ -7,42 +7,45 @@ The examples use an invented product: a notebook app that exports a notebook to 
 
 ## The order
 
-Tickets follow the contract first. Each ticket is *blocked by* the ticket above it in this
-list, when it uses that work.
+A ticket is in one **layer**: component, back end or integration. The small units come first, and
+the integration joins them. Each ticket is *blocked by* each ticket whose work it uses.
 
 ```text
+Component            one reusable part of the UI, with its harness; it needs no back end
 Data model           the tables, the schema, the migration
   Contract           the API, the events or the interface, with no logic
     Implementation   the logic behind the contract, one ticket for each operation
-      Flag rollout   set the flag to on, one ticket for each environment
-        UI           the screens that use the contract; they work with test data first
+      Integration    one flow that joins the components and the back end, proved end to end
+        Flag rollout set the flag to on, one ticket for each environment
           Teardown   remove the old path after the new path works
 ```
 
 A decision ticket can be at each level, above the tickets that wait for it. Tests above the
-unit level come after the implementation that they test.
+unit level are in the integration ticket of their flow.
+
+The flag rollout and the teardown come after the merge of the feature. A PRD has them in
+`#rollout`, so they are tickets with no work item.
 
 A feature uses only some types. Keep the order. A feature with no stored data starts at the
-contract.
+components or the contract.
 
 ## Split or bundle
 
-**Split by default.** When a unit of work has two tasks that can land alone, make two tickets.
-A reviewer wants small pull requests.
+**Never bundle two layers.** A component, a back-end unit and an integration are always separate
+tickets, also when each one is small. The data model is always separate from the contract and
+from the implementation. Do not offer this bundle to the user.
 
-Split when one of these is true:
+**Split by default in a layer.** When a unit of work has two tasks that can land alone, make two
+tickets. A reviewer wants small pull requests. Also split when one of these is true:
 
-- The work crosses layers: a contract, its implementation and a UI.
-- The work needs more than one main skill (for example a backend skill and a frontend skill).
-  Bundle across skills only when the user agrees to one small full-stack change.
 - The work crosses teams.
 - The work needs more than one feature flag.
 - The title joins two different things with "and".
 
-Bundle only when one of these is true:
+Bundle in one layer only when one of these is true:
 
-- The tasks must land together: one is broken without the other. For example, a new field and
-  the one place that reads it.
+- The tasks must land together: one is broken without the other. For example, a field with a new
+  name and the model code that reads it.
 - Each task is very small and they touch one place: for example create and read of one record.
 
 When a bundle is possible, ask the user. Do not decide alone.
@@ -51,14 +54,14 @@ When a bundle is possible, ask the user. Do not decide alone.
 
 | # | Type | It gives | Split or bundle | It must have | Default size |
 |---|------|----------|-----------------|--------------|--------------|
-| 1 | Data model | The tables or the schema, the migration, and the code that the build makes from the schema. | One ticket for the schema and its migration. Split a backfill or a large migration. | The schema, the migration and if it can go back, the commands that make the generated code. | 3 |
-| 2 | Contract | The API, the events, the messages or the interface, with a stub that compiles and does nothing. The stub can deploy. | One ticket for each contract. No logic. | The shape of each operation, the authorization rules, the stub, the generated clients. | 2 |
-| 3 | Implementation | The logic behind one operation of the contract, with its unit tests. | One ticket for each operation. Bundle a create and read pair of one record, after you ask the user. | The operation, the layers that it uses, the unit tests. | 3 for each operation |
-| 4 | Event flow | Events between services: first the event definitions and the queues, then the consumers, then the producers. Consumers deploy before producers. | One ticket for the base, one for each consumer, one for each producer. | A feature flag on each consumer and each producer, off by default, with a test for on and for off. | 3 to 5 |
-| 5 | Flag rollout | Set one feature flag to on in one environment. | One ticket for each environment. Never staging and production in one ticket. | The flag, the environment, the checks that show it is ready, how to turn it off. | 1 |
-| 6 | UI | The screens that use one contract. They work with test data before the backend is there. | Often one ticket for a small screen. Split the data layer, the components and each platform when they are large. | The components that it uses again, the test data, the flag when it replaces a screen, the platforms. | 5; 2 for a change that only shows data that is there |
-| 7 | Decision | A decision that stops tickets that you cut now. | One ticket for each decision. | The options with their trade-offs, where the team records the decision (an ADR). | 1 |
-| 8 | Integration tests | Tests above the unit level that show the assembled feature works. | One ticket for each flow. | The flow, the test level and the failure that only that level finds, what is real and what is a fake. | 3 |
+| 1 | Component | One reusable component with each of its states. It calls no server. | One ticket for each component. | The inputs, the events, the states, the harness, the design reference. | 2 |
+| 2 | Data model | The tables or the schema, the migration, and the code that the build makes from the schema. | One ticket for the schema and its migration. Split a backfill or a large migration. | The schema, the migration and if it can go back, the commands that make the generated code. | 3 |
+| 3 | Contract | The API, the events, the messages or the interface, with a stub that compiles and does nothing. The stub can deploy. | One ticket for each contract. No logic. Bundle a small contract with its first operation, after you ask the user. | The shape of each operation, the authorization rules, the stub, the generated clients. | 2 |
+| 4 | Implementation | The logic behind one operation of the contract, with its tests. | One ticket for each operation. Bundle a create and read pair of one record, after you ask the user. | The operation, the code that it uses, the tests. | 3 for each operation |
+| 5 | Event flow | Events between services: first the event definitions and the queues, then the consumers, then the producers. Consumers deploy before producers. | One ticket for the base, one for each consumer, one for each producer. | A feature flag on each consumer and each producer, off by default, with a test for on and for off. | 3 to 5 |
+| 6 | Integration | One flow of the user: the screen, the calls to the contract and the end-to-end scenarios. | One ticket for each flow. No new component and no new endpoint. | The components and the operations that it joins, the scenarios, the design of each screen, the flag when it replaces a screen. | 3 |
+| 7 | Flag rollout | Set one feature flag to on in one environment. | One ticket for each environment. Never staging and production in one ticket. | The flag, the environment, the checks that show it is ready, how to turn it off. | 1 |
+| 8 | Decision | A decision that stops tickets that you cut now. | One ticket for each decision. | The options with their trade-offs, where the team records the decision (an ADR). | 1 |
 | 9 | Teardown | Remove the old path, after the new path works. | One ticket for each surface. Never in the feature ticket. | What goes, the ticket that replaces it, the flag of the cut-over. | 1 to 2 |
 
 ## Flag rollout: the checks that show a flag is ready
@@ -83,6 +86,8 @@ host repo for the backend, the frontend and the tests, and these skillsaw skills
 
 | Type | skillsaw skill |
 |------|----------------|
+| Component | `build-component` |
+| Data model, Contract, Implementation, Event flow | `build-backend` |
+| Integration | `build-integration`, then `walkthrough` after the screen works |
 | Decision | `adr` |
-| Each build ticket | `code-quality` |
-| UI | `walkthrough`, after the screen works |
+| Each build ticket | `implement`, `code-quality` |

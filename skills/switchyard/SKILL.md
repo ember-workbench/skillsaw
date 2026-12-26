@@ -9,7 +9,7 @@ A machine is a class. Its states are real-enums `State` values, its events are d
 methods, its context is plain (in Ember, `@tracked`) fields. It runs on SCXML semantics:
 one event at a time, to completion.
 
-Full guide: https://joegaudet.com/switchyard/guide/
+Full guide: https://ember-workbench.dev/switchyard/guide/
 
 ## States
 

@@ -1,9 +1,8 @@
-import { flag } from '../core/args'
-import type { Command } from '../core/command'
+import { flag, type Args } from '../core/args'
+import type { Command, IO } from '../core/command'
 import { today } from '../core/repo'
-import { checkFile } from '../prd/check'
+import { checkFile, prdConfig } from '../prd/check'
 import { need, runPages } from '../prd/cli'
-import { prdConfig } from '../prd/check'
 import { newPrd, onePagerNotice } from '../prd/new'
 import { ideaNotice } from '../idea/idea'
 
@@ -28,6 +27,33 @@ const USAGE = `skillsaw prd <action>
   --greenfield  Use the template for a new product, with a landscape section.
   --date        The date in the folder name and in the page. Default: today.`
 
+/** `prd new`: makes the page, and tells what the agent must know before it writes. */
+function create(args: Args, io: IO): string {
+  const onePager = flag(args, 'one-pager')
+  const idea = flag(args, 'idea')
+  const path = newPrd(io.cwd, {
+    slug: args.positionals[1]!,
+    title: need(args, 'title'),
+    owner: need(args, 'owner'),
+    date: flag(args, 'date') ?? today(),
+    greenfield: args.flags.greenfield === true,
+    onePager,
+    idea,
+  })
+  // The notices go to stderr: stdout has the path only.
+  const notice = sourceNotice(io.cwd, idea, onePager)
+  if (notice) io.err(`notice: ${notice}`)
+  const { regimes } = prdConfig(io.cwd)
+  io.err(
+    `notice: compliance regimes: ${regimes.join(', ') || 'none (prd.regimes of .skillsaw/config.json names them)'}`,
+  )
+  return path
+}
+
+/** The notice of the page that came before the PRD: the idea, else the one-pager. */
+const sourceNotice = (root: string, idea: string | undefined, onePager: string | undefined) =>
+  (idea && ideaNotice(root, idea)) || (onePager && onePagerNotice(root, onePager))
+
 export const command: Command = {
   name: 'prd',
   usage: USAGE,
@@ -35,28 +61,7 @@ export const command: Command = {
     'Make, build or check a PRD page: prd new <slug> --title T --owner O [--idea DIR] [--greenfield] [--date D] | prd build <file> [--inline] [--run] | prd check <file>',
   run(argv, io) {
     return runPages('prd', argv, io, {
-      create: args => {
-        const onePager = flag(args, 'one-pager')
-        const idea = flag(args, 'idea')
-        const path = newPrd(io.cwd, {
-          slug: args.positionals[1]!,
-          title: need(args, 'title'),
-          owner: need(args, 'owner'),
-          date: flag(args, 'date') ?? today(),
-          greenfield: args.flags.greenfield === true,
-          onePager,
-          idea,
-        })
-        // The notices go to stderr: stdout has the path only.
-        const notice =
-          (idea && ideaNotice(io.cwd, idea)) || (onePager && onePagerNotice(io.cwd, onePager))
-        if (notice) io.err(`notice: ${notice}`)
-        const { regimes } = prdConfig(io.cwd)
-        io.err(
-          `notice: compliance regimes: ${regimes.join(', ') || 'none (prd.regimes of .skillsaw/config.json names them)'}`,
-        )
-        return path
-      },
+      create: args => create(args, io),
       check: checkFile,
       booleans: ['greenfield'],
     })

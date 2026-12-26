@@ -1,6 +1,6 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md` (section 12). The options come from the idea and the
+Read `../../../procedures/skillsaw-page-interviews.md` and `../../../procedures/skillsaw-interviews.md` before you ask a question. They give the method. The options come from the idea and the
 code. The PRD asks no free-text question. Read the sources first.
 
 1. **Round 1.** Ask the first three rows of the bank: the idea, the variant and the owner.
@@ -15,7 +15,7 @@ code. The PRD asks no free-text question. Read the sources first.
 3. **Round 3.** For each open question and new decision, ask "<The question>. How do we close
    it?" Give two or three real answers with their cost, then **An ADR** and **An open question**.
 4. Then ask the rows of the bank that the idea, the code and the rounds do not answer. Ask "Is
-   there anything else to add?" last (section 11).
+   there anything else to add?" last (`../../../procedures/skillsaw-page-interviews.md`).
 
 ## Sources to read first
 
@@ -50,12 +50,12 @@ Make each question specific to what you found. In this bank, the first option is
 | Which product or UX standard is the best example for this job? | **The prior art that you found**. **Another, with its link**. | The change has no UI. | The `article.prior` cards. |
 | Is there a walkthrough of the flow? | **Not yet** (empty until Shipped). **A page in `docs/walkthroughs/`**. **An https URL**. | No UI, or not built and no walkthrough. | `a.walkthrough`. |
 | How does the feature go to users, and how do we go back? | **The release steps of the one-pager**. **A flag with stages**. **One release, no flag**, with the way back. | **Required.** | `#rollout`, the work item order. |
-| Which teams do the work, and what is the unit of the estimates? | **The code owners teams, in points**. **Other teams or unit**. | The repo has one team. | `data-team`, `data-estimate`. |
+| Which teams do the work? | **The code owners teams**. **Other teams**. | The repo has one team. | `data-team`, `data-estimate`. |
 | What needs research, and what do we want but not commit to? | **The spikes and stretch goals that you found, with time limits**. **None** (delete `#future-work`). **Add one**. | The request lists them. | The `FW-n` cards. |
 | Two or more real options are open: (name the cards and screens). Do you want a design review with the votes of the team? | **Yes, of the ones that you name** (the team must agree; the PRD stays Draft until applied). **No**: the owner chooses now. | No such card or screen, or the user said no review. | `review new --from-prd … --decisions …`, `p.review`, the PRD status. |
 | Which risk is the largest, and what decreases it? | **The risk that you found, with its mitigation**. **Another risk**. | `#risks` of the one-pager has the risks. | `#risks`. |
 
 ## Record
 
-Record each question in `table.interview` as `skillsaw-interviews.md` (section 5) says. A fact
+Record each question in `table.interview` as `../../../procedures/skillsaw-interviews.md` (section 5) says. A fact
 from the one-pager has the source "One-pager". A review result has "Review" and the link.

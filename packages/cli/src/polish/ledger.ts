@@ -221,13 +221,18 @@ const decided = (c: Context): Check => {
     const d = e.decision === undefined ? undefined : c.decisions.get(e.decision as string)
     if (e.decision !== undefined && !d)
       return `"decision" ${String(e.decision)} is not in the decisions`
-    if (d?.state === 'refused' && e.state !== 'refused')
-      return `the decision ${String(e.decision)} is refused, so "state" must be refused`
-    if (e.state === 'closed' && e.type !== 'restack' && d?.state !== 'approved')
-      return `a closed ${e.type === 'finding' ? 'finding' : 'contract change'} needs an approved decision`
-    return undefined
+    if (d?.state === 'refused')
+      return e.state === 'refused'
+        ? undefined
+        : `the decision ${String(e.decision)} is refused, so "state" must be refused`
+    return needsYes(e) && d?.state !== 'approved'
+      ? `a closed ${e.type === 'finding' ? 'finding' : 'contract change'} needs an approved decision`
+      : undefined
   }
 }
+
+/** True for a message that has an effect on a different pull request, when it is closed. */
+const needsYes = (e: Raw) => e.state === 'closed' && e.type !== 'restack'
 
 const messageChecks = (c: Context): Check[] => [
   oneOf('type', MESSAGE_TYPES),
@@ -288,17 +293,17 @@ function branchProblems(raw: Raw): string[] {
     if (!isObject(b) || !text(b.branch)) return [`branches ${i + 1}: "branch" is necessary`]
     const base = below
     below = b.branch
-    if (b.base !== base)
-      return [
-        `branches ${i + 1} (${b.branch}): "base" must be the branch below it, ${String(base)}`,
-      ]
-    if (b.pr !== undefined && !count(b.pr, 1))
-      return [`branches ${i + 1} (${b.branch}): "pr" must be a pull request number`]
-    if (b.title !== undefined && !text(b.title))
-      return [`branches ${i + 1} (${b.branch}): "title" must be a text`]
-    return []
+    const problem = b.base === base ? first(b, BRANCH_CHECKS) : baseProblem(base)
+    return problem ? [`branches ${i + 1} (${b.branch}): ${problem}`] : []
   })
 }
+
+const baseProblem = (base: unknown) => `"base" must be the branch below it, ${String(base)}`
+
+const BRANCH_CHECKS: Check[] = [
+  optional('pr', v => count(v, 1), 'must be a pull request number'),
+  optional('title', text, 'must be a text'),
+]
 
 function waveProblems(raw: Raw): string[] {
   if (!Array.isArray(raw.waves)) return ['"waves" must be a list']
@@ -334,21 +339,25 @@ function proseProblems(raw: Raw): string[] {
   ]).map(formatProblem)
 }
 
+/** The problem of each check. */
+const eachProblem = (raw: Raw, checks: Check[]): string[] =>
+  checks.map(check => check(raw)).filter(p => p !== undefined)
+
 /** The problems of a ledger file, as JSON. An empty list: `raw` is a `Ledger`. */
 export function ledgerProblems(raw: unknown): string[] {
   if (!isObject(raw)) return ['the ledger must be an object']
   if (raw.version !== 1) return ['"version" must be 1']
   const head = [
-    ...(text(raw.trunk) ? [] : ['"trunk" is necessary']),
-    ...(count(raw.round, 0) ? [] : ['"round" must be a number, 0 or more']),
-    ...(raw.rounds === undefined || count(raw.rounds, 1)
-      ? []
-      : ['"rounds" must be a number, 1 or more']),
+    ...eachProblem(raw, [
+      need('trunk', text, 'is necessary'),
+      need('round', v => count(v, 0), 'must be a number, 0 or more'),
+      optional('rounds', v => count(v, 1), 'must be a number, 1 or more'),
+    ]),
     ...branchProblems(raw),
     ...waveProblems(raw),
-    ...(raw.report === undefined || isReport(raw.report)
-      ? []
-      : ['"report" must be an https URL or a page key, quality/<folder>']),
+    ...eachProblem(raw, [
+      optional('report', isReport, 'must be an https URL or a page key, quality/<folder>'),
+    ]),
   ]
   if (head.length) return head
   const c: Context = {
