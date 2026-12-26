@@ -154,7 +154,7 @@
 <ol>
   <li><strong>Interview.</strong> The round limit, and the questions of <code>polish-once</code>. Each one is required, with the guess from the size of the diff first. The agent asks one time, before round 1.</li>
   <li><strong>Baseline.</strong> The agent checks the scope one time. Then it measures the quality score: the health of the change, from 0 to 100.</li>
-  <li><strong>Rounds.</strong> Each round is one <a href="polish-once.html"><code>polish-once</code></a>. Round 1 does the area review with each <a href="review-guide.html">review guide</a> that matches the diff. A later round uses only the guides that match the files that the round before changed. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review of each round, for example <code>/skillsaw:polish-loop reviewer=auto</code>. After each round, the loop tests the stop conditions in this order.</li>
+  <li><strong>Rounds.</strong> Each round is one <a href="polish-once.html"><code>polish-once</code></a>. Round 1 reads the full diff, and does the area review with each <a href="review-guide.html">review guide</a> that matches it. A later round reads only <a href="#scope">its scope</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review of each round, for example <code>/skillsaw:polish-loop reviewer=auto</code>. After each round, the loop tests the stop conditions in this order.</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The stop conditions">
   <table>
@@ -168,10 +168,27 @@
 </div>
 <p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step. It also has each finding that is not fixed, with the reason.</p>
 
+<h2 id="scope"><a class="anchor" href="#scope">What a later round reads</a></h2>
+<p>
+  Round 1 reads the full diff. A later round has less to read, so it is faster. It reads three
+  things:
+</p>
+<ul>
+  <li><strong>The changed files.</strong> Each file that the round before changed.</li>
+  <li><strong>The open findings.</strong> The file of each finding that the round before did not fix, and that the level includes.</li>
+  <li><strong>The consumers.</strong> A fix can break code that it does not touch. The agent finds each caller of a function, a type or a route that the round before changed, in the full repo.</li>
+</ul>
+<p>
+  The quality score and the gates are always for the full branch. After a merge, a rebase or a
+  change of the base, the next round reads the full diff again. The review of each round says which
+  files its passes read. For a second look at the full diff, run
+  <a href="polish-once.html"><code>polish-once</code></a> after the loop.
+</p>
+
 <h2 id="interview"><a class="anchor" href="#interview">The interview from a real run</a></h2>
 <p>
   The recommended round limit was 5. The maintainer chose 2, to keep the cost of the example
-  low: each round reads 52 files.
+  low: at that time, each round read all 52 files.
 </p>
 <figure class="chat" data-chat aria-label="The interview of a real run of polish-loop, as a chat">
 <figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:polish-loop · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
