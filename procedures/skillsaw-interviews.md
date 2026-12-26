@@ -31,6 +31,8 @@ skip the interview: they only choose the recommended options.
 
 ## 2. Ask the required questions, then the gaps
 
+- For an idea, a PRD, an ADR, a release one-pager or a bug report, first do
+  `skillsaw-templates.md`. A template of the team can give the sections and the questions.
 - Ask each required question of the skill, also when a source answers it. See "Required
   questions" below.
 - Obey the **Skip when** rule of each other question.
