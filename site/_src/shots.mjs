@@ -3,12 +3,13 @@
 //
 //   node site/_src/shots.mjs
 //
-// Run it after a change of site/examples or of social-card.html. Playwright comes from the CLI
+// Run it after a change of site/examples or of the landing page. Playwright comes from the CLI
 // package, which has it as a dev dependency.
 import { mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { renderCard } from '../../scripts/workbench-footer/card.mjs'
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const require = createRequire(join(site, '../packages/cli/package.json'))
@@ -70,10 +71,10 @@ async function shot(path, file, options, clip, prepare) {
   await context.close()
 }
 
-await shot('_src/social-card.html', 'social-card.png', {
-  viewport: { width: 1200, height: 630 },
-  colorScheme: 'light',
-})
+const landing = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+await landing.goto(url('index.html'), { waitUntil: 'networkidle' })
+await renderCard(landing, join(site, 'social-card.png'))
+await landing.close()
 await shot(
   'favicon.svg',
   'apple-touch-icon.png',
