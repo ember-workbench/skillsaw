@@ -726,7 +726,7 @@ ${fixed.join('\n')}`,
 }
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap'
+  'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap'
 
 function head(page, up) {
   const url = ORIGIN + page.url

@@ -91,6 +91,19 @@ body {
   overflow-wrap: break-word;
 }
 
+/* 600 is the heaviest weight of the family (BRAND.md, section 12). */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+b,
+th {
+  font-weight: 600;
+}
+
 h1,
 h2,
 h3,
@@ -177,10 +190,8 @@ code {
 
 .eyebrow {
   margin-bottom: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.95rem;
+  font-weight: 500;
   color: var(--accent);
 }
 
@@ -229,7 +240,7 @@ code {
   align-items: center;
   gap: 0.55rem;
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
 }
@@ -311,8 +322,7 @@ code {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
   white-space: nowrap;
   vertical-align: 0.12em;
 }
@@ -337,28 +347,6 @@ code {
   color: var(--band-text);
 }
 
-/* A faint grid, and the steel light of the blade. */
-.hero-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
-}
-
-.hero-band::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: radial-gradient(42rem 30rem at 78% 42%, rgb(148 163 184 / 0.22), transparent 70%);
-}
-
 .hero-band :focus-visible {
   outline-color: var(--band-accent);
 }
@@ -374,16 +362,10 @@ code {
   margin-top: -23rem;
   color: var(--band-accent);
   opacity: 0.13;
-  animation: spin 90s linear infinite;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* The lower edge of the band is a row of saw teeth in the page colour. */
+/* The signature detail of skillsaw (BRAND.md, section 13): the lower edge of the band is a row of
+   saw teeth in the page colour. */
 .teeth {
   position: absolute;
   inset: auto 0 -1px;
@@ -421,16 +403,9 @@ code {
   margin-bottom: 1.25rem;
   color: var(--band-ink);
   font-size: clamp(2.4rem, 6vw, 4.25rem);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.03em;
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #cbd5e1, #fbbf24);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .hero-sub {
@@ -463,6 +438,11 @@ code {
   color: var(--code-fg);
 }
 
+/* A sample with no copy button, between two paragraphs. */
+.install.sample {
+  margin-bottom: 1rem;
+}
+
 /* Only a code block in the dark hero band stays dark in the two schemes. */
 .hero-band .install {
   color-scheme: dark;
@@ -473,10 +453,8 @@ code {
   /* The right padding keeps the label out from under the copy button, as for the pre. */
   padding: 0.55rem 4.8rem 0 0.9rem;
   color: var(--tok-com);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .install pre {
@@ -558,7 +536,7 @@ code {
   display: block;
   color: var(--band-ink);
   font-size: 1.9rem;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
@@ -641,7 +619,7 @@ code {
 
 .section-head h2 {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.025em;
 }
 
@@ -859,7 +837,7 @@ code {
   left: 50%;
   translate: -50%;
   color: var(--lane);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .node {
@@ -953,7 +931,7 @@ a.node:hover {
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- tabs ---------- */
@@ -1033,10 +1011,8 @@ a.node:hover {
 .iv-request .iv-who {
   margin-bottom: 0.15rem;
   color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .iv-note,
@@ -1077,10 +1053,8 @@ a.node:hover {
 
 .f-src span {
   margin-right: 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .f-why::before {
@@ -1098,7 +1072,7 @@ a.node:hover {
   position: absolute;
   left: 0;
   color: var(--amber);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* On the marketing page the view is a demo: the panel scrolls in its own box. */
@@ -1343,7 +1317,7 @@ a.node:hover {
   gap: 0.6rem;
   min-width: 0;
   color: var(--p-ink);
-  font-weight: 700;
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1358,7 +1332,7 @@ a.node:hover {
   border-radius: 0.45rem;
   background: var(--accent);
   color: var(--p-surface);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .p-pill {
@@ -1373,9 +1347,7 @@ a.node:hover {
 .p-over {
   margin: 0;
   color: var(--p-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
 }
 
 .livery-preview h3 {
@@ -1722,10 +1694,8 @@ pre .tok-ph {
 .guide-nav p {
   margin: 0 0 0.3rem;
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .guide-nav a {
@@ -1805,7 +1775,7 @@ pre .tok-ph {
 .doc h1 {
   margin-bottom: 0.75rem;
   font-size: clamp(2rem, 5vw, 2.8rem);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.03em;
 }
 
@@ -2045,7 +2015,7 @@ pre .tok-ph {
   display: block;
   color: var(--ink);
   font-size: 2.6rem;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
@@ -2289,9 +2259,7 @@ td:first-child code {
   content: 'Typed answer';
   display: block;
   margin-bottom: 0.15rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   opacity: 0.8;
 }
 
@@ -2344,10 +2312,8 @@ td:first-child code {
 .chat-opt small {
   margin-left: 0.35rem;
   color: var(--accent);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .chat-opt span {
@@ -2419,8 +2385,7 @@ td:first-child code {
   background: var(--line);
   color: var(--text);
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
   white-space: nowrap;
   vertical-align: 0.12em;
 }
@@ -2491,20 +2456,20 @@ td:first-child code {
   margin: 0 0 0.75rem;
 }
 
-/* One file of a change. Dark in the two schemes, as each code block. */
+/* One file of a change. It follows the theme, as each code block. */
 .diff {
   overflow: hidden;
   margin: 0 0 1rem;
-  border: 1px solid var(--band-line);
+  border: 1px solid var(--code-line);
   border-radius: 0.7rem;
   background: var(--code-bg);
-  color: #e2e8f0;
+  color: var(--code-fg);
 }
 
 .diff figcaption {
   padding: 0.45rem 0.9rem;
-  border-bottom: 1px solid var(--band-line);
-  color: #a8b3c4;
+  border-bottom: 1px solid var(--code-line);
+  color: var(--tok-com);
   font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
@@ -2531,7 +2496,7 @@ td:first-child code {
 
 .dl.hunk {
   padding-left: 1rem;
-  color: #a8b3c4;
+  color: var(--tok-com);
 }
 
 .dl.add {
@@ -2545,7 +2510,8 @@ td:first-child code {
 .dn,
 .dm {
   display: inline-block;
-  color: #a8b3c4;
+  /* AA also on the green and the red of a changed line. */
+  color: light-dark(#59636e, #bdc4cc);
   user-select: none;
 }
 
@@ -2566,7 +2532,7 @@ td:first-child code {
 }
 
 .dl.is-hit .dn {
-  color: #fbbf24;
+  color: var(--amber);
   font-weight: 600;
 }
 
@@ -2582,7 +2548,7 @@ td:first-child code {
 }
 
 .dl.is-clear .dn {
-  color: #6fcf97;
+  color: var(--ok);
   font-weight: 600;
 }
 
@@ -2622,7 +2588,7 @@ td:first-child code {
 
 .finding-sec {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .finding-head code {
@@ -3068,10 +3034,8 @@ td:first-child code {
   background: var(--accent-soft);
   color: var(--muted);
   font-family: var(--font-sans);
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .lc-file-image .lc-file-kind {

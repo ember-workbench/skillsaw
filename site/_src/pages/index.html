@@ -24,7 +24,7 @@ description: skillsaw is a set of skills for AI coding agents. It has skills for
   <div class="container hero">
     <div class="hero-copy">
       <p class="eyebrow">Skills for AI coding agents</p>
-      <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
+      <h1>Skills that make your agent ask before it writes.</h1>
       <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code. That work is the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
       <div class="hero-actions">
         <a class="button" href="guide/index.html">Read the guide</a>
@@ -751,9 +751,12 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <code>implement</code> closes each gap, and <code>pr</code> does not open a pull request
         while verify fails.
       </p>
-      <pre><code>✓ payment.authorized   design 0.4%
+      <div class="install sample">
+        <p class="install-label">The output of e2e verify</p>
+        <pre><code>✓ payment.authorized   design 0.4%
 ✗ payment.declined     design 3.1%  region "retry" moved 14 px left
 States 18/19  Transitions 24/26  Guards 3/4</code></pre>
+      </div>
       <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a> <a class="button ghost" href="guide/implement.html#verify">Read about verify</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
@@ -916,7 +919,6 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
   <div class="container split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">The CLI</p>
         <h2 id="cli-title">One CLI builds and checks each page<a class="section-link" href="#cli" aria-label="Link to “One CLI builds and checks each page”">#</a></h2>
         <p>
           The skills call <code>@skillsaw/cli</code>. You do not usually run it by hand. It
