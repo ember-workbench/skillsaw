@@ -6,6 +6,17 @@ import { textBlocks, type Block } from '../prose/prose'
 import { text } from '../quality/report-types'
 
 export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security review'] as const
+/** The steps of a round that `polish time` measures. */
+export const ROUND_STEPS = [
+  'Simplify',
+  'Code quality',
+  'Code review',
+  'Area review',
+  'Security review',
+  'Gates',
+  'Verify',
+] as const
+export type RoundStep = (typeof ROUND_STEPS)[number]
 export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
 export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
@@ -55,6 +66,12 @@ export interface PassCheck {
   checked: string
 }
 
+/** How long one step of the round took, from its start to the start of the next step. */
+export interface StepTime {
+  step: RoundStep
+  seconds: number
+}
+
 export interface RoundFinding {
   pass: Pass
   severity: (typeof SEVERITIES)[number]
@@ -89,6 +106,8 @@ export interface RoundRecord {
   /** The stop line of `polish-loop`. It stays in the comment when the report has the notes. */
   stop?: string
   passes?: PassCheck[]
+  /** The time of each step. `polish time --record` writes it. */
+  times?: StepTime[]
   /** The review guides (`REVIEW.md`) that the code review read: paths in the repo. */
   guides?: string[]
   verify?: Verify
@@ -133,6 +152,10 @@ const goodVerify = (v: unknown) =>
 const goodPasses = (p: unknown) =>
   Array.isArray(p) && p.every(c => isObject(c) && isPass(c.pass) && text(c.checked))
 
+const goodTimes = (t: unknown) =>
+  Array.isArray(t) &&
+  t.every(x => isObject(x) && ROUND_STEPS.includes(x.step as RoundStep) && !count(x.seconds, 0))
+
 const RECORD_CHECKS: Check[] = [
   [r => count(r.round, 1), '"round" must be a number, 1 or more'],
   [r => r.rounds !== undefined && count(r.rounds, 1), '"rounds" must be a number, 1 or more'],
@@ -153,6 +176,10 @@ const RECORD_CHECKS: Check[] = [
   [
     r => r.passes !== undefined && !goodPasses(r.passes),
     `"passes" must be a list of {"pass", "checked"}: "pass" one of ${PASS_NAMES}, "checked" a text`,
+  ],
+  [
+    r => r.times !== undefined && !goodTimes(r.times),
+    `"times" must be a list of {"step", "seconds"}: "step" one of ${ROUND_STEPS.join(', ')}. \`polish time --record\` writes it`,
   ],
   [
     r => r.reviewer !== undefined && !goodReviewer(r.reviewer),
@@ -240,6 +267,7 @@ export function readRecord(path: string): RoundRecord {
     notes: raw.notes,
     stop: raw.stop,
     passes: raw.passes,
+    times: raw.times,
     guides: (raw.guides as string[] | undefined)?.map(g => posix.normalize(g)),
     verify: raw.verify,
     reviewer: raw.reviewer,

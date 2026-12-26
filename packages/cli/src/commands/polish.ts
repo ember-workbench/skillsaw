@@ -42,6 +42,7 @@ import {
   stackSummaryCommand,
 } from '../polish/wave'
 import { stackReportCommand } from '../polish/stack-report-run'
+import { polishTime } from '../polish/time'
 import { formatProblem, lintBlocks } from '../prose/prose'
 import { readHistory } from '../quality/report'
 import { reportPage, reviewPlace } from '../tree/tree'
@@ -81,6 +82,12 @@ const USAGE = `skillsaw polish <action>
                        (.claude/review-guides, .agents/review-guides, ~/.claude/review-guides, the
                        plugin) and each nested REVIEW.md. Each guide is one line, "Guide: <name>
                        (<level>) <path>", then its matched files. \`hints\` names the same guides.
+
+  time <step>          Start the clock of one step of the round: simplify, quality, review, areas,
+                       security, gates or verify. The step before it ends. simplify starts a round.
+  time --record FILE   End the last step, and write the seconds of each step into "times" of the
+                       round record. The review and the quality report show them. The clock is in
+                       the git folder. The time includes each wait, for example for a permission.
 
   remap --record FILE (--pr NUMBER | --head REF) [--repo OWNER/NAME] [--write]
                        After a rebase: find the line of each finding at the new head by its anchor
@@ -597,6 +604,7 @@ type Action = (exec: Exec, args: Args, io: IO, deps: AppDeps) => Promise<number>
 const ACTIONS = new Map<string | undefined, Action>([
   ['review', review],
   ['guides', guides],
+  ['time', (exec, args, io, deps) => polishTime(exec, args, io, deps.now)],
   ['remap', remap],
   ['stack', stack],
   ['app', app],
@@ -609,14 +617,14 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     name: 'polish',
     usage: USAGE,
     summary:
-      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
+      'Post the findings of a polish round as a GitHub review, list the review guides of a diff, measure the time of each step of a round, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish', 'areas'] })
       const action = ACTIONS.get(args.positionals[0])
       checkRepo(args)
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
-        'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
+        'use `polish review`, `polish guides`, `polish time`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
       )
     },
   }
