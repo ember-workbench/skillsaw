@@ -55,24 +55,31 @@
     timer = setTimeout(() => { toast.hidden = true; }, 2600);
   }
 
+  // What a click does for each attribute, in this order. `el` is the element with the attribute.
+  const ACTIONS = [
+    ['close', (el) => { const d = el.closest('dialog'); if (d) d.close(); }],
+    ['reset', start],
+    ['set', (el) => set(...pair(el.dataset.set))],
+    ['toggle', toggle],
+    ['open', (el) => { const d = document.querySelector(el.dataset.open); if (d && d.showModal) d.showModal(); }],
+    ['toast', (el) => say(el.dataset.toast)],
+  ];
+  function toggle(el) {
+    const target = document.querySelector(el.dataset.toggle);
+    if (!target) return;
+    target.hidden = !target.hidden;
+    el.setAttribute('aria-expanded', String(!target.hidden));
+  }
   document.addEventListener('click', (e) => {
-    const hit = (name) => e.target.closest('[data-' + name + ']');
-    const closer = hit('close'), resetter = hit('reset'), setter = hit('set'), toggler = hit('toggle'), opener = hit('open'), toaster = hit('toast');
-    if (closer) { const d = closer.closest('dialog'); if (d) d.close(); }
-    if (resetter) start();
-    if (setter) set(...pair(setter.dataset.set));
-    if (toggler) {
-      const target = document.querySelector(toggler.dataset.toggle);
-      if (target) { target.hidden = !target.hidden; toggler.setAttribute('aria-expanded', String(!target.hidden)); }
-    }
-    if (opener) { const d = document.querySelector(opener.dataset.open); if (d && d.showModal) d.showModal(); }
-    if (toaster) say(toaster.dataset.toast);
+    // All the elements first: an action can change the page.
+    const hits = ACTIONS.map(([name, run]) => [e.target.closest('[data-' + name + ']'), run]);
+    hits.forEach(([el, run]) => { if (el) run(el); });
   });
 
   window.skillsawUi = { set, get: (key) => state[key], reset: start, toast: say };
 
   // In a one-pager: tell the height, and take the theme of the one-pager.
-  if (window.parent !== window) {
+  function embed() {
     root.classList.add('embedded');
     let last = 0;
     const post = () => {
@@ -86,4 +93,5 @@
       if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
     });
   }
+  if (window.parent !== window) embed();
 })();

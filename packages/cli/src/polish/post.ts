@@ -40,9 +40,13 @@ function gh(
   path: string,
   { body, jq }: { body?: unknown; jq?: string } = {},
 ): string {
-  const args = ['api', ...(method === 'GET' ? [] : ['-X', method]), path]
-  if (jq) args.push('--jq', jq)
-  if (body !== undefined) args.push('--input', '-')
+  const args = [
+    'api',
+    ...(method === 'GET' ? [] : ['-X', method]),
+    path,
+    ...(jq ? ['--jq', jq] : []),
+    ...(body === undefined ? [] : ['--input', '-']),
+  ]
   const r = exec('gh', args, body === undefined ? undefined : JSON.stringify(body))
   if (!r) throw new Error('gh is not installed. Give --out to write files with no post.')
   if (r.code !== 0) throw ghError(r, `gh api ${method} ${path}`)
@@ -113,10 +117,8 @@ function createReview(input: PostInput, base: string) {
   }
   const findings = inlineFindings(input.record, ctx)
   const refused = refusedComments(input.exec, base, plan, findings)
-  const tries =
-    refused.length && refused.length < findings.length
-      ? [new Set(refused), new Set(findings)]
-      : [new Set(findings)]
+  const isPart = refused.length > 0 && refused.length < findings.length
+  const tries = [...(isPart ? [new Set(refused)] : []), new Set(findings)]
   return createBodyOnly(input, base, ctx, tries)
 }
 

@@ -72,10 +72,20 @@ export function newIdea(
   return file
 }
 
+/** Builds one file in place. An error of the user names the file. */
+function buildFile(file: string, build: (text: string) => string): void {
+  try {
+    writeFileSync(file, build(readFileSync(file, 'utf8')))
+  } catch (e) {
+    if (e instanceof UsageError) throw new UsageError(`${file}: ${e.message}`)
+    throw e
+  }
+}
+
 /** Builds an idea and each `ui/*.html` page next to it. Returns the paths that it writes. */
 export function buildIdea(root: string, path: string): string[] {
   const file = pageFile(root, path)
-  writeFileSync(file, buildIdeaText(readFileSync(file, 'utf8'), root))
+  buildFile(file, text => buildIdeaText(text, root))
   const ui = join(dirname(file), 'ui')
   const pages = existsSync(ui)
     ? readdirSync(ui)
@@ -83,30 +93,38 @@ export function buildIdea(root: string, path: string): string[] {
         .sort()
         .map(n => join(ui, n))
     : []
-  for (const page of pages) writeFileSync(page, buildUiText(readFileSync(page, 'utf8'), root))
+  for (const page of pages) buildFile(page, text => buildUiText(text, root))
   return [file, ...pages]
 }
 
+/** The messages of the rows whose value is empty. */
+const missing = (rows: [found: string, message: string][]): string[] =>
+  rows.filter(([found]) => !found).map(([, message]) => message)
+
+const hasStatus = (status: Node | undefined): boolean =>
+  STATUSES.includes(status?.attrs['data-status'] ?? '') &&
+  text0(status!.findAll('span', 'tag')[0]) !== ''
+
 function headerErrors(doc: Node): string[] {
-  const out: string[] = []
   const meta = (name: string) => doc.findAll('dd').find(n => n.attrs['data-meta'] === name)
-  if (!text0(doc.findAll('h1')[0])) out.push('the header has no h1')
-  if (!text0(doc.findAll('p', 'lead')[0]))
-    out.push('the header has no p.lead with the idea in one sentence')
-  const status = meta('status')
-  if (
-    !status ||
-    !STATUSES.includes(status.attrs['data-status'] ?? '') ||
-    !text0(status.findAll('span', 'tag')[0])
-  ) {
-    out.push(
-      `dd[data-meta="status"] must have a span.tag and a data-status from: ${STATUSES.join(', ')}`,
-    )
-  }
-  if (!text0(meta('owner'))) out.push('dd[data-meta="owner"] is missing or empty')
-  if (!text0(meta('prd')))
-    out.push('dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the idea')
-  return out
+  const statusError = `dd[data-meta="status"] must have a span.tag and a data-status from: ${STATUSES.join(', ')}`
+  return [
+    ...missing([
+      [text0(doc.findAll('h1')[0]), 'the header has no h1'],
+      [
+        text0(doc.findAll('p', 'lead')[0]),
+        'the header has no p.lead with the idea in one sentence',
+      ],
+    ]),
+    ...(hasStatus(meta('status')) ? [] : [statusError]),
+    ...missing([
+      [text0(meta('owner')), 'dd[data-meta="owner"] is missing or empty'],
+      [
+        text0(meta('prd')),
+        'dd[data-meta="prd"] is missing or empty; write "None" until a PRD links the idea',
+      ],
+    ]),
+  ]
 }
 
 function sectionErrors(doc: Node): string[] {
@@ -127,6 +145,33 @@ function sectionErrors(doc: Node): string[] {
   return out
 }
 
+/** The values of an attribute that are pages in `ui/`. */
+const uiPages = (nodes: Node[], attr: 'src' | 'href'): string[] =>
+  nodes.map(n => n.attrs[attr] ?? '').filter(h => h.startsWith('ui/'))
+
+/** One mock-up: what it shows, its picture, and the files that it links. */
+function mockupError(article: Node, dir: string | undefined): string[] {
+  const name = article.attrs['data-mockup'] || 'mockup'
+  const frames = uiPages(article.findAll('iframe'), 'src')
+  const links = [...frames, ...uiPages(article.findAll('a'), 'href')]
+  // A link can have a query or a hash: a state or a section of the mock-up.
+  const gone = (href: string) => !!dir && !existsSync(join(dir, href.replace(/[?#].*$/, '')))
+  // The page shows the mock-up itself: a link alone makes the reader leave the page.
+  const shown = frames.length > 0 || article.findAll('img', 'shot').length > 0
+  return [
+    ...missing([
+      [
+        text0(article.findAll(undefined, 'viewer-say')[0]),
+        `the mock-up "${name}" has no .viewer-say that says what the screen shows`,
+      ],
+    ]),
+    ...(shown ? [] : [`the mock-up "${name}" has no iframe of its ui/ page and no img.shot`]),
+    ...links
+      .filter(gone)
+      .map(href => `the mock-up "${name}" links ${href}, but that file is missing`),
+  ]
+}
+
 /** One article.mockup for each screen: what it shows, and its `ui/` page in an iframe, or a picture. */
 function mockupErrors(doc: Node, dir: string | undefined): string[] {
   const section = doc.byId('mockups')
@@ -139,30 +184,7 @@ function mockupErrors(doc: Node, dir: string | undefined): string[] {
     return [
       'section#mockups has no article.mockup; write one for each screen, or put data-ui="none" on the section',
     ]
-  return articles.flatMap(a => {
-    const name = a.attrs['data-mockup'] || 'mockup'
-    const out: string[] = []
-    if (!text0(a.findAll(undefined, 'viewer-say')[0]))
-      out.push(`the mock-up "${name}" has no .viewer-say that says what the screen shows`)
-    const frames = a
-      .findAll('iframe')
-      .map(f => f.attrs.src ?? '')
-      .filter(h => h.startsWith('ui/'))
-    const links = [
-      ...frames,
-      ...a
-        .findAll('a')
-        .map(l => l.attrs.href ?? '')
-        .filter(h => h.startsWith('ui/')),
-    ]
-    // The page shows the mock-up itself: a link alone makes the reader leave the page.
-    if (!frames.length && !a.findAll('img', 'shot').length)
-      out.push(`the mock-up "${name}" has no iframe of its ui/ page and no img.shot`)
-    for (const href of links)
-      if (dir && !existsSync(join(dir, href)))
-        out.push(`the mock-up "${name}" links ${href}, but that file is missing`)
-    return out
-  })
+  return articles.flatMap(a => mockupError(a, dir))
 }
 
 function tableErrors(doc: Node): string[] {

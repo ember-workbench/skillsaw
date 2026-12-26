@@ -425,6 +425,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   names from the source text, and `src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
   is in `exemptions` of the measurement, in the table and in the report. The same corrections
   run at the base, so the two scores compare.
+- `quality gate` (`src/quality/gate.ts`) scores the whole of each package with the code of the
+  report, against `quality.gate` of the config (`src/quality/gate-config.ts`). It must never pass
+  with no measurement: no lizard and no function are errors.
 - The interview record of the report uses the same source words as the other pages. Each
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.

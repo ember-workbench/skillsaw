@@ -2,7 +2,7 @@
 // control before the action, keeps the highlight on during the narration, and records the time of
 // each event. The aids are drawn later by ffmpeg, so the page shows only the highlight.
 import type { Driver, Mark, Pace, Resolved } from '../capture'
-import type { Box, PlaywrightDriver } from '../playwright'
+import type { Box, Marked, PlaywrightDriver } from '../playwright'
 import { RING_SECONDS, zoomFor, type Zoom } from './filter'
 import type { Aids } from './settings'
 import { holdMs, type Take } from './timeline'
@@ -115,10 +115,16 @@ class Recorder {
     const step = this.steps.at(-1)
     if (step) step.voice = at
     if (!mark || !box) return
-    this.marked = this.o.aids.highlight
-    if (this.o.aids.pointer) this.rec.moves.push({ at, ...centre(box) })
-    const zoom = this.o.aids.zoom && zoomFor(this.o.view, box, box.around ?? [])
-    if (zoom) this.rec.zooms.push({ from: at, to: NaN, ...zoom })
+    const { aids } = this.o
+    this.marked = aids.highlight
+    if (aids.pointer) this.rec.moves.push({ at, ...centre(box) })
+    if (aids.zoom) this.zoom(box, at)
+  }
+
+  /** Starts a zoom to a control, when the control is small enough. */
+  private zoom(box: Marked, from: number): void {
+    const zoom = zoomFor(this.o.view, box, box.around ?? [])
+    if (zoom) this.rec.zooms.push({ from, to: NaN, ...zoom })
   }
 
   /** Waits until the ring of the last click ends. */

@@ -202,7 +202,8 @@
 
 <h2 id="gate"><a class="anchor" href="#gate">The full gate before each push</a></h2>
 <p>
-  The full gate is the gate commands of <code>CLAUDE.md</code>, else <code>polish.gates</code>, else
+  The full gate is the gate commands of <code>CLAUDE.md</code> or
+  <code>AGENTS.md</code>, else <code>polish.gates</code>, else
   the CI command of a pull request. It runs before each push and before the pull request. Each
   red-green step runs only the scoped tests. A failure in the gate is the work of this skill to fix, also in a file that it
   did not touch. The pull request body gets the pass and fail counts.

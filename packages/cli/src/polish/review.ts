@@ -169,26 +169,44 @@ function reportHref(r: RoundRecord, facts: ReviewFacts): string | undefined {
   return reportKey(r) ? facts.report?.url : undefined
 }
 
+/** The base: its short SHA, or its name and the SHA where the branch leaves it. */
+function baseCell(b: ReviewFacts['base']): string {
+  if (!b) return 'Not known'
+  // A base that is a SHA shows once, short, as the report shows a SHA.
+  if (/^[0-9a-f]{7,40}$/.test(b.ref)) return `\`${b.sha ?? b.ref.slice(0, 9)}\``
+  return `\`${b.ref}\`${b.sha ? ` at \`${b.sha}\`` : ''}`
+}
+
+/** The report: its link, else its path, else "None". */
+function reportCell(r: RoundRecord, facts: ReviewFacts): string {
+  const href = reportHref(r, facts)
+  if (href) return mdLink(`Round ${r.round}`, href)
+  const path = (reportKey(r) && facts.report?.path) || r.report
+  return path ? `\`${path}\`` : 'None'
+}
+
+/** "71 → 74", "74" for new code, or undefined when the round has no measure. */
+function scoreText({ before, after }: NonNullable<RoundRecord['score']>): string | undefined {
+  if (after === null) return undefined
+  return before === null ? `${after}` : `${before} → ${after}`
+}
+
+const scoreOf = (r: RoundRecord) => r.score ?? { before: null, after: null }
+
 /** The header table: the status, the health, the commit, the base, the date and the report. */
 function headerTable(r: RoundRecord, l: Links, facts: ReviewFacts): string {
-  const dir = direction(r.score)
-  const { before, after } = r.score ?? { before: null, after: null }
-  const health =
-    after === null ? 'Not measured' : before === null ? `${after}` : `${before} → ${after}`
-  const b = facts.base
-  // A base that is a SHA shows once, short, as the report shows a SHA.
-  const base = !b
-    ? 'Not known'
-    : /^[0-9a-f]{7,40}$/.test(b.ref)
-      ? `\`${b.sha ?? b.ref.slice(0, 9)}\``
-      : `\`${b.ref}\`${b.sha ? ` at \`${b.sha}\`` : ''}`
-  const href = reportHref(r, facts)
-  const path = (reportKey(r) && facts.report?.path) || r.report
-  const report = href ? mdLink(`Round ${r.round}`, href) : path ? `\`${path}\`` : 'None'
-  const commit = r.commit ? l.sha(r.commit) : 'None: the round changed nothing'
   return mdTable(
     ['Status', 'Health', 'Commit', 'Base', 'Date', 'Report'],
-    [[dir?.status ?? 'Not measured', health, commit, base, facts.date ?? 'Not known', report]],
+    [
+      [
+        direction(r.score)?.status ?? 'Not measured',
+        scoreText(scoreOf(r)) ?? 'Not measured',
+        r.commit ? l.sha(r.commit) : 'None: the round changed nothing',
+        baseCell(facts.base),
+        facts.date ?? 'Not known',
+        reportCell(r, facts),
+      ],
+    ],
   )
 }
 
@@ -203,33 +221,36 @@ function reportLine(r: RoundRecord, facts: ReviewFacts): string[] {
   return reportKey(r) ? [`The quality report: \`${facts.report?.path ?? r.report}\``] : []
 }
 
+/** "1 Important and 2 Nit". */
+const bySeverity = (findings: RoundFinding[]): string =>
+  SEVERITIES.map(s => [s, findings.filter(f => f.severity === s).length] as const)
+    .filter(([, n]) => n)
+    .map(([s, n]) => `${n} ${s}`)
+    .join(' and ')
+
 /** The not-fixed findings that a higher level fixes, as one line with the command, or nothing. */
 function fixableLine(r: RoundRecord): string[] {
   const found = r.findings.filter(f => higherLevel(f, r.level))
   if (!found.length) return []
   const level = LEVELS[Math.max(...found.map(f => LEVELS.indexOf(FIXED_AT[f.severity])))]
-  const each = SEVERITIES.map(s => [s, found.filter(f => f.severity === s).length] as const)
-    .filter(([, n]) => n)
-    .map(([s, n]) => `${n} ${s}`)
   return [
-    `${EMOJI.fixable} ${each.join(' and ')} ${found.length === 1 ? 'is' : 'are'} fixable at a higher level: \`/skillsaw:polish-once level=${level}\``,
+    `${EMOJI.fixable} ${bySeverity(found)} ${found.length === 1 ? 'is' : 'are'} fixable at a higher level: \`/skillsaw:polish-once level=${level}\``,
   ]
 }
 
 /** The Health section: the score and its direction, the loop, and the fixable line. */
 function healthSection(r: RoundRecord): string[] {
-  const dir = direction(r.score)
-  const { before, after } = r.score ?? { before: null, after: null }
-  const score =
-    after === null
-      ? 'Not measured.'
-      : `**${before === null ? after : `${before} → ${after}`}** (${dir!.words}).`
-  const loop = r.stop
-    ? r.stop
-    : r.rounds && r.round < r.rounds
-      ? `The loop continues: round ${r.round + 1} of ${r.rounds}.`
-      : ''
-  return ['#### Health', [score, loop].filter(Boolean).join(' '), ...fixableLine(r)]
+  const score = scoreText(scoreOf(r))
+  const words = direction(r.score)?.words
+  const measured = score === undefined ? 'Not measured.' : `**${score}** (${words}).`
+  return ['#### Health', [measured, loopText(r)].filter(Boolean).join(' '), ...fixableLine(r)]
+}
+
+/** The stop line of the loop, or the next round, or ''. */
+function loopText(r: RoundRecord): string {
+  if (r.stop) return r.stop
+  const more = r.rounds !== undefined && r.round < r.rounds
+  return more ? `The loop continues: round ${r.round + 1} of ${r.rounds}.` : ''
 }
 
 /** A pass with its emoji. Each review guide has the same one. */
@@ -277,6 +298,47 @@ function passLines(r: RoundRecord): string[] {
   })
 }
 
+/** One row of the table of findings. `here`: the finding has an inline comment. */
+function findingRow(at: { f: RoundFinding; n: number; here: boolean }, r: RoundRecord, l: Links) {
+  const { f, n, here } = at
+  const level = higherLevel(f, r.level)
+  const st = here ? stateLabel(f, r.commit, l.sha) : cell(state(f, r.commit, l.sha))
+  return [
+    String(n),
+    `${EMOJI.severity[f.severity]} ${f.severity}`,
+    passLabel(f.pass),
+    `${l.location(f)}${here ? ' 💬' : ''}`,
+    findingText(f, here),
+    `${st}${level ? ` · ${EMOJI.fixable} level ${level}` : ''}`,
+  ]
+}
+
+/** The text of a finding in the table, with its remediation when no reply has it. */
+function findingText(f: RoundFinding, here: boolean): string {
+  const fix = here || f.state === 'not-fixed' ? '' : remedy(f)
+  const id = f.id ? `\`${f.id}\` ` : ''
+  return `${id}${cell(f.finding)}${fix ? `<br>Remediation: ${cell(fix)}` : ''}`
+}
+
+/** The line of the findings that are not in the table, or nothing. */
+function restLine(rest: RoundFinding[], r: RoundRecord): string[] {
+  if (!rest.length) return []
+  const report = r.report ? ' Each one is in the quality report.' : ''
+  return [
+    `${plural(rest.length, 'more finding')} ${rest.length === 1 ? 'is' : 'are'} not in the table: ${bySeverity(rest)}.${report}`,
+  ]
+}
+
+/** The line of the inline comments, or nothing. */
+function inlineLine(n: number): string[] {
+  if (!n) return []
+  return [
+    n === 1
+      ? '💬 1 finding is an inline comment on its line. Its reply has the remediation and the reason.'
+      : `💬 ${n} findings are inline comments on their lines. The reply to each one has the remediation and the reason.`,
+  ]
+}
+
 /**
  * The Findings section: one table of the findings, severity first, as the report has them. A
  * finding with an inline comment has 💬, and its reply has the reason and the remediation. A
@@ -285,43 +347,16 @@ function passLines(r: RoundRecord): string[] {
 function findingSection(r: RoundRecord, l: Links, inline: Set<number>): string[] {
   if (!r.findings.length) return ['#### Findings of the round', 'The four passes found nothing.']
   const sorted = sortFindings(r.findings)
-  const rows = sorted.slice(0, MAX_ROWS).map(({ f, i }, n) => {
-    const here = inline.has(i)
-    const level = higherLevel(f, r.level)
-    const fix = !here && f.state !== 'not-fixed' && remedy(f)
-    const text = `${f.id ? `\`${f.id}\` ` : ''}${cell(f.finding)}${fix ? `<br>Remediation: ${cell(fix)}` : ''}`
-    const st = here ? stateLabel(f, r.commit, l.sha) : cell(state(f, r.commit, l.sha))
-    return [
-      String(n + 1),
-      `${EMOJI.severity[f.severity]} ${f.severity}`,
-      passLabel(f.pass),
-      `${l.location(f)}${here ? ' 💬' : ''}`,
-      text,
-      `${st}${level ? ` · ${EMOJI.fixable} level ${level}` : ''}`,
-    ]
-  })
-  const out = [
+  const rows = sorted
+    .slice(0, MAX_ROWS)
+    .map(({ f, i }, n) => findingRow({ f, n: n + 1, here: inline.has(i) }, r, l))
+  const rest = sorted.slice(MAX_ROWS).map(({ f }) => f)
+  return [
     '#### Findings of the round',
     mdTable(['#', 'Severity', 'Pass', 'Location', 'Finding', 'State'], rows),
+    ...restLine(rest, r),
+    ...inlineLine(inline.size),
   ]
-  const rest = sorted.slice(MAX_ROWS).map(({ f }) => f)
-  if (rest.length) {
-    const each = SEVERITIES.map(s => [s, rest.filter(f => f.severity === s).length] as const)
-      .filter(([, n]) => n)
-      .map(([s, n]) => `${n} ${s}`)
-    const report = r.report ? ' Each one is in the quality report.' : ''
-    out.push(
-      `${plural(rest.length, 'more finding')} ${rest.length === 1 ? 'is' : 'are'} not in the table: ${each.join(' and ')}.${report}`,
-    )
-  }
-  const n = inline.size
-  if (n)
-    out.push(
-      n === 1
-        ? '💬 1 finding is an inline comment on its line. Its reply has the remediation and the reason.'
-        : `💬 ${n} findings are inline comments on their lines. The reply to each one has the remediation and the reason.`,
-    )
-  return out
 }
 
 export function verifyLine(v: NonNullable<RoundRecord['verify']>): string {
@@ -360,7 +395,7 @@ function detailsBlock(r: RoundRecord): string[] {
 /** The History section: the earlier rounds, this round and the pane in the knowledge base. */
 function historySection(r: RoundRecord, place: ReviewPlace | undefined): string[] {
   if (!place) return []
-  const score = r.score ?? { before: null, after: null }
+  const score = scoreOf(r)
   const now = roundWords({ round: r.round, health: [score.before, score.after] })
   const rounds = [
     ...place.earlier.map(e => mdLink(roundWords(e), /^https:\/\//.test(e.url) ? e.url : undefined)),

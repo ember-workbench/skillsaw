@@ -47,6 +47,26 @@ describe('quality measure', () => {
 
 describe('quality report', () => {
   // Git runs for real here, and other work on the machine can make it slow.
+  it('writes the round record of --record to the page of --out', { timeout: 30_000 }, async () => {
+    const root = pyRepo()
+    const record = {
+      round: 3,
+      level: 'high',
+      commit: null,
+      head: 'a'.repeat(40),
+      gates: [],
+      findings: [],
+      notes: ['The note of the round.'],
+    }
+    writeFileSync(join(root, 'round.json'), JSON.stringify(record))
+    const argv = ['report', '--base', 'main', '--out', join(root, 'x')]
+    const page = async (...more: string[]) => {
+      expect((await run([...argv, ...more], root)).code).toBe(0)
+      return readFileSync(join(root, 'x/index.html'), 'utf8')
+    }
+    expect(await page()).not.toContain('The note of the round.')
+    expect(await page('--record', 'round.json')).toContain('The note of the round.')
+  })
   it('writes the page and prints the summary', { timeout: 30_000 }, async () => {
     const root = pyRepo()
     writeFileSync(join(root, 'review.json'), JSON.stringify({ findings: [] }))
