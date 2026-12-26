@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The rules · skillsaw guide</title>
-<meta name="description" content="Three rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
+<meta name="description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and two rules for the Ember Workbench. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="The rules · skillsaw guide">
-<meta property="og:description" content="Three rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines and enum comparisons. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
+<meta property="og:description" content="Five rules ship with skillsaw: ASD-STE100 Simplified Technical English, explicit state machines, enum comparisons, and two rules for the Ember Workbench. The skills also share procedures: the interview method, the setup of a repo, the tests of each page, and the code review by a different AI lab.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/rules.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -138,6 +138,7 @@
   <li><a href="#interviews">Interviews</a></li>
   <li><a href="#tests">Tests</a></li>
   <li><a href="#cross-lab">Cross-lab review</a></li>
+  <li><a href="#workbench">Ember Workbench</a></li>
   <li><a href="#config">Config keys</a></li>
 </ul>
 
@@ -159,8 +160,8 @@
 <p>
   Claude Code loads each file of <code>.claude/rules/</code> in each session. So the rules
   <code>state-machines.md</code> and <code>enum-comparisons.md</code> have <code>paths</code>, and load
-  only for a code file. The procedures are in a different folder,
-  and load only when a skill needs them.
+  only for a code file. The two rules for the Ember Workbench also have <code>paths</code>. The
+  procedures are in a different folder, and load only when a skill needs them.
 </p>
 <p>The files in your repo are yours. You can change each rule, and the skills then use your text.</p>
 <p>
@@ -322,6 +323,17 @@
   <a href="polish-loop.html"><code>polish-loop</code></a>, <a href="pr.html"><code>pr</code></a>
   and the <code>quality-reviewer</code> agent.
 </p>
+
+<h2 id="workbench"><a class="anchor" href="#workbench">Ember Workbench</a></h2>
+<p><code>workbench-repos.md</code> and <code>workbench-tools.md</code></p>
+<p>
+  These two rules apply only to the <a href="https://ember-workbench.dev/">Ember Workbench</a>.
+  In all other repos, the agent ignores them.
+</p>
+<ul>
+  <li><strong><code>workbench-repos.md</code>.</strong> For a repo of the Workbench. It gives the gate and the tool versions. It gives the parts that each package ships. It tells the agent to use the other Workbench tools.</li>
+  <li><strong><code>workbench-tools.md</code>.</strong> For an app that has a Workbench package. A table gives the tool for each job. The agent uses a Joinery component, a Formwright form or a Lattice grid before it writes its own. It tests them through their harnesses. It fixes a bug in the repo of the tool.</li>
+</ul>
 
 <h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
 <p>A team can name its own library for a language. The agent reads these keys. The CLI does not read them.</p>
