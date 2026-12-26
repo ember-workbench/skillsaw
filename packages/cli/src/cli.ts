@@ -32,10 +32,12 @@ import { command as tests } from './commands/tests'
 import { command as tracker } from './commands/tracker'
 import { command as tree } from './commands/tree'
 import { command as triage } from './commands/triage'
+import { command as vendor } from './commands/vendor'
 import { command as walkthrough } from './commands/walkthrough'
 
 export const COMMANDS: Command[] = [
   install,
+  vendor,
   local,
   livery,
   docs,
