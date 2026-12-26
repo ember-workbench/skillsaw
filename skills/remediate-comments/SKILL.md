@@ -8,8 +8,7 @@ argument-hint: "[pr=NUMBER] [from=people|bots|all] [resolve=yes|no] [push=ask|ye
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-This skill reads the review comments that have no answer, fixes each one in a commit of its
-own, and replies in each thread. Start it only when the user asks.
+Start this skill only when the user asks.
 
 In `reference/`, `interview.md` has the questions, `triage.md` the verdicts, `reply.md` the
 reply record and the text of a reply, and `comments-file.md` the comments file of case (b).
@@ -99,10 +98,9 @@ For each thread with the verdict Fix, in the order of the queue:
 
 1. If the fix changes behaviour, write a test first, and see it fail. A refactor or a text
    change needs no new test.
-2. Make the smallest change that does what the comment asks. Do not add a change that the
-   comment does not ask for.
-3. Run the gates: `polish.gates`, else the commands of the agent instructions, manifest
-   scripts or CI config. Fix the cause of each failure. Do not commit with a gate that fails.
+2. Make the smallest change that does what the comment asks, and no other change.
+3. Run only the tests of the files that you touched. If the project has no command for that,
+   do step 5 here. Do not commit with a test that fails.
 4. With `reviewer` not `self`, send the comment and the diff of the fix to that lab as
    `../../procedures/cross-lab-review.md` says, with this question: "Does this change do what the comment asks,
    with no new defect?" Each line of the answer is a claim. Fix the real ones.
@@ -119,18 +117,19 @@ and ask the user.
 
 ### 5. Gates
 
-Run all the gates one time on the last commit. Record the pass and fail counts.
+Do "Gates" of `polish-once` one time, on the last commit. Put the fix of a failure in a commit
+of its own, and name it in the reply of the thread that caused it.
 
 ### 6. Review the whole branch
 
-A fix can add a new defect. So review the branch one time before the push: run `polish-once` with
-`level=medium`, `comments=no`, `reviewer` and the base of the pull request. It asks no
-questions. Then make one commit for each Critical or Important finding that the round
-fixed, with a test first when the fix changes behaviour. If the round fixed such a finding,
-run the round one more time. After the second round, show the user each finding that is
-open.
+A fix can add a new defect. So review the branch before the push: run `polish-once` with
+`level=medium`, `comments=no`, `reviewer` and the base of the pull request. Then make one
+commit for each Critical or Important finding that the round fixed. If there is one, run the
+round one more time. After it, show the user each finding that is open.
 
 ### 7. Push
+
+Do step 5 again: the code that you push must pass. A gate that passed on it does not run.
 
 With `push=ask`, show the user the commits (`git log <head of the pull request>..HEAD
 --oneline`) and the gate counts, and ask. After a yes, or with `push=yes`, run `git push`.
