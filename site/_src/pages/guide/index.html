@@ -125,10 +125,10 @@ npx @skillsaw/cli local</code></pre>
 <ol>
   <li><strong>Read first.</strong> The agent reads the request, the code, the linked documents and the config.</li>
   <li><strong>Tell.</strong> For each answer that it found, it tells you the answer in one line. You can correct it.</li>
-  <li><strong>Confirm the required questions.</strong> Each skill has questions that it asks each time, for example the branch, the title and the round limit of <code>pr</code>. The best guess is the first option, with its source. You can always answer in your own words.</li>
+  <li><strong>Get the required answers.</strong> Each skill has questions that need your answer, for example the branch, the title and the round limit of <code>pr</code>. An argument or a value in the config is an answer, so the agent does not ask that question. It tells you the value and its source. For each other required question, the best guess is the first option. You can always answer in your own words.</li>
   <li><strong>Ask the gaps.</strong> It asks the other questions only when the repo does not answer them, in rounds, with 2 to 4 options. The recommended option is first, and each option has its reason.</li>
   <li><strong>Adapt.</strong> If you answer in your own words, the agent uses the answer as given. It then changes the later questions.</li>
-  <li><strong>Record.</strong> The page has an interview record: each question, its answer and its source (User, Code, a document, or Assumption).</li>
+  <li><strong>Record.</strong> The page has an interview record: each question, its answer and its source (User, Config, Code, a document, or Assumption).</li>
 </ol>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The question budget">
   <table>
@@ -141,10 +141,10 @@ npx @skillsaw/cli local</code></pre>
   </table>
 </div>
 <p>
-  If you say "no questions", the agent asks only the required questions. It uses the
+  If you say "no questions", the agent asks only the required questions that have no answer. It uses the
   recommended option for each gap and lists those assumptions in the result. The budget counts
   only the gaps. When one skill calls another (<code>pr</code> calls <code>polish-loop</code>),
-  the first skill asks the required questions of both. The interview always occurs, in the
+  the first skill asks the required questions of both. The interview occurs in the
   console: the agent asks with its question tool and waits for each answer. Only an agent with no
   question tool writes numbered questions with lettered options, then stops and waits.
 </p>

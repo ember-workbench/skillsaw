@@ -70,8 +70,8 @@ medium task: 0 to 4 gaps.
 
 - **The scoped tests:** the command of the project that runs one test file or one package, from
   `CLAUDE.md` or `AGENTS.md`, the README or the package manifest. Do not write a test runner.
-- **The full gate:** the gate commands of `CLAUDE.md` or `AGENTS.md`. Else `polish.gates` of
-  `.skillsaw/config.json`. Else the commands of the CI workflow that runs on a pull request.
+- **The full gate:** `polish.gates` of `.skillsaw/config.json`. Else the gate commands of
+  `CLAUDE.md` or `AGENTS.md`. Else the commands of the CI workflow that runs on a pull request.
 
 ### 4. Build each criterion with a test first
 

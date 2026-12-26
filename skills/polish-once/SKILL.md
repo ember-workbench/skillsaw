@@ -61,7 +61,7 @@ Find the case before the interview, and tell the user.
 ### 1. Interview
 
 Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value gives the first option. When a caller gives the arguments, ask nothing.
+or a config value answers its question. When a caller gives the arguments, ask nothing.
 
 ### 2. Check the scope
 
