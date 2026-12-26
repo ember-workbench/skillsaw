@@ -1,9 +1,25 @@
 // Posts the review of a polish round to GitHub. Each call goes through `gh api`.
+import { flag, type Args } from '../core/args'
 import { UsageError } from '../core/command'
 import { githubRepo } from '../core/tracker'
 import type { Exec } from './exec'
 import type { RoundRecord } from './record'
 import { buildPlan, inlineFindings, type Plan, type PlanContext, type ReviewFacts } from './review'
+
+const REPO = /^[\w.-]+\/[\w.-]+$/
+
+/**
+ * Checks the `--repo` flag: each `gh api` path has its value, so it must be `OWNER/NAME` with no
+ * other path part.
+ *
+ * @throws UsageError for a different value.
+ */
+export function checkRepo(args: Args): void {
+  const repo = flag(args, 'repo')
+  if (repo === undefined) return
+  if (!REPO.test(repo) || repo.split('/').some(part => /^\.+$/.test(part)))
+    throw new UsageError('--repo must be OWNER/NAME, the GitHub repo')
+}
 
 /** The GitHub repo of `origin`, else of `gh repo view` (run in the current folder), else undefined. */
 export function resolveRepo(exec: Exec, cwd: string): string | undefined {
@@ -15,7 +31,7 @@ export function resolveRepo(exec: Exec, cwd: string): string | undefined {
 }
 
 /** A refusal of GitHub (HTTP 422): the review has a comment on a line that is not in the diff. */
-class Refused extends Error {}
+export class Refused extends Error {}
 
 /** Runs `gh api` with a JSON `body` on the standard input, or a `jq` filter. Returns the output as text. */
 function gh(
@@ -32,7 +48,7 @@ function gh(
     ...(body === undefined ? [] : ['--input', '-']),
   ]
   const r = exec('gh', args, body === undefined ? undefined : JSON.stringify(body))
-  if (!r) throw new Error('gh is not installed. Run `polish review` with --out instead of --post.')
+  if (!r) throw new Error('gh is not installed. Give --out to write files with no post.')
   if (r.code !== 0) throw ghError(r, `gh api ${method} ${path}`)
   return r.stdout.trim()
 }
@@ -49,7 +65,7 @@ function ghError(r: { stdout: string; stderr: string }, call: string): Error {
 }
 
 /** Runs `gh api` and parses the JSON answer. */
-function api(exec: Exec, method: string, path: string, body?: unknown): unknown {
+export function api(exec: Exec, method: string, path: string, body?: unknown): unknown {
   const out = gh(exec, method, path, { body })
   return out ? JSON.parse(out) : undefined
 }

@@ -25,6 +25,7 @@ import { command as prd } from './commands/prd'
 import { command as prose } from './commands/prose'
 import { command as publish } from './commands/publish'
 import { command as qaSteps } from './commands/qa-steps'
+import { command as remediate } from './commands/remediate'
 import { command as quality } from './commands/quality'
 import { command as review } from './commands/review'
 import { command as tracker } from './commands/tracker'
@@ -46,6 +47,7 @@ export const COMMANDS: Command[] = [
   onePager,
   quality,
   polish,
+  remediate,
   hints,
   prose,
   walkthrough,
