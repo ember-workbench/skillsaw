@@ -3,6 +3,8 @@
 //
 //   "tests": { "run": "pnpm playwright test", "report": "test-results/report.json" }
 //
+// `--target <name>` gives the target of the run to the command, in `E2E_TARGET` (targets.ts).
+//
 // A Playwright JSON report gives the video of each test (`use: { video: 'on' }`); JUnit XML gives the
 // results only, so no GIF.
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -14,6 +16,8 @@ import { findProgram } from '../walkthrough/video/run'
 import { parseRef } from './ref'
 import type { RunFile, RunResult } from './render'
 import { matchRef, parseReport, type ReportEntry } from './report'
+import { featureProblems } from './smoke'
+import { runEnv, type Target } from './targets'
 
 export interface RunItem {
   /** The id of the check or the step. The GIF gets its name. */
@@ -72,27 +76,47 @@ function cutGif(
 }
 
 /**
+ * Refuses a run on production while a feature file breaks a rule of the tags: production runs
+ * only the smoke scenarios, and a smoke scenario writes no data.
+ */
+function smokeGate(root: string): void {
+  const bad = featureProblems(root).filter(f => f.problems.length)
+  if (!bad.length) return
+  const lines = bad.flatMap(f => f.problems.map(p => `  ${f.file}: ${p}`))
+  throw new UsageError(
+    `no run on production while a feature file has a problem (\`skillsaw tests check\`):\n${lines.join('\n')}`,
+  )
+}
+
+/**
  * Runs the tests of a page and writes `<dir>/run.json`. Only an explicit `--run` calls this: it
  * runs the command of the config in a shell, in the repo root.
  *
+ * The command gets the target in `E2E_TARGET`. The target comes only from the argument: an
+ * `E2E_TARGET` of the environment and a config value do not select it, so nothing selects
+ * production but an explicit `--target production`.
+ *
  * Each item that the report cannot match goes to `warn`.
  *
- * @throws UsageError when the config has no test command, a ref is bad, or the command writes no
- *   report.
+ * @throws UsageError when the config has no test command, a ref is bad, the config does not have
+ *   the target, a smoke scenario writes data (production only), or the command writes no report.
  */
 export function runTests(
   root: string,
   dir: string,
   items: RunItem[],
   warn: (message: string) => void = () => {},
+  target: Target = 'local',
 ): RunFile {
   const cfg = testConfig(root)
+  const env = { ...process.env, ...runEnv(root, target, process.env) }
+  if (target === 'production') smokeGate(root)
   // A bad ref stops the command before the tests run, not after.
   const refs = items.map(item => ({ item, ref: parseRef(item.ref) }))
   const reportPath = resolve(root, cfg.report)
   // An old report must not look like the report of this run.
   rmSync(reportPath, { force: true })
-  spawnSync(cfg.run, { cwd: root, shell: true, stdio: 'inherit' })
+  spawnSync(cfg.run, { cwd: root, shell: true, stdio: 'inherit', env })
   if (!existsSync(reportPath))
     throw new UsageError(`the test command wrote no report at ${cfg.report}`)
   const entries = parseReport(readFileSync(reportPath, 'utf8'), reportPath)
@@ -121,7 +145,7 @@ export function runTests(
       ...(gif ? { gif } : {}),
     }
   }
-  const run: RunFile = { ranAt: new Date().toISOString(), commit: commit(root), tests }
+  const run: RunFile = { ranAt: new Date().toISOString(), commit: commit(root), target, tests }
   writeFileSync(join(dir, 'run.json'), JSON.stringify(run, null, 2) + '\n')
   return run
 }

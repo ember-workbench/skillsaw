@@ -1,0 +1,21 @@
+/* The feedback of an idea page: the count in the header, the marker on an element with
+   comments, the quoted words, the open questions from comments and the record. A mark has a
+   text and a line or a border, so it does not use colour alone. */
+.fb-count{margin:var(--space-3) 0 0;font:500 13px/1.5 var(--font-sans)}
+.sheet .fb-count{font-family:var(--font-sans)}
+.fb-n,.fb-from{display:inline-block;font:500 12px/1.6 var(--font-sans);padding:0 8px;border:1px solid var(--accent-line);border-radius:24px;background:var(--accent-soft);color:var(--accent-ink);text-decoration:none;white-space:nowrap;vertical-align:1px}
+.fb-n:hover,.fb-from:hover{border-color:var(--accent);color:var(--accent-ink);text-decoration:underline}
+.fb-at{margin:0 0 var(--space-3)}
+.mockup>.fb-at{margin:0 0 var(--space-2)}
+mark.fb-quote{background:var(--accent-soft);color:inherit;text-decoration:underline dotted var(--accent);text-underline-offset:3px;border-radius:2px}
+.fb-questions li{margin:var(--space-2) 0}
+.fb-table td{vertical-align:top}
+.fb-table td:first-child{min-width:110px}
+.fb-table td:nth-child(3),.fb-table td:nth-child(5){min-width:180px}
+.fb-table time{display:block;white-space:nowrap;font-size:13px;color:var(--muted)}
+.fb-text{white-space:pre-line}
+.fb-q{display:block;margin-bottom:4px;padding-left:var(--space-3);border-left:3px solid var(--accent-line);color:var(--muted);font-style:italic}
+.fb-state{display:inline-block;font:600 12px/1.6 var(--font-sans);padding:0 8px;border:1px solid var(--line-strong);border-radius:24px;white-space:nowrap}
+.fb-state[data-state="open"]{border-style:dashed;border-color:var(--accent);color:var(--accent-ink)}
+.fb-table tr:target>td{background:var(--accent-soft)}
+@media print{.fb-n,.fb-from{border:0;padding:0;background:none}}
