@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
 import { join } from 'node:path'
 import { copies, copyExt, templateFns } from './embedded'
 import { type Range } from './git'
@@ -94,14 +95,34 @@ export function lizard(run: Run, bin: string, cwd: string, files: string[], tune
   return out
 }
 
+// The start of a process takes about as long as the measurement of 4 files.
+const FILES_PER_PROCESS = 4
+const MAX_PROCESSES = 8
+
+/** The text of lizard for one group of files, with a process for each core. */
+function lizardText(run: Run, bin: string, cwd: string, files: string[]): string | undefined {
+  const cores = Math.min(availableParallelism(), MAX_PROCESSES)
+  const processes = Math.min(cores, Math.floor(files.length / FILES_PER_PROCESS))
+  if (processes > 1) {
+    const r = run(bin, ['-ENS', '-t', `${processes}`, ...files], { cwd })
+    // A sandbox can refuse the processes. Lizard then stops before this line, so one process does the work.
+    if (!r || /^\d+ file analyzed/m.test(r.stdout)) return r?.stdout
+  }
+  return run(bin, ['-ENS', ...files], { cwd })?.stdout
+}
+
 function lizardRun(run: Run, bin: string, cwd: string, files: string[]) {
   const out: Lizard = { fns: {}, loc: {} }
   for (let i = 0; i < files.length; i += 200) {
-    const r = run(bin, ['-ENS', ...files.slice(i, i + 200)], { cwd })
-    if (!r) return undefined
-    const part = parseLizard(r.stdout)
-    Object.assign(out.fns, part.fns)
-    Object.assign(out.loc, part.loc)
+    const group = files.slice(i, i + 200)
+    const text = lizardText(run, bin, cwd, group)
+    if (text === undefined) return undefined
+    const part = parseLizard(text)
+    // The processes end in any order. The result has the order of the files.
+    for (const file of new Set([...group, ...Object.keys(part.loc), ...Object.keys(part.fns)])) {
+      if (part.fns[file]) out.fns[file] = part.fns[file]
+      if (part.loc[file] !== undefined) out.loc[file] = part.loc[file]
+    }
   }
   return out
 }

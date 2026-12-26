@@ -554,6 +554,7 @@ description: skillsaw is a set of skills for AI coding agents. It has skills for
       <ul class="ls">
         <li>Each section is one risk, and its heading can give a severity. A <code>Flag:</code> line is a thing that the reviewer can check. A <code>Do not flag:</code> line stops a false finding.</li>
         <li>Four starters give the first version for a framework: <code>django</code>, <code>rails</code>, <code>ember</code> and <code>react</code>. Django and Rails also have a starter for migrations.</li>
+        <li>Three more starters are for a library that an app installs: <code>django-package</code>, <code>rails-engine</code> and <code>ember-addon</code>.</li>
         <li>A starter is not active. The skill copies it into your repo, and your team edits it.</li>
         <li>A <code>REVIEW.md</code> in a folder is a guide for that folder.</li>
         <li>After an edit, <a href="guide/code-quality.html#hints"><code>hints</code></a> names the guides of the file to the agent that writes the code. So the coder knows the guide of the area before the review.</li>
@@ -565,7 +566,7 @@ description: skillsaw is a set of skills for AI coding agents. It has skills for
         gave this finding and three more.
       </p>
       <p class="review-actions">
-        <a class="b2" href="guide/review-guide.html#starters">See the six starters</a>
+        <a class="b2" href="guide/review-guide.html#starters">See the nine starters</a>
         <a class="b2" href="guide/review-guide.html">Read about review-guide</a>
       </p>
     </div>
@@ -906,6 +907,7 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
+          <tr><td><code>gates run</code></td><td>Run the gate commands of the repo. A gate that passed on the same code does not run again.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>

@@ -67,10 +67,9 @@ design screen.
 
 ### 5. Prove it
 
-Run all the Playwright tests with the JSON reporter: the `pr` skill reads the same report. Then
-run `npx @skillsaw/cli e2e verify --base <base> --design <design page>`. A component with no
-machine has no `--design`: its comparisons are the proof. Then go back to `implement`, at the
-full gate.
+Go back to `implement`, at the full gate. Then its step "Prove each state" gets the design page:
+`npx @skillsaw/cli e2e verify --base <base> --design <design page>`. A component with no
+machine has no `--design`: its comparisons are the proof. The `pr` skill reads the same report.
 
 ## Checklist
 

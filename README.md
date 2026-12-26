@@ -112,9 +112,11 @@ folder. The CLI writes the index again each time it builds a page.
   CLI needs `ffmpeg` on PATH and never installs a program. `walkthrough doctor` shows what is
   missing.
 
-The rules that ship with the skills: `state-machines`, `enum-comparisons`
-and `simplified-technical-english` (ASD-STE100, so that text is clear to all readers). The first
-two load only for a code file.
+The rules that ship with the skills: `state-machines`, `enum-comparisons`,
+`simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
+`workbench-repos` (only for a repo of the Ember Workbench) and `workbench-tools` (only for an
+app that uses a Workbench package). `simplified-technical-english` loads in each session. The
+others in this list load only for the files of their `paths`.
 
 The procedures that the skills share load only when a skill names one: the interviews, the setup
 of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
@@ -206,6 +208,7 @@ npx @skillsaw/cli help
 | `deploy show`, `check`, `run`, `release`, `init` | The rollout of a deploy target: the deploy checklist, the steps, the release checklist, then the record of the deploy.                                   |
 | `quality doctor`, `measure`, `report`, `check`   | Find the measuring tools, measure a change, and write the report.                                                                                        |
 | `quality gate`                                   | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
+| `gates run`                                      | Run the gate commands of the repo (`polish.gates`). A gate that passed on the same code does not run again.                                              |
 | `hints`                                          | Advisory structure hints on the files that an agent changed, and the review guides that match each file. It never blocks.                                |
 | `prose check`, `prose hook`                      | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
 | `index`                                          | Write the index page of an artifact type.                                                                                                                |
