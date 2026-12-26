@@ -101,6 +101,21 @@ export async function main(argv: string[], io: IO): Promise<number> {
   return runCommand(found, rest, io)
 }
 
+/** Waits until the reader of `stream` has all its text, or until it stops, as `| head -1` does. */
+function written(stream: NodeJS.WriteStream): Promise<void> {
+  stream.on('error', () => {})
+  return new Promise(done => stream.write('', () => done()))
+}
+
+/**
+ * Stops the process. A pipe holds 64 KB, and `process.exit` drops the text that waits behind it. A
+ * command can leave a browser or a timer open, so the end of the text does not stop the process.
+ */
+async function exit(code: number): Promise<void> {
+  await Promise.all([written(process.stdout), written(process.stderr)])
+  process.exit(code)
+}
+
 const invoked = process.argv[1]
   ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
   : false
@@ -112,11 +127,8 @@ if (invoked) {
     err: l => console.error(l),
     stdin: () => readFileSync(0, 'utf8'),
   }
-  main(process.argv.slice(2), io).then(
-    code => process.exit(code),
-    e => {
-      console.error(e)
-      process.exit(70)
-    },
-  )
+  main(process.argv.slice(2), io).then(exit, e => {
+    console.error(e)
+    return exit(70)
+  })
 }
