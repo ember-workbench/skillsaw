@@ -17,6 +17,7 @@ import {
   walkRunItems,
 } from '../walkthrough/page'
 import { runTests } from '../tests/run'
+import { targetName } from '../tests/targets'
 import { loadPlaywright, playwrightDriver, type DriverOptions } from '../walkthrough/playwright'
 import { loadProfile, PHONE, saveProfile, SIGN_INS, type Profile } from '../walkthrough/profile'
 import { startApp } from '../walkthrough/server'
@@ -56,8 +57,11 @@ const USAGE = `skillsaw walkthrough <action>
                                         after each narration (walkthrough.video).
   help                                  Print this text.
   doctor                                The state of ffmpeg, Playwright and each voice engine, and what to do.
-  build <file> [--inline] [--run]       Write the steps and their tests into the page. --run first runs
-                                        the tests with the "tests" command of the config. --inline also writes index.inline.html:
+  build <file> [--inline] [--run [--target NAME]]
+                                        Write the steps and their tests into the page. --run first runs
+                                        the tests with the "tests" command of the config. --target gives
+                                        the target of the run: local (the default), test, staging or
+                                        production (skillsaw tests --help). --inline also writes index.inline.html:
                                         one file with the screenshots in it.
   check <file>                          Exit code 1 and one line for each problem.`
 
@@ -338,7 +342,13 @@ function runBuild(args: Args, io: IO): number {
   const dir = pageDir(io, args.positionals[1], 'build')
   const inline = args.flags.inline === true
   if (args.flags.run === true)
-    runTests(io.cwd, dir, walkRunItems(loadSteps(dir)), m => io.err(`warning: ${m}`))
+    runTests(
+      io.cwd,
+      dir,
+      walkRunItems(loadSteps(dir)),
+      m => io.err(`warning: ${m}`),
+      targetName(flag(args, 'target')),
+    )
   io.out(relative(io.cwd, buildPage(io.cwd, dir, inline)))
   if (inline) io.out(relative(io.cwd, join(dir, INLINE_NAME)))
   return 0

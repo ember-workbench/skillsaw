@@ -2,7 +2,7 @@
 // does not show when the report is published (the table, the checks, the notes, the gates).
 import { escapeHtml as e, fold } from '../core/html'
 import type { RoundRecord } from './record'
-import { passTexts, roundTitle, sortFindings, stateText, verifyLine } from './review'
+import { passTexts, roundTitle, sortFindings, stateText, timeText, verifyLine } from './review'
 
 /** Text with `code` spans for the parts in backticks. */
 const rich = (s: string) => e(s).replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -39,6 +39,7 @@ export function roundSection(r: RoundRecord | undefined): string {
   const verify = r.verify && verifyLine(r.verify).replace(/^Verify: /, '')
   const body = [
     ...listPart('Passes', passTexts(r).map(rich)),
+    ...(r.times?.length ? ['<h3>Time</h3>', `<p>${e(timeText(r.times))}</p>`] : []),
     '<h3>Findings of the round</h3>',
     findingsTable(r),
     ...listPart('Notes', notes.map(rich)),

@@ -1,0 +1,58 @@
+{
+  "skill": "remediate-comments",
+  "request": "Run remediate-comments on pull request 11 of skillsaw, with no check-ins. Read the threads only. Write the replies to files, and post nothing.",
+  "case": "The pull request is merged, so this run posted no reply and pushed to no branch of it. `remediate threads` read the queue from GitHub. The two fixes are commits on the branch that added the skill, and the replies went to files with `--out`, as in case (b).",
+  "found": [
+    {
+      "question": "Which comments do you want in the queue?",
+      "answer": "all: people, bots and the open findings of the polish rounds.",
+      "source": "The request of the owner."
+    },
+    {
+      "question": "Do you want the skill to resolve each thread that it fixed?",
+      "answer": "no. The run posted nothing, so it resolved nothing.",
+      "source": "The request of the owner."
+    },
+    {
+      "question": "The commits are ready. Do you want to push them?",
+      "answer": "Not to the pull request: it is merged. The commits are on the branch of the skill.",
+      "source": "The request of the owner."
+    }
+  ],
+  "skipped": [
+    {
+      "question": "Where is the comments file?",
+      "why": "Skip when the case is (a). `gh` read the pull request, so the queue came from GitHub."
+    },
+    {
+      "question": "This comment is not clear. What does the reviewer want?",
+      "why": "Each of the three comments has one meaning."
+    }
+  ],
+  "asked": [],
+  "assumptions": [
+    "The queue had three threads, all open findings of polish round 1 with the state Not fixed. Nine other findings of that round had the state Fixed, so they were not in the queue.",
+    "GraphQL was not available in the session of the run. The command read the REST comments and gave a warning: the resolved state of each thread was not known. The three threads are not resolved on GitHub.",
+    "The second thread got the verdict Decline with no yes from a user, because the run had no user. In a normal run the skill asks first. The reply gives the reason.",
+    "A fix for the second thread is a change of its own. The run filed no ticket for it: it could post nothing.",
+    "The branch review of step 6 was the polish round of the branch of the skill, at level medium, before its pull request."
+  ],
+  "commands": [
+    "skillsaw remediate threads --pr 11 --repo ember-workbench/skillsaw --json   # 3 threads; not in the queue: 9 closed polish findings; 1 warning",
+    "# thread 4791622425: Fix",
+    "edit packages/cli/tests/polish/command.test.ts   # a test for --post with --out",
+    "npx vitest run tests/polish/command.test.ts -t \"post with --out\"   # red: 1 failed",
+    "edit packages/cli/src/commands/polish.ts",
+    "npx vitest run tests/polish   # 209 passed",
+    "git add <2 paths by name> && git commit   # 57ac623",
+    "# thread 4791622447: Fix",
+    "edit packages/cli/tests/polish/command.test.ts, packages/cli/tests/remediate/command.test.ts   # tests for a bad --repo",
+    "npx vitest run tests/polish/command.test.ts tests/remediate/command.test.ts -t \"repo flag\"   # red: 5 failed",
+    "edit packages/cli/src/polish/post.ts (checkRepo), src/commands/polish.ts, src/commands/remediate.ts",
+    "npx vitest run tests/polish tests/remediate && pnpm typecheck   # 263 passed; the typecheck passed",
+    "git add <5 paths by name> && git commit   # 895442f",
+    "# thread 4791622438: Decline, with the reason in the reply",
+    "write round-1.replies.json   # 3 replies",
+    "skillsaw remediate reply --record round-1.replies.json --out <out>   # wrote round-1.json and round-1.md; no post"
+  ]
+}

@@ -1,10 +1,11 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { hintsCommand } from '../../src/commands/hints'
 import { qualityCommand } from '../../src/commands/quality'
-import { fakeRun, pyRepo } from './helpers'
+import { fakeRun, pyRepo, write } from './helpers'
 
 async function run(argv: string[], root = pyRepo(), present?: string[]) {
   const out: string[] = []
@@ -133,14 +134,14 @@ describe('hints command', () => {
   it('prints the hints and exits 0', async () => {
     const root = pyRepo()
     const out: string[] = []
-    expect(await hintsCommand(fakeRun(root)).run(['sample.py'], io(root, out))).toBe(0)
+    expect(await hintsCommand(fakeRun(root), () => ({})).run(['sample.py'], io(root, out))).toBe(0)
     expect(out.join('\n')).toContain('sample.py:8 CQ-CC')
   })
 
   it('exits 0 with no file, and when the runner throws', async () => {
     const root = pyRepo()
     const out: string[] = []
-    expect(await hintsCommand(fakeRun(root)).run([], io(root, out))).toBe(0)
+    expect(await hintsCommand(fakeRun(root), () => ({})).run([], io(root, out))).toBe(0)
     expect(
       await hintsCommand(() => {
         throw new Error('boom')
@@ -154,14 +155,40 @@ describe('hints command', () => {
     const out: string[] = []
     const event = JSON.stringify({ tool_input: { file_path: join(root, 'sample.py') } })
     const withInput = { ...io(root, out), stdin: () => event }
-    expect(await hintsCommand(fakeRun(root)).run(['--hook'], withInput)).toBe(0)
+    expect(await hintsCommand(fakeRun(root), () => ({})).run(['--hook'], withInput)).toBe(0)
     expect(JSON.parse(out.join('')).hookSpecificOutput.additionalContext).toContain('CQ-CC')
+  })
+
+  it('names the review guides with the folders that it gets, and one time for each session', async () => {
+    const root = pyRepo()
+    const home = mkdtempSync(join(tmpdir(), 'skillsaw-home-'))
+    write(
+      home,
+      '.claude/review-guides/docs.md',
+      "---\nname: docs\npaths:\n  - '*.md'\n---\n\n## Links (Nit)\n",
+    )
+    const places = () => ({ home, state: join(home, 'state') })
+    const out: string[] = []
+    expect(await hintsCommand(fakeRun(root), places).run(['README.md'], io(root, out))).toBe(0)
+    expect(out.join('\n')).toContain(
+      '  docs (user): ~/.claude/review-guides/docs.md\n    Links (Nit)',
+    )
+    const event = JSON.stringify({
+      session_id: 's',
+      tool_input: { file_path: join(root, 'README.md') },
+    })
+    const hook: string[] = []
+    const withInput = { ...io(root, hook), stdin: () => event }
+    await hintsCommand(fakeRun(root), places).run(['--hook'], withInput)
+    await hintsCommand(fakeRun(root), places).run(['--hook'], withInput)
+    expect(hook).toHaveLength(1)
+    expect(JSON.parse(hook[0]!).hookSpecificOutput.additionalContext).toContain('docs (user)')
   })
 
   it('in hook mode with no input reader, prints nothing and exits 0', async () => {
     const root = pyRepo()
     const out: string[] = []
-    expect(await hintsCommand(fakeRun(root)).run(['--hook'], io(root, out))).toBe(0)
+    expect(await hintsCommand(fakeRun(root), () => ({})).run(['--hook'], io(root, out))).toBe(0)
     expect(out).toEqual([])
   })
 })

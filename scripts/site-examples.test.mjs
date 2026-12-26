@@ -55,6 +55,9 @@ function fixture() {
   put(src, 'code-quality/2026-12-02-b-02/index.html', '<p>report 2</p>')
   put(src, 'code-quality/index-of-kind.html', index('2026-12-02-b-02', '2026-12-02-b'))
   put(src, 'pr/round-1.md', '### Polish round 1 of 2')
+  put(src, 'remediate-comments/queue.json', '{"threads":[]}')
+  put(src, 'remediate-comments/round-1.md', '# Replies of round 1 in /Users/somebody/dev/app')
+  put(src, 'remediate-comments/interview.json', '{"skill":"remediate-comments"}')
   // The narrated run has a newer copy of the walkthrough page, with its video.
   put(src, 'walkthrough-video/walkthrough/index.html', '<video src="video/walkthrough.mp4">')
   put(src, 'walkthrough-video/walkthrough/steps.json', '{"video":{}}')
@@ -113,6 +116,16 @@ describe('copyExamples', () => {
     assert.equal(read('interviews/feature-one-pager.json'), '{"skill":"feature-one-pager"}')
     assert.match(read('interviews/prd.json'), /"~\/dev\/app\/cli\.js"/, 'no home folder name')
     assert.equal(read('interviews/review-guide.json'), '{"skill":"review-guide"}')
+  })
+
+  it('copies the queue and the replies of the remediate-comments page, and its interview', () => {
+    const dest = join(mkdtempSync(join(tmpdir(), 'skillsaw-examples-out-')), 'examples')
+    copyExamples(fixture(), dest)
+    const read = path => readFileSync(join(dest, path), 'utf8')
+    assert.equal(read('remediate-comments/queue.json'), '{"threads":[]}')
+    assert.equal(read('remediate-comments/round-1.md'), '# Replies of round 1 in ~/dev/app')
+    assert.equal(read('interviews/remediate-comments.json'), '{"skill":"remediate-comments"}')
+    assert.ok(!existsSync(join(dest, 'remediate-comments/interview.json')))
   })
 
   it('copies the review and the starter examples of the review-guide page', () => {

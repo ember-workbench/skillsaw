@@ -1,20 +1,12 @@
 // The test of a Q/A check or a walkthrough step on the page: a status pill, a fold with the test
 // code (highlighted with Shiki when the page builds), the harnesses that it drives, and the result
 // and the GIF of the last run (run.json, which `--run` writes beside the page).
-import {
-  createCssVariablesTheme,
-  createHighlighterCoreSync,
-  type HighlighterCore,
-} from 'shiki/core'
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
-import gherkin from 'shiki/langs/gherkin.mjs'
-import glimmerJs from 'shiki/langs/glimmer-js.mjs'
-import glimmerTs from 'shiki/langs/glimmer-ts.mjs'
-import javascript from 'shiki/langs/javascript.mjs'
-import typescript from 'shiki/langs/typescript.mjs'
+import { createRequire } from 'node:module'
+import type { HighlighterCore } from 'shiki/core'
 import { UsageError } from '../core/command'
 import { escapeHtml } from '../core/html'
 import { findScenario, stepDefinitions, type StepDefinition } from './gherkin'
+import { isTarget, type Target } from './targets'
 import {
   findClass,
   findTest,
@@ -42,6 +34,8 @@ export interface RunResult {
 export interface RunFile {
   ranAt: string
   commit: string
+  /** The target of the run. Absent in a run.json of an older CLI. */
+  target?: Target
   /** The result of each test, by its ref (`path#name`). */
   tests: Record<string, RunResult>
 }
@@ -81,8 +75,21 @@ const LABELS: Record<ViewStatus, string> = {
 // One theme of CSS variables (`--shiki-token-*`): base.css gives their colors in the light and the
 // dark theme. Two themes in one pass can share a cache in Shiki and give the colors of the wrong
 // theme to a block.
-const THEME = createCssVariablesTheme({ name: 'skillsaw', variablePrefix: '--shiki-' })
 let shiki: HighlighterCore | undefined
+
+/** Loads Shiki at its first use: most commands show no code, and it is half of the start time. */
+function makeHighlighter(): HighlighterCore {
+  const load = createRequire(import.meta.url)
+  const core = load('shiki/core') as typeof import('shiki/core')
+  const engine = load('shiki/engine/javascript') as typeof import('shiki/engine/javascript')
+  const lang = (name: string) =>
+    (load(`shiki/langs/${name}.mjs`) as typeof import('shiki/langs/typescript.mjs')).default
+  return core.createHighlighterCoreSync({
+    themes: [core.createCssVariablesTheme({ name: 'skillsaw', variablePrefix: '--shiki-' })],
+    langs: ['typescript', 'javascript', 'glimmer-ts', 'glimmer-js', 'gherkin'].map(lang),
+    engine: engine.createJavaScriptRegexEngine(),
+  })
+}
 
 /** The language of a file, by its extension. */
 function langOf(path: string): string {
@@ -94,11 +101,7 @@ function langOf(path: string): string {
 
 /** The code as a Shiki block with CSS variables for its colors. Each `.should` line gets `sk-should`. */
 export function highlight(code: string, path: string): string {
-  shiki ??= createHighlighterCoreSync({
-    themes: [THEME],
-    langs: [typescript, javascript, glimmerTs, glimmerJs, gherkin],
-    engine: createJavaScriptRegexEngine(),
-  })
+  shiki ??= makeHighlighter()
   const lines = code.split('\n')
   return shiki.codeToHtml(code, {
     lang: langOf(path),
@@ -226,13 +229,15 @@ export function readRun(dir: string): RunFile | undefined {
   return {
     ranAt: typeof raw.ranAt === 'string' ? raw.ranAt : '',
     commit: typeof raw.commit === 'string' ? raw.commit : '',
+    ...(isTarget(raw.target) ? { target: raw.target } : {}),
     tests,
   }
 }
 
-/** ` at <commit>`, or nothing in a repo with no commit. */
+/** ` on the target <target>`, then ` at <commit>`: each one only when the run has it. */
 export const atCommit = (run: RunFile) =>
-  run.commit ? ` at <code>${escapeHtml(run.commit)}</code>` : ''
+  (run.target ? ` on the target ${run.target}` : '') +
+  (run.commit ? ` at <code>${escapeHtml(run.commit)}</code>` : '')
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`
 

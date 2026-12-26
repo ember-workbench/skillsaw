@@ -24,7 +24,7 @@ round.
 ### 1. Interview
 
 Do the interview one time, before round 1, as `../../procedures/skillsaw-interviews.md` says, with
-`reference/interview.md`. An argument or a config value gives the first option. When a caller
+`reference/interview.md`. An argument or a config value answers its question. When a caller
 (`pr`) gives the arguments, ask nothing.
 
 ### 2. Baseline
@@ -68,10 +68,12 @@ If no condition is true, start the next round.
   no report.
 - Each round reads `.skillsaw/polish/<branch-slug>/accepted.json` and does not fix an
   accepted finding again.
+- Round 1 reads the full diff. Each later round reads only the scope of `reference/later-rounds.md`:
+  the files that the round before changed, the files of its open findings, and the consumers of its
+  changes. Give `polish-once` this scope.
 - Round 1 does the area review with each review guide that matches the diff
-  (`polish-once/reference/area-review.md`). For each later round, give `polish-once` the files
-  that the round before changed. Its area review then uses only the guides that match them.
-  With `reviewer` not `self`, each area review runs on the reviewer lab.
+  (`polish-once/reference/area-review.md`). A later round uses only the guides that match the files
+  of its scope. With `reviewer` not `self`, each area review runs on the reviewer lab.
 - Each round does the verify phase before its review (`polish-once/reference/verify.md`).
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.
   If one is true, put the stop line in `stop` of its round record
@@ -95,7 +97,7 @@ Do this one time, after the last round:
 
 - The outcome and its condition in one sentence, for example: "The loop stopped after round
   3: the quality score did not increase (74, then 74)."
-- For each round: the count of findings, the count fixed, the score and the commit SHA.
+- For each round: the count of findings, the count fixed, the score, the time and the commit SHA.
 - The findings not fixed, each with `path:line` and the reason.
 - The accepted findings, each with its reason, and the path of `accepted.json`.
 - The gate commands of the last round, with pass and fail counts.

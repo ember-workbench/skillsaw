@@ -3,7 +3,6 @@ title: code-quality
 nav: code-quality
 description: The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.
 -->
-<p class="eyebrow">Review</p>
 <h1><code>code-quality</code></h1>
 <p class="lead">A quality method for plan, code and review work, with numbers from open tools and a report.</p>
 <ul class="jump">
@@ -64,6 +63,26 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
+<p>
+  The command also names each <a href="review-guide.html">review guide</a> that matches the
+  file. So the agent that writes the code knows the guide of the area before the review.
+</p>
+<div class="install">
+  <pre><code>Review guides (advisory) of the files that you just changed:
+app/components/cart.gts
+  components (repo): .claude/review-guides/components.md
+    Arguments (Important)
+    Tests
+Read each guide before you change more code of its area.</code></pre>
+</div>
+<ul>
+  <li>A guide has one line with its name, its level and its path. Its section headings follow, each with its severity.</li>
+  <li>The hint does not print the text of a guide. A guide is long, and the hint runs after each edit.</li>
+  <li>The command uses the same match as the <a href="review-guide.html#area-review">area review</a>: the <a href="review-guide.html#chain">chain</a>, the globs of <code>paths</code> and each nested <code>REVIEW.md</code>.</li>
+  <li>The hook names a guide one time for each session. A small file in the temporary folder of the system records the guides that the session has.</li>
+  <li>With no session id, the hook names each guide in one line, with no section headings.</li>
+  <li>A file with no guide and no structure hint gives no output.</li>
+</ul>
 
 <h3 id="gate">A minimum health in CI</h3>
 <p>

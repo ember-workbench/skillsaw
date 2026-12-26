@@ -10,16 +10,19 @@ import { need, pagePath } from '../prd/cli'
 import { checkQaStepsFile, newQaSteps } from '../qa-steps/qa-steps'
 import { applyQaTests, qaRunItems, qaTestWarnings } from '../qa-steps/tests'
 import { runTests } from '../tests/run'
+import { targetName } from '../tests/targets'
 
 const USAGE = `skillsaw qa-steps <action>
 
   new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] [--date YYYY-MM-DD]
                     Make docs/qa-steps/<date>-<slug>/index.html and print its path. The runtime
                     blocks are empty until the build, so the page is small to edit.
-  build <file>… [--run]
+  build <file>… [--run [--target NAME]]
                     Fill the runtime blocks and the tests of each page, and write the Q/A steps
                     index again. With --run, first run the tests with the "tests" command of the
-                    config and write run.json and the GIFs beside the page.
+                    config and write run.json and the GIFs beside the page. --target gives the
+                    target of the run: local (the default), test, staging or production
+                    (skillsaw tests --help).
   check <file>…     Print one line for each problem. Exit code 1: a page has a problem.
 
   <slug>       Lower case words with hyphens, for example hold-queue.
@@ -63,7 +66,13 @@ function runBuild({ args, rest, io }: Call): number {
     const path = pagePath(io.cwd, file)
     const text = readFileSync(path, 'utf8')
     if (args.flags.run)
-      runTests(io.cwd, dirname(path), qaRunItems(text), m => io.err(`warning: ${m}`))
+      runTests(
+        io.cwd,
+        dirname(path),
+        qaRunItems(text),
+        m => io.err(`warning: ${m}`),
+        targetName(flag(args, 'target')),
+      )
     writeFileSync(path, buildQaText(applyQaTests(text, io.cwd, dirname(path)), io.cwd))
     io.out(`built ${file}`)
   }
@@ -92,7 +101,7 @@ export const command: Command = {
   name: 'qa-steps',
   usage: USAGE,
   summary:
-    'Make, build or check a Q/A steps page: qa-steps new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] | qa-steps build <file>… [--run] | qa-steps check <file>…',
+    'Make, build or check a Q/A steps page: qa-steps new <slug> --title T --owner O [--one-pager DIR] [--prd DIR] [--loom URL] | qa-steps build <file>… [--run [--target NAME]] | qa-steps check <file>…',
   run(argv, io) {
     let args: Args
     try {

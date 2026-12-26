@@ -1,13 +1,12 @@
 # Interviews: read first, confirm the required questions, then ask the gaps
 
-Each skillsaw skill starts with an interview. It always asks its required questions (section 2),
-with the facts that it found as the recommended answers. It asks the other questions only for
-the facts that the repo does not give.
+Each skillsaw skill starts with an interview. Each required question (section 2) needs an answer
+of the user: an argument, a config value, or the answer to the question. The agent asks the
+other questions only for the facts that the repo does not give.
 
-The interview always occurs, and it is always interactive (section 4). The agent asks each
-question in the console and waits for the answer. The work starts only after the user
-answers. Arguments, config values and "no questions" do not
-skip the interview: they only choose the recommended options.
+The interview is always interactive (section 4). The agent asks each question in the console and
+waits for the answer. The work starts only after each required question has its answer. "No
+questions" does not skip a required question.
 
 ## 1. Read before you ask
 
@@ -31,7 +30,7 @@ skip the interview: they only choose the recommended options.
 
 ## 2. Ask the required questions, then the gaps
 
-- Ask each required question of the skill, also when a source answers it. See "Required
+- Ask each required question that no argument and no config value answers. See "Required
   questions" below.
 - Obey the **Skip when** rule of each other question.
 - Ask in rounds: a later question can change with an earlier answer.
@@ -43,11 +42,19 @@ skip the interview: they only choose the recommended options.
 
 ### Required questions
 
-A required question has "Required" in its **Skip when** cell. The user always confirms its
-answer, so that the agent never starts the work on a wrong guess.
+A required question has "Required" in its **Skip when** cell. Its answer always comes from the
+user, so that the agent never starts the work on a wrong guess.
 
-- Ask it each time. Config values, arguments, the sources and "no questions" do not skip it.
-  They only choose the recommended option.
+- **An argument answers its question.** Do not ask it. An argument is a value that the user gives
+  in the call: `level=high`, or the same value in words.
+- **A config value answers its question** when a key of `.skillsaw/config.json` sets it. Do not
+  ask it. An argument wins over a config value.
+- **These are not answers, so ask:** the default of an argument that nobody gave, a fact that you
+  found in the code or the diff, and "no questions".
+- When an argument or a config value cannot be correct, ask the question and say why. An example
+  is a base branch that does not exist.
+- Before the work starts, tell the user each question that you did not ask, in one line each:
+  the answer and its source. "Level: `high`, from `polish.level`". The user can correct it.
 - Put your best guess first, with its source in one sentence: "From `pr.base`", "From the diff:
   420 lines in 12 files". The user can always give an answer in their own words.
 - Only an earlier answer in the same interview, or a fact that leaves the question with no
@@ -56,8 +63,8 @@ answer, so that the agent never starts the work on a wrong guess.
 - Ask the required questions first, in the order of the bank, before the gaps.
 - When a skill calls another skill (`pr` calls `polish-loop`), the outer skill asks the required
   questions of both. The inner skill asks nothing.
-- A free-text question of `skillsaw-page-interviews.md` is also required. It keeps the method of that file: no
-  options and no recommended answer.
+- A free-text question of `skillsaw-page-interviews.md` is also required. Always ask it: it gets the words of the
+  user. It keeps the method of that file: no options and no recommended answer.
 - `switchyard-design` asks all twelve of its questions, so each one is required.
 
 **Level and rounds from the size of the change.** Skills that polish guess the review level and
@@ -84,7 +91,7 @@ The budget counts only the gaps. The required questions are not in it.
 
 Stop when the answers are sufficient. If the user says "no questions" or gives all the
 arguments, use the recommended option for each gap and list the assumptions in the result. Ask
-the required questions all the same.
+each required question that has no answer all the same.
 
 ## 4. How to ask: always in the console
 
@@ -116,7 +123,8 @@ needs one row or more with the three cells.
 
 | Source | Use it for |
 |--------|------------|
-| User | An answer that the user gave. |
+| User | An answer that the user gave, also as an argument. |
+| Config | A value of `.skillsaw/config.json` that answered a question. Give the key. |
 | Code | A fact in the code. Give the path. |
 | The name of a document (One-pager, PRD, README) | A fact in that document. |
 | Review | A result of a design review. Link the review page. |

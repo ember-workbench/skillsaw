@@ -4,7 +4,8 @@ import { createPrivateKey, createSign } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { UsageError } from '../core/command'
+import { UsageError, type IO } from '../core/command'
+import { loadConfig } from '../core/config'
 
 export interface App {
   id: number
@@ -191,4 +192,23 @@ export async function appToken(
   if (typeof token !== 'string' || !token)
     throw new Error(`GitHub did not give a token to the app (HTTP ${res.status})`)
   return token
+}
+
+/** The line that tells the user that no app posts, for `what`: "the review" or "each reply". */
+export const noApp = (command: string, what: string) =>
+  `${command}: no GitHub App is set up, so ${what} posts as you. See "polish app".`
+
+/** The installation token of the app of the config, or undefined when there is no app. */
+export async function configToken(
+  deps: AppDeps,
+  io: IO,
+  repo: string,
+  notice: string,
+): Promise<string | undefined> {
+  const app = readApp(loadConfig(io.cwd).raw, deps.env)
+  if (!app) {
+    io.err(notice)
+    return undefined
+  }
+  return appToken(app, readKey(app, deps, io.cwd), repo, deps)
 }

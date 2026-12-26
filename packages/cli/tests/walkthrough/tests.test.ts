@@ -126,6 +126,25 @@ describe('the tests of a walkthrough', () => {
     expect(read()).toContain('The last run had 1 passed and 0 failed.')
   })
 
+  it('runs the tests on the target of --target, and the page tells the target', async () => {
+    steps([{ test: REF }])
+    mkdirSync(join(cwd, '.skillsaw'), { recursive: true })
+    writeFileSync(join(cwd, 'j.src.xml'), '<testsuite></testsuite>')
+    writeFileSync(
+      join(cwd, '.skillsaw/config.json'),
+      JSON.stringify({
+        tests: {
+          run: `node -e "require('fs').copyFileSync('j.src.xml','j.xml')"`,
+          report: 'j.xml',
+          targets: { staging: { baseUrl: 'https://staging.shelfmark.example' } },
+        },
+      }),
+    )
+    expect((await run(cwd, 'build', DIR, '--run', '--target', 'staging')).code).toBe(0)
+    expect(read()).toMatch(/Run on \d{4}-\d\d-\d\d on the target staging/)
+    expect((await run(cwd, 'build', DIR, '--run', '--target', 'prod')).code).toBe(2)
+  })
+
   it('passes the check after an edit of a test file: the test blocks change only on build', async () => {
     steps([{ test: REF }])
     await run(cwd, 'build', DIR)

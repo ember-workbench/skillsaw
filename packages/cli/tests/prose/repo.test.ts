@@ -40,11 +40,13 @@ describe('the skills, rules and procedures of this repo', () => {
     writeFileSync(join(bin, 'npx'), '#!/bin/sh\ncat >/dev/null\necho called "$@"\nexit 2\n', {
       mode: 0o755,
     })
+    const { CLAUDE_PLUGIN_DATA: _, ...env } = process.env
     const call = (command: string) =>
       spawnSync('sh', ['-c', bash.hooks[0].command], {
         input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }),
         encoding: 'utf8',
-        env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+        cwd: bin, // no copy of the CLI at or above this folder
+        env: { ...env, PATH: `${bin}:${process.env.PATH}`, CLAUDE_PLUGIN_ROOT: ROOT },
       })
     const gh = call('gh pr create --title T --body B')
     expect([gh.status, gh.stdout.trim()]).toEqual([2, 'called @skillsaw/cli prose hook'])

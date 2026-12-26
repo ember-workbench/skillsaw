@@ -3,7 +3,6 @@ title: walkthrough
 nav: walkthrough
 description: The walkthrough skill makes a test script for QA and a help guide for users. As an option, it also makes a narrated video. They all come from one real capture of a flow of a web app. See a real interview, the real page and the real video.
 -->
-<p class="eyebrow">Prove</p>
 <h1><code>walkthrough</code></h1>
 <p class="lead">A test script for QA, a help guide for users, or the two. They come from one capture of the real app. As an option, the same capture makes a narrated video.</p>
 <ul class="jump">
@@ -36,7 +35,7 @@ description: The walkthrough skill makes a test script for QA and a help guide f
 </p>
 <ol>
   <li><strong>Read.</strong> The request, the commits of the branch, the capture profile and the PRD. Also the routes and the components of the flows, and the start command of the app.</li>
-  <li><strong>Interview.</strong> Required each time: the work to show, who reads it, screenshots or video, one file or a folder, and the app address and sign-in. Then the gaps, for example the devices and the profile questions if the repo has no profile.</li>
+  <li><strong>Interview.</strong> Required: the work to show, who reads it, screenshots or video, one file or a folder, and the app address and sign-in. Then the gaps, for example the devices and the profile questions if the repo has no profile.</li>
   <li><strong>Save the profile.</strong> The address of the app, the start command and the sign-in method. The profile has no secret: a password comes from an environment variable.</li>
   <li><strong>Propose the feature script.</strong> The features of the work, each with its steps and the start and end of its flow. In video mode, the script also has the spoken texts. The skill stops until you approve the script. Then each feature gets its own walkthrough.</li>
   <li><strong>Write the steps file.</strong> <code>steps.json</code>: one step for each thing that the reader must see. A step is one screenshot.</li>
@@ -170,7 +169,7 @@ description: The walkthrough skill makes a test script for QA and a help guide f
 <ul>
   <li><strong><code>"test"</code></strong> is the path of the feature file from the repo root, <code>#</code>, and the name of the scenario. <code>"manual"</code> marks a step that a test cannot do.</li>
   <li><strong><code>"suggestedTest"</code></strong> holds a scenario that is not in the repo, in Given, When and Then. The page shows it as Suggested, with a dashed border.</li>
-  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page.</li>
+  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page. <code>--target</code> selects one of the <a href="e2e-tests.html#targets">targets</a> of the run.</li>
 </ul>
 <p>
   Each step shows a status pill: Not run, Passed, Failed, Planned, Suggested or Manual. A

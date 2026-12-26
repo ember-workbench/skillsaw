@@ -155,4 +155,24 @@ describe('the tests of a Q/A steps page', () => {
       'fail',
     )
   })
+
+  it('runs the tests on the target of --target, and the page tells the target', async () => {
+    onFirstCheck(`data-test="${REF}"`)
+    mkdirSync(join(root, '.skillsaw'), { recursive: true })
+    writeFileSync(join(root, 'junit.src.xml'), '<testsuite></testsuite>')
+    writeFileSync(
+      join(root, '.skillsaw/config.json'),
+      JSON.stringify({
+        tests: {
+          run: `node -e "require('fs').copyFileSync('junit.src.xml','junit.xml')"`,
+          report: 'junit.xml',
+          targets: { staging: { baseUrl: 'https://staging.shelfmark.example' } },
+        },
+      }),
+    )
+    expect((await run(root, 'qa-steps', 'build', DIR, '--run', '--target', 'sandbox')).code).toBe(0)
+    expect(read()).toMatch(/Run on \d{4}-\d\d-\d\d on the target staging/)
+    const bad = await run(root, 'qa-steps', 'build', DIR, '--run', '--target', 'prod')
+    expect(bad.code).toBe(2)
+  })
 })

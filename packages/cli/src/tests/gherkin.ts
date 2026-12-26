@@ -22,8 +22,12 @@ export interface Scenario {
   source: string
   /** True when the scenario or its feature has the tag `@planned`. */
   planned: boolean
+  /** Each tag of the scenario and of its feature, for example `@smoke`. */
+  tags: string[]
   steps: { keyword: string; text: string }[]
   definitions: StepDefinition[]
+  /** Each step that matches a step definition, with that definition. */
+  matched: { text: string; definition: StepDefinition }[]
   /** The text of each step that matches no step definition. */
   unmatched: string[]
 }
@@ -61,13 +65,16 @@ const DEFINITION =
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'tmp', 'docs', 'coverage'])
 
 /** The code files of the repo that can hold step definitions. */
-function codeFiles(dir: string, out: string[] = []): string[] {
+const CODE = /\.(?:[cm]?[jt]s|gts|gjs)$/
+
+/** The files below `dir` whose name matches `name`, with no dependency, build or hidden folder. */
+export function repoFiles(dir: string, name: RegExp, out: string[] = []): string[] {
   // No symbolic link: a link can lead out of the repo, or make a loop.
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (SKIP.has(entry.name) || entry.name.startsWith('.') || entry.isSymbolicLink()) continue
     const path = join(dir, entry.name)
-    if (entry.isDirectory()) codeFiles(path, out)
-    else if (entry.isFile() && /\.(?:[cm]?[jt]s|gts|gjs)$/.test(entry.name)) out.push(path)
+    if (entry.isDirectory()) repoFiles(path, name, out)
+    else if (entry.isFile() && name.test(entry.name)) out.push(path)
   }
   return out
 }
@@ -108,7 +115,7 @@ function definitionsOf(root: string, file: string): StepDefinition[] {
 
 /** Each step definition of the repo. */
 export function stepDefinitions(root: string): StepDefinition[] {
-  return codeFiles(root).flatMap(file => definitionsOf(root, file))
+  return repoFiles(root, CODE).flatMap(file => definitionsOf(root, file))
 }
 
 /** The lines of a block that starts at `start`, to the next scenario, rule or feature. */
@@ -167,6 +174,12 @@ function withExample(block: string[]): (text: string) => string {
   return text => text.replace(/<([^>]+)>/g, (all, n: string) => values[names.indexOf(n)] ?? all)
 }
 
+const SCENARIO = /^\s*(?:Scenario(?: Outline| Template)?|Example):\s*(.*\S)\s*$/
+
+/** The name of each scenario of the text of a feature file. */
+export const scenarioNames = (text: string): string[] =>
+  text.split('\n').flatMap(l => SCENARIO.exec(l)?.[1] ?? [])
+
 const dedent = (block: string[]) => {
   const indent = Math.min(...block.filter(l => l.trim()).map(l => /^\s*/.exec(l)![0].length))
   return block.map(l => l.slice(indent)).join('\n')
@@ -205,21 +218,28 @@ export function findScenario(
     return m ? [{ keyword: m[1]!, text: m[2]! }] : []
   })
   const used: StepDefinition[] = []
+  const matched: Scenario['matched'] = []
   const unmatched: string[] = []
   const example = withExample(scenario)
   const defs = steps.length ? definitions() : []
   for (const step of steps) {
     const def = defs.find(d => d.pattern.test(example(step.text)))
-    if (!def) unmatched.push(step.text)
-    else if (!used.includes(def)) used.push(def)
+    if (!def) {
+      unmatched.push(step.text)
+      continue
+    }
+    matched.push({ text: step.text, definition: def })
+    if (!used.includes(def)) used.push(def)
   }
   return {
     file,
     line: start + 1,
     source: blocks.map(dedent).join('\n\n'),
     planned: tags.some(l => /(^|\s)@planned\b/.test(l)),
+    tags: tags.flatMap(l => l.match(/@[^\s@]+/g) ?? []),
     steps,
     definitions: used,
+    matched,
     unmatched,
   }
 }
