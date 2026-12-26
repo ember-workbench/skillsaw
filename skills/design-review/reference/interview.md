@@ -1,6 +1,6 @@
 # Interview: design-review
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps. A
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps. A
 review of one to five choices is a medium task: 4 to 10 questions. A reviewer (procedure B of
 SKILL.md) gets no interview: the steps are the questions.
 
@@ -34,4 +34,4 @@ Put the option that you recommend first.
 
 Put each question, its answer and its source into the `interview` list of `review.json`. The
 source is "User", "Code" with the path, the name of a document, or "Assumption"
-(`skillsaw-interviews.md`, section 5). Record each question by its text.
+(`../../../procedures/skillsaw-interviews.md`, section 5). Record each question by its text.

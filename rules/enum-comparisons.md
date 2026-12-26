@@ -1,3 +1,9 @@
+---
+paths:
+  - '**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,gts,gjs,vue,svelte}'
+  - '**/*.{py,rb,go,java,kt,kts,cs,rs}'
+---
+
 ## Enum comparisons: compare enum members
 
 A comparison with a string literal (`status == "failed"`, `kind === 'audio'`) is an enum that

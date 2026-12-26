@@ -1,6 +1,6 @@
 # Interview: review-guide
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 One guide is a small task: 0 to 3 gaps.
 
 ## Sources to read first

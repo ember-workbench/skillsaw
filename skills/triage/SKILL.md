@@ -17,7 +17,7 @@ stop and continue in a later session.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
 | File | Contents |
 |------|----------|
@@ -26,7 +26,7 @@ stop and continue in a later session.
 | [reference/verdicts.md](reference/verdicts.md) | Each verdict: when to use it, what it writes, and the interim description |
 | `../ticket/reference/trackers.md` | The words and the fields of each tracker |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Words
 
@@ -40,7 +40,7 @@ stop and continue in a later session.
 
 ### 1. Start or continue a run
 
-1. Do the tracker procedure of `skillsaw-interviews.md` (section 8).
+1. Do the tracker procedure of `../../procedures/skillsaw-setup.md`.
 2. Look in `docs/triage/` (or the folder of `docs.triage` in `.skillsaw/config.json`) for a run
    with the status `open`. If there is one, tell the user its folder and how many items are
    pending. Continue that run unless the user wants a new one.

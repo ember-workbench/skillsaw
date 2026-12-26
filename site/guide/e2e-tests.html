@@ -52,6 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
 <li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
 <li><a href="publish.html">publish</a></li>
@@ -73,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -229,6 +235,27 @@
   The agent runs each scenario that is not planned, and it must pass. When a scenario fails
   because the feature has a bug, the agent tells you. It does not change the scenario to make it
   pass.
+</p>
+
+<h2 id="design"><a class="anchor" href="#design">Each screen against its design</a></h2>
+<p>
+  Playwright with playwright-bdd comes first for a screen: only Playwright compares a screen with
+  its design. The walkthroughs of a Switchyard design become scenarios. Each step checks the
+  state and compares the screen with the design page of that state.
+</p>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> switchyard design gherkin docs/machines/order <span class="tok-flag">--subject</span> <span class="tok-str">'order card'</span> <span class="tok-flag">--out</span> e2e/features/order.feature
+<span class="tok-cmd">pnpm</span> playwright test <span class="tok-flag">--reporter</span>=json <span class="tok-op">&gt;</span> test-results/report.json
+<span class="tok-cmd">npx</span> @skillsaw/cli e2e verify</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the design test commands">Copy</button>
+</div>
+<p>
+  The shared steps come from <code>@harnessed-ts/playwright/design</code>:
+  <code>the "order card" is in the state "payment.declined"</code> and
+  <code>the "order card" matches the design "screens/order.html#payment=declined"</code>.
+  <code>e2e verify</code> names each state, transition and guard branch that no scenario ran. The
+  skill writes a scenario for each one. Backend work has no screen, so its scenarios have no
+  design step.
 </p>
 
 <h2 id="links"><a class="anchor" href="#links">The links</a></h2>

@@ -71,14 +71,6 @@ export function rungFindings(r: Pick<RoundLike, 'findings'>): RungFinding[] {
 
 /** The rung of one round record, on a date and by an author. */
 export function rungOf(r: RoundLike, at: { date: string; author: string }): Rung {
-  const counts = new Map<string, number>()
-  for (const f of r.findings)
-    if (f.state === 'not-fixed') counts.set(f.severity, (counts.get(f.severity) ?? 0) + 1)
-  const rank = (s: string) => {
-    const i = SEVERITY_ORDER.indexOf(s)
-    return i < 0 ? SEVERITY_ORDER.length : i
-  }
-  const open = Object.fromEntries([...counts].sort((a, b) => rank(a[0]) - rank(b[0])))
   return {
     round: r.round,
     ...(r.rounds === undefined ? {} : { rounds: r.rounds }),
@@ -87,9 +79,19 @@ export function rungOf(r: RoundLike, at: { date: string; author: string }): Rung
     url: r.report ?? '',
     head: r.head.slice(0, 7),
     health: [r.score?.before ?? null, r.score?.after ?? null],
-    open,
+    open: openCounts(r.findings),
     findings: rungFindings(r),
   }
+}
+
+/** The count of the findings that are not fixed, by severity, the most severe first. */
+function openCounts(findings: RoundFinding[]): Record<string, number> {
+  const counts = new Map<string, number>()
+  for (const f of findings)
+    if (f.state === 'not-fixed') counts.set(f.severity, (counts.get(f.severity) ?? 0) + 1)
+  // A severity that is not in the order is the last.
+  const rank = (s: string) => [...SEVERITY_ORDER, s].indexOf(s)
+  return Object.fromEntries([...counts].sort((a, b) => rank(a[0]) - rank(b[0])))
 }
 
 /** "health 71 → 74", "health 74", or "no health". */
@@ -191,20 +193,40 @@ const plainUrl = (url: string) =>
     .replace(/\/+$/, '')
     .toLowerCase()
 
+/** The key of the published page with the URL, or undefined. */
+function publishedKey(url: string, input: ParentInput): string | undefined {
+  const same = (p: { url: string }) =>
+    typeof p?.url === 'string' && plainUrl(p.url) === plainUrl(url)
+  return Object.entries(input.published).find(([, p]) => same(p))?.[0]
+}
+
+/** The repo path of a page in a link to GitHub, or undefined for a link to another repo. */
+function blobPath(url: string, repo: string | undefined): string | undefined {
+  const blob = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/[^/]+\/(.+)$/.exec(url)
+  if (!blob || (repo && blob[1]!.toLowerCase() !== repo.toLowerCase())) return undefined
+  return blob[2]
+}
+
+/** The repo path that a link names: below `pagesUrl`, on GitHub, or a relative link. */
+function pathOfLink(raw: string, input: ParentInput): string | undefined {
+  const base = input.pagesUrl?.replace(/\/+$/, '')
+  if (base && raw.startsWith(`${base}/`)) return raw.slice(base.length + 1)
+  const isRelative = !SCHEME.test(raw) && !raw.startsWith('//')
+  return blobPath(raw, input.repo) ?? (isRelative ? raw : undefined)
+}
+
+/** The page that a link names: a published page, or a page of the repo. */
+function pageOfLink(raw: string, input: ParentInput): PageRef | undefined {
+  const key = publishedKey(raw, input)
+  if (key !== undefined) return input.pages.find(p => p.key === key)
+  const path = pathOfLink(raw, input)
+  return path === undefined ? undefined : pageAt(input.pages, path)
+}
+
 /** The parent that one link of the body names, or undefined. */
 function parentOfLink(href: string, input: ParentInput): string | undefined {
   const [raw, frag] = splitParent(href)
-  let ref: PageRef | undefined
-  const published = Object.entries(input.published).find(
-    ([, p]) => typeof p?.url === 'string' && plainUrl(p.url) === plainUrl(raw),
-  )
-  const base = input.pagesUrl?.replace(/\/+$/, '')
-  const blob = raw.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\/[^/]+\/(.+)$/)
-  if (published) ref = input.pages.find(p => p.key === published[0])
-  else if (base && raw.startsWith(`${base}/`)) ref = pageAt(input.pages, raw.slice(base.length + 1))
-  else if (blob && (!input.repo || blob[1]!.toLowerCase() === input.repo.toLowerCase()))
-    ref = pageAt(input.pages, blob[2]!)
-  else if (!SCHEME.test(raw) && !raw.startsWith('//')) ref = pageAt(input.pages, raw)
+  const ref = pageOfLink(raw, input)
   if (!ref) return undefined
   return frag && WI.test(frag) && ref.workItems.some(w => w.id === frag)
     ? `${ref.key}#${frag}`
@@ -260,6 +282,29 @@ const lastRung = (l: Ladder): Rung | undefined => l.rungs.at(-1)
 const lastDate = (l: Ladder) => lastRung(l)?.date ?? ''
 const firstDate = (l: Ladder) => l.rungs[0]?.date ?? ''
 
+/** The page of a ladder and its work item, '' for no work item of the page. Undefined: no page. */
+function placeOf(l: Ladder, pages: Map<string, Page>): { page: Page; wi: string } | undefined {
+  if (l.parent === undefined) return undefined
+  const [at, wi = ''] = splitParent(l.parent)
+  const page = pages.get(at)
+  return page && { page, wi: (page.workItems ?? []).some(w => w.id === wi) ? wi : '' }
+}
+
+const byKey = (a: LadderNode, b: LadderNode) => a.key.localeCompare(b.key)
+const oldestFirst = (a: LadderNode, b: LadderNode) =>
+  firstDate(a.ladder).localeCompare(firstDate(b.ladder)) || byKey(a, b)
+const newestFirst = (a: LadderNode, b: LadderNode) =>
+  lastDate(b.ladder).localeCompare(lastDate(a.ladder)) || byKey(a, b)
+
+/** The blocks of a page: the block of the page itself, then one for each work item, in order. */
+function blocksOf(page: Page, ladders: Map<string, LadderNode[]>): LadderBlock[] {
+  const block = (id: string, wi: { wi?: WorkItem }): LadderBlock[] => {
+    const nodes = ladders.get(id)
+    return nodes ? [{ page: page.key, ...wi, ladders: nodes.sort(oldestFirst) }] : []
+  }
+  return [...block('', {}), ...(page.workItems ?? []).flatMap(wi => block(wi.id, { wi }))]
+}
+
 /**
  * The ladders by page, in blocks: the block of the page itself first, then one block for each
  * work item, in the order of the PRD. A parent that names no page puts the ladder with the ones
@@ -271,41 +316,22 @@ export function ladderTree(
   file: TreeFile,
 ): { byPage: Map<string, LadderBlock[]>; maintenance: LadderNode[] } {
   const pages = new Map(list.map(p => [p.key, p]))
-  const placed = new Map<string, Map<string, LadderNode[]>>()
+  const placed = new Map<Page, Map<string, LadderNode[]>>()
   const maintenance: LadderNode[] = []
   for (const [key, ladder] of Object.entries(file.artifacts ?? {})) {
-    const [at, wi] = ladder.parent === undefined ? ['', undefined] : splitParent(ladder.parent)
-    const p = pages.get(at)
-    if (!p) {
+    const at = placeOf(ladder, pages)
+    if (!at) {
       maintenance.push({ key, ladder })
       continue
     }
-    const id = wi && (p.workItems ?? []).some(w => w.id === wi) ? wi : ''
-    const blocks = placed.get(at) ?? new Map<string, LadderNode[]>()
-    blocks.set(id, [...(blocks.get(id) ?? []), { key, ladder }])
-    placed.set(at, blocks)
+    const blocks = placed.get(at.page) ?? new Map<string, LadderNode[]>()
+    blocks.set(at.wi, [...(blocks.get(at.wi) ?? []), { key, ladder }])
+    placed.set(at.page, blocks)
   }
-  const oldest = (a: LadderNode, b: LadderNode) =>
-    firstDate(a.ladder).localeCompare(firstDate(b.ladder)) || a.key.localeCompare(b.key)
-  const byPage = new Map<string, LadderBlock[]>()
-  for (const [key, blocks] of placed) {
-    const items = pages.get(key)!.workItems ?? []
-    const order = ['', ...items.map(w => w.id)]
-    byPage.set(
-      key,
-      order
-        .filter(id => blocks.has(id))
-        .map(id => ({
-          page: key,
-          ...(id ? { wi: items.find(w => w.id === id)! } : {}),
-          ladders: blocks.get(id)!.sort(oldest),
-        })),
-    )
+  return {
+    byPage: new Map([...placed].map(([page, blocks]) => [page.key, blocksOf(page, blocks)])),
+    maintenance: maintenance.sort(newestFirst),
   }
-  maintenance.sort(
-    (a, b) => lastDate(b.ladder).localeCompare(lastDate(a.ladder)) || a.key.localeCompare(b.key),
-  )
-  return { byPage, maintenance }
 }
 
 /** "WI-4", "WI-4 and WI-5" or "WI-1, WI-3 and WI-5". */
@@ -337,8 +363,8 @@ export interface Roll {
 export function rollUp(ladders: Ladder[]): Roll {
   const health = ladders.map(lastHealth).filter((h): h is number => h !== null)
   const open: Record<string, number> = {}
-  for (const l of ladders)
-    for (const [sev, n] of Object.entries(lastRung(l)?.open ?? {})) open[sev] = (open[sev] ?? 0) + n
+  for (const [sev, n] of ladders.flatMap(l => Object.entries(lastRung(l)?.open ?? {})))
+    open[sev] = (open[sev] ?? 0) + n
   return {
     prs: ladders.length,
     rounds: ladders.reduce((n, l) => n + l.rungs.length, 0),
@@ -386,24 +412,27 @@ export function ladderTag(l: Ladder): { text: string; status: string } {
   }
 }
 
+/** "health 60 → 81" from the first round to the last, "health 81", or ''. */
+function healthRange(l: Ladder): string {
+  const last = lastHealth(l)
+  if (last === null) return ''
+  const first = l.rungs[0]?.health[0] ?? null
+  return first === null ? `health ${last}` : `health ${first} → ${last}`
+}
+
+/** Where a ladder is in its loop and its last change, or when its pull request closed. */
+function whenText(l: Ladder): string {
+  if (l.state !== 'open') return l.closed ? `${l.state} ${l.closed}` : l.state
+  const r = lastRung(l)
+  if (!r) return ''
+  return `${r.rounds ? `round ${r.round} of ${r.rounds} · ` : ''}changed ${r.date}`
+}
+
 /** "3 rounds · health 60 → 81 · 0 open · merged 2026-11-12." */
 export function ladderFacts(l: Ladder): string {
-  const first = l.rungs[0]?.health[0] ?? null
-  const last = lastHealth(l)
-  const health =
-    first !== null && last !== null
-      ? `health ${first} → ${last}`
-      : last !== null
-        ? `health ${last}`
-        : ''
-  const r = lastRung(l)
-  const when =
-    l.state === 'open'
-      ? [r?.rounds ? `round ${r.round} of ${r.rounds}` : '', r ? `changed ${r.date}` : '']
-      : [l.closed ? `${l.state} ${l.closed}` : l.state]
-  return `${[count(l.rungs.length, 'round'), health, openText(r?.open ?? {}) || '0 open', ...when]
-    .filter(Boolean)
-    .join(' · ')}.`
+  const open = openText(lastRung(l)?.open ?? {}) || '0 open'
+  const parts = [count(l.rungs.length, 'round'), healthRange(l), open, whenText(l)]
+  return `${parts.filter(Boolean).join(' · ')}.`
 }
 
 const ARROW: Record<string, string> = { up: '▲', down: '▼' }

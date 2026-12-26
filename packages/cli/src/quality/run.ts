@@ -33,7 +33,10 @@ export function findTool(spec: Spec, id: string, root: string, run: Run): string
   for (const bin of tool?.bin ?? []) {
     if (bin.includes('/')) {
       if (existsSync(join(root, bin))) return join(root, bin)
-    } else if (run(bin, tool!.check, { cwd: root, timeout: 20_000 })?.code === 0) return bin
+    } else if (
+      run(bin, tool!.check, { cwd: root, timeout: 20_000 })?.code === (tool!.checkCode ?? 0)
+    )
+      return bin
   }
   return undefined
 }

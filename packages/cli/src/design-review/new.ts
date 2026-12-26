@@ -1,5 +1,5 @@
 // `review new`: makes the folder of a design review, drafts its steps and links the pages back.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
@@ -46,44 +46,51 @@ const repoPath = (root: string, dir: string) =>
   relative(root, resolve(root, dir)).split(sep).join('/')
 
 function checkNames(o: NewReview): void {
-  if (!SLUG.test(o.slug))
-    throw new UsageError(`the slug "${o.slug}" must be lower case words with hyphens`)
-  if (!DATE.test(o.date)) throw new UsageError(`--date "${o.date}" must be YYYY-MM-DD`)
-  if (o.deadline && !DATE.test(o.deadline))
-    throw new UsageError(`--deadline "${o.deadline}" must be YYYY-MM-DD`)
-  if (o.decisions?.length && !o.fromPrd) throw new UsageError('--decisions needs --from-prd')
-  const problem = titleProblem(o.title)
-  if (problem) throw new UsageError(`--title "${o.title}": ${problem}`)
+  const title = titleProblem(o.title)
+  const rules: [ok: boolean, problem: string][] = [
+    [SLUG.test(o.slug), `the slug "${o.slug}" must be lower case words with hyphens`],
+    [DATE.test(o.date), `--date "${o.date}" must be YYYY-MM-DD`],
+    [!o.deadline || DATE.test(o.deadline), `--deadline "${o.deadline}" must be YYYY-MM-DD`],
+    [!o.decisions?.length || !!o.fromPrd, '--decisions needs --from-prd'],
+    [!title, `--title "${o.title}": ${title}`],
+  ]
+  const bad = rules.find(([ok]) => !ok)
+  if (bad) throw new UsageError(bad[1])
+}
+
+/** The folder of a source is in the repo and has a page. */
+function checkSource(root: string, dir: string): void {
+  if (!inside(resolve(root, dir), root)) throw new UsageError(`${dir} is outside the repo`)
+  if (!existsSync(resolve(root, dir, 'index.html')))
+    throw new UsageError(`no page at ${join(dir, 'index.html')}`)
 }
 
 function checkArgs(root: string, o: NewReview): string {
   checkNames(o)
-  for (const dir of [o.fromPrd, o.fromOnePager]) {
-    if (dir && !inside(resolve(root, dir), root)) throw new UsageError(`${dir} is outside the repo`)
-    if (dir && !existsSync(resolve(root, dir, 'index.html')))
-      throw new UsageError(`no page at ${join(dir, 'index.html')}`)
-  }
+  for (const dir of [o.fromPrd, o.fromOnePager]) if (dir) checkSource(root, dir)
   const dir = join(root, docsDir(loadConfig(root), 'design-review'), `${o.date}-${o.slug}`)
   if (existsSync(dir)) throw new UsageError(`${relative(root, dir)} is there already`)
   return dir
 }
 
-function draftReview(root: string, dir: string, o: NewReview): Review {
-  const steps = [
-    ...(o.fromPrd ? prdSteps(root, o.fromPrd, o.decisions ?? [], dir) : []),
-    ...(o.fromOnePager ? onePagerSteps(root, o.fromOnePager, dir) : []),
-  ]
-  const links = {
+/** The sources of the review, for `links` of review.json. */
+function linksOf(root: string, o: NewReview): Review['links'] {
+  return {
     ...(o.fromPrd ? { prd: repoPath(root, o.fromPrd) } : {}),
     ...(o.fromOnePager ? { onePager: repoPath(root, o.fromOnePager) } : {}),
   }
+}
+
+function draftReview(root: string, dir: string, o: NewReview): Review {
+  const steps = o.fromPrd ? prdSteps(root, o.fromPrd, o.decisions ?? [], dir) : []
+  if (o.fromOnePager) steps.push(...onePagerSteps(root, o.fromOnePager, dir))
   return {
     title: o.title,
     purpose: o.purpose || 'TODO: say what the review decides, in one sentence.',
     owner: o.owner,
     ...(o.deadline ? { deadline: o.deadline } : {}),
     status: 'draft',
-    ...(Object.keys(links).length ? { links } : {}),
+    ...(o.fromPrd || o.fromOnePager ? { links: linksOf(root, o) } : {}),
     rounds: [],
     steps,
     interview: [],
@@ -120,8 +127,15 @@ export function newReview(root: string, o: NewReview): string {
   const review = draftReview(root, dir, o)
   const links = backLinks(root, dir, o, o.title)
   mkdirSync(dir, { recursive: true })
-  writeReview(dir, review)
-  const page = buildReview(root, dir)
+  let page: string
+  try {
+    writeReview(dir, review)
+    page = buildReview(root, dir)
+  } catch (e) {
+    // With no folder, the same command can run again after the fix.
+    rmSync(dir, { recursive: true, force: true })
+    throw e
+  }
   for (const [file, text] of links) writeFileSync(file, text)
   if (o.fromPrd) updateIndex(root, 'prd')
   if (o.fromOnePager) updateIndex(root, 'one-pager')

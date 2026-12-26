@@ -94,7 +94,7 @@ export interface RoundRecord {
   verify?: Verify
   /** The lab of the code review and the security review, `<lab>` or `<lab>/<model>`, when it is not the agent of the round. */
   reviewer?: string
-  /** The labs that wrote the code (`rules/cross-lab-review.md`). */
+  /** The labs that wrote the code (`procedures/cross-lab-review.md`). */
   authors?: string[]
   findings: RoundFinding[]
 }
@@ -116,11 +116,13 @@ const goodReviewer = (v: unknown) => {
   return LAB.test(lab!) && model.every(m => /^\S+$/.test(m))
 }
 
+const isOptionalText = (v: unknown) => v === undefined || text(v)
+
 const goodAnchor = (a: unknown) =>
   isObject(a) &&
   (a.symbol !== undefined || a.snippet !== undefined) &&
-  (a.symbol === undefined || text(a.symbol)) &&
-  (a.snippet === undefined || text(a.snippet))
+  isOptionalText(a.symbol) &&
+  isOptionalText(a.snippet)
 
 const goodVerify = (v: unknown) =>
   isObject(v) &&
@@ -185,13 +187,13 @@ const FINDING_CHECKS: Check[] = [
   ],
 ]
 
+const isScore = (v: unknown) => v === null || typeof v === 'number'
+
 function score(path: string, s: unknown): RoundRecord['score'] {
-  if (s === undefined) return undefined
-  const num = (v: unknown) => v === null || typeof v === 'number'
-  const o = s as Raw
-  if (typeof o !== 'object' || o === null || !num(o.before) || !num(o.after))
+  const { before, after } = (s ?? {}) as Raw
+  if (!isScore(before) || !isScore(after))
     throw new UsageError(`${path}: "score" must be {"before", "after"}, each a number or null`)
-  return { before: o.before as number | null, after: o.after as number | null }
+  return { before: before as number | null, after: after as number | null }
 }
 
 function readFindings(path: string, list: Raw[]): RoundFinding[] {
@@ -220,37 +222,44 @@ function readGates(path: string, gates: unknown): RoundRecord['gates'] {
  * @throws UsageError when the file is absent, is not JSON, or has a field that is not correct.
  */
 export function readRecord(path: string): RoundRecord {
-  let raw: Raw
-  try {
-    raw = JSON.parse(readFileSync(path, 'utf8')) as Raw
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
-      throw new Error('not an object')
-  } catch (e) {
-    throw new UsageError(`cannot read the round record file ${path}: ${(e as Error).message}`)
-  }
+  const raw = readRaw(path)
   const failed = RECORD_CHECKS.find(([fails]) => fails(raw))
   if (failed) throw new UsageError(`${path}: ${failed[1]}`)
   const findings = readFindings(path, raw.findings as Raw[])
   const gates = readGates(path, raw.gates)
-  return {
-    round: raw.round as number,
-    ...(raw.rounds === undefined ? {} : { rounds: raw.rounds as number }),
-    level: raw.level as string,
-    commit: raw.commit as string | null,
-    head: raw.head as string,
-    ...(raw.score === undefined ? {} : { score: score(path, raw.score) }),
+  // In the order of the record. A key with no value stays out.
+  const record = {
+    round: raw.round,
+    rounds: raw.rounds,
+    level: raw.level,
+    commit: raw.commit,
+    head: raw.head,
+    score: raw.score === undefined ? undefined : score(path, raw.score),
     gates,
-    ...(raw.report === undefined ? {} : { report: raw.report as string }),
-    ...(raw.notes === undefined ? {} : { notes: raw.notes as string[] }),
-    ...(raw.stop === undefined ? {} : { stop: raw.stop as string }),
-    ...(raw.passes === undefined ? {} : { passes: raw.passes as PassCheck[] }),
-    ...(raw.guides === undefined
-      ? {}
-      : { guides: (raw.guides as string[]).map(g => posix.normalize(g)) }),
-    ...(raw.verify === undefined ? {} : { verify: raw.verify as Verify }),
-    ...(raw.reviewer === undefined ? {} : { reviewer: raw.reviewer as string }),
-    ...(raw.authors === undefined ? {} : { authors: raw.authors as string[] }),
+    report: raw.report,
+    notes: raw.notes,
+    stop: raw.stop,
+    passes: raw.passes,
+    guides: (raw.guides as string[] | undefined)?.map(g => posix.normalize(g)),
+    verify: raw.verify,
+    reviewer: raw.reviewer,
+    authors: raw.authors,
     findings,
+  }
+  // RECORD_CHECKS made sure of each field.
+  return Object.fromEntries(
+    Object.entries(record).filter(([, v]) => v !== undefined),
+  ) as unknown as RoundRecord
+}
+
+/** The JSON object of the file. */
+function readRaw(path: string): Raw {
+  try {
+    const raw: unknown = JSON.parse(readFileSync(path, 'utf8'))
+    if (isObject(raw)) return raw
+    throw new Error('not an object')
+  } catch (e) {
+    throw new UsageError(`cannot read the round record file ${path}: ${(e as Error).message}`)
   }
 }
 

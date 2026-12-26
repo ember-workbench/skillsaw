@@ -14,3 +14,5 @@ docs/**/index.inline.html
 site/docs/
 # The search index of the Scribe palette (scripts/scribe-palette/index.mjs; pages.yml writes it).
 site/search-index.json
+# The results of `claude plugin eval`.
+evals/results/

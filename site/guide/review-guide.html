@@ -52,6 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
 <li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
 <li><a href="publish.html">publish</a></li>
@@ -73,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -1357,7 +1363,7 @@
 <div class="review">
 <div class="review-body md">
 <h4>Skill text</h4>
-<p>This guide is for the reviewer of the skill text: each <code>SKILL.md</code> and each reference file. <code>CLAUDE.md</code> has the rules of the repo. This guide adds what a reviewer of a skill knows. A section with <code>(Important)</code> on its heading gives Important findings. A break of a <code>**Must:**</code> line is Important too. Each other finding is a Nit.</p>
+<p>This guide is for the reviewer of the skill text: each <code>SKILL.md</code> and each reference file. <code>AGENTS.md</code> has the rules of the repo. This guide adds what a reviewer of a skill knows. A section with <code>(Important)</code> on its heading gives Important findings. A break of a <code>**Must:**</code> line is Important too. Each other finding is a Nit.</p>
 <p>The tests already check two things, so do not review them here:</p>
 <ul>
 <li>The prose: <code>tests/prose/repo.test.ts</code> runs the prose check on each skill.</li>
@@ -1390,7 +1396,7 @@
 <li>The line &quot;<strong>Language and rules.</strong>&quot; comes before the first procedure. Copy it from a skill that has it.</li>
 </ul>
 <h5>The interview</h5>
-<p><code>rules/skillsaw-interviews.md</code> gives the method. A skill does not repeat it.</p>
+<p><code>procedures/skillsaw-interviews.md</code> gives the method. A skill does not repeat it.</p>
 <p><strong>Must:</strong> Each skill has <code>reference/interview.md</code> with one question bank: a table with the columns Question, Options, Skip when, Changes.</p>
 <ul>
 <li>A required question has &quot;<strong>Required.</strong>&quot; first in its Skip when cell. If a fact can remove it, the cell says &quot;Removed when …&quot;.</li>

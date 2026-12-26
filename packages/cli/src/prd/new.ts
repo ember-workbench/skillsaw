@@ -79,60 +79,56 @@ export function newPrd(
   opts: NewPage & { greenfield?: boolean; onePager?: string; idea?: string },
 ): string {
   checkNames(opts)
-  const path = join(
-    root,
-    docsDir(loadConfig(root), 'prd'),
-    `${opts.date}-${opts.slug}`,
-    'index.html',
-  )
+  const pages = docsDir(loadConfig(root), 'prd')
+  const path = join(root, pages, `${opts.date}-${opts.slug}`, 'index.html')
   if (existsSync(path)) throw new UsageError(`${relative(root, path)} exists`)
+  const text = fillTemplate(root, path, opts)
+  buildPage(text, root) // before mkdir: an error leaves no folder that stops a second try
+  const back = { cell: 'prd', to: path, label: opts.title }
+  const linksBack: (() => void)[] = []
+  if (opts.onePager) {
+    const build = (page: string) => buildPageText(page, root)
+    linksBack.push(backLink(root, { ...back, dir: opts.onePager, build }))
+  }
+  if (opts.idea) {
+    const build = (page: string) => buildIdeaText(page, root)
+    linksBack.push(backLink(root, { ...back, dir: opts.idea, build }))
+  }
+  mkdirSync(dirname(path), { recursive: true })
+  // The runtime blocks stay empty, so the first file that the author reads is small. `build` fills them.
+  writeFileSync(path, text)
+  for (const write of linksBack) write()
+  updateIndex(root, 'prd')
+  return path
+}
+
+type NewPrd = Parameters<typeof newPrd>[1]
+
+/** The template of the variant. With no regime in the config, it has no compliance section. */
+function templateOf(greenfield: boolean | undefined, regimes: string[]): string {
+  const name = greenfield ? 'template-greenfield.html' : 'template.html'
+  const template = readFileSync(assetDir('prd', name), 'utf8')
+  return regimes.length
+    ? template
+    : template.replace(/<section id="compliance">[\s\S]*?<\/section>\n\n/, '')
+}
+
+/** The link to the one-pager as a chip of the summary. */
+const chipOf = (link: string): string =>
+  ' ' + link.replace('<a ', '<a class="chip" ').replace('">', '">One-pager: ')
+
+/** The text of the new page at `path`, with its names, its links and its compliance rows. */
+function fillTemplate(root: string, path: string, opts: NewPrd): string {
   const { regimes } = prdConfig(root)
-  const template = readFileSync(
-    assetDir('prd', opts.greenfield ? 'template-greenfield.html' : 'template.html'),
-    'utf8',
-  )
-  const onePagerLink = opts.onePager && pageLink(root, opts.onePager, path, 'one-pager')
-  const ideaLink = opts.idea && pageLink(root, opts.idea, path, 'idea')
-  const text = (
-    regimes.length
-      ? template
-      : template.replace(/<section id="compliance">[\s\S]*?<\/section>\n\n/, '')
-  )
+  const template = templateOf(opts.greenfield, regimes)
+  const onePager = opts.onePager && pageLink(root, opts.onePager, path, 'one-pager')
+  const idea = opts.idea && pageLink(root, opts.idea, path, 'idea')
+  return template
     .replaceAll('{{TITLE}}', () => escapeHtml(opts.title))
     .replaceAll('{{OWNER}}', () => escapeHtml(opts.owner))
     .replaceAll('{{DATE}}', opts.date)
     .replace('{{REGIMES}}', () => regimes.map(REGIME_ROW).join('\n'))
-    .replace('{{ONE_PAGER}}', () => onePagerLink || 'None')
-    .replace('{{IDEA}}', () => ideaLink || 'None')
-    .replace('{{ONE_PAGER_CHIP}}', () =>
-      onePagerLink
-        ? ' ' + onePagerLink.replace('<a ', '<a class="chip" ').replace('">', '">One-pager: ')
-        : '',
-    )
-  buildPage(text, root) // before mkdir: an error leaves no folder that stops a second try
-  const linkBack = opts.onePager
-    ? backLink(root, {
-        dir: opts.onePager,
-        cell: 'prd',
-        to: path,
-        label: opts.title,
-        build: page => buildPageText(page, root),
-      })
-    : undefined
-  const ideaBack = opts.idea
-    ? backLink(root, {
-        dir: opts.idea,
-        cell: 'prd',
-        to: path,
-        label: opts.title,
-        build: page => buildIdeaText(page, root),
-      })
-    : undefined
-  mkdirSync(dirname(path), { recursive: true })
-  // The runtime blocks stay empty, so the first file that the author reads is small. `build` fills them.
-  writeFileSync(path, text)
-  linkBack?.()
-  ideaBack?.()
-  updateIndex(root, 'prd')
-  return path
+    .replace('{{ONE_PAGER}}', () => onePager || 'None')
+    .replace('{{IDEA}}', () => idea || 'None')
+    .replace('{{ONE_PAGER_CHIP}}', () => (onePager ? chipOf(onePager) : ''))
 }

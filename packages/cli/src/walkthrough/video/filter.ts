@@ -88,17 +88,16 @@ const EDGE_ZOOM = 1.5
  */
 function across(width: number, pick: { x: number; w: number }, fit: number) {
   const round = (z: number) => Math.round(z * 1000) / 1000
-  let z = round(fit)
-  const max = width - width / z
-  const left = clamp(pick.x + pick.w / 2 - width / z / 2, 0, max)
+  const z = round(fit)
+  const larger = (to: number) => to > z && to <= EDGE_ZOOM
+  const seen = width / z
+  const max = width - seen
+  const left = clamp(pick.x + pick.w / 2 - seen / 2, 0, max)
   const toRight = round(width / (width - pick.x))
+  if (left === max && left < pick.x && larger(toRight))
+    return { z: toRight, left: width - width / toRight }
   const toLeft = round(width / (pick.x + pick.w))
-  if (left === max && left < pick.x && toRight > z && toRight <= EDGE_ZOOM) {
-    z = toRight
-    return { z, left: width - width / z }
-  }
-  if (left === 0 && width / z > pick.x + pick.w && toLeft > z && toLeft <= EDGE_ZOOM)
-    return { z: toLeft, left: 0 }
+  if (left === 0 && seen > pick.x + pick.w && larger(toLeft)) return { z: toLeft, left: 0 }
   return { z, left }
 }
 

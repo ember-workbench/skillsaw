@@ -1,6 +1,6 @@
 # Interview: publish
 
-The method is in `skillsaw-interviews.md`. Read the page, `.skillsaw/targets.json` and the
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the page, `.skillsaw/targets.json` and the
 request first. Ask only the gaps, in one call.
 
 | Question | Options | Skip when | Changes |

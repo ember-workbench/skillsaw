@@ -2,12 +2,18 @@
 
 Skills for AI coding agents, with a CLI that builds their HTML artifacts. Part of Ember Workbench.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## Layout
 
 | Path                          | Contents                                                                                                   |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
-| `rules/*.md`                  | Rules that ship with the skills.                                                                           |
+| `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
+| `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
+| `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
 | `packages/cli/`               | `@skillsaw/cli`: the installer and the artifact builders. TypeScript, no runtime dependencies if possible. |
@@ -15,7 +21,8 @@ Skills for AI coding agents, with a CLI that builds their HTML artifacts. Part o
 | `site/`                       | The marketing site and the guide.                                                                          |
 | `scripts/`                    | Repo maintenance scripts.                                                                                  |
 
-`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `agents/` and `hooks/`.
+`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/`
+and `hooks/`.
 Do not edit it.
 
 `scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
@@ -41,19 +48,45 @@ pnpm build        # tsup and declarations
 
 Write the test first, see it fail, then write the code.
 
+`evals/triggers/` tests which skill an agent starts for a request. Run it from the repo root after
+a change to a description, and compare the scores with the scores of `main`:
+
+```sh
+claude plugin eval . --tag trigger --ablation none -j 6 --no-publish
+```
+
+Each run is a paid model call. The interview stops a run with no person, so these cases test only
+the start of a skill. `evals/procedures/` (`--tag procedure`) tests that an agent opens a procedure
+that a skill names. Run it after a change to these references.
+
+`rules/` loads in each session of a host repo. Put a text there only when it is for all work, or
+give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
+the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`
+checks this, and that each cited section number and quoted heading is there.
+
 ## Skills work in all agents
 
 - A skill must not need a tool that only one agent has. Name a Claude Code tool only as
   "if the agent has it", with a text fallback.
 - A skill calls the CLI as `npx @skillsaw/cli <command>`.
-- Each skill has an interview. `rules/skillsaw-interviews.md` gives the method. The question
+- Each skill has an interview. `procedures/skillsaw-interviews.md` gives the method. The question
   bank of a skill is `skills/<name>/reference/interview.md`: a table with the columns
   Question, Options, Skip when, Changes.
-- `rules/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
+- `procedures/skillsaw-tests.md` gives the tests of a Q/A check or a walkthrough step: the ref
   (`data-test`, or `test` in `steps.json`), the suggested test, and `build --run`. The code is in
   `packages/cli/src/tests/`: `ref.ts` finds the test and sorts its harnesses, `report.ts` reads a
   Playwright JSON or JUnit report, `render.ts` writes the blocks (Shiki, with CSS variables, at
   build time), and `run.ts` runs the command of the `tests` config and cuts the GIFs.
+- `e2e verify` (`src/e2e/`) proves a feature end to end. `read.ts` reads a Playwright JSON
+  report (the `design-match: <ref>` attachments of `@harnessed-ts/playwright/design` and the
+  `switchyard-trace` attachments of `@switchyard-ts/test`) and the `#sd-data` of a Switchyard
+  design page. `verify.ts` is pure: each leaf state, transition and guard branch, and each
+  screen at `tests.visual.threshold`. `screens.ts` finds the changed files of a screen
+  (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr`
+  refuses while it fails.
+- `build-component`, `build-backend` and `build-integration` give the rules of one layer.
+  `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
+  types and their order are only in `skills/tickets/reference/categories.md`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: only the reviewer of its area reads it. `skills/review-guide/reference/guide-format.md`
   is the one definition of its format, of the severity of its sections, of the nested
@@ -97,6 +130,10 @@ Write the test first, see it fail, then write the code.
   marker, `<!-- skillsaw:polish-stack {…} -->`, with the ledger of the round as JSON. The CLI
   never pushes. The stack text is only in `skills/polish-stack/`: `polish-loop` and `pr` point
   to it.
+- One PRD is one stack. `pr` runs `polish ladder open` for each layer, which writes a ladder with
+  no rung, and polishes nothing while the Build step is open. When each work item has a pull
+  request, `next` gives the Polish step (`src/tree/steps.ts`), and `polish-stack` polishes all the
+  layers as one change.
 - The stack report of `polish-stack` is one page for the whole stack. `polish stack report`
   (`src/polish/stack-report-run.ts`) reads the ledger, the round records of each pull request
   and git. `src/polish/stack-report.ts` gives the text of the tokens of
@@ -109,7 +146,7 @@ Write the test first, see it fail, then write the code.
   ledger, so run that script after a change to the page.
 - A skill writes its text in ASD-STE100 (`rules/simplified-technical-english.md`). All text in
   this repo obeys that rule too. `tests/prose/repo.test.ts` runs the prose check on each skill,
-  each rule and each source page of the site (`site/_src/pages`).
+  each rule, each procedure and each source page of the site (`site/_src/pages`).
 - Nothing in this repo names a private company or product, or contains content from one.
   Examples use an invented product or an open-source repo.
 
@@ -302,7 +339,7 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`: the round, and the page key
   of a report in the quality folder. A review app finds the polish rounds of a pull request with
   it. With `reviewer` and `authors` in the round record, the marker also has them
-  (`rules/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
+  (`procedures/cross-lab-review.md`), so a review app shows who wrote and who reviewed the code. `polishMarker` writes each `<` and `>` of the JSON as `\u003c` and `\u003e`.
 - With `report=repo` (`polish.report`), a polish round commits its report page into the quality
   folder, and `report` of the round record holds its page key (`reportKey`). `polish review`
   refuses a page key with no report page in its folder. It links the page with the team link of
@@ -312,8 +349,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   marker stays the first line.
 - The side tree of each page leaves out the quality reports, except the own entry of a report.
   Only the knowledge base lists them. So a round commit changes the report folder, the quality
-  index, the knowledge base page, the quality history and `tree.json` (the rung), and no other
-  page.
+  index, the knowledge base page, the quality history and `tree.json` (the rung). It also changes
+  the idea page of the feature when the Polish step moves, and no other page. `polish ladder`
+  names each page that it changed.
 - Each page and each kind index has one breadcrumb block between `<!-- skillsaw:crumbs -->` and
   `<!-- /skillsaw:crumbs -->`, right after `<body>`, or after `<!-- /skillsaw:style -->` in a page with
   no `<body>` tag. `tree build` writes it; the checks of the
@@ -363,7 +401,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   above each file, and the tool runs in that folder.
 - skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
   it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
-  with `.gts` and `.gjs` files. The other languages use their dependency tool.
+  with `.gts` and `.gjs` files. It also reads the imports of Go (`imports-go.ts`, one node for
+  each package folder), Rust (`imports-rust.ts`, one node for each file) and Solidity
+  (`imports-solidity.ts`, with the remappings of Foundry). So the coupling of these languages
+  needs no toolchain, and code that does not compile also has it. Python uses ruff. `READERS` in
+  `graphs.ts` has the list. A changed file with no node is "not measured", and the report names
+  it.
+- A language can have more than one linter (`linters` in `metrics.json`). A linter with the
+  scope `project` and a `home` runs in the folder that has the marker file: the nearest `go.mod`,
+  or the top `Cargo.toml`. A linter that fails with no finding is "not measured", never 0.
 - A finding of the review replaces a measured limit with the same `id`, `file` and `line` only
   when its level is Important or Nit. A Good finding never hides a broken limit.
 - The health score has two populations. The score before is the mean of each function, at the
@@ -372,6 +418,16 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   always give the same score before. The length of a file is not in the score.
 - The findings file can have an `accepted` list: the findings that the team keeps, each with a
   reason. `--accepted <file>` gives the list from a different file.
+- `src/quality/exempt.ts` corrects the function values of lizard before the health:
+  the parameter count of Python (no `self`, `cls` or star parameter), the `skillsaw-exempt`
+  comment, the signatures and the route handlers of `src/quality/frameworks.ts`, and the
+  decorators of `quality.exempt.decorators`. `src/quality/signature.ts` reads the parameter
+  names from the source text, and `src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
+  is in `exemptions` of the measurement, in the table and in the report. The same corrections
+  run at the base, so the two scores compare.
+- `quality gate` (`src/quality/gate.ts`) scores the whole of each package with the code of the
+  report, against `quality.gate` of the config (`src/quality/gate-config.ts`). It must never pass
+  with no measurement: no lizard and no function are errors.
 - The interview record of the report uses the same source words as the other pages. Each
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as
   Assumption.

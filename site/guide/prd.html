@@ -52,6 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
 <li><a href="next.html">next</a></li>
 <li><a href="tree.html">tree</a></li>
 <li><a href="publish.html">publish</a></li>
@@ -73,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -137,7 +143,7 @@
   <li><strong>Build and check.</strong> <code>check</code> finds a placeholder and a diagram element with no explanation. It also finds a cited path that is not in the repo.</li>
   <li><strong>Offer a design review.</strong> When a decision card has two or more real options, the agent offers a <a href="design-review.html">design review</a>. It starts one only with your yes. The card then shows "In review" and a link.</li>
   <li><strong>Wait for the review.</strong> The PRD stays a Draft while a linked review does not have the status Applied. <code>prd check</code> refuses the status In review or later until then. After the close, the agent moves the chosen option on each card, with your approval.</li>
-  <li><strong>Work items.</strong> After approval, the agent can make the issues in your tracker. It asks first.</li>
+  <li><strong>Work items.</strong> Each one is one small pull request in one layer: a component, a back-end unit or an integration. After approval, the agent can make the issues in your tracker. It asks first.</li>
   <li><strong>Link the walkthroughs.</strong> The <a href="walkthrough.html"><code>walkthrough</code></a> skill makes one page for each feature. The PRD gets one link for each of them. A PRD with a screen needs one link or more at the status Shipped.</li>
 </ol>
 
@@ -282,7 +288,7 @@
 <p>
   Each Given / When / Then criterion can name the Gherkin scenario that proves it. The
   <a href="e2e-tests.html"><code>e2e-tests</code></a> skill writes the scenarios from the
-  criteria, and the rule <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the
+  criteria, and the procedure <a href="rules.html#tests"><code>skillsaw-tests.md</code></a> gives the
   procedure. Put <code>data-test</code> on the <code>li</code> of the criterion in
   <code>ul.ac</code>:
 </p>

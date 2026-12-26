@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -71,6 +72,7 @@ describe('publishFolder', () => {
       'items/WI-3.md',
       'items/WI-4.md',
       'items/WI-5.md',
+      'items/WI-6.md',
     ])
     for (const f of out.files) expect(f.path).toBe(join(out.dir, f.as))
     for (const f of out.files) expect(existsSync(f.path), f.as).toBe(true)
@@ -177,6 +179,11 @@ describe('the links and the files of a page', () => {
     )![1]!
     expect(JSON.parse(records).map((r: { href: string }) => r.href)).toEqual([url])
     expect(read(prds.dir, 'index.md')).toContain(`](${url})`)
+    // An index has no files of its own: the pages that it lists stay out of the folder.
+    expect(prds.files.filter(f => !f.as.startsWith('assets/')).map(f => f.as)).toEqual([
+      'index.html',
+      'index.md',
+    ])
     // The ADR has no claude.ai link, so its row keeps the relative link.
     const adrs = read(publishFolder(root, 'adr/index').dir, 'index.html')
     expect(adrs).toContain('"href":"0001-export-jobs-on-the-queue/index.html"')
@@ -217,6 +224,100 @@ describe('the links and the files of a page', () => {
     expect(names).toContain('shot.png')
     expect(names).not.toContain('notes.json')
     expect(names).not.toContain('responses/sam.json')
+  })
+
+  it('follows a page of the folder to its own files, and leaves the paths that are not in it', () => {
+    const page = onePager()
+    const root = dirname(dirname(dirname(dirname(page))))
+    const dir = dirname(page)
+    const put = (f: string, text = 'x') => {
+      mkdirSync(dirname(join(dir, f)), { recursive: true })
+      writeFileSync(join(dir, f), text)
+    }
+    put('ui/deep.html', '<img src="img/a%20b.png"><a href="deep.html#top"></a><a href="../b.txt">')
+    for (const f of ['ui/img/a b.png', 'b.txt', '.hidden/x.txt', '../out.txt', 'sub/y.txt']) put(f)
+    const refs = ['ui/deep.html?x=1#y', '.hidden/x.txt', '../out.txt', 'sub', 'data:x', '%zz', '#a']
+    writeFileSync(
+      page,
+      readFileSync(page, 'utf8').replace(
+        '</main>',
+        `${refs.map(r => `<a href="${r}"></a>`).join('')}</main>`,
+      ),
+    )
+    const names = publishFolder(root, dir).files.map(f => f.as)
+    expect(names.filter(n => !n.startsWith('assets/'))).toEqual([
+      'index.html',
+      'index.md',
+      'b.txt',
+      'ui/deep.html',
+      'ui/hold-shelf.html',
+      'ui/img/a b.png',
+      'ui/place-hold.html',
+    ])
+  })
+
+  it('copies the licence of a vendor file that the page does not name', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    const assets = join(root, 'docs/prd/_assets')
+    for (const f of ['lib.min.js', 'lib.LICENSE.txt', 'bare.js']) writeFileSync(join(assets, f), f)
+    const path = join(root, PRD, 'index.html')
+    writeFileSync(
+      path,
+      readFileSync(path, 'utf8').replace(
+        '<!-- /skillsaw:script -->',
+        '<script src="../_assets/lib.min.js"></script><script src="../_assets/bare.js"></script>$&',
+      ),
+    )
+    const out = publishFolder(root, PRD)
+    expect(read(out.dir, 'assets/lib.LICENSE.txt')).toBe('lib.LICENSE.txt')
+    expect(read(out.dir, 'assets/bare.js')).toBe('bare.js')
+  })
+
+  it('keeps its own index.md when the page names a file with that name', () => {
+    const page = onePager()
+    const root = dirname(dirname(dirname(dirname(page))))
+    writeFileSync(join(dirname(page), 'index.md'), 'mine')
+    writeFileSync(
+      page,
+      readFileSync(page, 'utf8').replace('</main>', '<a href="index.md">x</a></main>'),
+    )
+    expect(read(publishFolder(root, dirname(page)).dir, 'index.md')).not.toBe('mine')
+  })
+
+  it('leaves the script path of a vendor file that is not there', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    rmSync(join(root, 'docs/prd/_assets'), { recursive: true })
+    const out = publishFolder(root, PRD)
+    expect(read(out.dir, 'index.html')).toContain('../_assets/mermaid.min.js')
+    expect(out.files.map(f => f.as)).not.toContain('assets/mermaid.min.js')
+  })
+
+  it('keeps the anchor of a link that gets a link outside the repo', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    addAdr(root, ADR)
+    publishRecord(root, ADR, 'https://claude.ai/artifact/AdrLink')
+    const path = join(root, PRD, 'index.html')
+    const link = 'href="../../adr/0001-export-jobs-on-the-queue/index.html'
+    writeFileSync(path, readFileSync(path, 'utf8').replace(`${link}"`, `${link}#decision"`))
+    expect(read(publishFolder(root, PRD).dir, 'index.html')).toContain(
+      'href="https://claude.ai/artifact/AdrLink#decision"',
+    )
+  })
+
+  it('leaves the records of an index that are not a list', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    updateIndex(root, 'prd')
+    const path = join(root, 'docs/prd/index.html')
+    for (const records of ['not json', '[{"href":3}]']) {
+      const text = readFileSync(path, 'utf8').replace(
+        /(id="records">)[\s\S]*?(<\/script>)/,
+        (_, a, b) => `${a}${records}${b}`,
+      )
+      writeFileSync(path, text)
+      expect(read(publishFolder(root, 'prd/index').dir, 'index.html')).toContain(
+        `id="records">${records}</script>`,
+      )
+    }
   })
 
   it('gives a design review its stages and its Markdown, and not review.json or the responses', () => {
@@ -273,11 +374,21 @@ describe('the links and the files of a page', () => {
     )
   })
 
+  it('refuses a work item whose id is a path out of the folder of the items', () => {
+    const { root } = example('prd', `${PRD}/index.html`)
+    const path = join(root, PRD, 'index.html')
+    const id = '../../../../../docs/out'
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll('id="WI-1"', `id="${id}"`))
+    expect(() => publishFolder(root, PRD)).toThrow(`the id "${id}" of a work item has a slash`)
+    expect(existsSync(join(root, 'docs/out.md'))).toBe(false)
+  })
+
   it('refuses a page that is not built, and a path that is not a page', () => {
     const { root } = example('prd', `${PRD}/index.html`)
     const path = join(root, PRD, 'index.html')
     writeFileSync(path, readFileSync(path, 'utf8').replace(SCRIPT_BLOCK, EMPTY_SCRIPT))
     expect(() => publishFolder(root, PRD)).toThrow(/is not built: run `skillsaw prd build/)
+    expect(() => publishFolder(root, 'tree')).toThrow(/run `publish tree`/)
     expect(() => publishFolder(root, 'docs/nothing')).toThrow(/is not a page of the tree/)
   })
 })
@@ -289,7 +400,7 @@ describe('skillsaw publish', () => {
     expect(text.code).toBe(0)
     const lines = text.out.split('\n')
     expect(lines[0]).toMatch(
-      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 18 files, \d+(\.\d)? MB$/,
+      /^\.skillsaw\/publish\/prd\/2026-12-01-example: 19 files, \d+(\.\d)? MB$/,
     )
     expect(lines[1]).toBe('  index.html')
     // A small folder gives its size in KB.

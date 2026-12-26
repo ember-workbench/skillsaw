@@ -62,28 +62,34 @@ function objectCandidates(input: Obj, depth: number): Cand[] | undefined {
   for (const key of ['docs', 'documents', 'items', 'records']) {
     if (Array.isArray(input[key])) return candidates(input[key], depth + 1)
   }
-  const id = input.id ?? input.doc_id
-  const doc = typeof id === 'string' ? id : ''
+  const doc = [input.id ?? input.doc_id].find(id => typeof id === 'string') ?? ''
   if (isObj(input.data)) return [{ doc, body: input.data }]
   if (isObj(input.rounds)) return [{ doc, body: input }]
   return 'answers' in input && 'round' in input ? [{ body: input }] : undefined
 }
 
+const text = (v: unknown): string => (typeof v === 'string' ? v : '')
+
+/** Why the parts of a record are not good, or ''. */
+function partsProblem(c: Obj): string {
+  if (!ROLES.includes(String(c.role)))
+    return `the role "${String(c.role)}" is not one of ${ROLES.join(', ')}`
+  if (!Number.isInteger(c.round) || (c.round as number) < 1) return 'the round must be 1 or more'
+  return isObj(c.answers) ? '' : 'the record has no answers'
+}
+
 /** The checks of the form of a record. The caller gives `reviewer` and `signedIn`. */
 function toRecord(c: Obj): ResponseRecord | string {
-  const reviewer = typeof c.reviewer === 'string' ? c.reviewer.trim() : ''
+  const reviewer = text(c.reviewer).trim()
   if (!reviewer) return 'a record has no reviewer'
-  if (!ROLES.includes(String(c.role)))
-    return `${reviewer}: the role "${String(c.role)}" is not one of ${ROLES.join(', ')}`
-  if (!Number.isInteger(c.round) || (c.round as number) < 1)
-    return `${reviewer}: the round must be 1 or more`
-  if (!isObj(c.answers)) return `${reviewer}: the record has no answers`
+  const problem = partsProblem(c)
+  if (problem) return `${reviewer}: ${problem}`
   return {
     reviewer,
     role: String(c.role),
     round: c.round as number,
     answers: c.answers as Record<string, Answer>,
-    updated: typeof c.updated === 'string' ? c.updated : '',
+    updated: text(c.updated),
   }
 }
 
@@ -91,7 +97,9 @@ function toRecord(c: Obj): ResponseRecord | string {
 function typedRecord(c: Obj): ResponseRecord | string {
   if (c.signedIn === true)
     return `${String(c.reviewer)}: a response file cannot give signedIn: true; a signed-in reviewer comes only from the claude.ai export`
-  const name = typeof c.reviewer === 'string' ? c.reviewer.replace(/^\s*name:/, '').trim() : ''
+  const name = text(c.reviewer)
+    .replace(/^\s*name:/, '')
+    .trim()
   if (USER_ID.test(name))
     return `${name}: a response file cannot give a claude.ai user id as the reviewer; it is skipped`
   const r = toRecord({ ...c, reviewer: name && `name:${name}` })
@@ -127,11 +135,9 @@ function fromCandidate(c: Cand, o: { id?: string; channel: Channel }): (Response
           'an export document is accepted only from a file that the agent gives to `review merge`, not from responses/; it is skipped',
         ]
   }
-  const other = o.id && typeof c.body.review === 'string' && c.body.review !== o.id
-  if (other)
-    return [
-      `${String(c.body.reviewer)}: the record is for the review "${String(c.body.review)}"; it is skipped`,
-    ]
+  const review = text(c.body.review)
+  if (o.id && review !== o.id && typeof c.body.review === 'string')
+    return [`${String(c.body.reviewer)}: the record is for the review "${review}"; it is skipped`]
   return [typedRecord(c.body)]
 }
 
@@ -227,12 +233,19 @@ function readSnapshot(
     throw new UsageError(`${path} is not a results/all snapshot: it needs a "records" list`)
   const records: ResponseRecord[] = []
   for (const c of value.records) {
-    const r = isObj(c) ? toRecord(c) : 'a snapshot record is not an object'
+    const r = snapshotRecord(c)
     if (typeof r === 'string') warnings.push(`${basename(path)}: ${r}`)
-    else records.push(c.signedIn === true ? { ...r, signedIn: true } : r)
+    else records.push(r)
   }
-  const closedAt = typeof value.closedAt === 'string' ? value.closedAt : undefined
-  return { records, closedAt }
+  const { closedAt } = value
+  return { records, closedAt: typeof closedAt === 'string' ? closedAt : undefined }
+}
+
+/** One record of a snapshot. It keeps its `signedIn`: only the owner and the editors write it. */
+function snapshotRecord(c: unknown): ResponseRecord | string {
+  if (!isObj(c)) return 'a snapshot record is not an object'
+  const r = toRecord(c)
+  return typeof r === 'string' || c.signedIn !== true ? r : { ...r, signedIn: true }
 }
 
 /** Drops each export record that is not from before the close: a reviewer can write after it. */

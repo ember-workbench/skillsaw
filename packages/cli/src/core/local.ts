@@ -45,20 +45,23 @@ export function isLocal(repo: string): boolean {
   return loadConfig(repo).raw.local === true
 }
 
-/** The paths of the copied skills, rules and agents that are in the repo now. */
+const namesIn = (dir: string) => (existsSync(dir) ? readdirSync(dir) : [])
+
+/** The paths of the copied skills, rules, procedures and agents that are in the repo now. */
 function copiedPaths(repo: string): string[] {
   const payload = payloadDir()
-  const out: string[] = []
-  const names = (dir: string) => (existsSync(dir) ? readdirSync(dir) : [])
-  for (const to of ['.claude', '.agents']) {
-    for (const name of names(join(payload, 'skills')))
-      if (existsSync(join(repo, to, 'skills', name, 'SKILL.md'))) out.push(`${to}/skills/${name}/`)
-    for (const name of names(join(payload, 'rules')))
-      if (existsSync(join(repo, to, 'rules', name))) out.push(`${to}/rules/${name}`)
-  }
-  for (const name of names(join(payload, 'agents')))
-    if (existsSync(join(repo, '.claude/agents', name))) out.push(`.claude/agents/${name}`)
-  return out
+  /** The names of a payload folder that have a copy in `to`: the file `<name><file>`. */
+  const copied = (from: string, to: string, file = '') =>
+    namesIn(join(payload, from)).filter(name => existsSync(join(repo, to, name, file)))
+  return [
+    ...['.claude', '.agents'].flatMap(to => [
+      ...copied('skills', `${to}/skills`, 'SKILL.md').map(name => `${to}/skills/${name}/`),
+      ...['rules', 'procedures'].flatMap(dir =>
+        copied(dir, `${to}/${dir}`).map(name => `${to}/${dir}/${name}`),
+      ),
+    ]),
+    ...copied('agents', '.claude/agents').map(name => `.claude/agents/${name}`),
+  ]
 }
 
 /** Each path that skillsaw writes in a repo, relative to the root. A folder ends with `/`. */
