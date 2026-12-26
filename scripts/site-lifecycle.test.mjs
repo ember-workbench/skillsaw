@@ -212,7 +212,7 @@ describe('workflows', () => {
       flow(id)
         .phases.find(p => p.id === 'review')
         .skills.map(s => s.name)
-    assert.deepEqual(review('feature'), ['pr', 'polish-stack'])
+    assert.deepEqual(review('feature'), ['pr', 'polish-stack', 'remediate-comments'])
     assert.deepEqual(review('quick-win'), ['pr', 'polish-once'])
     assert.deepEqual(review('bug'), ['pr', 'polish-once'])
   })
@@ -220,6 +220,31 @@ describe('workflows', () => {
   it('puts quick, repro and implement in the Build phase of the skills map', () => {
     const build = PHASES.find(([id]) => id === 'build')
     assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
+  })
+
+  it('puts remediate-comments in the Review phase of the skills map, after pr', () => {
+    const review = PHASES.find(([id]) => id === 'review')
+    assert.deepEqual(review[3].slice(-2), ['pr', 'remediate-comments'])
+    const skill = entry('review', 'remediate-comments')
+    assert.equal(skill.page, 'remediate-comments')
+    assert.match(skill.lead, /review comment/)
+    assert.ok(skill.steps.some(s => /resolve/.test(s.q)))
+  })
+
+  it('answers the review comments of a feature after pr and the polish, in the Review phase', () => {
+    const n = names('feature')
+    assert.ok(n.indexOf('remediate-comments') > n.indexOf('pr'))
+    assert.deepEqual(n.slice(n.indexOf('polish-stack'), n.indexOf('polish-stack') + 3), [
+      'polish-stack',
+      'remediate-comments',
+      'qa-steps',
+    ])
+    const review = flow('feature').phases.find(p => p.id === 'review')
+    assert.deepEqual(
+      review.skills.map(s => s.name),
+      ['pr', 'polish-stack', 'remediate-comments'],
+    )
+    assert.match(review.skills.at(-1).lead, /commit/)
   })
 
   it('starts the bug with its start skill, then the report, the failing test and the ladder', () => {

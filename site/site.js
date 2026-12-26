@@ -1,43 +1,58 @@
-// skillsaw site: the theme toggle, the tabs, the copy buttons, the livery control and the chat.
-// The file loads in <head>, so the pinned theme applies before the first paint.
+// skillsaw site: the search, the tabs, the copy buttons, the livery control, the chat and the maps.
 ;(function () {
-  var root = document.documentElement
-  var KEY = 'skillsaw-theme'
-
-  // A page from file:// or a private window can refuse storage.
-  function stored() {
-    try {
-      return localStorage.getItem(KEY)
-    } catch (e) {
-      return null
+  // The search of the shared header and footer. On ember-workbench.dev the palette of the
+  // Workbench opens (command-palette/boot.js). In another place, the Scribe palette of this site
+  // opens. With no palette (file://), the control stays a link to the search of the Workbench.
+  function search() {
+    function open(event) {
+      if (document.querySelector('script[src*="command-palette/boot.js"]')) return
+      var host = document.querySelector('[data-scribe-palette]')
+      var button = host && host.shadowRoot && host.shadowRoot.querySelector('button')
+      if (!button) return
+      event.preventDefault()
+      button.click()
     }
-  }
-
-  var pinned = stored()
-  if (pinned === 'light' || pinned === 'dark') root.dataset.theme = pinned
-
-  function theme() {
-    return (
-      root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    )
-  }
-
-  function themeToggle(button) {
-    function show() {
-      var next = theme() === 'dark' ? 'light' : 'dark'
-      button.textContent = next === 'dark' ? 'Dark' : 'Light'
-      button.setAttribute('aria-label', 'Change to the ' + next + ' theme')
-    }
-    button.addEventListener('click', function () {
-      root.dataset.theme = theme() === 'dark' ? 'light' : 'dark'
-      try {
-        localStorage.setItem(KEY, root.dataset.theme)
-      } catch (e) {
-        // The theme then applies to this page only.
-      }
-      show()
+    document.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return
+      if (event.target.closest('[data-workbench-search]')) open(event)
     })
-    show()
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      var at = event.composedPath()[0]
+      if (at.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName)) return
+      open(event)
+    })
+  }
+
+  // The page is dark, so an example in a frame starts with its dark theme. The theme button of
+  // the example still works. A frame of a file:// page refuses this, and keeps the system theme.
+  function frame(el) {
+    function dark() {
+      try {
+        el.contentDocument.documentElement.dataset.theme = 'dark'
+      } catch (e) {
+        // The example keeps the theme of the system.
+      }
+    }
+    dark()
+    el.addEventListener('load', dark)
+  }
+
+  // The pages of the guide: a menu that is closed on a phone and always open on a wide screen.
+  function guideMenu(menu) {
+    var wide = matchMedia('(min-width: 861px)')
+    function fit() {
+      menu.open = wide.matches
+    }
+    fit()
+    wide.addEventListener('change', fit)
+    // A long menu starts at the current page.
+    var box = menu.parentElement
+    var here = menu.querySelector('[aria-current="page"]')
+    if (wide.matches && here) {
+      var below = here.getBoundingClientRect().top - box.getBoundingClientRect().top
+      if (below > box.clientHeight * 0.7) box.scrollTop = below - box.clientHeight / 2
+    }
   }
 
   // Tabs: the arrow keys move between the tabs, as the ARIA pattern says.
@@ -322,15 +337,50 @@
     show(box.querySelector('details[data-start]') || box.querySelector('details'))
   }
 
+  // The interview map. A click, Enter or Space on a skill shows its run: the counts, the people,
+  // the sources, the result and the panel. With no script, each run shows below the others.
+  function interviewMap(box) {
+    var all = function (selector) {
+      return Array.prototype.slice.call(box.querySelectorAll(selector))
+    }
+    var buttons = all('button[data-run]')
+    function select(button) {
+      var run = button.getAttribute('data-run')
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button))
+      })
+      all('[data-for]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-for') !== run
+      })
+      all('[data-runs]').forEach(function (el) {
+        el.classList.toggle('is-on', el.getAttribute('data-runs').split(' ').indexOf(run) >= 0)
+      })
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        select(button)
+        box.classList.add('is-changed')
+        box.querySelector('[role="status"]').textContent = button.getAttribute('data-said')
+      })
+    })
+    all('[data-flow]').forEach(function (el) {
+      el.hidden = false
+    })
+    select(box.querySelector('button[aria-pressed="true"]'))
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var each = function (selector, fn) {
       Array.prototype.forEach.call(document.querySelectorAll(selector), fn)
     }
-    each('[data-theme-toggle]', themeToggle)
+    search()
+    each('.frame iframe', frame)
+    each('.guide-menu', guideMenu)
     each('[data-tabs]', tabs)
     each('[data-copy]', copyButton)
     each('[data-livery]', livery)
     each('[data-chat]', chat)
+    each('[data-interview-map]', interviewMap)
     each('[data-lifecycle="ladder"]', ladder)
     each('[data-lifecycle="kanban"]', kanban)
   })

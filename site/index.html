@@ -5,25 +5,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish, pull requests and answers to the review comments of a pull request. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish, pull requests and answers to the review comments of a pull request. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b14">
+<meta name="theme-color" content="#1b1c1e">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&amp;family=Mona+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="workbench-landing.css">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="workbench-footer.css">
 <script src="site.js"></script>
@@ -32,162 +33,120 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to the content</a>
-<nav class="site-nav" aria-label="Site">
-<div class="container">
-<a href="index.html" class="brand-link"><img src="skillsaw.svg" alt="" width="28" height="28">skillsaw</a>
+<header class="wb-header">
+<div class="wb-bar">
+<a class="wb-home" href="https://ember-workbench.dev/" aria-label="Ember Workbench"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="26" height="26"><span>Ember Workbench</span></a>
+<a class="wb-tool" href="index.html"><img src="skillsaw.svg" alt="" width="26" height="26">Skillsaw</a>
+<nav class="wb-nav" aria-label="Site">
 <ul>
-<li class="wide-only"><a href="index.html#why">Why</a></li>
-<li class="wide-only"><a href="index.html#skills">Skills</a></li>
-<li class="wide-only"><a href="index.html#workflows">Workflows</a></li>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
 <li><a href="guide/index.html">Guide</a></li>
-<li class="narrow-hide"><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
-<li><div data-scribe-palette data-index="search-index.json" data-label="Search the guide"></div></li>
-<li><button type="button" class="theme-toggle" data-theme-toggle aria-label="Change to the dark theme">Dark</button></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 </ul>
-</div>
 </nav>
-<main id="main">
-<header class="hero-band">
-  <div class="wood" aria-hidden="true"></div>
-  <script>
-    // A new wood grain on each load: a random seed and grain size.
-    ;(() => {
-      const wood = document.currentScript.previousElementSibling
-      const s = Math.floor(Math.random() * 10000)
-      const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
-      wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
-    })()
-  </script>
-  <svg class="blade" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <path
-      d="M32 10.5L32.47 17.01Q38.98 10.53 47.2 16.8L42.93 21.73Q52.11 21.75 53.5 32L46.99 32.47Q53.47 38.98 47.2 47.2L42.27 42.93Q42.25 52.11 32 53.5L31.53 46.99Q25.02 53.47 16.8 47.2L21.07 42.27Q11.89 42.25 10.5 32L17.01 31.53Q10.53 25.02 16.8 16.8L21.73 21.07Q21.75 11.89 32 10.5ZM32 26a6 6 0 1 0 0 12a6 6 0 1 0 0 -12Z"
-      fill="currentColor"
-      fill-rule="evenodd"
-    />
-  </svg>
-  <div class="container hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Skills for AI coding agents</p>
-      <h1>Skills that make your agent <span class="gradient-text">ask before it writes</span>.</h1>
-      <p class="hero-sub">Your agent writes code fast. skillsaw gives it a method for the work around the code. That work is the plan, the record of why, the review and the proof. Each skill reads your repo first and asks only about what it cannot find. Most skills make an interactive page in the colours of your project.</p>
-      <div class="hero-actions">
-        <a class="button" href="guide/index.html">Read the guide</a>
-        <a class="button ghost" href="#examples">See real pages</a>
-      </div>
-      <div class="installs">
-        <div class="install" data-copy-block>
-          <p class="install-label">Claude Code plugin</p>
-          <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
-<span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw</code></pre>
-          <button type="button" class="copy" data-copy aria-label="Copy the plugin commands">Copy</button>
-        </div>
-        <div class="install" data-copy-block>
-          <p class="install-label">Any agent, with npm</p>
-          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
-          <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
-        </div>
-        <div class="install" data-copy-block>
-          <p class="install-label">Only for you: <a href="guide/index.html#local">no change for your team</a></p>
-          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install <span class="tok-flag">--local</span></code></pre>
-          <button type="button" class="copy" data-copy aria-label="Copy the local install command">Copy</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="hero-card" role="img" aria-label="The interview of a real run of the feature-one-pager skill: the agent found 9 answers in the repo, skipped 7 questions and asked 6.">
-      <p>/skillsaw:one-pager, earlier version · a real run, 2026-12-02</p>
-      <ul class="tally">
-        <li><b>9</b>answers found in the repo</li>
-        <li><b>7</b>questions skipped by a rule</li>
-        <li><b>6</b>questions for the person</li>
-      </ul>
-      <div class="hero-q">
-        <p>The roadmap names a <code>coverage</code> command but no screen. What must the user see?</p>
-        <ul>
-          <li class="on">Text and a page <small>Recommended · chosen</small></li>
-          <li>Terminal text only</li>
-          <li>A design page tab</li>
-        </ul>
-      </div>
+<a class="wb-search" data-workbench-search="header" href="https://ember-workbench.dev/?q=" aria-label="Search this site and the Workbench"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
+<details class="wb-menu">
+<summary>Menu</summary>
+<nav aria-label="Site menu">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+</ul>
+</nav>
+</details>
+</div>
+</header>
+<div hidden data-scribe-palette data-index="search-index.json" data-label="Search the guide"></div>
+<main id="main" class="wb-page">
+<header class="px top">
+  <h1>Skills that make your agent ask before it writes</h1>
+  <div>
+    <p class="s2">Your agent writes code fast. skillsaw gives it a method for the work around the code. That work is the plan, the record of why, the review and the proof.</p>
+    <div class="actions">
+      <a class="b1" href="guide/index.html">Read the guide</a>
+      <a class="b2" href="#examples">See real pages</a>
     </div>
   </div>
-  <div class="teeth" aria-hidden="true"></div>
 </header>
 
-<section class="section" id="why" aria-labelledby="why-title">
-  <div class="container">
+<div class="stage" role="img" aria-label="A drawing of an interview and its page. At the left, the agent reads the repo, tells what it found and asks one question. At the right is the plan that it writes. Tags name the parts."><div class="in14"><div class="fg" style="height:600px"><div class="a lr" style="left:0;top:0;bottom:0;width:566px;padding:24px 28px"><p style="margin:0 0 0 auto;width:fit-content;background:var(--f3);border-radius:13px 13px 4px 13px;padding:9px 14px;font-size:15px">Plan the <span class="mo">switchyard coverage</span> feature</p><p style="margin:18px 0 12px;font-size:15px;line-height:1.55">I read the repo first. I found 9 answers in the repo, so I do not ask those questions.</p><div class="lt" style="padding:12px 0"><p class="s" style="margin:0;font-size:13.5px">Who uses the feature?</p><p style="margin:3px 0 0;font-weight:600;line-height:1.45">Developers who test Switchyard machines</p></div><div class="lt" style="padding:12px 0"><p class="s" style="margin:0;font-size:13.5px">Does the feature change stored data?</p><p style="margin:3px 0 0;font-weight:600;line-height:1.45">No. The library has no database.</p></div><div class="lt" style="padding-top:15px"><p style="margin:0;font-size:15px;line-height:1.5;font-weight:600">What must the user see when the command runs?</p><div class="bx" style="padding:13px 15px;margin-top:9px;box-shadow:inset 0 0 0 2px var(--fi)"><div class="r sb"><b class="q" style="font-size:14.5px">Text and a page</b><span class="m" style="font-size:13px">Recommended</span></div><p class="s" style="margin:4px 0 0;font-size:13.5px;line-height:1.5">Counts in the terminal, and one HTML page that shows the chart.</p></div><div class="bx" style="padding:13px 15px;margin-top:9px"><div class="r sb"><b class="q" style="font-size:14.5px">Terminal text only</b></div><p class="s" style="margin:4px 0 0;font-size:13.5px;line-height:1.5">The same lines as coverage().report().</p></div><div class="bx" style="padding:13px 15px;margin-top:9px"><div class="r sb"><b class="q" style="font-size:14.5px">A design page tab</b></div><p class="s" style="margin:4px 0 0;font-size:13.5px;line-height:1.5">Only for machines that have a design folder.</p></div></div></div>
+<div class="a f0" style="left:566px;right:0;top:0;bottom:0;padding:24px 26px"><div class="bx" style="height:552px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--fl2),0 24px 60px -26px rgba(0,0,0,.5)"><div class="r lb s" style="height:44px;padding:0 20px;gap:20px;font-size:13.5px"><span class="q" style="color:var(--ft)">One-pager</span><span>PRD</span><span>Decisions</span><span>Work items</span></div><div style="padding:24px 24px"><h4 style="font-size:25px;letter-spacing:-.022em;line-height:1.15">See the states that no test reached</h4><p class="s" style="margin:10px 0 18px;line-height:1.55">After a test run, a developer runs one command. It lists the states and the transitions that the tests missed.</p>
+<div class="dots cd" style="padding:10px 0"><svg viewBox="0 0 374 150" width="100%" aria-hidden="true"><path d="M100 41H148M232 41H280M190 59V94M190 112" stroke="var(--fm)" stroke-width="1.6" fill="none"/><path d="M142 36l8 5-8 5ZM274 36l8 5-8 5ZM185 88l5 8 5-8Z" fill="var(--fm)"/><g><rect x="16" y="23" width="84" height="36" rx="9" fill="var(--f1)" stroke="var(--ok)" stroke-width="1.8" /><text x="58" y="46" text-anchor="middle" fill="var(--ft)" style="font-size:13.5px;font-weight:600">Idle</text></g><g><rect x="149" y="23" width="84" height="36" rx="9" fill="var(--f1)" stroke="var(--ok)" stroke-width="1.8" /><text x="191" y="46" text-anchor="middle" fill="var(--ft)" style="font-size:13.5px;font-weight:600">Loading</text></g><g><rect x="281" y="23" width="84" height="36" rx="9" fill="var(--f1)" stroke="var(--ok)" stroke-width="1.8" /><text x="323" y="46" text-anchor="middle" fill="var(--ft)" style="font-size:13.5px;font-weight:600">Done</text></g><g><rect x="149" y="97" width="84" height="36" rx="9" fill="none" stroke="var(--no)" stroke-width="1.8" stroke-dasharray="4 4"/><text x="191" y="120" text-anchor="middle" fill="var(--ft)" style="font-size:13.5px;font-weight:600">Failed</text></g></svg></div><p class="r" style="gap:16px;margin:14px 0 0;font-size:13.5px"><span class="r ok" style="gap:7px"><span class="d"></span>3 reached</span><span class="r no" style="gap:7px"><span class="d"></span>1 has no test</span></p><div class="lt" style="margin-top:18px;padding-top:14px"><b class="q">Not in scope</b><p class="s" style="margin:4px 0 0;line-height:1.5">Browser runs, and a minimum that fails CI.</p></div></div></div></div></div><span class="tg tl_" style="top:32px;height:24px">your request</span><span class="wire" style="left:192px;top:44px;width:256px"></span><span class="pin" style="left:444px;top:40px"></span><span class="tg tl_" style="top:158px;height:24px">answers from the repo</span><span class="wire" style="left:192px;top:170px;width:20px"></span><span class="pin" style="left:208px;top:166px"></span><span class="tg tl_" style="top:356px;height:24px">one real question</span><span class="wire" style="left:192px;top:368px;width:20px"></span><span class="pin" style="left:208px;top:364px"></span><span class="tg tr_" style="top:34px;height:24px">the plan</span><span class="wire" style="left:1214px;top:46px;width:34px"></span><span class="pin" style="left:1210px;top:42px"></span><span class="tg tr_" style="top:278px;height:24px">your colours</span><span class="wire" style="left:1214px;top:290px;width:34px"></span><span class="pin" style="left:1210px;top:286px"></span></div></div>
+
+
+<section class="px scn" id="why" aria-labelledby="why-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Why</p>
       <h2 id="why-title">Agents skip the slow work around the code<a class="section-link" href="#why" aria-label="Link to “Agents skip the slow work around the code”">#</a></h2>
-      <p>
+      <p class="sub">
         An agent writes a feature in minutes. The parts that make the feature safe to ship are
         slow, so teams skip them. Or the agent writes them as a long text that no person reads.
       </p>
     </div>
-    <ul class="gaps">
+    <ul class="g4 gaps">
       <li>
         <h3>The plan that people agree on</h3>
-        <p class="was">Without it, the agent builds its first idea, and the team sees the design in the diff.</p>
+        <p>Without it, the agent builds its first idea, and the team sees the design in the diff.</p>
         <p><a href="guide/idea.html"><code>idea</code></a>, <a href="guide/tech-tree.html"><code>tech-tree</code></a>, <a href="guide/prd.html"><code>prd</code></a> and <a href="guide/adr.html"><code>adr</code></a></p>
       </li>
       <li>
         <h3>Plans that sound like your team</h3>
-        <p class="was">Without it, each plan sounds like the agent, and people stop to read it.</p>
+        <p>Without it, each plan sounds like the agent, and people stop to read it.</p>
         <p>You write each section in your words, and you can add a screenshot. The agent shows your words (A) and its polish (B) side by side, with each added fact and its source. You choose Accept, Edit or Keep my text, in one form.</p>
       </li>
       <li>
         <h3>A tracker that tells the truth</h3>
-        <p class="was">Without it, the board is full of old projects and empty epics, and nobody reads it.</p>
+        <p>Without it, the board is full of old projects and empty epics, and nobody reads it.</p>
         <p><a href="guide/tickets.html"><code>tickets</code></a> and <a href="guide/bug-report.html"><code>bug-report</code></a>, then <a href="guide/triage.html"><code>triage</code></a></p>
       </li>
       <li>
         <h3>One place to find each document</h3>
-        <p class="was">Without it, a plan, its PRD and its decisions are in separate folders. Nobody finds the way between them.</p>
+        <p>Without it, a plan, its PRD and its decisions are in separate folders. Nobody finds the way between them.</p>
         <p><a href="guide/tree.html"><code>tree</code></a></p>
       </li>
       <li>
         <h3>The record of why</h3>
-        <p class="was">Without it, the reason for a decision is in a chat that nobody can find.</p>
+        <p>Without it, the reason for a decision is in a chat that nobody can find.</p>
         <p><a href="guide/adr.html"><code>adr</code></a></p>
       </li>
       <li>
         <h3>The review</h3>
-        <p class="was">Without it, a person reads 7,000 new lines, or nobody does.</p>
-        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a></p>
+        <p>Without it, a person reads 7,000 new lines, or nobody does.</p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a></p>
       </li>
       <li>
         <h3>The proof that it works</h3>
-        <p class="was">Without it, "it works" is a sentence in a pull request.</p>
+        <p>Without it, "it works" is a sentence in a pull request.</p>
         <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a>, <a href="guide/e2e-tests.html"><code>e2e-tests</code></a></p>
       </li>
       <li>
         <h3>A release that goes the same way each time</h3>
-        <p class="was">Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
+        <p>Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
         <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
       </li>
       <li>
         <h3>Code with a test for each criterion</h3>
-        <p class="was">Without it, the agent writes the code first, and its tests prove only what the code does. A push breaks the build of the team.</p>
+        <p>Without it, the agent writes the code first, and its tests prove only what the code does. A push breaks the build of the team.</p>
         <p><a href="guide/implement.html"><code>implement</code></a>, with the full gate before each push</p>
       </li>
       <li>
         <h3>Pull requests that a person can read</h3>
-        <p class="was">Without it, the table, the endpoints and the screen are in one diff, and the reviewer reads none of them well.</p>
+        <p>Without it, the table, the endpoints and the screen are in one diff, and the reviewer reads none of them well.</p>
         <p><a href="guide/build-component.html"><code>build-component</code></a>, <a href="guide/build-backend.html"><code>build-backend</code></a> and <a href="guide/build-integration.html"><code>build-integration</code></a></p>
       </li>
       <li>
         <h3>A short path for a small change</h3>
-        <p class="was">Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
+        <p>Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
         <p><a href="guide/quick.html"><code>quick</code></a>, on the change ladder</p>
       </li>
       <li>
         <h3>A bug that the next person can reproduce</h3>
-        <p class="was">Without it, the screenshot is in one message, the steps are in another, and the version is not there.</p>
+        <p>Without it, the screenshot is in one message, the steps are in another, and the version is not there.</p>
         <p><a href="guide/bug-report.html"><code>bug-report</code></a>, then <a href="guide/repro.html"><code>repro</code></a></p>
       </li>
     </ul>
-    <ul class="answers">
+    <ul class="win pn p2">
       <li>
         <h3>It asks before it writes</h3>
         <p>
@@ -221,18 +180,16 @@
   </div>
 </section>
 
-<section class="section soft" id="skills" aria-labelledby="skills-title">
-  <div class="container">
+<section class="px scn" id="skills" aria-labelledby="skills-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">The skills</p>
       <h2 id="skills-title">One method for each slow part<a class="section-link" href="#skills" aria-label="Link to “One method for each slow part”">#</a></h2>
-      <p>
+      <p class="sub">
         The skills make a chain, but each one also works alone. Select the type of work to see
         only its path: a new feature, a quick win or a bug report. Then select a skill to see each
         step where you are in the loop.
       </p>
     </div>
-    <svg class="sprite" aria-hidden="true" focusable="false"><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-tree" viewBox="0 0 24 24"><path d="M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1ZM20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1ZM3 5a2 2 0 0 0 2 2h3M3 3v13a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-page" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="m9 12 2 2 4-4M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7ZM22 19H2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h14v-4"/><path d="M9 8h7M9 12h5"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1ZM7 21h10M12 3v18M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="m3 16 4 4 4-4M7 20V4M11 4h10M11 8h7M11 12h4"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol><symbol id="i-states" viewBox="0 0 24 24"><rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4M3.34 19a10 10 0 1 1 17.32 0"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4"/></symbol><symbol id="i-pr" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12"/></symbol><symbol id="i-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M12 21V7M16 12l2 2 4-4M22 6V4a1 1 0 0 0-1-1h-5a4 4 0 0 0-4 4 4 4 0 0 0-4-4H3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6a1 1 0 0 0 1-1v-1.3"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol></svg>
     <div class="lc-work" data-tabs>
 <div role="tablist" aria-label="The type of work">
 <button type="button" role="tab" id="work-all" aria-controls="work-all-panel" aria-selected="true">All skills<span>The full map</span></button>
@@ -287,16 +244,17 @@
 </ol>
 <ol data-phase="review" aria-label="Skills of Review">
 <li><button type="button" class="lc-pick" data-skill="code-quality"><b>code-quality</b><span>Metrics with IDs and limits, on changed code only.</span><span class="lc-count">8 steps · 3 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="review-guide"><b>review-guide</b><span>What the reviewers of one area know, in one file.</span><span class="lc-count">6 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="review-guide"><b>review-guide</b><span>What the reviewers of one area know, in one file. A hint names it to the coder.</span><span class="lc-count">6 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-once"><b>polish-once</b><span>Four review passes on the diff, one time. Each finding is fixed.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-loop"><b>polish-loop</b><span>The four passes again, until the diff is stable.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-stack"><b>polish-stack</b><span>A stack of pull requests, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="pr"><b>pr</b><span>The pull request, with one inline review for each polish round.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="remediate-comments"><b>remediate-comments</b><span>Each review comment gets a verdict, a fix in its own commit and a reply.</span><span class="lc-count">7 steps</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Skills of Prove">
 <li><button type="button" class="lc-pick" data-skill="walkthrough"><b>walkthrough</b><span>A test script and a help guide from real screenshots, and a video.</span><span class="lc-count">26 steps · 7 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="qa-steps"><b>qa-steps</b><span>A check card for each requirement, with Pass, Fail and Blocked.</span><span class="lc-count">8 steps · 4 always</span></button></li>
-<li><button type="button" class="lc-pick" data-skill="e2e-tests"><b>e2e-tests</b><span>A Gherkin scenario for each PRD criterion.</span><span class="lc-count">6 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="e2e-tests"><b>e2e-tests</b><span>A Gherkin scenario for each PRD criterion, on local, test, staging and production.</span><span class="lc-count">9 steps · 3 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Skills of Rollout">
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
@@ -2396,6 +2354,75 @@
 </li>
 </ol>
 </section>
+<section data-skill="remediate-comments" id="lc-remediate-comments" aria-label="Steps of remediate-comments">
+<header><h3>remediate-comments<a class="section-link" href="#lc-remediate-comments" aria-label="Link to the steps of remediate-comments">#</a></h3><span>7 steps</span><a href="guide/remediate-comments.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which comments do you want in the queue?<a class="section-link" href="#lc-remediate-comments-1" aria-label="Link to step 1 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>people<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>bots</li></ul>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.from</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want the skill to resolve each thread that it fixed?<a class="section-link" href="#lc-remediate-comments-2" aria-label="Link to step 2 of remediate-comments">#</a></p>
+<p class="lc-note"><code>no</code> (recommended): the reviewer resolves a thread after a look at the fix. <code>yes</code>: the skill resolves the thread of each Fixed reply.</p>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.resolve</code> gives it, or the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where is the comments file?<a class="section-link" href="#lc-remediate-comments-3" aria-label="Link to step 3 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The path that the user gives<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), or <code>file</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">I do not agree with this comment. What do you want?<a class="section-link" href="#lc-remediate-comments-4" aria-label="Link to step 4 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Decline with this reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it as the reviewer asks</li><li><span class="lc-mark" aria-hidden="true"></span>A ticket</li></ul>
+<p class="lc-rule">Skipped when: You agree with each comment. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This comment is not clear. What does the reviewer want?<a class="section-link" href="#lc-remediate-comments-5" aria-label="Link to step 5 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask the reviewer<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: Each comment has one meaning. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change is real, but it is not a part of this pull request. Do you want a ticket for it?<a class="section-link" href="#lc-remediate-comments-6" aria-label="Link to step 6 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no, fix it here<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no, decline it</li></ul>
+<p class="lc-rule">Skipped when: No thread is out of scope. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The commits are ready. Do you want to push them?<a class="section-link" href="#lc-remediate-comments-7" aria-label="Link to step 7 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Skipped when: <code>push=yes</code> or <code>push=no</code>. In case (b), ask only if the user asked for a push.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="walkthrough" id="lc-walkthrough" aria-label="Steps of walkthrough">
 <header><h3>walkthrough<a class="section-link" href="#lc-walkthrough" aria-label="Link to the steps of walkthrough">#</a></h3><span>26 steps · 7 always</span><a href="guide/walkthrough.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -2715,7 +2742,7 @@
 </ol>
 </section>
 <section data-skill="e2e-tests" id="lc-e2e-tests" aria-label="Steps of e2e-tests">
-<header><h3>e2e-tests<a class="section-link" href="#lc-e2e-tests" aria-label="Link to the steps of e2e-tests">#</a></h3><span>6 steps · 3 always</span><a href="guide/e2e-tests.html">The guide →</a></header>
+<header><h3>e2e-tests<a class="section-link" href="#lc-e2e-tests" aria-label="Link to the steps of e2e-tests">#</a></h3><span>9 steps · 3 always</span><a href="guide/e2e-tests.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-e2e-tests-1">
@@ -2763,12 +2790,39 @@
 <p class="lc-rule">Skipped when: Each criterion has code.</p>
 </div>
 </li>
-<li class="lc-step lc-choice lc-must" id="lc-e2e-tests-6">
+<li class="lc-step lc-choice" id="lc-e2e-tests-6">
 <span class="lc-num" aria-hidden="true">6</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Do you want me to run the tests and put the results on the pages?<a class="section-link" href="#lc-e2e-tests-6" aria-label="Link to step 6 of e2e-tests">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-q">On which targets do these scenarios run, and what is the URL of each one?<a class="section-link" href="#lc-e2e-tests-6" aria-label="Link to step 6 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The targets that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Local only</li><li><span class="lc-mark" aria-hidden="true"></span>Targets that the user gives</li></ul>
+<p class="lc-rule">Skipped when: <code>tests.targets</code> of the config has the targets.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-e2e-tests-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which environment variable holds the sign-in of the test account of each remote target?<a class="section-link" href="#lc-e2e-tests-7" aria-label="Link to step 7 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The secret names that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>New names</li></ul>
+<p class="lc-rule">Skipped when: The repo has no remote target, or each target of the config has <code>signIn</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-e2e-tests-8">
+<span class="lc-num" aria-hidden="true">8</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which scenarios are the smoke tests that also run on production?<a class="section-link" href="#lc-e2e-tests-8" aria-label="Link to step 8 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The scenarios that you selected with the checklist<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Other scenarios</li><li><span class="lc-mark" aria-hidden="true"></span>None</li></ul>
+<p class="lc-rule">Skipped when: The repo has no remote target.</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-e2e-tests-9">
+<span class="lc-num" aria-hidden="true">9</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want me to run the tests and put the results on the pages?<a class="section-link" href="#lc-e2e-tests-9" aria-label="Link to step 9 of e2e-tests">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, on local<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes, on a target that the user names</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
 <p class="lc-rule">Required. Removed when the repo has no test command that writes a report.</p>
 </div>
 </li>
@@ -3185,7 +3239,7 @@
 <div role="tabpanel" id="work-feature-panel" aria-labelledby="work-feature" hidden>
 <div class="lc-flow" id="workflow-feature">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 16 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 17 stops</span></div>
 <p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -3218,6 +3272,7 @@
 <ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, on the branch of the ticket before it.</span><span class="lc-count">12 steps · 10 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/polish-stack"><b>polish-stack</b><span>The full stack as one change, with the contracts between the layers checked.</span><span class="lc-count">5 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/remediate-comments"><b>remediate-comments</b><span>One commit and one reply for each review comment of the team. You approve the push.</span><span class="lc-count">7 steps</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Stops of Prove">
 <li><button type="button" class="lc-pick" data-skill="feature/qa-steps"><b>qa-steps</b><span>A check card for each requirement, for the tester.</span><span class="lc-count">8 steps · 4 always</span></button></li>
@@ -4018,6 +4073,75 @@
 <p class="lc-q">Is this contract map correct?<a class="section-link" href="#lc-feature-polish-stack-5" aria-label="Link to step 5 of polish-stack">#</a></p>
 <ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>correct</li><li><span class="lc-mark" aria-hidden="true"></span>change it</li></ul>
 <p class="lc-rule">Required. Ask it in step 3, after you find the map.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/remediate-comments" id="lc-feature-remediate-comments" aria-label="Steps of remediate-comments">
+<header><h4>remediate-comments<a class="section-link" href="#lc-feature-remediate-comments" aria-label="Link to the steps of remediate-comments">#</a></h4><span>7 steps</span><a href="guide/remediate-comments.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which comments do you want in the queue?<a class="section-link" href="#lc-feature-remediate-comments-1" aria-label="Link to step 1 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>people<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>bots</li></ul>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.from</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want the skill to resolve each thread that it fixed?<a class="section-link" href="#lc-feature-remediate-comments-2" aria-label="Link to step 2 of remediate-comments">#</a></p>
+<p class="lc-note"><code>no</code> (recommended): the reviewer resolves a thread after a look at the fix. <code>yes</code>: the skill resolves the thread of each Fixed reply.</p>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.resolve</code> gives it, or the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where is the comments file?<a class="section-link" href="#lc-feature-remediate-comments-3" aria-label="Link to step 3 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The path that the user gives<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), or <code>file</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">I do not agree with this comment. What do you want?<a class="section-link" href="#lc-feature-remediate-comments-4" aria-label="Link to step 4 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Decline with this reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it as the reviewer asks</li><li><span class="lc-mark" aria-hidden="true"></span>A ticket</li></ul>
+<p class="lc-rule">Skipped when: You agree with each comment. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This comment is not clear. What does the reviewer want?<a class="section-link" href="#lc-feature-remediate-comments-5" aria-label="Link to step 5 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask the reviewer<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: Each comment has one meaning. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change is real, but it is not a part of this pull request. Do you want a ticket for it?<a class="section-link" href="#lc-feature-remediate-comments-6" aria-label="Link to step 6 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no, fix it here<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no, decline it</li></ul>
+<p class="lc-rule">Skipped when: No thread is out of scope. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The commits are ready. Do you want to push them?<a class="section-link" href="#lc-feature-remediate-comments-7" aria-label="Link to step 7 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Skipped when: <code>push=yes</code> or <code>push=no</code>. In case (b), ask only if the user asked for a push.</p>
 </div>
 </li>
 </ol>
@@ -5639,12 +5763,11 @@
   </div>
 </section>
 
-<section class="section" id="workflows" aria-labelledby="workflows-title">
-  <div class="container">
+<section class="px scn" id="workflows" aria-labelledby="workflows-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Three workflows</p>
       <h2 id="workflows-title">A feature, a quick win and a bug report<a class="section-link" href="#workflows" aria-label="Link to “A feature, a quick win and a bug report”">#</a></h2>
-      <p>
+      <p class="sub">
         Each change takes the path of its rung on the change ladder. A feature takes the full
         chain. A quick win and a bug fix take a short path, with the same deploy checklist and
         release checklist. To see the map of a workflow, select its tab above
@@ -5670,52 +5793,49 @@
   </div>
 </section>
 
-<section class="section soft" id="next" aria-labelledby="next-title">
-  <div class="container">
+<section class="px scn" id="next" aria-labelledby="next-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">One direction</p>
       <h2 id="next-title">The idea page shows where the work is<a class="section-link" href="#next" aria-label="Link to “The idea page shows where the work is”">#</a></h2>
-      <p>
+      <p class="sub">
         Each feature goes in one direction, from the idea to the rollout. The idea page shows
         the steps as a row at the top, with the next step. The CLI finds each step from the
         pages, the tickets and the pull requests, so no person and no agent sets a status by hand.
       </p>
     </div>
-    <ol class="direction" aria-label="The steps of a feature, in order">
-          <li><b>Idea</b><span>The idea is accepted.</span></li>
-          <li><b>PRD</b><span>The PRD is approved.</span></li>
-          <li><b>Decisions</b><span>No ADR is open.</span></li>
-          <li><b>Tickets</b><span>Each work item has a ticket.</span></li>
-          <li><b>Build</b><span>Each work item has a pull request.</span></li>
-          <li><b>Polish</b><span>The full stack is polished.</span></li>
-          <li><b>Prove</b><span>The Q/A steps or a walkthrough are there.</span></li>
-          <li><b>Rollout</b><span>The PRD is shipped.</span></li>
+    <ol class="st5 direction" aria-label="The steps of a feature, in order">
+          <li><h3>Idea</h3><p>The idea is accepted.</p></li>
+          <li><h3>PRD</h3><p>The PRD is approved.</p></li>
+          <li><h3>Decisions</h3><p>No ADR is open.</p></li>
+          <li><h3>Tickets</h3><p>Each work item has a ticket.</p></li>
+          <li><h3>Build</h3><p>Each work item has a pull request.</p></li>
+          <li><h3>Polish</h3><p>The full stack is polished.</p></li>
+          <li><h3>Prove</h3><p>The Q/A steps or a walkthrough are there.</p></li>
+          <li><h3>Rollout</h3><p>The PRD is shipped.</p></li>
     </ol>
-    <ul class="cards">
-      <li class="card">
+    <ul class="win pn p3">
+      <li>
         <h3>Start a feature</h3>
         <p>
           Run <a href="guide/feature.html"><code>/skillsaw:feature</code></a> with what you want.
           The agent looks for open work with the same subject, then starts the idea.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Start a quick win</h3>
         <p>
           Run <a href="guide/quick-win.html"><code>/skillsaw:quick-win</code></a> for a small
           change. It has no idea and no PRD. If the change is too large, the agent tells you.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Start a bug</h3>
         <p>
           Run <a href="guide/bug.html"><code>/skillsaw:bug</code></a> when something is broken.
           The agent writes the report in your words, with your screenshots and logs.
         </p>
       </li>
-    </ul>
-    <ul class="cards">
-      <li class="card">
+      <li>
         <h3>One command for the next step</h3>
         <p>
           Run <code>/skillsaw:next</code> with an idea page. The agent reads the status, names
@@ -5723,14 +5843,14 @@
           after it.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>A bug and a quick win too</h3>
         <p>
           A bug report shows its own steps: Report, Repro, Fix and Release. A quick win has no
           page, so its pull request and the label of its rung show its status.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Your open work</h3>
         <p>
           With no page, <code>/skillsaw:next</code> lists each feature and each bug that has a
@@ -5739,17 +5859,16 @@
       </li>
     </ul>
     <p class="review-actions">
-      <a class="button" href="guide/next.html">Read about <code>next</code></a>
+      <a class="b2" href="guide/next.html">Read about <code>next</code></a>
     </p>
   </div>
 </section>
 
-<section class="section" id="layers" aria-labelledby="layers-title">
-  <div class="container">
+<section class="px scn" id="layers" aria-labelledby="layers-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Build</p>
       <h2 id="layers-title">A feature is built in three layers<a class="section-link" href="#layers" aria-label="Link to “A feature is built in three layers”">#</a></h2>
-      <p>
+      <p class="sub">
         <a href="guide/tickets.html"><code>tickets</code></a> cuts a feature into small units, and
         never puts two layers in one ticket. <a href="guide/implement.html"><code>implement</code></a>
         builds each unit on the branch of the one before it, so one PRD is one stack. When the last
@@ -5757,22 +5876,22 @@
         polishes the stack as one change and checks the contracts between the layers.
       </p>
     </div>
-    <ul class="cards">
-      <li class="card">
+    <ul class="win pn p3">
+      <li>
         <h3><a href="guide/build-component.html">Components</a></h3>
         <p>
           One reusable component with its harness. Each state has a test and a comparison with its
           design. It calls no server, so it can ship before a screen uses it.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3><a href="guide/build-backend.html">The back end</a></h3>
         <p>
           One table, one contract or one operation. The data model is always separate from the
           endpoints, so the reviewer of a migration reads no endpoint.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3><a href="guide/build-integration.html">Integrations</a></h3>
         <p>
           One flow of the user. It joins parts that exist. Playwright controls the app through
@@ -5798,33 +5917,32 @@
   </div>
 </section>
 
-<section class="section soft" id="targets" aria-labelledby="targets-title">
-  <div class="container">
+<section class="px scn" id="targets" aria-labelledby="targets-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Publish targets</p>
       <h2 id="targets-title">The pages go where your team reads<a class="section-link" href="#targets" aria-label="Link to “The pages go where your team reads”">#</a></h2>
-      <p>
+      <p class="sub">
         The HTML page in your repo is the source. You choose one doc target in the
         configuration, and each build sends the page there. A copy in Notion or Linear keeps
         the section emoji, the grids and the folds, and links back to the interactive page.
       </p>
     </div>
-    <ul class="cards">
-      <li class="card">
+    <ul class="win pn p4">
+      <li>
         <h3>claude.ai</h3>
         <p>
           The default. All the pages are one artifact with a tree, a search and interactive
           diagrams. You share it one time.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Notion</h3>
         <p>
           A page under the parent page that you name. A fold is a toggle, a grid is a column
           list, and a work item is a child page.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Linear</h3>
         <p>
           One project for each feature. The idea is the description of the project, and the
@@ -5832,7 +5950,7 @@
           and a work item links its issue.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Kiln <span class="badge rec">Coming soon</span></h3>
         <p>
           The review app of the Ember Workbench. The configuration accepts Kiln as the task
@@ -5841,38 +5959,37 @@
       </li>
     </ul>
     <p class="review-actions">
-      <a class="button" href="guide/publish.html">Read about the targets</a>
+      <a class="b2" href="guide/publish.html">Read about the targets</a>
     </p>
   </div>
 </section>
 
-<section class="section" id="interview" aria-labelledby="interview-title">
-  <div class="container split">
+<section class="px scn" id="interview" aria-labelledby="interview-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">The interview adapts</p>
         <h2 id="interview-title">Each skill reads the repo before it asks<a class="section-link" href="#interview" aria-label="Link to “Each skill reads the repo before it asks”">#</a></h2>
-        <p>
+        <p class="sub">
           A fixed list of questions asks questions that do not apply. Each skill has a question
           bank, and each question has a rule that says when to skip it.
         </p>
       </div>
-      <ol class="steps">
-        <li><strong>Read.</strong> The agent reads the request, the code, the linked documents and the config.</li>
-        <li><strong>Tell.</strong> It tells you each answer that it found, in one line, so that you can correct it.</li>
-        <li><strong>Confirm.</strong> It asks its required questions each time, with its best guess first.</li>
-        <li><strong>Skip.</strong> It does not ask a gap that a skip rule removes.</li>
-        <li><strong>Ask.</strong> It asks the gaps in rounds, with 2 to 4 options. The recommended option is first.</li>
-        <li><strong>Wait.</strong> It asks each question in the console with its question tool, and waits for your answer. It does not print the questions and continue.</li>
-        <li><strong>Adapt.</strong> You can answer in your own words. The later questions then change.</li>
-        <li><strong>Record.</strong> The page keeps each question, each answer and each assumption.</li>
+      <ol class="stv steps">
+        <li><h3>Read</h3><p>The agent reads the request, the code, the linked documents and the config.</p></li>
+        <li><h3>Tell</h3><p>It tells you each answer that it found, in one line, so that you can correct it.</p></li>
+        <li><h3>Confirm</h3><p>It asks its required questions each time, with its best guess first.</p></li>
+        <li><h3>Skip</h3><p>It does not ask a gap that a skip rule removes.</p></li>
+        <li><h3>Ask</h3><p>It asks the gaps in rounds, with 2 to 4 options. The recommended option is first.</p></li>
+        <li><h3>Wait</h3><p>It asks each question in the console with its question tool, and waits for your answer. It does not print the questions and continue.</p></li>
+        <li><h3>Adapt</h3><p>You can answer in your own words. The later questions then change.</p></li>
+        <li><h3>Record</h3><p>The page keeps each question, each answer and each assumption.</p></li>
       </ol>
       <p class="small">
         The chat plays a real interview from 2026-12-02. The agent planned a feature of the
         open-source library switchyard, and the maintainer answered. Look at question 2: the
         answer is free text, and it changed the questions of a later skill.
       </p>
-      <p><a class="button ghost" href="guide/one-pager.html#interview">See the full record</a></p>
+      <p><a class="b2" href="guide/one-pager.html#interview">See the full record</a></p>
     </div>
     <figure class="chat" data-chat aria-label="The interview of a real run of feature-one-pager, as a chat">
 <figcaption class="chat-bar"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="chat-title">/skillsaw:feature-one-pager · a real run</span><button type="button" class="chat-play" data-chat-play hidden>Show all</button></figcaption>
@@ -5934,22 +6051,317 @@
 </ol>
 </figure>
   </div>
+  <div class="imap-box">
+    <div class="section-head">
+      <h3 id="interview-map">The interviews of nine real runs</h3>
+      <p>
+        Select a skill to see who took part, what the agent read and what it asked. In these nine
+        runs, the agent found 62 answers, skipped
+        29 questions and asked 23.
+      </p>
+    </div>
+    <div class="imap" data-interview-map>
+<div class="imap-map">
+<div class="imap-band">
+<p class="imap-name"><b>People</b> They answer, review or read</p>
+<ul class="imap-chips">
+<li class="imap-chip" data-runs="prd adr design-review code-quality review-guide polish-loop pr walkthrough one-pager">You, the owner</li>
+<li class="imap-chip" data-runs="design-review">Your team, as reviewers</li>
+<li class="imap-chip" data-runs="walkthrough">The tester, as a reader</li>
+</ul>
+</div>
+<p class="imap-flow up asked" data-flow hidden><span data-for="prd">2 questions asked</span><span data-for="adr">3 questions asked</span><span data-for="design-review">2 questions asked</span><span data-for="code-quality">3 questions asked</span><span data-for="review-guide">0 questions asked</span><span data-for="polish-loop">1 question asked</span><span data-for="pr">4 questions asked</span><span data-for="walkthrough">2 questions asked</span><span data-for="one-pager">6 questions asked</span></p>
+<div class="imap-band">
+<p class="imap-name"><b>Skills</b> Select one to see its run</p>
+<ul class="imap-skills">
+<li><span>Plan</span><div><button type="button" data-run="prd" data-said="prd: 16 answers found, 3 questions skipped, 2 questions asked." aria-controls="imap-prd" aria-pressed="true">prd</button><button type="button" data-run="adr" data-said="adr: 6 answers found, 3 questions skipped, 3 questions asked." aria-controls="imap-adr" aria-pressed="false">adr</button><button type="button" data-run="design-review" data-said="design-review: 6 answers found, 1 question skipped, 2 questions asked." aria-controls="imap-design-review" aria-pressed="false">design-review</button></div></li>
+<li><span>Review</span><div><button type="button" data-run="code-quality" data-said="code-quality: 4 answers found, 3 questions skipped, 3 questions asked." aria-controls="imap-code-quality" aria-pressed="false">code-quality</button><button type="button" data-run="review-guide" data-said="review-guide: 5 answers found, 1 question skipped, 0 questions asked." aria-controls="imap-review-guide" aria-pressed="false">review-guide</button><button type="button" data-run="polish-loop" data-said="polish-loop: 4 answers found, 1 question skipped, 1 question asked." aria-controls="imap-polish-loop" aria-pressed="false">polish-loop</button><button type="button" data-run="pr" data-said="pr: 6 answers found, 3 questions skipped, 4 questions asked." aria-controls="imap-pr" aria-pressed="false">pr</button></div></li>
+<li><span>Prove</span><div><button type="button" data-run="walkthrough" data-said="walkthrough: 6 answers found, 7 questions skipped, 2 questions asked." aria-controls="imap-walkthrough" aria-pressed="false">walkthrough</button></div></li>
+<li><span>Rollout</span><div><button type="button" data-run="one-pager" data-said="one-pager: 9 answers found, 7 questions skipped, 6 questions asked." aria-controls="imap-one-pager" aria-pressed="false">one-pager</button></div></li>
+</ul>
+</div>
+<p class="imap-flow up found" data-flow hidden><span data-for="prd">16 answers found, 3 questions skipped</span><span data-for="adr">6 answers found, 3 questions skipped</span><span data-for="design-review">6 answers found, 1 question skipped</span><span data-for="code-quality">4 answers found, 3 questions skipped</span><span data-for="review-guide">5 answers found, 1 question skipped</span><span data-for="polish-loop">4 answers found, 1 question skipped</span><span data-for="pr">6 answers found, 3 questions skipped</span><span data-for="walkthrough">6 answers found, 7 questions skipped</span><span data-for="one-pager">9 answers found, 7 questions skipped</span></p>
+<div class="imap-band">
+<p class="imap-name"><b>Sources</b> The agent reads them first</p>
+<ul class="imap-chips">
+<li class="imap-chip" data-runs="prd adr code-quality review-guide pr walkthrough one-pager">Code and git</li>
+<li class="imap-chip" data-runs="prd adr code-quality walkthrough one-pager">Docs and plan files</li>
+<li class="imap-chip" data-runs="prd design-review">Pages of earlier steps</li>
+<li class="imap-chip" data-runs="prd adr design-review polish-loop pr walkthrough">Earlier interviews</li>
+<li class="imap-chip" data-runs="adr design-review review-guide pr one-pager">Config and rules</li>
+<li class="imap-chip" data-runs="prd">The web</li>
+</ul>
+</div>
+<p class="imap-flow down">The skill makes</p>
+<div class="imap-band">
+<p class="imap-name"><b>Result</b> People read it</p>
+<ul class="imap-chips">
+<li class="imap-chip is-on" data-for="prd">PRD page</li>
+<li class="imap-chip is-on" data-for="adr">ADR page</li>
+<li class="imap-chip is-on" data-for="design-review">Review page with the verdicts</li>
+<li class="imap-chip is-on" data-for="code-quality">Quality report</li>
+<li class="imap-chip is-on" data-for="review-guide">Review guide file</li>
+<li class="imap-chip is-on" data-for="polish-loop">Round records and fixes</li>
+<li class="imap-chip is-on" data-for="pr">Pull request text and reviews</li>
+<li class="imap-chip is-on" data-for="walkthrough">Walkthrough page</li>
+<li class="imap-chip is-on" data-for="one-pager">One-pager</li>
+</ul>
+</div>
+</div>
+<div class="imap-panel">
+<article class="imap-run" id="imap-prd" data-for="prd">
+<header><h3>/skillsaw:prd</h3><a href="guide/prd.html#interview">See the full record<span class="sr-only"> of prd</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">16</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">There is no approved one-pager for this feature. Do you want one first?</p><p>A one-pager for the feature exists, with the status In review. It is not approved.</p><p class="imap-src">From skillsaw/one-pagers/2026-12-02-coverage-command/index.html</p></li>
+<li><p class="imap-q">Is this a change to a thing that exists, or a new thing?</p><p>Standard. <code>coverage()</code> and the CLI exist; the feature adds a command and a file writer to them.</p><p class="imap-src">From packages/test/src/index.ts:142, packages/cli/src/index.ts:153-166</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">3</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">Which endpoints change, and who can call them?</p><p>Skip when the feature has no API: it is a CLI command and a library function.</p></li>
+<li><p class="imap-q">Which teams do the work, and what is the unit of the estimates?</p><p>Skip when the repo has one team: one maintainer.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">2</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">Which result shows, with a number, that the <code>switchyard coverage</code> command of switchyard works?</p><p><span class="sr-only">Answer: </span><strong>Same counts</strong></p></li>
+<li><p class="imap-q">Which limit must the <code>switchyard coverage</code> feature of switchyard keep?</p><p><span class="sr-only">Answer: </span><strong>Test time</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-adr" data-for="adr">
+<header><h3>/skillsaw:adr</h3><a href="guide/adr.html#interview">See the full record<span class="sr-only"> of adr</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">6</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">Is this ADR for a PRD?</p><p>Yes: the PRD of the <code>switchyard coverage</code> feature, from the planning chain. <code>adr new</code> gets <code>--prd</code>.</p><p class="imap-src">From task brief, earlier interview</p></li>
+<li><p class="imap-q">What makes the decision necessary now?</p><p>The plan deferred the command because it 'needs reports serialized from test runs'. <code>coverage()</code> keeps its data in two <code>Set</code> objects in the test process and writes no file.</p><p class="imap-src">From SWITCHYARD_PLAN.md:241-243, packages/test/src/index.ts:155-156</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">3</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">Is this an architecture decision or a product decision?</p><p>Skip when a PRD links the decision as a technical one: DEC-3 of the PRD.</p></li>
+<li><p class="imap-q">Who decides?</p><p>Skip when the user is the only maintainer.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">3</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">For the switchyard decision on how coverage data goes from a test run to <code>switchyard coverage</code>: which property is most important when two properties disagree?</p><p><span class="sr-only">Answer: </span><strong>Works in each runner</strong></p></li>
+<li><p class="imap-q">Which option does switchyard choose to get coverage data from a test run to <code>switchyard coverage</code>?</p><p><span class="sr-only">Answer: </span><strong>Explicit write call</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-design-review" data-for="design-review">
+<header><h3>/skillsaw:design-review</h3><a href="guide/design-review.html#interview">See the full record<span class="sr-only"> of design-review</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">6</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">What must this review decide, in one sentence?</p><p>The format of the text report, the layout of the coverage page, the mark of a part that no test reached, and DEC-4 (the report files of parallel test workers).</p><p class="imap-src">From User: the request and the answers given before this run (<code>review.json</code>)</p></li>
+<li><p class="imap-q">Which choices go into the review?</p><p>DEC-4, the text report and the coverage page (layout and mark). DEC-1, DEC-2 and DEC-3 are out: the maintainer answered them in the one-pager and ADR interviews, and ADR-0001 records DEC-3.</p><p class="imap-src">From PRD, one-pager and ADR interview records</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">1</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">What happens when a step changes after the reviewers answered?</p><p>Skip when the review is new, with no round.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">2</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">Do you approve this list of steps? (4 compare steps, one scale, one free-text question: about 10 minutes)</p><p><span class="sr-only">Answer: </span><strong>Approve as is</strong></p></li>
+<li><p class="imap-q">Do the reasons of the steps show the pick of the PRD?</p><p><span class="sr-only">Answer: </span><strong>Neutral, no pick shown</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-code-quality" data-for="code-quality">
+<header><h3>/skillsaw:code-quality</h3><a href="guide/code-quality.html#interview">See the full record<span class="sr-only"> of code-quality</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">4</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">Which role do you want: plan, code or review?</p><p>Review.</p><p class="imap-src">From The request names the role (&quot;Review the quality of this branch&quot;).</p></li>
+<li><p class="imap-q">Which base do you want for the comparison?</p><p>origin/main (28deb79). The head is feat/design-skill at 6929aff.</p><p class="imap-src">From The request (&quot;against main&quot;), <code>git rev-parse origin/main</code>, and the base that <code>quality measure</code> found.</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">3</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">Which thresholds does the team want different from the defaults?</p><p>Skip when the role is Review of one change. The repo had no .skillsaw/config.json; the defaults apply.</p></li>
+<li><p class="imap-q">A changed function breaks a threshold. What do you want to do with it?</p><p>Skip when the role is Review.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">3</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q"><code>skillsaw quality doctor</code> shows that lizard and dependency-cruiser are missing for switchyard. Which tools do you want to install for the quality review of the design-skill change?</p><p><span class="sr-only">Answer: </span><strong>lizard only</strong></p></li>
+<li><p class="imap-q">Do you want the skillsaw quality report of the design-skill change in the switchyard repo?</p><p><span class="sr-only">Answer: </span><strong>Yes, in the repo</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-review-guide" data-for="review-guide">
+<header><h3>/skillsaw:review-guide</h3><a href="guide/review-guide.html#iv-review-guide-starter-panel-0">See the full record<span class="sr-only"> of review-guide</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">5</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">A starter matches the framework of this repo. Do you want to start from it?</p><p><code>django</code>. The starters <code>django</code> and <code>django-migrations</code> match the repo.</p><p class="imap-src">From The request: the argument <code>starter=django</code>. <code>pyproject.toml</code> names <code>django&gt;=5.1</code>.</p></li>
+<li><p class="imap-q">What is the name of the area?</p><p><code>django</code>. No guide of the chain has this name, so the guide replaces nothing.</p><p class="imap-src">From The starter: <code>name: django</code>. The repo has no <code>CODEOWNERS</code>.</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">1</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">A rule or a <code>REVIEW.md</code> of the repo has this topic. Where do you want it?</p><p>The repo has no rule and no <code>REVIEW.md</code>, so no topic of the guide is in one.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">0</b> Asked the person</h4>
+<p class="imap-none">No person was at the console, so this run asked nothing. It used its recommended option for each required question, and recorded each one as an assumption.</p>
+</section>
+</div>
+<p class="small">This run was in an invented Django app.</p>
+</article>
+<article class="imap-run" id="imap-polish-loop" data-for="polish-loop">
+<header><h3>/skillsaw:polish-loop</h3><a href="guide/polish-loop.html#interview">See the full record<span class="sr-only"> of polish-loop</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">4</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">Which review level do you want for each round?</p><p>medium.</p><p class="imap-src">From The caller (pr) gives it; the maintainer chose it in the polish-once interview.</p></li>
+<li><p class="imap-q">Which base do you want for the diff?</p><p>origin/main (28deb79).</p><p class="imap-src">From The caller (pr) gives it.</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">1</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">All four questions of the bank</p><p>When a caller (pr) gives the arguments, ask nothing.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">1</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">What is the round limit for the polish loop on the switchyard design-skill change?</p><p><span class="sr-only">Answer: </span><strong>2</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-pr" data-for="pr">
+<header><h3>/skillsaw:pr</h3><a href="guide/pr.html#interview">See the full record<span class="sr-only"> of pr</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">6</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">Which base branch do you want?</p><p>main (origin/main, 28deb79). Only one base is possible: git symbolic-ref gives origin/main, and the branch starts there.</p><p class="imap-src">From git symbolic-ref --short refs/remotes/origin/HEAD, git log origin/main..HEAD</p></li>
+<li><p class="imap-q">The description template</p><p>.github/pull_request_template.md (&quot;What and why&quot;, &quot;Checks&quot;). The skill fills it.</p><p class="imap-src">From .github/pull_request_template.md</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">3</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">The title pattern needs a value that the branch and the commits do not give (for example {ticket}). What is it?</p><p>Skip when pr.titlePattern is absent: .skillsaw/config.json has no pr section.</p></li>
+<li><p class="imap-q">Which base branch do you want?</p><p>Skip when only one base is possible.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">4</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">How much polish do you want before or after the pull request of the switchyard design-skill change?</p><p><span class="sr-only">Answer: </span><strong>loop</strong></p></li>
+<li><p class="imap-q">For the switchyard design-skill change: do you want to open the pull request first, or polish first?</p><p><span class="sr-only">Answer: </span><strong>pr-first</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-walkthrough" data-for="walkthrough">
+<header><h3>/skillsaw:walkthrough</h3><a href="guide/walkthrough.html#interview">See the full record<span class="sr-only"> of walkthrough</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">6</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">Which flow does this document show?</p><p>The example 'Fetch, with retries' on the Getting started page of the Switchyard guide.</p><p class="imap-src">From request of the user; docs-app/app/templates/index.gts</p></li>
+<li><p class="imap-q">Where does the flow start and where does it end?</p><p>Start: the Getting started page with the state Idle and 'The API is down' selected. End: the state Done with 'user: Ada Lovelace', then Reset to Idle.</p><p class="imap-src">From docs-app/app/components/demos/fetch-demo.gts, docs-app/app/machines/fetch.ts</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">7</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">Which role or account does the reader use?</p><p>Skip when the app has one role: the guide has no accounts.</p></li>
+<li><p class="imap-q">Which data must be there before the first step?</p><p>Skip when the flow needs no data: the demo has its own pretend API.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">2</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">Who reads the walkthrough of the 'Fetch, with retries' demo in the Switchyard guide?</p><p><span class="sr-only">Answer: </span><strong>QA and end users</strong></p></li>
+<li><p class="imap-q">The Switchyard guide has a layout for narrow screens (860 px or less). Do you want phone screenshots in the walkthrough of the Fetch demo?</p><p><span class="sr-only">Answer: </span><strong>Desktop only</strong></p></li>
+</ul>
+</section>
+</div>
+</article>
+<article class="imap-run" id="imap-one-pager" data-for="one-pager">
+<header><h3>/skillsaw:one-pager</h3><a href="guide/one-pager.html#interview">See the full record<span class="sr-only"> of one-pager</span></a></header>
+<div class="imap-parts">
+<section class="imap-part found">
+<h4><b class="imap-n">9</b> Found in the repo</h4>
+<ul>
+<li><p class="imap-q">What is the result for the user, in one sentence?</p><p>After a test run, a developer runs <code>switchyard coverage</code> and sees the states that no test reached and the transitions that no test took, for each machine.</p><p class="imap-src">From SWITCHYARD_PLAN.md:116, SWITCHYARD_PLAN.md:242-243, PHASES.md:150</p></li>
+<li><p class="imap-q">Who uses the feature?</p><p>Developers who test Switchyard machines with <code>@switchyard-ts/test</code>. One group.</p><p class="imap-src">From README.md:37</p></li>
+</ul>
+</section>
+<section class="imap-part skipped">
+<h4><b class="imap-n">7</b> Skipped by a rule</h4>
+<ul>
+<li><p class="imap-q">Is there a feature flag?</p><p>Skip when the repo has no flag system: switchyard is a library with no flag code.</p></li>
+<li><p class="imap-q">Is there a step that cannot go back?</p><p>Skip when no migration removes or changes data and no message goes out to users.</p></li>
+</ul>
+</section>
+<section class="imap-part asked">
+<h4><b class="imap-n">6</b> Asked the person</h4>
+<ul>
+<li><p class="imap-q">The switchyard roadmap names a <code>switchyard coverage</code> command but no screen. What must the user see when the command runs?</p><p><span class="sr-only">Answer: </span><strong>Text and a page</strong></p></li>
+<li><p class="imap-q">What is not in scope for the first release of the <code>switchyard coverage</code> command in switchyard?</p><p><span class="sr-only">Answer: </span><strong>Should support all test runners</strong></p></li>
+</ul>
+</section>
+</div>
+<p class="small">This run used an earlier version of the skill.</p>
+</article>
+</div>
+<p class="sr-only" role="status"></p>
+</div>
+    <p class="small">
+      Eight runs are on switchyard, for different changes. One run is on an invented Django app.
+      The panel shows one or two examples of each part and cuts a long text. The people and the
+      sources are a summary of each record.
+    </p>
+  </div>
 </section>
 
-<section class="section soft" id="team" aria-labelledby="team-title">
-  <div class="container split">
+<section class="px scn" id="team" aria-labelledby="team-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Collect input</p>
         <h2 id="team-title">Collect the team's choices on one page<a class="section-link" href="#team" aria-label="Link to “Collect the team's choices on one page”">#</a></h2>
-        <p>
+        <p class="sub">
           A plan often has two good options. <code>design-review</code> puts each open choice on
           one page, with the evidence in the code. The page shows the mock-ups or the options side
           by side, with the trade-off of each. Engineers, designers and product owners each choose
           and write a note. The owner sees the counts and the notes by role, and decides each split.
         </p>
       </div>
-      <ul>
+      <ul class="ls">
         <li>The reasons state the trade-offs. They do not show the pick of the PRD. A reviewer who sees the pick tends to agree with it.</li>
         <li>On claude.ai, the name comes from the sign-in. Other reviewers cannot see your answers until the review closes. The owner and the editors of the page can read them.</li>
         <li>Without claude.ai, the page works from a file, and each reviewer sends a response file.</li>
@@ -5960,22 +6372,21 @@
         no results yet. The guide has a copy of the page; answers that you give there stay in
         your browser.
       </p>
-      <p><a class="button ghost" href="guide/design-review.html">Read about design-review</a></p>
+      <p><a class="b2" href="guide/design-review.html">Read about design-review</a></p>
     </div>
     <a class="shot" href="guide/design-review.html#artifact">
-      <img src="images/review-compare-light.png" alt="A step of the real design review: two layouts of the coverage page, with the A and B buttons" width="1280" height="800" loading="lazy">
+      <img src="images/review-compare-dark.png" alt="A step of the real design review: two layouts of the coverage page, with the A and B buttons" width="1280" height="800" loading="lazy">
       <b>A real review, open now</b>
       <span>Six steps, about 10 minutes: two screens, the mark of a missing part, and one decision with three options.</span>
     </a>
   </div>
 </section>
 
-<section class="section" id="livery" aria-labelledby="livery-title">
-  <div class="container">
+<section class="px scn" id="livery" aria-labelledby="livery-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Your livery</p>
       <h2 id="livery-title">The pages look like your project<a class="section-link" href="#livery" aria-label="Link to “The pages look like your project”">#</a></h2>
-      <p>
+      <p class="sub">
         A skill finds the name, the colour and the logo of your project in the repo. It asks one
         time if it cannot find them. One accent colour is sufficient. The page makes each tint
         from the CSS variable <code>--accent</code>, for light and for dark. Try it.
@@ -6028,7 +6439,7 @@
           out of date. The mock-ups of the one-pager, the design review and the PRD all use the
           design system.
         </p>
-        <p><a class="button ghost" href="guide/configure.html#design">Read about the design system</a></p>
+        <p><a class="b2" href="guide/configure.html#design">Read about the design system</a></p>
       </div>
       <div class="install" data-copy-block>
         <p class="install-label">The command that records it</p>
@@ -6040,19 +6451,18 @@
   </div>
 </section>
 
-<section class="section soft" id="review" aria-labelledby="review-title">
-  <div class="container split">
+<section class="px scn" id="review" aria-labelledby="review-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Review in the open</p>
         <h2 id="review-title">Each polish round is a review on the pull request<a class="section-link" href="#review" aria-label="Link to “Each polish round is a review on the pull request”">#</a></h2>
-        <p>
+        <p class="sub">
           <code>pr</code> opens the pull request, then polishes it in rounds. Each round makes one
           commit and posts one GitHub review. Each finding is a comment on its line. The reply
           gives the remediation and the state.
         </p>
       </div>
-      <ul>
+      <ul class="ls">
         <li>Each thread stays open, so a reviewer sees each finding and its reply with no click.</li>
         <li>The code-review pass reads the root <code>REVIEW.md</code>, and checks the diff against its rules. A <code>REVIEW.md</code> in a folder above a changed file gets an area review. The review names the files.</li>
         <li>A <a href="guide/review-guide.html">review guide</a> has what the reviewers of one area know. A change in that area gets an area review against it, and each finding names the guide.</li>
@@ -6063,10 +6473,11 @@
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
         <li>With <code>reviewer</code>, a model from a different AI lab does the code review, each area review and the security review. The review names the lab that wrote the code and the lab that reviewed it. <a href="guide/polish-once.html#reviewer">Read about the reviewer.</a></li>
         <li>A stack of pull requests gets one review for each pull request, and a stack summary on the top one. One stack report shows the whole stack. A finding goes to the pull request that owns its line. <a href="guide/polish-stack.html">Read about polish-stack.</a></li>
+        <li>When other reviewers write comments, <code>remediate-comments</code> gives each thread a verdict, a fix in its own commit and a reply with the state. It asks you before the push and before the replies. <a href="guide/remediate-comments.html">Read about remediate-comments.</a></li>
       </ul>
       <p class="review-actions">
-        <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
-        <a class="button ghost" href="guide/pr.html#review">Read about pr</a>
+        <a class="b2" href="guide/pr.html#artifact">Read the two reviews</a>
+        <a class="b2" href="guide/pr.html#review">Read about pr</a>
       </p>
     </div>
     <div class="review-sample">
@@ -6099,24 +6510,24 @@
   </div>
 </section>
 
-<section class="section" id="guides" aria-labelledby="guides-title">
-  <div class="container split">
+<section class="px scn" id="guides" aria-labelledby="guides-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Review by area</p>
         <h2 id="guides-title">A review guide for each area of the code<a class="section-link" href="#guides" aria-label="Link to “A review guide for each area of the code”">#</a></h2>
-        <p>
+        <p class="sub">
           The agent reads each rule for each task, so a rule must be short. A
           <a href="guide/review-guide.html">review guide</a> is long, and it needs judgment: it
-          has the traps of one part of the code, and the reasons. Only the reviewer of that area
+          has the traps of one part of the code, and the reasons. The reviewer of that area
           reads it, and only when a change touches the area.
         </p>
       </div>
-      <ul>
+      <ul class="ls">
         <li>Each section is one risk, and its heading can give a severity. A <code>Flag:</code> line is a thing that the reviewer can check. A <code>Do not flag:</code> line stops a false finding.</li>
         <li>Four starters give the first version for a framework: <code>django</code>, <code>rails</code>, <code>ember</code> and <code>react</code>. Django and Rails also have a starter for migrations.</li>
         <li>A starter is not active. The skill copies it into your repo, and your team edits it.</li>
         <li>A <code>REVIEW.md</code> in a folder is a guide for that folder.</li>
+        <li>After an edit, <a href="guide/code-quality.html#hints"><code>hints</code></a> names the guides of the file to the agent that writes the code. So the coder knows the guide of the area before the review.</li>
         <li>The review guides and the <a href="guide/polish-once.html#reviewer">cross-lab review</a> work together. With <code>reviewer=auto</code>, a model from a different AI lab does each area review.</li>
       </ul>
       <p class="small">
@@ -6125,8 +6536,8 @@
         gave this finding and three more.
       </p>
       <p class="review-actions">
-        <a class="button" href="guide/review-guide.html#starters">See the six starters</a>
-        <a class="button ghost" href="guide/review-guide.html">Read about review-guide</a>
+        <a class="b2" href="guide/review-guide.html#starters">See the six starters</a>
+        <a class="b2" href="guide/review-guide.html">Read about review-guide</a>
       </p>
     </div>
     <div class="review-sample">
@@ -6147,19 +6558,18 @@
   </div>
 </section>
 
-<section class="section soft" id="ladder" aria-labelledby="ladder-title">
-  <div class="container split">
+<section class="px scn" id="ladder" aria-labelledby="ladder-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Polish in the knowledge base</p>
         <h2 id="ladder-title">Each polish round goes on the ladder of its plan<a class="section-link" href="#ladder" aria-label="Link to “Each polish round goes on the ladder of its plan”">#</a></h2>
-        <p>
+        <p class="sub">
           A polish round ends with a quality report. <code>polish ladder add</code> records the
           round as one rung of the ladder of its branch. The knowledge base shows the ladder
           under the plan of the pull request.
         </p>
       </div>
-      <ul>
+      <ul class="ls">
         <li>Each rung shows the round, its health and its open findings. A click opens the quality report of the round.</li>
         <li>The ladder goes under its work item of the PRD. The agent finds the plan in the PR body, in the ticket, or from <code>--parent</code>.</li>
         <li>A pull request with no plan goes in the Maintenance group.</li>
@@ -6171,31 +6581,30 @@
         ladder is under the first report of the branch, because the run had no PRD.
       </p>
       <p class="review-actions">
-        <a class="button" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">Open the ladder</a>
-        <a class="button ghost" href="guide/polish-once.html">Read about polish-once</a>
+        <a class="b2" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">Open the ladder</a>
+        <a class="b2" href="guide/polish-once.html">Read about polish-once</a>
       </p>
     </div>
     <a class="shot" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">
-      <img src="images/tree-ladder-light.png" alt="The project of the branch feat/design-skill in the knowledge base: the Polish row has the pull request, the rungs R1 69 and R2 74, and the text 2 rounds, health 64 to 74, 5 open Important, 9 open Nit" width="1280" height="800" loading="lazy">
+      <img src="images/tree-ladder-dark.png" alt="The project of the branch feat/design-skill in the knowledge base: the Polish row has the pull request, the rungs R1 69 and R2 74, and the text 2 rounds, health 64 to 74, 5 open Important, 9 open Nit" width="1280" height="800" loading="lazy">
       <b>A real ladder</b>
       <span>Two rounds of the branch feat/design-skill. Each rung opens the report of its round.</span>
     </a>
   </div>
 </section>
 
-<section class="section" id="share" aria-labelledby="share-title">
-  <div class="container split">
+<section class="px scn" id="share" aria-labelledby="share-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Share the knowledge base</p>
         <h2 id="share-title">Share one link for all the pages<a class="section-link" href="#share" aria-label="Link to “Share one link for all the pages”">#</a></h2>
-        <p>
+        <p class="sub">
           <code>publish tree</code> writes the knowledge base as one claude.ai artifact, the
           bundle. You share it one time. Each new page goes into the same artifact, so it needs
           no new share.
         </p>
       </div>
-      <ul>
+      <ul class="ls">
         <li>The viewer shows the tree, the breadcrumb and a search of the text of all pages.</li>
         <li>A click shows the next page in place. The current page stays until the next page is ready, so the screen does not flash.</li>
         <li>A link names a page and a part. <code>#adr-0003-scaled-scroll--decision</code> opens ADR 3 at its decision. Back and Forward work.</li>
@@ -6208,25 +6617,24 @@
         scripts and the styles come from jsDelivr. This copy has them as files, for GitHub Pages.
       </p>
       <p class="review-actions">
-        <a class="button" href="examples/bundle/index.html">Open the bundle</a>
-        <a class="button ghost" href="guide/tree.html#bundle">Read about the bundle</a>
+        <a class="b2" href="examples/bundle/index.html">Open the bundle</a>
+        <a class="b2" href="guide/tree.html#bundle">Read about the bundle</a>
       </p>
     </div>
     <a class="shot" href="examples/bundle/index.html#prd-2026-12-02-coverage-command">
-      <img src="images/bundle-light.png" alt="The viewer of the bundle: the search and the tree at the side, the breadcrumb and the Share button in the top bar, and the PRD of the coverage command in the main column" width="1280" height="800" loading="lazy">
+      <img src="images/bundle-dark.png" alt="The viewer of the bundle: the search and the tree at the side, the breadcrumb and the Share button in the top bar, and the PRD of the coverage command in the main column" width="1280" height="800" loading="lazy">
       <b>The bundle viewer</b>
       <span>All the example pages in one viewer. Open a page from the tree, then use the search.</span>
     </a>
   </div>
 </section>
 
-<section class="section soft" id="video" aria-labelledby="video-title">
-  <div class="container split">
+<section class="px scn" id="video" aria-labelledby="video-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Prove, with a voice</p>
         <h2 id="video-title">A narrated video for each feature<a class="section-link" href="#video" aria-label="Link to “A narrated video for each feature”">#</a></h2>
-        <p>
+        <p class="sub">
           <code>walkthrough capture --video</code> records the same run as the screenshots. A
           voice says each step while a pointer goes to the control. The video has captions and
           chapters. The default voice runs on your computer, so the text does not leave your
@@ -6242,7 +6650,7 @@
         The real video of the switchyard example is 80 seconds. An agent cannot hear it, so a
         person listens before it ships.
       </p>
-      <p><a class="button ghost" href="guide/walkthrough.html#video">Watch it in the guide</a></p>
+      <p><a class="b2" href="guide/walkthrough.html#video">Watch it in the guide</a></p>
     </div>
     <a class="shot" href="guide/walkthrough.html#video">
       <span class="poster"><img src="examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/video/poster.png" alt="The title card of the narrated video: switchyard, Walkthrough, Fetch, with retries" width="1920" height="1080" loading="lazy"></span>
@@ -6252,13 +6660,12 @@
   </div>
 </section>
 
-<section class="section" id="tests" aria-labelledby="tests-title">
-  <div class="container split">
+<section class="px scn" id="tests" aria-labelledby="tests-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">Prove, with tests</p>
         <h2 id="tests-title">Each criterion names its test<a class="section-link" href="#tests" aria-label="Link to “Each criterion names its test”">#</a></h2>
-        <p>
+        <p class="sub">
           The <code>e2e-tests</code> skill writes a Gherkin scenario for each Given / When / Then
           criterion of the PRD. Its step definitions drive harnesses and assert with
           <code>should</code> matchers. The PRD, the Q/A steps and the walkthrough show each
@@ -6270,6 +6677,10 @@
         definitions, with their file and line, and each step that has no definition.
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
+      </p>
+      <p>
+        One scenario runs on four targets: local, test, staging and production. Only read-only
+        smoke scenarios run on production, and only when you name production as the target.
       </p>
       <h3>Build is done when each state is proved</h3>
       <p>
@@ -6283,94 +6694,93 @@
       <pre><code><span class="tok-cmd">✓</span> payment.authorized   design 0.4%
 <span class="tok-cmd">✗</span> payment.declined     design 3.1%  region <span class="tok-str">"retry"</span> moved 14 px left
 <span class="tok-cmd">States</span> 18/19  Transitions 24/26  Guards 3/4</code></pre>
-      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a> <a class="button ghost" href="guide/implement.html#verify">Read about verify</a></p>
+      <p><a class="b2" href="guide/e2e-tests.html">Read about the tests</a> <a class="b2" href="guide/implement.html#verify">Read about verify</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
-      <img src="images/qa-impl-light.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">
+      <img src="images/qa-impl-dark.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">
       <b>The Implementation tab</b>
       <span>Check QA-1 of Shelfmark, an invented library app, after a real run.</span>
     </a>
   </div>
 </section>
 
-<section class="section soft" id="examples" aria-labelledby="examples-title">
-  <div class="container">
+<section class="px scn" id="examples" aria-labelledby="examples-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Real pages</p>
       <h2 id="examples-title">Open the results of real runs<a class="section-link" href="#examples" aria-label="Link to “Open the results of real runs”">#</a></h2>
-      <p>
+      <p class="sub">
         An agent used each skill on a clone of switchyard on 2026-12-02. These are the pages that
         it made, in the indigo livery of that project. The corrected CLI built them again. Nothing
         here is a drawing: each picture is a link to the live page.
       </p>
     </div>
-    <ul class="gallery">
+    <ul class="pics gallery">
       <li>
         <a class="shot" href="examples/skillsaw/index.html">
-          <img src="images/tree-light.png" alt="The knowledge base of the switchyard examples: the tree of projects at the side, and the one-pager, the PRD, the ADR and the design review of the coverage command in the main column" width="1280" height="800" loading="lazy">
+          <img src="images/tree-dark.png" alt="The knowledge base of the switchyard examples: the tree of projects at the side, and the one-pager, the PRD, the ADR and the design review of the coverage command in the main column" width="1280" height="800" loading="lazy">
           <b>Knowledge base</b>
           <span>All the pages below as one tree of projects. Each page has the same frame: the tree, a search, a Share button and a breadcrumb back to its parents. An <code>up</code> link joins the trees of a family of repos.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/bundle/index.html">
-          <img src="images/bundle-light.png" alt="The viewer of the bundle of the examples, with the PRD of the coverage command open" width="1280" height="800" loading="lazy">
+          <img src="images/bundle-dark.png" alt="The viewer of the bundle of the examples, with the PRD of the coverage command open" width="1280" height="800" loading="lazy">
           <b>Knowledge base bundle</b>
           <span>The same pages as one artifact. The viewer has the tree, a search of all the text and a link for each page.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/index.html#p-quality-2026-12-02-feat-design-skill">
-          <img src="images/tree-ladder-light.png" alt="The Polish row of the branch feat/design-skill, with the rungs of two rounds" width="1280" height="800" loading="lazy">
+          <img src="images/tree-ladder-dark.png" alt="The Polish row of the branch feat/design-skill, with the rungs of two rounds" width="1280" height="800" loading="lazy">
           <b>Polish ladder</b>
           <span>The two polish rounds of a real branch, in the knowledge base. Each rung opens the report of its round.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/index.html">
-          <img src="images/one-pager-light.png" alt="The one-pager for the switchyard coverage command, with its summary and its status In review" width="1280" height="800" loading="lazy">
+          <img src="images/one-pager-dark.png" alt="The one-pager for the switchyard coverage command, with its summary and its status In review" width="1280" height="800" loading="lazy">
           <b>One-pager</b>
           <span>The plan of an earlier version, with four clickable mock-ups. Its status is In review.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/one-pagers/2026-12-02-coverage-command/ui/coverage-page.html">
-          <img src="images/mockup-light.png" alt="A mock-up of the coverage page: a state chart with the transitions that no test took" width="1280" height="800" loading="lazy">
+          <img src="images/mockup-dark.png" alt="A mock-up of the coverage page: a state chart with the transitions that no test took" width="1280" height="800" loading="lazy">
           <b>A clickable mock-up</b>
           <span>One screen of the plan. You can click through the main flow.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/prd/2026-12-02-coverage-command/index.html">
-          <img src="images/prd-light.png" alt="The PRD of the coverage command, with its header and its contents menu" width="1280" height="800" loading="lazy">
+          <img src="images/prd-dark.png" alt="The PRD of the coverage command, with its header and its contents menu" width="1280" height="800" loading="lazy">
           <b>PRD</b>
           <span>Requirements, acceptance criteria, diagrams and work items.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/adr/0001-coverage-data-transport/index.html">
-          <img src="images/adr-light.png" alt="ADR 0001 of switchyard: coverage data goes to the CLI through an explicit write call" width="1280" height="800" loading="lazy">
+          <img src="images/adr-dark.png" alt="ADR 0001 of switchyard: coverage data goes to the CLI through an explicit write call" width="1280" height="800" loading="lazy">
           <b>ADR</b>
           <span>Three options, a matrix of drivers, and the decision.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/quality/2026-12-02-feat-design-skill-03/index.html">
-          <img src="images/quality-light.png" alt="The quality report after polish round 2: health 63 to 74" width="1280" height="800" loading="lazy">
+          <img src="images/quality-dark.png" alt="The quality report after polish round 2: health 63 to 74" width="1280" height="800" loading="lazy">
           <b>Quality report</b>
           <span>The health of a change of 7,467 lines after two polish rounds: 63 to 74.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/walkthroughs/2026-12-02-fetch-with-retries/index.html">
-          <img src="images/walkthrough-light.png" alt="The walkthrough of the Fetch, with retries example, as a test script with screenshots" width="1280" height="800" loading="lazy">
+          <img src="images/walkthrough-dark.png" alt="The walkthrough of the Fetch, with retries example, as a test script with screenshots" width="1280" height="800" loading="lazy">
           <b>Walkthrough</b>
           <span>Seven steps with real screenshots, as a test script, a help guide and a narrated video.</span>
         </a>
       </li>
       <li>
         <a class="shot" href="examples/skillsaw/design-reviews/2026-12-02-coverage-choices/index.html">
-          <img src="images/review-intro-light.png" alt="The intro of the design review of the switchyard coverage choices, with its status Open" width="1280" height="800" loading="lazy">
+          <img src="images/review-intro-dark.png" alt="The intro of the design review of the switchyard coverage choices, with its status Open" width="1280" height="800" loading="lazy">
           <b>Design review</b>
           <span>A copy of a real review that is open now. Your answers stay in your browser.</span>
         </a>
@@ -6379,19 +6789,18 @@
   </div>
 </section>
 
-<section class="section" id="rules" aria-labelledby="rules-title">
-  <div class="container">
+<section class="px scn" id="rules" aria-labelledby="rules-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">The rules and procedures that ship</p>
       <h2 id="rules-title">Three rules and the shared procedures<a class="section-link" href="#rules" aria-label="Link to “Three rules and the shared procedures”">#</a></h2>
-      <p>
+      <p class="sub">
         A rule is a Markdown file in your repo. The agent reads it when it plans, writes and
         reviews code. A procedure is a file that the skills share. The agent reads it only when a
         skill names it. You can change each file. <a href="guide/rules.html">Read about the rules.</a>
       </p>
     </div>
-    <ul class="cards">
-      <li class="card">
+    <ul class="win pn p3">
+      <li>
         <h3>Simplified Technical English</h3>
         <p>
           The agent writes text in ASD-STE100: short active sentences and one meaning for each
@@ -6399,35 +6808,35 @@
           pull request with that text. This page obeys ASD-STE100 too.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>State machines</h3>
         <p>
           A status field that many functions assign is a state machine that nobody wrote. The
           rule tells the agent to write it as one explicit definition.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Enum comparisons</h3>
         <p>
           <code>status == "failed"</code> is an enum that the code does not declare. The rule
           tells the agent to declare the enum and to compare its members.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Interviews</h3>
         <p>
           Read first, confirm the required questions, ask the gaps, give options, and record each answer. Each skill uses
           this one method, so each interview feels the same.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Tests</h3>
         <p>
           A PRD criterion, a Q/A check or a walkthrough step names the Gherkin scenario that
           proves it. The page shows the scenario, its step definitions and the last result.
         </p>
       </li>
-      <li class="card">
+      <li>
         <h3>Cross-lab review</h3>
         <p>
           A model has the same blind spots in its review as in its code. With
@@ -6441,13 +6850,12 @@
   </div>
 </section>
 
-<section class="section soft" id="cli" aria-labelledby="cli-title">
-  <div class="container split">
+<section class="px scn" id="cli" aria-labelledby="cli-title">
+  <div class="split">
     <div>
       <div class="section-head">
-        <p class="eyebrow">The CLI</p>
         <h2 id="cli-title">One CLI builds and checks each page<a class="section-link" href="#cli" aria-label="Link to “One CLI builds and checks each page”">#</a></h2>
-        <p>
+        <p class="sub">
           The skills call <code>@skillsaw/cli</code>. You do not usually run it by hand. It
           copies the skills into a repo. It builds each page with your livery. It also checks the
           markup of each page.
@@ -6458,7 +6866,7 @@
         <button type="button" class="copy" data-copy aria-label="Copy the help command">Copy</button>
       </div>
       <h3 style="margin-top: 2rem">The limits, stated</h3>
-      <ul>
+      <ul class="ls">
         <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
         <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. We did not verify it for Java, Kotlin and C#.</li>
         <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python, Go, Rust and Solidity only.</li>
@@ -6482,9 +6890,10 @@
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
+          <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
-          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
+          <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>
           <tr><td><code>prose</code></td><td>Find text that is not STE. The plugin hook stops a write to a tracker while its text has a problem.</td></tr>
           <tr><td><code>index</code>, <code>tree</code></td><td>Write the index page of one page type, or the knowledge base of all of them.</td></tr>
           <tr><td><code>markdown</code></td><td>Print a page as Markdown for an LLM, or the context of one work item of a PRD.</td></tr>
@@ -6496,36 +6905,79 @@
   </div>
 </section>
 
-<section class="section" id="start" aria-labelledby="start-title">
-  <div class="container">
+<section class="px scn" id="start" aria-labelledby="start-title">
+  <div>
     <div class="section-head">
-      <p class="eyebrow">Start</p>
       <h2 id="start-title">Install the skills<a class="section-link" href="#start" aria-label="Link to “Install the skills”">#</a></h2>
-      <p>
+      <p class="sub">
         Install the skills. Then ask your agent for a plan of your next feature. The guide shows
         each skill with a real interview, the real page, and what the first runs got wrong.
       </p>
     </div>
-    <p>
-      <a class="button" href="guide/index.html">Read the guide</a>
-      <a class="button ghost" href="https://github.com/ember-workbench/skillsaw">GitHub</a>
-    </p>
+    <div class="side installs-box">
+      <div>
+        <p>The plugin gives Claude Code the skills, the optional subagents and the structure hints hook. With npm, each agent gets the same skill files in your repo.</p>
+        <p class="review-actions">
+          <a class="b1" href="guide/index.html">Read the guide</a>
+          <a class="b2" href="https://github.com/ember-workbench/skillsaw">GitHub</a>
+        </p>
+      </div>
+      <div class="installs">
+        <div class="install" data-copy-block>
+          <p class="install-label">Claude Code plugin</p>
+          <pre><code><span class="tok-cmd">claude</span> plugin marketplace add joegaudet/skillsaw
+<span class="tok-cmd">claude</span> plugin install skillsaw@skillsaw</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the plugin commands">Copy</button>
+        </div>
+        <div class="install" data-copy-block>
+          <p class="install-label">Any agent, with npm</p>
+          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
+        </div>
+        <div class="install" data-copy-block>
+          <p class="install-label">Only for you: <a href="guide/index.html#local">no change for your team</a></p>
+          <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli install <span class="tok-flag">--local</span></code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the local install command">Copy</button>
+        </div>
+      </div>
+    </div>
   </div>
+</section>
+
+<section class="px scn" id="with" aria-labelledby="with-title">
+  <h2 id="with-title">Works well with</h2>
+  <ul class="win pn p4 rel">
+    <li>
+      <a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="40" height="40">
+        <div><h3>Lumberyard</h3><p>A live knowledge base for your team</p></div></a>
+    </li>
+    <li>
+      <a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="40" height="40">
+        <div><h3>Kiln</h3><p>A review app for pull request stacks</p></div></a>
+    </li>
+    <li>
+      <a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="40" height="40">
+        <div><h3>Switchyard</h3><p>Statecharts, written as classes</p></div></a>
+    </li>
+    <li>
+      <a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="40" height="40">
+        <div><h3>Harnessed</h3><p>Test harnesses for components and pages</p></div></a>
+    </li>
+  </ul>
 </section>
 </main>
 <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="index.html"><img src="skillsaw.svg" alt="" width="24" height="24">skillsaw</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<a class="wb-name" href="index.html"><img src="skillsaw.svg" alt="" width="30" height="30">Skillsaw</a>
 <ul class="wb-links">
 <li><a href="guide/index.html">Guide</a></li>
 <li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
 <li><a href="llms.txt">llms.txt</a></li>
 </ul>
+<a class="wb-search" data-workbench-search="footer" href="https://ember-workbench.dev/?q=" aria-label="Search all the tools"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
 </div>
-<div class="wb-family">
-<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
 <div class="wb-kinds">
 <div class="wb-kind"><span>Libraries</span>
 <ul class="wb-tools" data-kind="library">
@@ -6533,16 +6985,20 @@
 <li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
 <li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ledger/"><img src="https://ember-workbench.dev/images/logos/ledger.svg" alt="" width="16" height="16">Ledger</a></li>
+<li><a href="https://ember-workbench.dev/inlay/"><img src="https://ember-workbench.dev/images/logos/inlay.svg" alt="" width="16" height="16">Inlay</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
 <li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/foreman/"><img src="https://ember-workbench.dev/images/logos/foreman.svg" alt="" width="16" height="16">Foreman</a></li>
+<li><a href="https://ember-workbench.dev/biscuit/"><img src="https://ember-workbench.dev/images/logos/biscuit.svg" alt="" width="16" height="16">Biscuit</a></li>
 </ul>
 </div>
 <div class="wb-kind"><span>Apps</span>
@@ -6555,10 +7011,19 @@
 <div class="wb-kind"><span>Tooling</span>
 <ul class="wb-tools" data-kind="tooling">
 <li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/till/"><img src="https://ember-workbench.dev/images/logos/till.svg" alt="" width="16" height="16">Till</a></li>
+<li><a href="https://ember-workbench.dev/railyard/"><img src="https://ember-workbench.dev/images/logos/railyard.svg" alt="" width="16" height="16">Railyard</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
 </div>
 </div>
+<div class="wb-end">
+<p class="wb-brand">MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></p>
+<p class="wb-family"><a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a></p>
+<ul class="wb-links">
+<li><a href="https://ember-workbench.dev/status/">Status</a></li>
+<li><a href="https://ember-workbench.dev/knowledge-base/">Knowledge base</a></li>
+</ul>
 </div>
 </div>
 </footer>

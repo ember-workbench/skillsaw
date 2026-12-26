@@ -1,69 +1,44 @@
-/* skillsaw site: the marketing page and the guide. No framework.
-   Each colour is a token on :root. `light-dark()` gives the value for the colour scheme, and
-   the theme toggle pins the scheme with `data-theme` on <html>. */
+/* skillsaw site: the parts of the marketing page and of the guide that the kit does not have.
+   The look is in workbench-landing.css (the marketing page) and workbench-guide.css (the guide),
+   which scripts/build-site.mjs copies from scripts/workbench-footer/. The site is dark. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  /* The Workbench slate. Skillsaw is steel, as a saw blade is (the gem spec in
-     ember-workbench/_src/gems/build.mjs); --skillsaw on the Workbench page has the same values. */
-  --bg: light-dark(#ffffff, #0b0b14);
-  --bg-soft: light-dark(#f8fafc, #12121f);
-  --surface: light-dark(#ffffff, #12121f);
-  --line: light-dark(#e2e8f0, #262637);
-  --line-strong: light-dark(#cbd5e1, #3a3a4f);
-  --text: light-dark(#334155, #cbd5e1);
-  --ink: light-dark(#0f172a, #f1f5f9);
-  --muted: light-dark(#475569, #a3aec2);
+  /* The light shade of the steel of the gem. */
+  --wb-tool: #aab3bf;
 
-  /* The steel of the gem. 7.6:1 on --bg in light, 7.9:1 in dark. */
-  --accent: light-dark(#475569, #94a3b8);
-  --accent-soft: color-mix(in oklab, var(--accent) 10%, var(--surface));
-  --accent-line: color-mix(in oklab, var(--accent) 35%, var(--surface));
-  --amber: light-dark(#b45309, #fbbf24);
-  --ok: light-dark(#157347, #6fcf97);
-  --ok-soft: light-dark(#e6f4ec, #16301f);
+  --bg: #1b1c1e;
+  --bg-soft: #1f2022;
+  --surface: #232427;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.15);
+  --text: #c9cbcf;
+  --ink: #ededee;
+  --muted: #a9acb1;
+  --accent: #aab3bf;
+  --accent-soft: #2b2c30;
+  --accent-line: rgb(255 255 255 / 0.22);
+  --amber: #e6b962;
+  --ok: #7bcf9d;
+  --ok-soft: #26392e;
+  --button: #34363b;
 
-  /* The filled button is the same in the two schemes: white on #475569 is 7.6:1. */
-  --button: #475569;
-  --button-hover: #334155;
+  --code-bg: #232427;
+  --code-fg: #ededee;
+  --code-line: rgb(255 255 255 / 0.1);
+  --tok-key: #cf9bee; /* keywords, operators */
+  --tok-fn: #8fb7f0; /* functions, commands */
+  --tok-str: #7bcf9d; /* strings */
+  --tok-num: #e6b962; /* numbers, constants, variables */
+  --tok-com: #9da0a6; /* comments */
+  --tok-tag: #f49a8b; /* placeholders */
 
-  /* The hero band is dark in the two schemes. */
-  --band: #0b0b14;
-  --band-ink: #f8fafc;
-  --band-text: #cbd5e1;
-  --band-accent: #94a3b8;
-  --band-line: rgb(255 255 255 / 0.12);
+  --font-sans: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* The code blocks follow the theme. The colours are the GitHub high-contrast pair,
-     github-light-high-contrast and github-dark-high-contrast (BRAND.md section 11). */
-  --code-bg: light-dark(#ffffff, #0a0c10);
-  --code-fg: light-dark(#0e1116, #f0f3f6);
-  --code-line: light-dark(#d1d9e0, #3d444d);
-  --tok-key: light-dark(#a0111f, #ff9492); /* keywords, operators */
-  --tok-fn: light-dark(#622cbc, #dbb7ff); /* functions, commands */
-  --tok-str: light-dark(#032563, #addcff); /* strings */
-  --tok-num: light-dark(#023b95, #91cbff); /* numbers, constants, variables */
-  --tok-com: light-dark(#66707b, #bdc4cc); /* comments */
-  --tok-tag: light-dark(#024c1a, #72f088); /* tags, inserted lines */
-
-  --font-sans:
-    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --section: clamp(4rem, 9vw, 7rem);
   --gap: 1.5rem;
   --radius: 0.75rem;
-  --shadow: 0 1px 2px rgb(20 10 15 / 0.06), 0 12px 32px rgb(20 10 15 / 0.08);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
 }
 
 *,
@@ -77,8 +52,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -86,2301 +59,2653 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 400 1rem/1.65 var(--font-sans);
-  -webkit-font-smoothing: antialiased;
+  font: 400 1rem/1.6 var(--font-sans);
   overflow-wrap: break-word;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5 {
-  margin: 0 0 0.75rem;
-  color: var(--ink);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-
-p,
-ul,
-ol {
-  margin: 0 0 1rem;
-}
-
-a {
-  color: var(--accent);
-  text-underline-offset: 0.18em;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
-}
-
-strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-code,
-pre {
-  font-family: var(--font-mono);
-}
-
-code {
-  font-size: 0.86em;
-  padding: 0.1em 0.35em;
-  border-radius: 0.3rem;
-  background: var(--line);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #fff;
   outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-.container {
-  width: 100%;
-  max-width: calc(1200px + 2 * var(--gutter));
-  margin-inline: auto;
-  padding-inline: var(--gutter);
 }
 
 .skip {
   position: absolute;
   left: 1rem;
   top: -4rem;
-  z-index: 20;
-  padding: 0.5rem 0.9rem;
-  border-radius: 0.5rem;
-  background: var(--button);
-  color: #fff;
+  z-index: 50;
+  padding: 0.6rem 0.9rem;
+  border-radius: 9px;
+  background: #ededee;
+  color: #1b1c1e;
 }
 
 .skip:focus {
   top: 0.75rem;
 }
 
-.small {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.eyebrow {
-  margin-bottom: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-/* ---------- nav ---------- */
-
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
-}
-
-.site-nav > .container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  min-height: 3.5rem;
-}
-
-.site-nav ul {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.75rem, 2.5vw, 1.5rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.site-nav a {
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 0.95rem;
-  text-decoration: none;
-}
-
-.site-nav a:hover {
-  color: var(--ink);
-}
-
-.site-nav .brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.02em;
-}
-
-.theme-toggle {
-  font: 500 0.8rem/1 var(--font-sans);
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 0.45rem 0.8rem;
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  border-color: var(--accent);
-  color: var(--ink);
-}
-
-@media (max-width: 575px) {
-  .wide-only {
-    display: none;
+:is(.wb-page, .guide-prose) {
+  & img {
+    max-width: 100%;
+    height: auto;
   }
-}
 
-/* A narrow phone (320 px) has room for the brand, Guide, the search and the theme only. The
-   hero and the footer link GitHub. */
-@media (max-width: 399px) {
-  .narrow-hide {
-    display: none;
+  & code,
+  & pre {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
   }
-}
 
-/* ---------- buttons, chips ---------- */
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.7rem 1.2rem;
-  border: 1px solid var(--button);
-  border-radius: 0.6rem;
-  background: var(--button);
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.button:hover {
-  background: var(--button-hover);
-  border-color: var(--button-hover);
-}
-
-.button.ghost {
-  background: transparent;
-  border-color: currentColor;
-  color: inherit;
-}
-
-.button.ghost:hover {
-  background: rgb(127 127 127 / 0.14);
-}
-
-.chip {
-  display: inline-block;
-  padding: 0.1rem 0.6rem;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  vertical-align: 0.1em;
-}
-
-.badge {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  vertical-align: 0.12em;
-}
-
-.badge.rec {
-  background: var(--line);
-  color: var(--text);
-}
-
-.badge.chosen {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
-/* ---------- hero ---------- */
-
-.hero-band {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--band);
-  color: var(--band-text);
-}
-
-/* A faint grid, and the steel light of the blade. */
-.hero-band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 25%, transparent 75%);
-}
-
-.hero-band::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: radial-gradient(42rem 30rem at 78% 42%, rgb(148 163 184 / 0.22), transparent 70%);
-}
-
-.hero-band :focus-visible {
-  outline-color: var(--band-accent);
-}
-
-/* The blade of the gem, large, behind the hero art. */
-.blade {
-  position: absolute;
-  z-index: -1;
-  right: -9rem;
-  top: 50%;
-  width: 46rem;
-  height: 46rem;
-  margin-top: -23rem;
-  color: var(--band-accent);
-  opacity: 0.13;
-  animation: spin 90s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  & code {
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
   }
-}
 
-/* The lower edge of the band is a row of saw teeth in the page colour. */
-.teeth {
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 12px;
-  background: conic-gradient(from -45deg at 50% 100%, var(--bg) 90deg, transparent 0) 50% 0 / 24px
-    12px repeat-x;
-}
-
-.hero {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  align-items: center;
-  padding-block: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 9vw, 6.5rem);
-}
-
-.hero > *,
-.hero-copy > * {
-  min-width: 0;
-}
-
-@media (min-width: 992px) {
-  .hero {
-    grid-template-columns: 1.1fr 0.9fr;
+  & strong {
+    color: var(--ink);
+    font-weight: 600;
   }
-}
 
-.hero .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  color: var(--band-accent);
-}
-
-.hero h1 {
-  margin-bottom: 1.25rem;
-  color: var(--band-ink);
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-}
-
-.gradient-text {
-  background: linear-gradient(90deg, #cbd5e1, #fbbf24);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-sub {
-  max-width: 36rem;
-  margin-bottom: 2rem;
-  font-size: clamp(1.05rem, 2vw, 1.2rem);
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
-  color: var(--band-ink);
-}
-
-.installs {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 36rem;
-}
-
-/* A command with a copy button. It follows the theme. */
-.install {
-  position: relative;
-  min-width: 0;
-  border: 1px solid var(--code-line);
-  border-radius: 0.7rem;
-  background: var(--code-bg);
-  color: var(--code-fg);
-}
-
-/* Only a code block in the dark hero band stays dark in the two schemes. */
-.hero-band .install {
-  color-scheme: dark;
-}
-
-.install-label {
-  margin: 0;
-  /* The right padding keeps the label out from under the copy button, as for the pre. */
-  padding: 0.55rem 4.8rem 0 0.9rem;
-  color: var(--tok-com);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.install pre {
-  margin: 0;
-  padding: 0.5rem 4.8rem 0.75rem 0.9rem;
-  overflow-x: auto;
-  font-size: 0.82rem;
-  line-height: 1.7;
-}
-
-.install code {
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-  overflow-wrap: normal;
-}
-
-.copy {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  padding: 0.3rem 0.65rem;
-  border: 1px solid var(--code-line);
-  border-radius: 0.45rem;
-  background: color-mix(in srgb, var(--code-fg) 6%, var(--code-bg));
-  color: var(--code-fg);
-  font: 600 0.75rem/1.2 var(--font-sans);
-  cursor: pointer;
-}
-
-.copy:hover {
-  background: color-mix(in srgb, var(--code-fg) 14%, var(--code-bg));
-}
-
-/* The hero art: the result of one real interview, as a card. */
-.hero-card {
-  border: 1px solid var(--band-line);
-  border-radius: 1rem;
-  background: rgb(20 18 27 / 0.82);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  padding: 1.25rem;
-  color: var(--band-text);
-  font-size: 0.92rem;
-}
-
-.hero-card > p:first-child {
-  margin-bottom: 0.9rem;
-  color: #a8b3c4;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-}
-
-.hero-card code {
-  background: rgb(255 255 255 / 0.1);
-  color: var(--band-ink);
-}
-
-.tally {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.tally li {
-  padding: 0.7rem 0.75rem;
-  border: 1px solid var(--band-line);
-  border-radius: 0.7rem;
-  line-height: 1.3;
-  font-size: 0.8rem;
-}
-
-.tally b {
-  display: block;
-  color: var(--band-ink);
-  font-size: 1.9rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.tally li:last-child {
-  border-color: rgb(251 191 36 / 0.55);
-  background: rgb(251 191 36 / 0.1);
-}
-
-.hero-q {
-  margin: 0;
-  padding: 0.9rem;
-  border-radius: 0.7rem;
-  background: rgb(255 255 255 / 0.05);
-}
-
-.hero-q p {
-  margin-bottom: 0.6rem;
-  color: var(--band-ink);
-}
-
-.hero-q ul {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-q li {
-  display: flex;
-  gap: 0.55rem;
-  align-items: center;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--band-line);
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
-}
-
-.hero-q li.on {
-  border-color: var(--band-accent);
-  color: var(--band-ink);
-}
-
-.hero-q li::before {
-  content: '';
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 2px solid #8a94a6;
-  border-radius: 50%;
-}
-
-.hero-q li.on::before {
-  border-color: var(--band-accent);
-  background: var(--band-accent);
-  box-shadow: inset 0 0 0 2px #14121b; /* the colour of the card */
-}
-
-.hero-q small {
-  margin-left: auto;
-  color: #a8b3c4;
-  font-size: 0.72rem;
-}
-
-/* ---------- sections of the marketing page ---------- */
-
-.section {
-  padding-block: var(--section);
-}
-
-.section.soft {
-  background: var(--bg-soft);
-  border-block: 1px solid var(--line);
-}
-
-.section-head {
-  max-width: 44rem;
-  margin-bottom: 2.5rem;
-}
-
-.section-head h2 {
-  font-size: clamp(1.8rem, 4vw, 2.6rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-}
-
-.section-head p:last-child {
-  margin-bottom: 0;
-  font-size: 1.1rem;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  min-width: 0;
-  padding: 1.4rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.card h3 {
-  font-size: 1.1rem;
-}
-
-.card > :last-child {
-  margin-bottom: 0;
-}
-
-/* The steps of a feature, in one direction: each step has its number. */
-.direction {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-  gap: 0.6rem;
-  margin: 0 0 var(--gap);
-  padding: 0;
-  list-style: none;
-  counter-reset: direction;
-}
-
-.direction li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  min-width: 0;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--surface);
-  counter-increment: direction;
-}
-
-.direction b::before {
-  content: counter(direction) '. ';
-}
-
-.direction span {
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-/* A card list or a table after a card list keeps the gap of the grid between them. */
-.cards + .cards,
-.cards + .table-wrap {
-  margin-top: var(--gap);
-}
-
-.cards + .review-actions {
-  margin-top: var(--gap);
-}
-
-/* The why: what is slow or skipped, and what skillsaw does. */
-.gaps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--gap);
-  margin: 0 0 3rem;
-  padding: 0;
-  list-style: none;
-  counter-reset: gap;
-}
-
-.gaps li {
-  position: relative;
-  padding: 1.4rem 1.4rem 1.4rem 1.4rem;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.gaps li > :last-child,
-.answers li > :last-child {
-  margin-bottom: 0;
-}
-
-.gaps h3 {
-  font-size: 1.1rem;
-}
-
-.gaps .was {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.answers {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: 1.75rem 3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.answers li {
-  padding-left: 1.1rem;
-  border-left: 3px solid var(--accent-line);
-}
-
-.answers h3 {
-  font-size: 1.15rem;
-}
-
-/* The skills as a flow of five lanes. */
-.flow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: lane;
-}
-
-.lane {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  counter-increment: lane;
-  --lane: var(--accent);
-}
-
-/* Each lane of the flow has its own colour: the number, the arrows and the icon tiles use it. */
-.lane:nth-child(1) {
-  --lane: light-dark(#0369a1, #38bdf8);
-}
-
-.lane:nth-child(2) {
-  --lane: light-dark(#6d28d9, #a78bfa);
-}
-
-.lane:nth-child(3) {
-  --lane: light-dark(#b45309, #fbbf24);
-}
-
-.lane:nth-child(4) {
-  --lane: light-dark(#be123c, #fb7185);
-}
-
-.lane:nth-child(5) {
-  --lane: light-dark(#047857, #34d399);
-}
-
-.lane h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-}
-
-.lane h3::before {
-  content: counter(lane);
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  background: var(--lane);
-  color: light-dark(#fff, #0b0b14);
-  font-size: 0.85rem;
-  letter-spacing: 0;
-}
-
-.lane > p {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.lane ol {
-  display: grid;
-  gap: 1.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lane ol li {
-  position: relative;
-}
-
-.lane ol li + li::before {
-  content: '↓';
-  position: absolute;
-  top: -1.55rem;
-  left: 50%;
-  translate: -50%;
-  color: var(--lane);
-  font-weight: 700;
-}
-
-.node {
-  display: block;
-  padding: 0.7rem 0.85rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  background: var(--bg-soft);
-  color: var(--text);
-  font-size: 0.88rem;
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-.node b {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-bottom: 0.35rem;
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-}
-
-.node .ico {
-  flex: none;
-  box-sizing: content-box;
-  width: 1.05rem;
-  height: 1.05rem;
-  padding: 0.3rem;
-  border-radius: 0.45rem;
-  background: color-mix(in oklab, var(--lane) 16%, var(--surface));
-  color: var(--lane);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sprite {
-  display: none;
-}
-
-a.node:hover {
-  border-color: var(--lane);
-  background: color-mix(in oklab, var(--lane) 8%, var(--bg-soft));
-}
-
-.split {
-  display: grid;
-  gap: clamp(2rem, 5vw, 4rem);
-  align-items: start;
-}
-
-.split > * {
-  min-width: 0;
-}
-
-@media (min-width: 992px) {
-  .split {
-    grid-template-columns: 0.8fr 1.2fr;
-  }
-}
-
-.steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.steps li {
-  position: relative;
-  margin-bottom: 1.1rem;
-  padding-left: 2.6rem;
-  counter-increment: step;
-}
-
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  display: grid;
-  place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border: 1px solid var(--accent-line);
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-/* ---------- tabs ---------- */
-
-[role='tablist'] {
-  display: flex;
-  gap: 0.25rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line-strong);
-}
-
-[role='tab'] {
-  flex: none;
-  margin-bottom: -1px;
-  padding: 0.65rem 0.85rem;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  color: var(--muted);
-  font: 600 0.9rem/1.2 var(--font-sans);
-  cursor: pointer;
-}
-
-[role='tab']:hover {
-  color: var(--ink);
-}
-
-[role='tab'][aria-selected='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}
-
-[role='tab']:focus-visible {
-  outline-offset: -2px;
-}
-
-[role='tabpanel'] {
-  padding-top: 1.25rem;
-}
-
-.count {
-  display: inline-block;
-  min-width: 1.4rem;
-  margin-left: 0.15rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  background: var(--line);
-  color: var(--text);
-  font-size: 0.72rem;
-  text-align: center;
-}
-
-/* ---------- the interview view ---------- */
-
-.iv {
-  padding: clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--line-strong);
-  border-radius: 1rem;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.iv-request {
-  margin-bottom: 1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-line);
-}
-
-.iv-request p {
-  margin: 0;
-  color: var(--ink);
-  font-size: 1.05rem;
-}
-
-.iv-request .iv-who {
-  margin-bottom: 0.15rem;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.iv-note,
-.iv-lead {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.facts,
-.assume,
-.opts {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.facts li,
-.assume li {
-  padding: 0.85rem 0;
-  border-top: 1px solid var(--line);
-}
-
-.facts p {
-  margin: 0;
-}
-
-.f-q {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.f-src,
-.f-why {
-  margin-top: 0.3rem !important;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.f-src span {
-  margin-right: 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.f-why::before {
-  content: 'Skipped: ';
-  font-weight: 600;
-}
-
-.assume li {
-  padding-left: 1.4rem;
-  position: relative;
-}
-
-.assume li::before {
-  content: '≈';
-  position: absolute;
-  left: 0;
-  color: var(--amber);
-  font-weight: 700;
-}
-
-/* On the marketing page the view is a demo: the panel scrolls in its own box. */
-.home .iv [role='tabpanel'] {
-  max-height: 34rem;
-  overflow-y: auto;
-  padding-right: 0.5rem;
-}
-
-/* One question, as the question UI shows it. */
-.q {
-  margin-bottom: 1rem;
-  padding: 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
-  background: var(--bg-soft);
-}
-
-.q:last-child {
-  margin-bottom: 0;
-}
-
-.q-head {
-  margin-bottom: 0.5rem;
-}
-
-.q-n {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.q-text {
-  color: var(--ink);
-  font-size: 1.02rem;
-  font-weight: 600;
-}
-
-.opts {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.opt {
-  display: flex;
-  gap: 0.7rem;
-  padding: 0.65rem 0.8rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  background: var(--surface);
-}
-
-.opt p {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
-.opt .opt-name {
-  font-size: 0.95rem;
-}
-
-.opt.is-chosen {
-  border-color: var(--ok);
-  box-shadow: inset 3px 0 0 var(--ok);
-}
-
-.radio {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.3rem;
-  border: 2px solid var(--line-strong);
-  border-radius: 50%;
-}
-
-.is-chosen .radio {
-  border-color: var(--ok);
-  background: var(--ok);
-  box-shadow: inset 0 0 0 2.5px var(--surface);
-}
-
-.typed {
-  margin: 0.35rem 0 !important;
-  padding: 0.45rem 0.65rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.45rem;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-mono);
-}
-
-.effect,
-.q-note {
-  margin: 0.75rem 0 0;
-  padding: 0.6rem 0.8rem;
-  border-left: 3px solid var(--amber);
-  border-radius: 0 0.4rem 0.4rem 0;
-  background: var(--surface);
-  font-size: 0.9rem;
-}
-
-.q-note {
-  border-left-color: var(--line-strong);
-}
-
-/* ---------- livery ---------- */
-
-.livery {
-  display: grid;
-  gap: var(--gap);
-  align-items: start;
-}
-
-/* The design system of the mock-ups, below the livery demo. */
-.design-system {
-  margin-top: clamp(2.5rem, 6vw, 4rem);
-  align-items: center;
-}
-
-.livery > * {
-  min-width: 0;
-}
-
-@media (min-width: 880px) {
-  .livery {
-    grid-template-columns: 0.8fr 1.2fr;
-  }
-}
-
-.livery-controls {
-  display: grid;
-  gap: 1.1rem;
-}
-
-.livery-controls > * {
-  min-width: 0;
-}
-
-.livery-controls label,
-.livery-controls legend {
-  display: block;
-  margin-bottom: 0.35rem;
-  padding: 0;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.livery-controls fieldset {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.livery-controls input[type='text'] {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-}
-
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.swatch {
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 2px solid var(--surface);
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow: 0 0 0 1px var(--line-strong);
-  cursor: pointer;
-}
-
-.swatch[aria-pressed='true'] {
-  box-shadow: 0 0 0 2px var(--ink);
-}
-
-.swatches input[type='color'] {
-  width: 3rem;
-  height: 2.25rem;
-  padding: 0.1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
-  background: var(--surface);
-  cursor: pointer;
-}
-
-/* A small artifact page. As in the real pages, each tint comes from --accent. */
-.livery-preview {
-  --pick: #be123c;
-  --accent: var(--pick);
-  --p-surface: light-dark(#ffffff, #1f1f23);
-  --p-line: light-dark(#eceae6, #2a2a2f);
-  --p-ink: light-dark(#181818, #ededee);
-  --p-text: light-dark(#2e2e2e, #d4d4d8);
-  --p-muted: light-dark(#5b5b5b, #a0a0a6);
-  --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--p-surface));
-  --accent-line: color-mix(in oklab, var(--accent) 38%, var(--p-surface));
-  --accent-strong: color-mix(in oklab, var(--accent) 86%, var(--p-ink));
-  --accent-ink: color-mix(in oklab, var(--accent) 62%, var(--p-ink));
-  padding: clamp(1rem, 3vw, 1.75rem);
-  border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
-  background: var(--p-surface);
-  box-shadow: var(--shadow);
-  color: var(--p-text);
-  font-size: 0.92rem;
-}
-
-/* On a dark page the real pages make the accent lighter, with the same formula. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .livery-preview {
-    --accent: color-mix(in oklab, var(--pick) 62%, #fff);
-  }
-}
-
-:root[data-theme='dark'] .livery-preview {
-  --accent: color-mix(in oklab, var(--pick) 62%, #fff);
-}
-
-.p-brand {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--p-line);
-}
-
-.p-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-width: 0;
-  color: var(--p-ink);
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.p-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 0.45rem;
-  background: var(--accent);
-  color: var(--p-surface);
-  font-weight: 800;
-}
-
-.p-pill {
-  flex: none;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--p-line);
-  border-radius: 999px;
-  color: var(--p-muted);
-  font-size: 0.75rem;
-}
-
-.p-over {
-  margin: 0;
-  color: var(--p-muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.livery-preview h3 {
-  margin: 0.2rem 0 0.5rem;
-  color: var(--p-ink);
-  font-size: 1.3rem;
-}
-
-.p-tag {
-  display: inline-block;
-  padding: 0.05rem 0.65rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.p-tabs {
-  display: flex;
-  gap: 0.25rem;
-  margin: 1rem 0;
-  border-bottom: 1px solid var(--p-line);
-  color: var(--p-muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.p-tabs span {
-  margin-bottom: -1px;
-  padding: 0.5rem 0.7rem;
-  border-bottom: 2px solid transparent;
-}
-
-.p-tabs .on {
-  border-bottom-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-}
-
-.p-callout {
-  margin: 0 0 1rem;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--p-line);
-  border-left: 4px solid var(--accent);
-  border-radius: 0.5rem;
-}
-
-.p-id {
-  margin-right: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 0.25rem;
-  background: var(--accent-soft);
-  color: var(--accent-ink);
-  font: 600 0.75rem/1.5 var(--font-mono);
-}
-
-.livery-preview p:last-child {
-  margin-bottom: 0;
-}
-
-.p-link {
-  color: var(--accent-strong);
-  text-decoration: underline;
-}
-
-/* ---------- screenshots ---------- */
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shot {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.shot img {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.7rem;
-  box-shadow: var(--shadow);
-  transition: transform 0.2s ease;
-}
-
-a.shot:hover img {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-}
-
-/* A video poster: a play mark on the picture. */
-.shot .poster {
-  position: relative;
-  display: block;
-}
-
-.shot .poster::after {
-  content: '';
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 4.5rem;
-  height: 4.5rem;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: var(--button)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l10 6-10 6z' fill='%23fff'/%3E%3C/svg%3E")
-    center / 55% no-repeat;
-  box-shadow: var(--shadow);
-}
-
-.shot b {
-  display: block;
-  margin-top: 0.75rem;
-  color: var(--ink);
-}
-
-.shot span {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-/* ---------- tables, code ---------- */
-
-.table-wrap {
-  overflow-x: auto;
-  margin: 0 0 1.25rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.7rem;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-}
-
-th,
-td {
-  padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-
-th {
-  background: var(--bg-soft);
-  color: var(--muted);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-tr:last-child td {
-  border-bottom: 0;
-}
-
-.md td {
-  min-width: 7rem;
-}
-
-.md td:nth-child(5),
-.md td:nth-child(6) {
-  min-width: 17rem;
-}
-
-/* A polish round as a pull request review: the body, then one thread for each inline comment. */
-.review-body {
-  padding: 1rem 1.1rem 0.1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.review-body p,
-.review-body li {
-  overflow-wrap: anywhere;
-}
-
-.review-body h4 {
-  margin-top: 0;
-}
-
-.threads {
-  display: grid;
-  gap: 1rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.thread {
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.thread-file {
-  margin: 0;
-  padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--line-strong);
-  background: var(--bg-soft);
-  color: var(--muted);
-  font-size: 0.82rem;
-  overflow-wrap: anywhere;
-}
-
-.thread-msg {
-  padding: 0.75rem 1rem 0.1rem;
-}
-
-.thread-msg p {
-  margin: 0 0 0.65rem;
-}
-
-.thread-msg p:first-child {
-  font-size: 0.85rem;
-}
-
-.thread-msg.reply {
-  margin-left: 1rem;
-  border-top: 1px solid var(--line);
-  border-left: 3px solid var(--accent-line);
-}
-
-.review-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.review-sample .threads {
-  margin-bottom: 1rem;
-}
-
-.threads-more {
-  margin: 0 0 1.25rem;
-}
-
-.threads-more > summary {
-  margin-bottom: 1rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.term {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1.1rem;
-  overflow-x: auto;
-  border: 1px solid var(--code-line);
-  border-radius: 0.7rem;
-  background: var(--code-bg);
-  color: var(--code-fg);
-  font-size: 0.82rem;
-  line-height: 1.7;
-}
-
-.term code {
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-size: inherit;
-  overflow-wrap: normal;
-}
-
-.term .p {
-  color: var(--tok-com);
-  user-select: none;
-}
-
-.term .c {
-  color: var(--tok-com);
-}
-
-/* The tokens of a code block. The build writes them, so the page needs no script for them.
-   A shell has no keywords, so the operators get --tok-key and a <placeholder> gets --tok-tag. */
-pre .tok-cmd {
-  color: var(--tok-fn);
-  font-weight: 600;
-}
-
-pre .tok-flag {
-  color: var(--tok-num);
-}
-
-pre .tok-str {
-  color: var(--tok-str);
-}
-
-pre .tok-com {
-  color: var(--tok-com);
-}
-
-pre .tok-op,
-pre .tok-cont {
-  color: var(--tok-key);
-}
-
-pre .tok-var,
-pre .tok-num {
-  color: var(--tok-num);
-}
-
-pre .tok-ph {
-  color: var(--tok-tag);
-}
-
-/* ---------- footer ---------- */
-
-/* ---------- the Workbench footer ----------
-   The footer and its CSS (workbench-footer.css) come from the Workbench footer kit in
-   scripts/workbench-footer/. Here the site gives only its accent and its width. */
-
-.wb-footer {
-  --wb-accent: var(--accent);
-  --wb-max: 1200px;
-}
-
-/* ---------- the guide ---------- */
-
-.guide-shell {
-  display: grid;
-  gap: 2rem 3rem;
-  padding-block: 2rem 4rem;
-}
-
-.guide-shell > * {
-  min-width: 0;
-}
-
-.guide-nav > ul,
-.guide-nav ul ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guide-nav p {
-  margin: 0 0 0.3rem;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.guide-nav a {
-  display: block;
-  padding: 0.35rem 0.7rem;
-  border-radius: 0.45rem;
-  color: var(--text);
-  font-size: 0.92rem;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.guide-nav a:hover {
-  background: var(--accent-soft);
-  color: var(--ink);
-}
-
-.guide-nav a[aria-current='page'] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* On a narrow screen the menu is one row that scrolls in its own box. */
-@media (max-width: 899px) {
-  .guide-nav {
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0 var(--gutter) 0.75rem;
+  /* A code block scrolls in its own box, so the page does not scroll sideways. */
+  & pre {
+    margin: 0 0 1.25rem;
+    padding: 16px 18px;
     overflow-x: auto;
-    border-bottom: 1px solid var(--line);
+    border: 1px solid var(--code-line);
+    border-radius: 14px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-size: 13px;
+    line-height: 1.7;
   }
 
-  .guide-nav > ul,
-  .guide-nav ul ul {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
+  /* A command with a copy button. */
+  & .install {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--code-line);
+    border-radius: 14px;
+    background: var(--code-bg);
+    color: var(--code-fg);
   }
 
-  .guide-nav > ul {
-    gap: 1rem;
-  }
-
-  .guide-nav > ul > li {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .guide-nav p {
+  & .install-label {
     margin: 0;
+    /* The right padding keeps the label out from under the copy button, as for the pre. */
+    padding: 14px 84px 0 18px;
+    color: var(--ink);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  & .install pre {
+    margin: 0;
+    border: 0;
+    padding: 14px 84px 16px 18px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  & .install-label + pre {
+    padding-top: 8px;
+  }
+
+  & pre code {
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
+
+  & .copy {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #34363b;
+    color: var(--ink);
+    font: 500 14px/1 var(--font-sans);
+    cursor: pointer;
+  }
+
+  & .copy:hover {
+    background: #42454b;
+  }
+
+  & :is(.chip, .badge) {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 6px;
+    background: #34363b;
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  & .badge.chosen {
+    background: var(--ok-soft);
+    color: var(--ok);
   }
 }
 
-@media (min-width: 900px) {
-  .guide-shell {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
+.guide-prose {
+  & a {
+    color: #fff;
+    text-decoration-color: rgb(255 255 255 / 0.4);
+    text-underline-offset: 3px;
   }
 
-  .guide-nav {
-    position: sticky;
-    top: 5rem;
-    align-self: start;
-    max-height: calc(100vh - 6rem);
-    overflow-y: auto;
+  & a:hover {
+    text-decoration-color: #fff;
   }
 
-  .guide-nav > ul > li {
+  & :is(p, ul, ol) {
+    margin: 0 0 1rem;
+  }
+
+  & :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+    background: #2b2c30;
+    color: var(--ink);
+  }
+
+  & :is(h1, h2, h3) code {
+    padding: 0;
+    background: none;
+    font-family: inherit;
+    font-size: 1em;
+  }
+
+  & :is(h1, h2, h3, h4, h5) {
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  & .iv {
     margin-bottom: 1.25rem;
   }
-}
 
-.doc > :is(p, ul, ol, h1, h2, h3, .callout, .lead) {
-  max-width: 46rem;
-}
-
-.doc h1 {
-  margin-bottom: 0.75rem;
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.doc h1 code {
-  background: none;
-  padding: 0;
-  font-size: 0.92em;
-}
-
-.doc .lead {
-  margin-bottom: 1.5rem;
-  color: var(--text);
-  font-size: 1.2rem;
-}
-
-.doc h2 {
-  margin-top: 3.25rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
-  font-size: 1.6rem;
-}
-
-.doc h3 {
-  margin-top: 2rem;
-  font-size: 1.15rem;
-}
-
-/* A code block of a guide page keeps a gap to the text under it, as a run block does. */
-.doc .install {
-  margin-bottom: 1.25rem;
-}
-
-/* Each h2 and h3 is a link to itself (scripts/build-site.mjs), and clears the bar. */
-.doc :is(h2, h3) {
-  scroll-margin-top: 4.5rem;
-}
-
-.doc .anchor {
-  color: inherit;
-  text-decoration: none;
-}
-
-.doc .anchor:is(:hover, :focus-visible)::after {
-  content: ' #' / '';
-  color: var(--muted);
-}
-
-.doc h4 {
-  margin-top: var(--gap);
-  font-size: 1rem;
-}
-
-.doc h5 {
-  margin-top: 1.25rem;
-  font-size: 0.95rem;
-}
-
-.doc li {
-  margin-bottom: 0.35rem;
-}
-
-.doc .facts li,
-.doc .assume li,
-.doc .opts li {
-  margin-bottom: 0;
-}
-
-.jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-  max-width: none !important;
-}
-
-.jump a {
-  display: block;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--text);
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-
-.jump a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.callout {
-  margin: 0 0 1.25rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-left: 4px solid var(--accent);
-  border-radius: 0.6rem;
-  background: var(--bg-soft);
-}
-
-.callout > :last-child {
-  margin-bottom: 0;
-}
-
-.learned {
-  padding: 0;
-  list-style: none;
-}
-
-.learned li {
-  margin-bottom: 0.85rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--amber);
-  border-radius: 0.6rem;
-  background: var(--bg-soft);
-}
-
-.learned li.fixed {
-  border-left-color: var(--ok);
-}
-
-.learned b {
-  display: block;
-  color: var(--ink);
-}
-
-/* The live artifact, in a frame. */
-.frame {
-  margin: 0 0 1.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.8rem;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.frame figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.25rem 1rem;
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-soft);
-  font-size: 0.88rem;
-}
-
-.frame iframe {
-  display: block;
-  width: 100%;
-  height: min(42rem, 80vh);
-  border: 0;
-  background: #fff;
-}
-
-.frame video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-
-.shots {
-  display: grid;
-  grid-template-columns: 1fr 1fr 0.31fr;
-  gap: 1rem;
-  align-items: start;
-  margin: 0 0 1.5rem;
-}
-
-.shots figure {
-  margin: 0;
-  min-width: 0;
-}
-
-.shots img {
-  display: block;
-  width: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
-}
-
-.shots figcaption {
-  margin-top: 0.4rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-/* A light and dark pair of one part of a page, with no phone picture. */
-.shots.pair {
-  grid-template-columns: 1fr 1fr;
-}
-
-@media (max-width: 640px) {
-  .shots,
-  .shots.pair {
-    grid-template-columns: 1fr;
+  /* A name in a table stays whole. The table scrolls in its box on a phone. */
+  & .table-wrap code {
+    overflow-wrap: break-word;
   }
 
-  .shots figure:last-child {
-    max-width: 14rem;
+  & th {
+    background: none;
   }
 
-  .shots.pair figure:last-child {
-    max-width: none;
+  @media (max-width: 700px) {
+    & .table-wrap table {
+      min-width: 560px;
+    }
+  }
+
+  & .small {
+    color: var(--muted);
+    font-size: 0.9rem;
   }
 }
 
-/* The score of each round. */
-.scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2.75rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
+/* The parts of the two kinds of page. The nesting puts these rules above the kit. */
+:is(.wb-page, .guide-prose) {
+  /* ---------- tabs ---------- */
 
-.scores li {
-  position: relative;
-}
-
-.scores li + li::before {
-  content: '→';
-  position: absolute;
-  left: -2rem;
-  top: 0.55rem;
-  color: var(--accent);
-  font-size: 1.4rem;
-}
-
-.score-n {
-  display: block;
-  color: var(--ink);
-  font-size: 2.6rem;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-}
-
-.scores li:last-child .score-n {
-  color: var(--ok);
-}
-
-.score-l {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.md ul {
-  padding-left: 1.2rem;
-}
-
-.md .task {
-  list-style: none;
-  margin-left: -1.2rem;
-}
-
-.md .task::before {
-  content: '☐ ';
-}
-
-.md .task.done::before {
-  content: '☑ ';
-  color: var(--ok);
-}
-
-.pager {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 4rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.pager a {
-  display: block;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.pager a:hover {
-  border-color: var(--accent);
-}
-
-.pager span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-
-.pager-next {
-  text-align: right;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  [role='tablist'] {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line-strong);
   }
 
-  .blade {
-    animation: none;
+  [role='tab'] {
+    flex: none;
+    margin-bottom: -1px;
+    padding: 0.65rem 0.85rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    font: 600 0.9rem/1.2 var(--font-sans);
+    cursor: pointer;
+  }
+
+  [role='tab']:hover {
+    color: var(--ink);
+  }
+
+  [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  [role='tab']:focus-visible {
+    outline-offset: -2px;
+  }
+
+  [role='tabpanel'] {
+    padding-top: 1.25rem;
+  }
+
+  .count {
+    display: inline-block;
+    min-width: 1.4rem;
+    margin-left: 0.15rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--line);
+    color: var(--text);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  /* ---------- the interview view ---------- */
+
+  .iv {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+
+  .iv-request {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.9rem 0.9rem 0.9rem 0.2rem;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+  }
+
+  .iv-request p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.05rem;
+  }
+
+  .iv-request .iv-who {
+    margin-bottom: 0.15rem;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .iv-note,
+  .iv-lead {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .facts,
+  .assume,
+  .opts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li,
+  .assume li {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .facts p {
+    margin: 0;
+  }
+
+  .f-q {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .f-src,
+  .f-why {
+    margin-top: 0.3rem !important;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .f-src span {
+    margin-right: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .f-why::before {
+    content: 'Skipped: ';
+    font-weight: 600;
+  }
+
+  .assume li {
+    padding-left: 1.4rem;
+    position: relative;
+  }
+
+  .assume li::before {
+    content: '≈';
+    position: absolute;
+    left: 0;
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  /* On the marketing page the view is a demo: the panel scrolls in its own box. */
+  .home .iv [role='tabpanel'] {
+    max-height: 34rem;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+  }
+
+  /* One question, as the question UI shows it. */
+  article.q {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.8rem;
+    background: var(--bg-soft);
+  }
+
+  article.q:last-child {
+    margin-bottom: 0;
+  }
+
+  .q-head {
+    margin-bottom: 0.5rem;
+  }
+
+  .q-n {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .q-text {
+    color: var(--ink);
+    font-size: 1.02rem;
+    font-weight: 600;
+  }
+
+  .opts {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .opt {
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    background: var(--surface);
+  }
+
+  .opt p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .opt .opt-name {
+    font-size: 0.95rem;
+  }
+
+  .opt.is-chosen {
+    border-color: var(--ok);
+  }
+
+  .radio {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.3rem;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+  }
+
+  .is-chosen .radio {
+    border-color: var(--ok);
+    background: var(--ok);
+    box-shadow: inset 0 0 0 2.5px var(--surface);
+  }
+
+  .typed {
+    margin: 0.35rem 0 !important;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.45rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-mono);
+  }
+
+  .effect,
+  .q-note {
+    margin: 0.75rem 0 0;
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--amber);
+    border-radius: 0 0.4rem 0.4rem 0;
+    background: var(--surface);
+    font-size: 0.9rem;
+  }
+
+  .q-note {
+    border-left-color: var(--line-strong);
+  }
+
+  /* ---------- livery ---------- */
+
+  .livery {
+    display: grid;
+    gap: var(--gap);
+    align-items: start;
+  }
+
+  /* The design system of the mock-ups, below the livery demo. */
+  .design-system {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    align-items: center;
+  }
+
+  .livery > * {
+    min-width: 0;
+  }
+
+  @media (min-width: 880px) {
+    .livery {
+      grid-template-columns: 0.8fr 1.2fr;
+    }
+  }
+
+  .livery-controls {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .livery-controls > * {
+    min-width: 0;
+  }
+
+  .livery-controls label,
+  .livery-controls legend {
+    display: block;
+    margin-bottom: 0.35rem;
+    padding: 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .livery-controls fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .livery-controls input[type='text'] {
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .swatch {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 0 1px var(--line-strong);
+    cursor: pointer;
+  }
+
+  .swatch[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .swatches input[type='color'] {
+    width: 3rem;
+    height: 2.25rem;
+    padding: 0.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    cursor: pointer;
+  }
+
+  /* A small artifact page. As in the real pages, each tint comes from --accent. */
+  .livery-preview {
+    --pick: #be123c;
+    /* On a dark page the real pages make the accent lighter, with the same formula. */
+    --accent: color-mix(in oklab, var(--pick) 62%, #fff);
+    --p-surface: #1f1f23;
+    --p-line: #2a2a2f;
+    --p-ink: #ededee;
+    --p-text: #d4d4d8;
+    --p-muted: #a0a0a6;
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--p-surface));
+    --accent-line: color-mix(in oklab, var(--accent) 38%, var(--p-surface));
+    --accent-strong: color-mix(in oklab, var(--accent) 86%, var(--p-ink));
+    --accent-ink: color-mix(in oklab, var(--accent) 62%, var(--p-ink));
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.8rem;
+    background: var(--p-surface);
+    color: var(--p-text);
+    font-size: 0.92rem;
+  }
+
+  .p-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .p-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    color: var(--p-ink);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .p-mark {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.45rem;
+    background: var(--accent);
+    color: var(--p-surface);
+    font-weight: 600;
+  }
+
+  .p-pill {
+    flex: none;
+    padding: 0.25rem 0.7rem;
+    border: 1px solid var(--p-line);
+    border-radius: 999px;
+    color: var(--p-muted);
+    font-size: 0.8rem;
+  }
+
+  .p-over {
+    margin: 0;
+    color: var(--p-muted);
+    font-size: 0.8rem;
+  }
+
+  .livery-preview h3 {
+    margin: 0.2rem 0 0.5rem;
+    color: var(--p-ink);
+    font-size: 1.3rem;
+  }
+
+  .p-tag {
+    display: inline-block;
+    padding: 0.05rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .p-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 1rem 0;
+    border-bottom: 1px solid var(--p-line);
+    color: var(--p-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .p-tabs span {
+    margin-bottom: -1px;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 2px solid transparent;
+  }
+
+  .p-tabs .on {
+    border-bottom-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .p-callout {
+    margin: 0 0 1rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--p-line);
+
+    border-radius: 0.5rem;
+  }
+
+  .p-id {
+    margin-right: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 0.25rem;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font: 600 0.75rem/1.5 var(--font-mono);
+  }
+
+  .livery-preview p:last-child {
+    margin-bottom: 0;
+  }
+
+  .p-link {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+
+  /* ---------- screenshots ---------- */
+
+  .shot {
+    display: block;
+    color: inherit;
+    text-decoration: none;
   }
 
   .shot img {
-    transition: none;
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.7rem;
   }
-}
 
-/* On each page the bar is dark in the two themes, so it is one piece with the hero. */
-body .site-nav {
-  background: var(--band);
-  border-bottom-color: var(--band-line);
-}
+  a.shot:hover img {
+    border-color: var(--accent);
+  }
 
-body .site-nav a {
-  color: var(--band-text);
-}
+  /* A video poster: a play mark on the picture. */
+  .shot .poster {
+    position: relative;
+    display: block;
+  }
 
-body .site-nav a:hover,
-body .site-nav .brand-link {
-  color: var(--band-ink);
-}
+  .shot .poster::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 4.5rem;
+    height: 4.5rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--button)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l10 6-10 6z' fill='%23fff'/%3E%3C/svg%3E")
+      center / 55% no-repeat;
+  }
 
-body .site-nav .theme-toggle {
-  border-color: var(--band-line);
-  background: rgb(255 255 255 / 0.08);
-  color: var(--band-ink);
-}
+  .shot b {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--ink);
+  }
 
-body .site-nav :focus-visible {
-  outline-color: var(--band-accent);
-}
+  .shot span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
 
-/* The search box is in a shadow root that has light tokens. A rule on the host wins over :host,
-   so these dark tokens keep the box readable on the dark bar in both themes. */
-body .site-nav [data-scribe-palette] {
-  --background: oklch(14.5% 0 0);
-  --foreground: oklch(98.5% 0 0);
-  --muted: oklch(26.9% 0 0);
-  --muted-foreground: oklch(70.8% 0 0);
-  --border: oklch(100% 0 0 / 0.1);
-  --input: oklch(100% 0 0 / 0.15);
-  --ring: oklch(55.6% 0 0);
-  color-scheme: dark;
-}
+  /* ---------- tables, code ---------- */
 
-/* A key or a command in the first column stays on one line; the table scrolls in its box. */
-td:first-child code {
-  white-space: nowrap;
-}
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0 0 1.25rem;
+  }
 
-/* A wood grain under the hero, the same on each Workbench site. It is drawn by an SVG filter:
-   long, thin noise, cut into bands. */
-.hero-band > .wood {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'1600'%20height%3D'900'%20viewBox%3D'0%200%201600%20900'%20preserveAspectRatio%3D'none'%3E%3Cfilter%20id%3D'g'%20x%3D'0'%20y%3D'0'%20width%3D'100%25'%20height%3D'100%25'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'0.0006%200.009'%20numOctaves%3D'2'%20seed%3D'11'%2F%3E%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%201%20%200%200%200%200%200.83%20%200%200%200%200%200.64%20%201%200%200%200%200'%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D'table'%20tableValues%3D'0%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200%200%200.35%201%200.35%200%200'%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D'1600'%20height%3D'900'%20filter%3D'url(%23g)'%20opacity%3D'1'%2F%3E%3C%2Fsvg%3E")
-    center / cover no-repeat;
-  opacity: 0.12;
-}
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
 
-/* An interview as a chat. site.js plays it one message at a time; with no script, or with
-   reduced motion, the full chat shows. */
-.chat {
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow: hidden;
-}
+  th,
+  td {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
 
-.chat-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 0.9rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-soft);
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-}
+  th {
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
 
-.chat-dots {
-  display: inline-flex;
-  gap: 0.3rem;
-}
+  tr:last-child td {
+    border-bottom: 0;
+  }
 
-.chat-dots i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--line-strong);
-}
+  .md td {
+    min-width: 7rem;
+  }
 
-.chat-title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+  .md td:nth-child(5),
+  .md td:nth-child(6) {
+    min-width: 17rem;
+  }
 
-.chat-play {
-  flex: none;
-  padding: 0.2rem 0.75rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
+  /* A polish round as a pull request review: the body, then one thread for each inline comment. */
+  .review-body {
+    padding: 1rem 1.1rem 0.1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
 
-.chat-play:hover {
-  border-color: var(--accent);
-}
+  .review-body p,
+  .review-body li {
+    overflow-wrap: anywhere;
+  }
 
-.chat-log {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-height: 34rem;
-  margin: 0;
-  padding: 1rem;
-  overflow-y: auto;
-  list-style: none;
-}
+  .review-body h4 {
+    margin-top: 0;
+  }
 
-.msg {
-  max-width: 88%;
-  padding: 0.65rem 0.85rem;
-  border-radius: 1rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
+  .threads {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
 
-.msg p {
-  margin: 0;
-}
+  .thread {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
 
-.msg.agent {
-  align-self: flex-start;
-  border: 1px solid var(--line);
-  border-bottom-left-radius: 0.3rem;
-  background: var(--bg-soft);
-}
+  .thread-file {
+    margin: 0;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
 
-.msg.note {
-  border-color: transparent;
-  background: var(--accent-soft);
-}
+  .thread-msg {
+    padding: 0.75rem 1rem 0.1rem;
+  }
 
-.msg.user {
-  align-self: flex-end;
-  border-bottom-right-radius: 0.3rem;
-  background: var(--button);
-  color: #fff;
-}
+  .thread-msg p {
+    margin: 0 0 0.65rem;
+  }
 
-.msg.user code {
-  background: rgb(255 255 255 / 0.18);
-  color: inherit;
-}
+  .thread-msg p:first-child {
+    font-size: 0.85rem;
+  }
 
-.msg.is-typed::before {
-  content: 'Typed answer';
-  display: block;
-  margin-bottom: 0.15rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
+  .thread-msg.reply {
+    margin-left: 1rem;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line-strong);
+  }
 
-.msg .chip {
-  margin-bottom: 0.35rem;
-}
+  .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
 
-.chat-found {
-  margin: 0.5rem 0 0;
-  padding-left: 1.1rem;
-}
+  .review-sample .threads {
+    margin-bottom: 1rem;
+  }
 
-.chat-found li + li {
-  margin-top: 0.3rem;
-}
+  .threads-more {
+    margin: 0 0 1.25rem;
+  }
 
-.chat-found b {
-  display: block;
-  font-weight: 600;
-}
+  .threads-more > summary {
+    margin-bottom: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
 
-.chat-more {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
+  .term {
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    border: 1px solid var(--code-line);
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
 
-.chat-opts {
-  display: grid;
-  gap: 0.4rem;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
-}
+  .term code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    overflow-wrap: normal;
+  }
 
-.chat-opt {
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  background: var(--surface);
-  transition:
-    border-color 0.3s,
-    background-color 0.3s;
-}
+  .term .p {
+    color: var(--tok-com);
+    user-select: none;
+  }
 
-.chat-opt b {
-  font-weight: 600;
-}
+  .term .c {
+    color: var(--tok-com);
+  }
 
-.chat-opt small {
-  margin-left: 0.35rem;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
+  /* The tokens of a code block. The build writes them, so the page needs no script for them.
+     A shell has no keywords, so the operators get --tok-key and a <placeholder> gets --tok-tag. */
+  pre .tok-cmd {
+    color: var(--tok-fn);
+    font-weight: 600;
+  }
 
-.chat-opt span {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
+  pre .tok-flag {
+    color: var(--tok-num);
+  }
 
-.chat-opt.is-chosen,
-.chat:not(.is-playing) .chat-opt[data-chosen] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
+  pre .tok-str {
+    color: var(--tok-str);
+  }
 
-.chat.is-playing .msg {
-  animation: chat-in 0.35s ease-out;
-}
+  pre .tok-com {
+    color: var(--tok-com);
+  }
 
-.chat.is-playing .msg.is-waiting {
-  display: none;
-}
+  pre .tok-op,
+  pre .tok-cont {
+    color: var(--tok-key);
+  }
 
-.msg.is-typing > *,
-.msg.is-typing::before {
-  display: none;
-}
+  pre .tok-var,
+  pre .tok-num {
+    color: var(--tok-num);
+  }
 
-.msg.is-typing::after {
-  content: '• • •';
-  color: var(--muted);
-  letter-spacing: 0.1em;
-  animation: chat-blink 1s ease-in-out infinite;
+  pre .tok-ph {
+    color: var(--tok-tag);
+  }
+
+  & > :is(p, ul, ol, h1, h2, h3, h4, .callout, .lead) {
+    max-width: 46rem;
+  }
+
+  & .lead {
+    margin-bottom: 1.5rem;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+
+  /* A code block of a guide page keeps a gap to the text under it, as a run block does. */
+  & .install {
+    margin-bottom: 1.25rem;
+  }
+
+  /* Each h2 and h3 is a link to itself (scripts/build-site.mjs), and clears the bar. */
+  & :is(h2, h3) {
+    scroll-margin-top: 4.5rem;
+  }
+
+  & .anchor {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  & .anchor:is(:hover, :focus-visible)::after {
+    content: ' #' / '';
+    color: var(--muted);
+  }
+
+  & h4 {
+    margin-top: var(--gap);
+    font-size: 1rem;
+  }
+
+  & h5 {
+    margin-top: 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  & li {
+    margin-bottom: 0.35rem;
+  }
+
+  & .facts li,
+  & .assume li,
+  & .opts li {
+    margin-bottom: 0;
+  }
+
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    max-width: none !important;
+  }
+
+  .jump a {
+    display: block;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+
+  .jump a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .callout {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-strong);
+
+    border-radius: 0.6rem;
+    background: var(--bg-soft);
+  }
+
+  .callout > :last-child {
+    margin-bottom: 0;
+  }
+
+  .learned {
+    padding: 0;
+    list-style: none;
+  }
+
+  .learned li {
+    margin-bottom: 0.85rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg-soft);
+  }
+
+  .learned b {
+    display: block;
+    color: var(--ink);
+  }
+
+  /* The live artifact, in a frame. */
+  .frame {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.8rem;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .frame figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+    font-size: 0.88rem;
+  }
+
+  .frame iframe {
+    display: block;
+    width: 100%;
+    height: min(42rem, 80vh);
+    border: 0;
+    background: var(--surface);
+  }
+
+  .frame video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.31fr;
+    gap: 1rem;
+    align-items: start;
+    margin: 0 0 1.5rem;
+  }
+
+  .shots figure {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+  }
+
+  .shots figcaption {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  /* A light and dark pair of one part of a page, with no phone picture. */
+  .shots.pair {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 640px) {
+    .shots,
+    .shots.pair {
+      grid-template-columns: 1fr;
+    }
+
+    .shots figure:last-child {
+      max-width: 14rem;
+    }
+
+    .shots.pair figure:last-child {
+      max-width: none;
+    }
+  }
+
+  /* The score of each round. */
+  .scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.75rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scores li {
+    position: relative;
+  }
+
+  .scores li + li::before {
+    content: '→';
+    position: absolute;
+    left: -2rem;
+    top: 0.55rem;
+    color: var(--accent);
+    font-size: 1.4rem;
+  }
+
+  .score-n {
+    display: block;
+    color: var(--ink);
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .scores li:last-child .score-n {
+    color: var(--ok);
+  }
+
+  .score-l {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .md ul {
+    padding-left: 1.2rem;
+  }
+
+  .md .task {
+    list-style: none;
+    margin-left: -1.2rem;
+  }
+
+  .md .task::before {
+    content: '☐ ';
+  }
+
+  .md .task.done::before {
+    content: '☑ ';
+    color: var(--ok);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    display: block;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .pager a:hover {
+    border-color: var(--accent);
+  }
+
+  .pager span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .pager-next {
+    text-align: right;
+  }
+
+  /* A key or a command in the first column stays on one line; the table scrolls in its box. */
+  td:first-child code {
+    white-space: nowrap;
+  }
+
+  /* An interview as a chat. site.js plays it one message at a time; with no script, or with
+     reduced motion, the full chat shows. */
+  .chat {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .chat-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+
+  .chat-dots {
+    display: inline-flex;
+    gap: 0.3rem;
+  }
+
+  .chat-dots i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+
+  .chat-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .chat-play {
+    flex: none;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .chat-play:hover {
+    border-color: var(--accent);
+  }
+
+  .chat-log {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-height: 34rem;
+    margin: 0;
+    padding: 1rem;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .msg {
+    max-width: 88%;
+    padding: 0.65rem 0.85rem;
+    border-radius: 1rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .msg p {
+    margin: 0;
+  }
+
+  .msg.agent {
+    align-self: flex-start;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 0.3rem;
+    background: var(--bg-soft);
+  }
+
+  .msg.note {
+    border-color: transparent;
+    background: var(--accent-soft);
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    border-bottom-right-radius: 0.3rem;
+    background: var(--button);
+    color: #fff;
+  }
+
+  .msg.user code {
+    background: rgb(255 255 255 / 0.18);
+    color: inherit;
+  }
+
+  .msg.is-typed::before {
+    content: 'Typed answer';
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.8rem;
+    opacity: 0.8;
+  }
+
+  .msg .chip {
+    margin-bottom: 0.35rem;
+  }
+
+  .chat-found {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .chat-found li + li {
+    margin-top: 0.3rem;
+  }
+
+  .chat-found b {
+    display: block;
+    font-weight: 600;
+  }
+
+  .chat-more {
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .chat-opts {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chat-opt {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    background: var(--surface);
+    transition:
+      border-color 0.3s,
+      background-color 0.3s;
+  }
+
+  .chat-opt b {
+    font-weight: 600;
+  }
+
+  .chat-opt small {
+    margin-left: 0.35rem;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .chat-opt span {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .chat-opt.is-chosen,
+  .chat:not(.is-playing) .chat-opt[data-chosen] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .chat.is-playing .msg {
+    animation: chat-in 0.35s ease-out;
+  }
+
+  .chat.is-playing .msg.is-waiting {
+    display: none;
+  }
+
+  .msg.is-typing > *,
+  .msg.is-typing::before {
+    display: none;
+  }
+
+  .msg.is-typing::after {
+    content: '• • •';
+    color: var(--muted);
+    animation: chat-blink 1s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  .iv-after {
+    margin-top: var(--gap);
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* ---------- the example run of a starter of review-guide ---------- */
+
+  /* The severity of a section or of a finding. */
+  .sev {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--line);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: 0.12em;
+  }
+
+  .sev.important {
+    /* 7%: the text is 4.6:1 or more on the tint in the two schemes. */
+    background: color-mix(in oklab, var(--amber) 7%, var(--surface));
+    color: var(--amber);
+  }
+
+  .sev.clear {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  .starter-covers {
+    margin-bottom: 0.75rem;
+  }
+
+  .starter-sections {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .starter-sections li {
+    margin: 0;
+    padding: 0.2rem 0.4rem 0.2rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .starter-text {
+    margin: 0 0 1.25rem;
+  }
+
+  .starter-text > summary {
+    margin-bottom: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .xr {
+    margin: 0 0 1.25rem;
+  }
+
+  .xr-head {
+    margin-bottom: 1rem;
+  }
+
+  .xr-cols {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .xr-cols > * {
+    min-width: 0;
+  }
+
+  .xr h4 {
+    margin: 0 0 0.75rem;
+  }
+
+  /* One file of a change. Dark in the two schemes, as each code block. */
+  .diff {
+    overflow: hidden;
+    margin: 0 0 1rem;
+    border: 1px solid var(--code-line);
+    border-radius: 0.7rem;
+    background: var(--code-bg);
+    color: #e2e8f0;
+  }
+
+  .diff figcaption {
+    padding: 0.45rem 0.9rem;
+    border-bottom: 1px solid var(--code-line);
+    color: #a8b3c4;
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .diff figcaption code {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .diff-code {
+    display: grid;
+    grid-template-columns: minmax(100%, max-content);
+    overflow-x: auto;
+    padding: 0.4rem 0;
+    font: 0.78rem/1.7 var(--font-mono);
+  }
+
+  .dl {
+    display: block;
+    padding-right: 1rem;
+    white-space: pre;
+  }
+
+  .dl.hunk {
+    padding-left: 1rem;
+    color: #a8b3c4;
+  }
+
+  .dl.add {
+    background: rgb(46 160 67 / 0.16);
+  }
+
+  .dl.del {
+    background: rgb(248 81 73 / 0.16);
+  }
+
+  .dn,
+  .dm {
+    display: inline-block;
+    color: #a8b3c4;
+    user-select: none;
+  }
+
+  .dn {
+    width: 2.6rem;
+    padding-right: 0.5rem;
+    text-align: right;
+  }
+
+  .dm {
+    width: 1.1rem;
+  }
+
+  /* A line that a finding names, and a line of a "Do not flag" item. */
+  .dl.is-hit {
+    background: rgb(251 191 36 / 0.2);
+    box-shadow: inset 3px 0 0 #fbbf24;
+  }
+
+  .dl.is-hit .dn {
+    color: #fbbf24;
+    font-weight: 600;
+  }
+
+  .dl.is-clear {
+    box-shadow: inset 3px 0 0 #6fcf97;
+  }
+
+  /* A line with a finding and a "Do not flag" item has the two bars. */
+  .dl.is-hit.is-clear {
+    box-shadow:
+      inset 3px 0 0 #fbbf24,
+      inset 6px 0 0 #6fcf97;
+  }
+
+  .dl.is-clear .dn {
+    color: #6fcf97;
+    font-weight: 600;
+  }
+
+  .findings {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .finding {
+    margin: 0;
+    padding: 0.8rem 1rem 0.2rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .finding p {
+    margin: 0 0 0.6rem;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+  }
+
+  .finding-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+  }
+
+  .finding-sec {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .finding-head code {
+    font-size: 0.8rem;
+  }
+
+  .xr-one .diff {
+    margin-bottom: 0.75rem;
+  }
+
+  .starter-files {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The lifecycle map: phases, skills, and each step where a person is in the loop. */
+  .lc-board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(10.5rem, 1fr));
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .lc-col {
+    min-width: 0;
+    padding: 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    scroll-snap-align: start;
+  }
+
+  .lc-col h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.25rem;
+    font-size: 1.1rem;
+  }
+
+  .lc-col h3 small {
+    margin-left: auto;
+    padding: 0 0.5rem;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .lc-n {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--button);
+    color: #fff;
+    font-size: 0.8rem;
+  }
+
+  .lc-lead {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .lc-card {
+    margin-top: 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.6rem;
+    background: var(--surface);
+  }
+
+  .lc-card[open] {
+    border-color: var(--accent);
+  }
+
+  .lc-card summary {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.65rem 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .lc-card summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .lc-card summary b,
+  .lc-pick b,
+  .lc-detail h3 {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .lc-count {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .lc-dots,
+  .lc-legend span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .lc-dots i,
+  .lc-legend i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+  }
+
+  .lc-dots i.lc-must,
+  .lc-legend i.lc-must {
+    background: var(--accent);
+  }
+
+  .lc-dots .lc-d-free,
+  .lc-legend .lc-d-free {
+    border-color: var(--ok);
+    background: var(--ok);
+    border-radius: 2px;
+    width: 16px;
+  }
+
+  .lc-dots .lc-d-approve,
+  .lc-legend .lc-d-approve {
+    border-color: var(--amber);
+    background: var(--amber);
+    border-radius: 2px;
+  }
+
+  .lc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .lc-legend span {
+    gap: 0.4rem;
+  }
+
+  .lc-more {
+    display: block;
+    padding: 0 0.75rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  /* The steps of one skill, at full detail. */
+  .lc-steps {
+    margin: 0;
+    padding: 0.25rem 0.75rem 0.75rem;
+    list-style: none;
+  }
+
+  .lc-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    gap: 0.6rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .lc-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 0.8rem;
+    top: 1.7rem;
+    bottom: 0.15rem;
+    border-left: 1.5px dashed var(--line-strong);
+  }
+
+  .lc-num {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  /* The accent, the green and the amber of the dark theme are light, so a badge takes the dark text of the surface. */
+  .lc-must .lc-num {
+    background: var(--accent);
+    color: var(--surface);
+  }
+
+  .lc-free.lc-step .lc-num {
+    border-color: var(--ok);
+  }
+
+  .lc-free.lc-must .lc-num {
+    background: var(--ok);
+  }
+
+  .lc-approve .lc-num {
+    border-color: var(--amber);
+    background: var(--amber);
+    color: var(--surface);
+  }
+
+  .lc-agent .lc-num,
+  .lc-none .lc-num {
+    border-style: dashed;
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  /* A step with no skill: the team does it, in its own tool. A square marks it. */
+  .lc-manual .lc-num {
+    border-radius: 0.4rem;
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .lc-dots .lc-d-manual,
+  .lc-legend .lc-d-manual {
+    border-color: var(--ink);
+    border-radius: 2px;
+  }
+
+  .lc-pick.lc-manual b,
+  .lc-card.lc-manual summary b,
+  .lc-detail .lc-manual h3,
+  .lc-detail .lc-bench h3,
+  .lc-skills .lc-bench b {
+    font-family: var(--font-sans);
+  }
+
+  /* A tag: "No skill" on a step of the team, "On the bench" on a phase whose skills are in work. */
+  .lc-tag {
+    justify-self: start;
+    align-self: center;
+    padding: 0.05rem 0.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 99px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .lc-phases .lc-pick .lc-tag {
+    grid-column: 2;
+  }
+
+  .lc-bench .lc-n {
+    border: 1.5px dashed var(--muted);
+    background: none;
+    color: var(--muted);
+  }
+
+  .lc-col.lc-bench {
+    border-style: dashed;
+  }
+
+  .lc-body {
+    min-width: 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .lc-body p {
+    margin: 0;
+  }
+
+  .lc-meta {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .lc-kind {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .lc-q {
+    margin: 0.1rem 0 0.45rem !important;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .lc-rule {
+    margin-top: 0.4rem !important;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .lc-note {
+    color: var(--text);
+    font-style: italic;
+  }
+
+  .lc-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lc-opts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    font-size: 0.8rem;
+  }
+
+  .lc-opts li.lc-rec {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .lc-opts em {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-style: normal;
+  }
+
+  .lc-mark {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+  }
+
+  .lc-multi .lc-mark {
+    border-radius: 2px;
+  }
+
+  .lc-rec .lc-mark {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--surface);
+    background: var(--accent);
+  }
+
+  .lc-approve li {
+    border-radius: 99px;
+  }
+
+  .lc-approve li .lc-mark {
+    display: none;
+  }
+
+  .lc-approve li.lc-rec {
+    border-color: var(--amber);
+    background: var(--amber);
+    color: var(--surface);
+  }
+
+  /* A free-text answer: a text field with the words of the user in it. */
+  .lc-field {
+    display: block;
+    min-height: 3.6rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    box-shadow: inset 0 1px 2px rgb(20 10 15 / 0.06);
+  }
+
+  .lc-field::after {
+    content: '';
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    margin-left: 1px;
+    vertical-align: -0.15em;
+    background: var(--ok);
+  }
+
+  .lc-aside {
+    margin-top: 0.35rem;
+  }
+
+  /* The files that a person attached to a free-text answer: screenshots, recordings and logs. */
+  .lc-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.4rem;
+  }
+
+  .lc-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 0.45rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .lc-file-kind {
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.3rem;
+    background: var(--accent-soft);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .lc-file-image .lc-file-kind {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  /* The workflows: one map for each, in the form of the skills map, with a head above it. */
+  .lc-flow {
+    margin-top: 2.5rem;
+  }
+
+  .lc-flow-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+  }
+
+  .lc-flow-title h3 {
+    margin: 0;
+  }
+
+  .lc-flow-head p {
+    max-width: 62ch;
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+  }
+
+  .lc-flows {
+    margin-top: 1rem;
+  }
+
+  .lc-chip {
+    padding: 0.05rem 0.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 99px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  /* The ladder: phases, then skills, then steps, from left to right. */
+  .lc-ladder {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) minmax(0, 2.2fr);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .lc-rung {
+    min-width: 0;
+    margin: 0;
+    padding: 0.9rem;
+    list-style: none;
+  }
+
+  .lc-rung + .lc-rung {
+    border-left: 1px solid var(--line);
+  }
+
+  .lc-phases,
+  .lc-skills {
+    background: var(--bg-soft);
+  }
+
+  .lc-skills ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lc-js .lc-skills ol + ol,
+  .lc-js .lc-detail section + section {
+    margin-top: 0;
+  }
+
+  .lc-skills ol + ol,
+  .lc-detail section + section {
+    margin-top: var(--gap);
+  }
+
+  .lc-pick {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    width: 100%;
+    margin-bottom: 0.4rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.82rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .lc-phases .lc-pick {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.55rem;
+  }
+
+  .lc-phases .lc-pick span:not(.lc-n) {
+    grid-column: 2;
+    color: var(--muted);
+  }
+
+  .lc-phases .lc-pick b {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+  }
+
+  .lc-pick:hover {
+    background: var(--surface);
+    border-color: var(--line-strong);
+  }
+
+  .lc-pick[aria-pressed='true'] {
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+
+  .lc-pick[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    right: -1.05rem;
+    top: 50%;
+    width: 1rem;
+    border-top: 1.5px solid var(--accent);
+  }
+
+  .lc-detail header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.9rem;
+    margin: 0 0 0.75rem;
+    padding: 0 0.75rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lc-detail h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .lc-detail header span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  .lc-detail header a {
+    margin-left: auto;
+    font-size: 0.82rem;
+  }
+
+  .lc-detail .lc-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    column-gap: 1.25rem;
+  }
+
+  .lc-detail .lc-step::before {
+    display: none;
+  }
+
+  .lc-detail .lc-step {
+    padding: 0.6rem 0.6rem 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lc-detail .lc-free {
+    grid-column: 1 / -1;
+  }
+
+  .lc-detail .lc-field {
+    min-height: 4.5rem;
+    font-size: 0.92rem;
+  }
+
+  /* A narrow window keeps the three columns: the phases and the skills lose their second line. */
+  @media (max-width: 1000px) {
+    .lc-rung {
+      padding: 0.6rem;
+    }
+
+    .lc-phases .lc-pick span:not(.lc-n),
+    .lc-skills .lc-pick span:not(.lc-count) {
+      display: none;
+    }
+
+    .lc-detail .lc-steps {
+      padding-inline: 0.25rem;
+    }
+  }
+
+  /* Only a phone puts the columns one under the other. */
+  @media (max-width: 560px) {
+    .lc-ladder {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lc-rung + .lc-rung {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .lc-pick[aria-pressed='true']::after {
+      display: none;
+    }
+
+    .lc-js .lc-phases {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+    }
+
+    .lc-js .lc-phases li {
+      flex: none;
+    }
+
+    .lc-js .lc-phases .lc-pick span:not(.lc-n) {
+      display: none;
+    }
+  }
+
+  /* The kanban with a script: the cards stay closed, and the panel shows the steps of one. */
+  .lc-head {
+    display: none;
+  }
+
+  .lc-panel {
+    display: none;
+  }
+
+  .lc-js + .lc-panel {
+    display: block;
+    margin-top: 0.75rem;
+    padding: 1rem 0.5rem 0.25rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .lc-js .lc-card > :not(summary) {
+    display: none;
+  }
+
+  .lc-js .lc-card.lc-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .lc-panel .lc-more {
+    margin-left: auto;
+    padding: 0;
+  }
+
+  /* The interview map: people, skills, sources and result, with the three parts of one run at the
+     side. With no script, each run shows below the others. */
+  .imap-box {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+  }
+
+  .imap-box h3 {
+    font-size: 1.35rem;
+  }
+
+  .imap {
+    display: grid;
+    gap: var(--gap);
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .imap > * {
+    min-width: 0;
+  }
+
+  .imap ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .imap-band,
+  .imap-run {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .imap-band {
+    padding: 0.9rem 1rem;
+  }
+
+  .imap-name {
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  .imap-name b {
+    margin-right: 0.35rem;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .imap .imap-chips,
+  .imap-skills div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* The two borders have the same size with the padding, so a chip does not move the others. */
+  .imap-chip {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .imap-chip.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--ink);
+  }
+
+  .imap .imap-skills {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .imap-skills li {
+    display: grid;
+    grid-template-columns: 3.75rem 1fr;
+    align-items: center;
+  }
+
+  .imap-skills span {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .imap-skills button {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.82rem/1 var(--font-mono);
+    cursor: pointer;
+  }
+
+  .imap-skills button:hover {
+    border-color: var(--accent);
+  }
+
+  .imap-skills button[aria-pressed='true'] {
+    border-color: var(--button);
+    background: var(--button);
+    color: #fff;
+  }
+
+  /* The line between two bands, with the direction of the flow. */
+  .imap-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    min-height: 2.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .imap-flow::before {
+    content: '\2191' / '';
+    font-size: 1.1rem;
+  }
+
+  .imap-flow.down::before {
+    content: '\2193' / '';
+  }
+
+  .imap-flow.asked,
+  .imap-part.asked .imap-n {
+    color: var(--amber);
+  }
+
+  .imap-flow.found,
+  .imap-part.found .imap-n {
+    color: var(--ok);
+  }
+
+  .imap-panel {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .imap-run {
+    min-width: 0;
+    padding: 1.1rem;
+  }
+
+  .imap-run > header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  .imap-run h3 {
+    margin: 0;
+    font: 600 1rem/1.4 var(--font-mono);
+  }
+
+  .imap-run > .small {
+    margin: 0.9rem 0 0;
+  }
+
+  .imap-parts {
+    display: grid;
+    gap: 1.5rem 1.1rem;
+  }
+
+  .imap-part {
+    min-width: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--muted);
+  }
+
+  .imap-part.found {
+    border-top-color: var(--ok);
+  }
+
+  .imap-part.asked {
+    border-top-color: var(--amber);
+  }
+
+  .imap-part h4 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .imap-n {
+    color: var(--muted);
+    font: 600 1.9rem/1 var(--font-mono);
+  }
+
+  .imap-part ul {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .imap-part li {
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg-soft);
+  }
+
+  .imap-part p {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+  }
+
+  .imap-part li p + p {
+    margin-top: 0.35rem;
+  }
+
+  .imap-part .imap-q {
+    color: var(--ink);
+    font-size: 0.86rem;
+  }
+
+  .imap-part .imap-src {
+    color: var(--ok);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+  }
+
+  .imap-part .imap-none {
+    color: var(--muted);
+    -webkit-line-clamp: none;
+  }
+
+  @media (min-width: 720px) {
+    .imap-parts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .imap {
+      grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .imap.is-changed .imap-run {
+      animation: chat-in 0.25s ease-out;
+    }
+  }
+
+  /* The "#" link of a section heading, to share it. It shows on hover or focus. */
+  .section-link {
+    margin-inline-start: 0.4rem;
+    color: var(--muted);
+    font-weight: 400;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  h2:hover > .section-link,
+  .lc-detail h3:hover > .section-link,
+  .lc-q:hover > .section-link,
+  .section-link:focus-visible {
+    opacity: 1;
+  }
+
+  /* The step that a link opened. */
+  .lc-step:target .lc-q {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+    text-underline-offset: 0.25em;
+  }
+
+  @media (hover: none) {
+    .section-link {
+      opacity: 0.6;
+    }
+  }
+
+  /* ---------- the type of work, above the skills map ---------- */
+
+  .lc-work > [role='tablist'] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.35rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    background: var(--bg);
+  }
+
+  .lc-work > [role='tablist'] > [role='tab'] {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid transparent;
+    border-radius: 0.55rem;
+    color: var(--ink);
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .lc-work > [role='tablist'] > [role='tab'] > span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .lc-work > [role='tablist'] > [role='tab'][aria-selected='true'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--ink);
+  }
+
+  .lc-work > [role='tabpanel'] {
+    padding-top: 1.75rem;
+  }
+
+  @media (max-width: 575px) {
+    .lc-work > [role='tablist'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
 
 @keyframes chat-in {
@@ -2396,1016 +2721,312 @@ td:first-child code {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chat * {
-    animation: none !important;
-    transition: none !important;
-  }
+/* ---------- the marketing page ---------- */
+
+.wb-page {
+  --a: #64748b;
+  --at: #aab3bf;
 }
 
-.iv-after {
-  margin-top: var(--gap);
-  color: var(--muted);
-  font-size: 0.92rem;
+.wb-page .top h1 {
+  font-size: clamp(38px, 4.03cqw, 58px);
 }
 
-/* ---------- the example run of a starter of review-guide ---------- */
-
-/* The severity of a section or of a finding. */
-.sev {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border-radius: 999px;
-  background: var(--line);
-  color: var(--text);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  vertical-align: 0.12em;
-}
-
-.sev.important {
-  /* 7%: the text is 4.6:1 or more on the tint in the two schemes. */
-  background: color-mix(in oklab, var(--amber) 7%, var(--surface));
-  color: var(--amber);
-}
-
-.sev.clear {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
-.starter-covers {
-  margin-bottom: 0.75rem;
-}
-
-.starter-sections {
+.wb-page .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
+  gap: 10px;
+  padding-top: 20px;
 }
 
-.starter-sections li {
-  margin: 0;
-  padding: 0.2rem 0.4rem 0.2rem 0.7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 600;
+.wb-page .tg {
+  height: 24px;
 }
 
-.starter-text {
-  margin: 0 0 1.25rem;
+.wb-page h2 {
+  max-width: 15em;
 }
 
-.starter-text > summary {
-  margin-bottom: 1rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.xr {
-  margin: 0 0 1.25rem;
-}
-
-.xr-head {
-  margin-bottom: 1rem;
-}
-
-.xr-cols {
-  display: grid;
-  gap: 0.5rem 1.5rem;
-}
-
-.xr-cols > * {
-  min-width: 0;
-}
-
-.xr h4 {
-  margin: 0 0 0.75rem;
-}
-
-/* One file of a change. Dark in the two schemes, as each code block. */
-.diff {
-  overflow: hidden;
-  margin: 0 0 1rem;
-  border: 1px solid var(--band-line);
-  border-radius: 0.7rem;
-  background: var(--code-bg);
-  color: #e2e8f0;
-}
-
-.diff figcaption {
-  padding: 0.45rem 0.9rem;
-  border-bottom: 1px solid var(--band-line);
-  color: #a8b3c4;
-  font-size: 0.78rem;
-  overflow-wrap: anywhere;
-}
-
-.diff figcaption code {
-  padding: 0;
-  background: none;
-  color: inherit;
-}
-
-.diff-code {
-  display: grid;
-  grid-template-columns: minmax(100%, max-content);
-  overflow-x: auto;
-  padding: 0.4rem 0;
-  font: 0.78rem/1.7 var(--font-mono);
-}
-
-.dl {
-  display: block;
-  padding-right: 1rem;
-  white-space: pre;
-}
-
-.dl.hunk {
-  padding-left: 1rem;
-  color: #a8b3c4;
-}
-
-.dl.add {
-  background: rgb(46 160 67 / 0.16);
-}
-
-.dl.del {
-  background: rgb(248 81 73 / 0.16);
-}
-
-.dn,
-.dm {
-  display: inline-block;
-  color: #a8b3c4;
-  user-select: none;
-}
-
-.dn {
-  width: 2.6rem;
-  padding-right: 0.5rem;
-  text-align: right;
-}
-
-.dm {
-  width: 1.1rem;
-}
-
-/* A line that a finding names, and a line of a "Do not flag" item. */
-.dl.is-hit {
-  background: rgb(251 191 36 / 0.2);
-  box-shadow: inset 3px 0 0 #fbbf24;
-}
-
-.dl.is-hit .dn {
-  color: #fbbf24;
-  font-weight: 600;
-}
-
-.dl.is-clear {
-  box-shadow: inset 3px 0 0 #6fcf97;
-}
-
-/* A line with a finding and a "Do not flag" item has the two bars. */
-.dl.is-hit.is-clear {
-  box-shadow:
-    inset 3px 0 0 #fbbf24,
-    inset 6px 0 0 #6fcf97;
-}
-
-.dl.is-clear .dn {
-  color: #6fcf97;
-  font-weight: 600;
-}
-
-.findings {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.finding {
-  margin: 0;
-  padding: 0.8rem 1rem 0.2rem;
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--amber);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.finding.is-clear {
-  border-left-color: var(--ok);
-}
-
-.finding p {
-  margin: 0 0 0.6rem;
-  font-size: 0.92rem;
-  overflow-wrap: anywhere;
-}
-
-.finding-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
-}
-
-.finding-sec {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-.finding-head code {
-  font-size: 0.78rem;
-}
-
-.xr-one .diff {
-  margin-bottom: 0.75rem;
-}
-
-.starter-files {
-  margin-bottom: 0.75rem;
-  font-size: 0.9rem;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* The lifecycle map: phases, skills, and each step where a person is in the loop. */
-.lc-board {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(10.5rem, 1fr));
-  gap: 0.75rem;
-  overflow-x: auto;
-  padding-bottom: 0.75rem;
-  scroll-snap-type: x proximity;
-}
-
-.lc-col {
-  min-width: 0;
-  padding: 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-soft);
-  scroll-snap-align: start;
-}
-
-.lc-col h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
-}
-
-.lc-col h3 small {
-  margin-left: auto;
-  padding: 0 0.5rem;
-  border-radius: 99px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.lc-n {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 50%;
-  background: var(--button);
+.wb-page :is(p, li, td) a:not(.b1, .b2),
+.wb-page h3 a:not(.section-link) {
   color: #fff;
-  font-size: 0.8rem;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 3px;
 }
 
-.lc-lead {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
+.wb-page :is(p, li, td, h3) a:not(.b1, .b2):hover {
+  text-decoration-color: #fff;
 }
 
-.lc-card {
-  margin-top: 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.6rem;
-  background: var(--surface);
+.wb-page .small {
+  padding-top: 20px;
+  color: #a9acb1;
+  font-size: 14.5px;
+  max-width: 48em;
 }
 
-.lc-card[open] {
-  border-color: var(--accent);
+.wb-page .gaps p + p {
+  padding-top: 8px;
 }
 
-.lc-card summary {
-  display: grid;
-  gap: 0.2rem;
-  padding: 0.65rem 0.75rem;
-  cursor: pointer;
-  list-style: none;
-  font-size: 0.84rem;
-  line-height: 1.4;
+.wb-page .direction {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 0;
 }
 
-.lc-card summary::-webkit-details-marker {
-  display: none;
-}
-
-.lc-card summary b,
-.lc-pick b,
-.lc-detail h3 {
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.lc-count {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.lc-dots,
-.lc-legend span {
+.wb-page .review-actions,
+.wb-page .split > div > p:has(> .b2) {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
+  gap: 10px;
+  padding-top: 24px;
 }
 
-.lc-dots i,
-.lc-legend i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
-}
-
-.lc-dots i.lc-must,
-.lc-legend i.lc-must {
-  background: var(--accent);
-}
-
-.lc-dots .lc-d-free,
-.lc-legend .lc-d-free {
-  border-color: var(--ok);
-  background: var(--ok);
-  border-radius: 2px;
-  width: 16px;
-}
-
-.lc-dots .lc-d-approve,
-.lc-legend .lc-d-approve {
-  border-color: var(--amber);
-  background: var(--amber);
-  border-radius: 2px;
-}
-
-.lc-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin: 1rem 0 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.lc-legend span {
-  gap: 0.4rem;
-}
-
-.lc-more {
-  display: block;
-  padding: 0 0.75rem 0.75rem;
-  font-size: 0.82rem;
-}
-
-/* The steps of one skill, at full detail. */
-.lc-steps {
-  margin: 0;
-  padding: 0.25rem 0.75rem 0.75rem;
-  list-style: none;
-}
-
-.lc-step {
-  position: relative;
+.wb-page .split {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr);
-  gap: 0.6rem;
-  padding-bottom: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 64px;
+  align-items: start;
 }
 
-.lc-step:not(:last-child)::before {
-  content: '';
-  position: absolute;
-  left: 0.8rem;
-  top: 1.7rem;
-  bottom: 0.15rem;
-  border-left: 1.5px dashed var(--line-strong);
-}
-
-.lc-num {
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-/* The accent, the green and the amber of the dark theme are light, so a badge takes the dark text of the surface. */
-.lc-must .lc-num {
-  background: var(--accent);
-  color: light-dark(#fff, var(--surface));
-}
-
-.lc-free.lc-step .lc-num {
-  border-color: var(--ok);
-}
-
-.lc-free.lc-must .lc-num {
-  background: var(--ok);
-}
-
-.lc-approve .lc-num {
-  border-color: var(--amber);
-  background: var(--amber);
-  color: light-dark(#fff, var(--surface));
-}
-
-.lc-agent .lc-num,
-.lc-none .lc-num {
-  border-style: dashed;
-  color: var(--muted);
-  background: var(--surface);
-}
-
-/* A step with no skill: the team does it, in its own tool. A square marks it. */
-.lc-manual .lc-num {
-  border-radius: 0.4rem;
-  border-color: var(--ink);
-  background: var(--surface);
-}
-
-.lc-dots .lc-d-manual,
-.lc-legend .lc-d-manual {
-  border-color: var(--ink);
-  border-radius: 2px;
-}
-
-.lc-pick.lc-manual b,
-.lc-card.lc-manual summary b,
-.lc-detail .lc-manual h3,
-.lc-detail .lc-bench h3,
-.lc-skills .lc-bench b {
-  font-family: var(--font-sans);
-}
-
-/* A tag: "No skill" on a step of the team, "On the bench" on a phase whose skills are in work. */
-.lc-tag {
-  justify-self: start;
-  align-self: center;
-  padding: 0.05rem 0.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: 99px;
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.lc-phases .lc-pick .lc-tag {
-  grid-column: 2;
-}
-
-.lc-bench .lc-n {
-  border: 1.5px dashed var(--muted);
-  background: none;
-  color: var(--muted);
-}
-
-.lc-col.lc-bench {
-  border-style: dashed;
-}
-
-.lc-body {
+.wb-page .split > * {
   min-width: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
 }
 
-.lc-body p {
-  margin: 0;
+.wb-page .split h2 {
+  font-size: 36px;
 }
 
-.lc-meta {
-  color: var(--muted);
-  font-size: 0.72rem;
+.wb-page .split .sub {
+  font-size: 16.5px;
 }
 
-.lc-kind {
-  color: var(--ink);
-  font-weight: 600;
+.wb-page .split h3 {
+  margin-top: 28px;
 }
 
-.lc-q {
-  margin: 0.1rem 0 0.45rem !important;
-  color: var(--ink);
-  font-weight: 600;
+.wb-page .split > div > p:not([class]) {
+  padding-top: 16px;
+  color: #b5b7bc;
 }
 
-.lc-rule {
-  margin-top: 0.4rem !important;
-  color: var(--muted);
-  font-size: 0.76rem;
+.wb-page .split .ls {
+  margin-top: 28px;
 }
 
-.lc-note {
-  color: var(--text);
-  font-style: italic;
+.wb-page .split .ls li {
+  padding: 12px 0;
+  color: #b5b7bc;
+  font-size: 15.5px;
 }
 
-.lc-opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.wb-page .split .stv {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.lc-opts li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.45rem;
-  background: var(--surface);
-  font-size: 0.78rem;
-}
-
-.lc-opts li.lc-rec {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.lc-opts em {
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-style: normal;
-}
-
-.lc-mark {
-  flex: none;
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 50%;
-}
-
-.lc-multi .lc-mark {
-  border-radius: 2px;
-}
-
-.lc-rec .lc-mark {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--surface);
-  background: var(--accent);
-}
-
-.lc-approve li {
-  border-radius: 99px;
-}
-
-.lc-approve li .lc-mark {
-  display: none;
-}
-
-.lc-approve li.lc-rec {
-  border-color: var(--amber);
-  background: var(--amber);
-  color: light-dark(#fff, var(--surface));
-}
-
-/* A free-text answer: a text field with the words of the user in it. */
-.lc-field {
-  display: block;
-  min-height: 3.6rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
-  background: var(--bg);
-  color: var(--ink);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  box-shadow: inset 0 1px 2px rgb(20 10 15 / 0.06);
-}
-
-.lc-field::after {
-  content: '';
-  display: inline-block;
-  width: 1px;
-  height: 1em;
-  margin-left: 1px;
-  vertical-align: -0.15em;
-  background: var(--ok);
-}
-
-.lc-aside {
-  margin-top: 0.35rem;
-}
-
-/* The files that a person attached to a free-text answer: screenshots, recordings and logs. */
-.lc-files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
-}
-
-.lc-file {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  max-width: 100%;
-  padding: 0.2rem 0.55rem 0.2rem 0.25rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: 0.45rem;
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  overflow-wrap: anywhere;
-}
-
-.lc-file-kind {
-  padding: 0.05rem 0.35rem;
-  border-radius: 0.3rem;
-  background: var(--accent-soft);
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.lc-file-image .lc-file-kind {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
-/* The workflows: one map for each, in the form of the skills map, with a head above it. */
-.lc-flow {
-  margin-top: 2.5rem;
-}
-
-.lc-flow-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.75rem;
-}
-
-.lc-flow-title h3 {
-  margin: 0;
-}
-
-.lc-flow-head p {
-  max-width: 62ch;
-  margin: 0.4rem 0 0;
-  color: var(--muted);
-}
-
-.lc-flows {
-  margin-top: 1rem;
-}
-
-.lc-chip {
-  padding: 0.05rem 0.5rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: 99px;
-  color: var(--muted);
-  font-size: 0.72rem;
-}
-
-/* The ladder: phases, then skills, then steps, from left to right. */
-.lc-ladder {
-  display: grid;
-  grid-template-columns: minmax(8rem, 0.8fr) minmax(10rem, 1fr) minmax(0, 2.2fr);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.lc-rung {
-  min-width: 0;
-  margin: 0;
-  padding: 0.9rem;
-  list-style: none;
-}
-
-.lc-rung + .lc-rung {
-  border-left: 1px solid var(--line);
-}
-
-.lc-phases,
-.lc-skills {
-  background: var(--bg-soft);
-}
-
-.lc-skills ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lc-js .lc-skills ol + ol,
-.lc-js .lc-detail section + section {
+.wb-page .split .stv h3 {
   margin-top: 0;
 }
 
-.lc-skills ol + ol,
-.lc-detail section + section {
-  margin-top: var(--gap);
-}
-
-.lc-pick {
-  position: relative;
-  display: grid;
-  gap: 0.15rem;
-  width: 100%;
-  margin-bottom: 0.4rem;
-  padding: 0.6rem 0.7rem;
-  border: 1px solid transparent;
-  border-radius: 0.6rem;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.82rem;
-  line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
-}
-
-.lc-phases .lc-pick {
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.55rem;
-}
-
-.lc-phases .lc-pick span:not(.lc-n) {
-  grid-column: 2;
-  color: var(--muted);
-}
-
-.lc-phases .lc-pick b {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-}
-
-.lc-pick:hover {
-  background: var(--surface);
-  border-color: var(--line-strong);
-}
-
-.lc-pick[aria-pressed='true'] {
-  background: var(--surface);
-  border-color: var(--accent);
-}
-
-.lc-pick[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  right: -1.05rem;
-  top: 50%;
-  width: 1rem;
-  border-top: 1.5px solid var(--accent);
-}
-
-.lc-detail header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 0.9rem;
-  margin: 0 0 0.75rem;
-  padding: 0 0.75rem 0.6rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.lc-detail h3 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.lc-detail header span {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.lc-detail header a {
-  margin-left: auto;
-  font-size: 0.82rem;
-}
-
-.lc-detail .lc-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  column-gap: 1.25rem;
-}
-
-.lc-detail .lc-step::before {
+.wb-page .stv li:last-child::after {
   display: none;
 }
 
-.lc-detail .lc-step {
-  padding: 0.6rem 0.6rem 0.75rem 0;
-  border-bottom: 1px solid var(--line);
+.wb-page .table-wrap,
+.wb-page .lc-work,
+.wb-page .imap-box > .section-head + * {
+  margin-top: 36px;
 }
 
-.lc-detail .lc-free {
-  grid-column: 1 / -1;
+.wb-page .split .install,
+.wb-page .split pre:not(.install pre) {
+  margin-top: 28px;
 }
 
-.lc-detail .lc-field {
-  min-height: 4.5rem;
-  font-size: 0.92rem;
+/* The steps of a long interview scroll in their own box. */
+.wb-page .lc-js > .lc-detail {
+  max-height: 36rem;
+  overflow-y: auto;
 }
 
-/* A narrow window keeps the three columns: the phases and the skills lose their second line. */
-@media (max-width: 1000px) {
-  .lc-rung {
-    padding: 0.6rem;
+@media (min-width: 861px) {
+  .wb-page .lc-js > .lc-detail {
+    max-height: 68rem;
   }
 
-  .lc-phases .lc-pick span:not(.lc-n),
-  .lc-skills .lc-pick span:not(.lc-count) {
-    display: none;
-  }
-
-  .lc-detail .lc-steps {
-    padding-inline: 0.25rem;
+  .wb-page .split > :last-child:not(.table-wrap) {
+    position: sticky;
+    top: 84px;
   }
 }
 
-/* Only a phone puts the columns one under the other. */
-@media (max-width: 560px) {
-  .lc-ladder {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .lc-rung + .lc-rung {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .lc-pick[aria-pressed='true']::after {
-    display: none;
-  }
-
-  .lc-js .lc-phases {
-    display: flex;
-    gap: 0.4rem;
-    overflow-x: auto;
-  }
-
-  .lc-js .lc-phases li {
-    flex: none;
-  }
-
-  .lc-js .lc-phases .lc-pick span:not(.lc-n) {
-    display: none;
-  }
+.wb-page .split > .install,
+.wb-page .split > .table-wrap,
+.wb-page .design-system h3 {
+  margin-top: 0;
 }
 
-/* The kanban with a script: the cards stay closed, and the panel shows the steps of one. */
-.lc-head {
-  display: none;
+.wb-page .imap-box {
+  padding-top: 72px;
 }
 
-.lc-panel {
-  display: none;
-}
-
-.lc-js + .lc-panel {
-  display: block;
-  margin-top: 0.75rem;
-  padding: 1rem 0.5rem 0.25rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.lc-js .lc-card > :not(summary) {
-  display: none;
-}
-
-.lc-js .lc-card.lc-on {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.lc-panel .lc-more {
-  margin-left: auto;
-  padding: 0;
-}
-
-/* The "#" link of a section heading, to share it. It shows on hover or focus. */
-.section-link {
-  margin-inline-start: 0.4rem;
-  color: var(--muted);
-  font-weight: 400;
-  text-decoration: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-h2:hover > .section-link,
-.lc-detail h3:hover > .section-link,
-.lc-q:hover > .section-link,
-.section-link:focus-visible {
-  opacity: 1;
-}
-
-/* The step that a link opened. */
-.lc-step:target .lc-q {
-  text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 0.25em;
-}
-
-@media (hover: none) {
-  .section-link {
-    opacity: 0.6;
-  }
-}
-
-/* ---------- the type of work, above the skills map ---------- */
-
-.lc-work > [role='tablist'] {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
-  padding: 0.35rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 0.75rem;
-  background: var(--bg);
-}
-
-.lc-work > [role='tablist'] > [role='tab'] {
-  display: grid;
-  gap: 0.2rem;
-  margin: 0;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid transparent;
-  border-radius: 0.55rem;
-  color: var(--ink);
-  font-size: 1rem;
-  text-align: left;
-}
-
-.lc-work > [role='tablist'] > [role='tab'] > span {
-  color: var(--muted);
-  font-size: 0.8rem;
+.wb-page .imap-box .section-head h3 {
+  font-size: 24px;
   font-weight: 500;
 }
 
-.lc-work > [role='tablist'] > [role='tab'][aria-selected='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--ink);
+.wb-page .imap-box .section-head p {
+  max-width: 44em;
+  padding-top: 8px;
+  color: #b5b7bc;
 }
 
-.lc-work > [role='tabpanel'] {
-  padding-top: 1.75rem;
+.wb-page .livery {
+  margin-top: 40px;
 }
 
-@media (max-width: 575px) {
-  .lc-work > [role='tablist'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.wb-page .gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wb-page li a.shot {
+  text-decoration: none;
+}
+
+.wb-page a.shot:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.wb-page a {
+  color: #fff;
+}
+
+.wb-page a.b1 {
+  color: #1b1c1e;
+}
+
+.wb-page a.b2 {
+  gap: 0.35em;
+}
+
+.wb-page .installs {
+  display: grid;
+  gap: 12px;
+}
+
+.wb-page .installs-box {
+  margin-top: 40px;
+  align-items: start;
+}
+
+.wb-page .rel img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.wb-page .rel a:not(.b1) {
+  text-decoration: none;
+}
+
+.wb-page > section:last-child {
+  padding-bottom: 112px;
+}
+
+@container (max-width: 860px) {
+  .wb-page .split,
+  .wb-page .gallery {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---------- the guide ---------- */
+
+.guide-prose {
+  max-width: none;
+}
+
+.guide-menu > summary {
+  display: none;
+}
+
+.guide-sidebar nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The left padding has room for the background of the current page. */
+.guide-sidebar {
+  position: sticky;
+  align-self: start;
+  margin-left: -12px;
+  overflow-y: auto;
+}
+
+.guide-sidebar nav p {
+  margin: 0;
+}
+
+.guide-sidebar a {
+  display: block;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.guide-layout > .guide-sidebar {
+  padding-left: 12px;
+}
+
+.guide-layout {
+  display: grid;
+  margin-inline: auto;
+}
+
+.guide-main {
+  min-width: 0;
+}
+
+@media (max-width: 860px) {
+  .guide-layout > .guide-sidebar {
+    position: static;
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .guide-menu {
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+  }
+
+  .guide-menu > summary {
+    display: block;
+    padding: 12px 14px;
+    color: var(--ink);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .guide-menu > nav {
+    padding: 4px 14px 0 26px;
+  }
+}
+
+/* The dialog of the Scribe palette is in a shadow root that has light tokens. A rule on the host
+   wins over :host, so these tokens make it dark. */
+[data-scribe-palette-dialog] {
+  --background: #1b1c1e;
+  --foreground: #ededee;
+  --popover: #232427;
+  --popover-foreground: #ededee;
+  --muted: #2b2c30;
+  --muted-foreground: #a9acb1;
+  --accent: #34363b;
+  --accent-foreground: #ededee;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #ededee;
+  color-scheme: dark;
 }
