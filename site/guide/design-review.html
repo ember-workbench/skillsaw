@@ -137,7 +137,7 @@
 </p>
 <ol>
   <li><strong>Read.</strong> The PRD and the one-pager. A decision card that the owner decided, or that an ADR records, is not an open choice.</li>
-  <li><strong>Interview.</strong> Required each time: what the review must decide, which choices go in, who reviews, the deadline, and the list of steps. Then the gaps, for example how the reviewers get the page.</li>
+  <li><strong>Interview.</strong> Required: what the review must decide, which choices go in, who reviews, the deadline, and the list of steps. Then the gaps, for example how the reviewers get the page.</li>
   <li><strong>Draft.</strong> <code>review new</code> writes <code>review.json</code> and one step for each choice. It writes an "In review" line on each PRD card and a link on the one-pager.</li>
   <li><strong>Write the steps.</strong> A prompt, a reason and evidence for each step. The reason states the trade-off of each option, never the pick of the PRD. A new mock-up in a step uses the <a href="configure.html#design">design system</a> of your app.</li>
   <li><strong>Build, check and approve.</strong> <code>review check</code> prints each problem. The agent shows the owner the list of steps and stops until the owner approves it.</li>

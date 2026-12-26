@@ -72,7 +72,7 @@ to files. The skill posts them only after the user pushed the stack (step 6). Wi
 ### 2. Interview
 
 Do the interview one time, as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`.
-An argument or a config value gives the first option. When a caller (`pr`) gives the
+An argument or a config value answers its question. When a caller (`pr`) gives the
 arguments, ask only the questions of the fork and of the contract map.
 
 ### 3. Ledger and contract map

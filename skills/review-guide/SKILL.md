@@ -46,7 +46,7 @@ This skill writes one file. It has no CLI command and no config key.
 ### 2. Interview
 
 Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-gives the first option.
+answers its question.
 
 ### 3. Write
 

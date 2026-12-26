@@ -1,7 +1,7 @@
 ---
 name: pr
 description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
-argument-hint: "[title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
+argument-hint: "[branch=NAME] [title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
 ---
 
 # Pull request
@@ -25,6 +25,7 @@ The safety rules of `polish-once` apply, with these changes:
 
 | Argument   | Values                       | Default                             |
 | ---------- | ---------------------------- | ----------------------------------- |
+| `branch`   | A branch name                | The current branch                  |
 | `title`    | The title                    | You write it (see "Title")          |
 | `polish`   | `none`, `once`, `loop`       | `pr.polish`, else `loop`            |
 | `order`    | `pr-first`, `polish-first`   | `pr.order`, else `pr-first`         |
@@ -80,7 +81,7 @@ If the base is the commit of `HEAD`, or the diff is empty, find a different base
 ### 2. Interview
 
 Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
-or a config value gives the first option.
+or a config value answers its question.
 
 ### 3. Confirm
 
@@ -151,8 +152,6 @@ The polish skills ask no questions when this skill calls them.
 - Each round saves its own report (`polish-once`, "Round record"). For
   other numbers, read the summary of the last round or run
   `npx @skillsaw/cli quality report --no-save`.
-
-Show the user each finding that is not fixed.
 
 ### 7. Result
 
