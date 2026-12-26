@@ -88,6 +88,7 @@
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html">remediate-comments</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -167,6 +168,26 @@
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
 </p>
+<p>
+  The command also names each <a href="review-guide.html">review guide</a> that matches the
+  file. So the agent that writes the code knows the guide of the area before the review.
+</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">Review</span> guides (advisory) of the files that you just changed:
+<span class="tok-cmd">app/components/cart.gts</span>
+  <span class="tok-cmd">components</span> (repo): .claude/review-guides/components.md
+    <span class="tok-cmd">Arguments</span> (Important)
+    <span class="tok-cmd">Tests</span>
+<span class="tok-cmd">Read</span> each guide before you change more code of its area.</code></pre>
+</div>
+<ul>
+  <li>A guide has one line with its name, its level and its path. Its section headings follow, each with its severity.</li>
+  <li>The hint does not print the text of a guide. A guide is long, and the hint runs after each edit.</li>
+  <li>The command uses the same match as the <a href="review-guide.html#area-review">area review</a>: the <a href="review-guide.html#chain">chain</a>, the globs of <code>paths</code> and each nested <code>REVIEW.md</code>.</li>
+  <li>The hook names a guide one time for each session. A small file in the temporary folder of the system records the guides that the session has.</li>
+  <li>With no session id, the hook names each guide in one line, with no section headings.</li>
+  <li>A file with no guide and no structure hint gives no output.</li>
+</ul>
 
 <h3 id="gate"><a class="anchor" href="#gate">A minimum health in CI</a></h3>
 <p>

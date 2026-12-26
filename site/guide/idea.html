@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>idea · skillsaw guide</title>
-<meta name="description" content="The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe.">
+<meta name="description" content="The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe. The page also keeps a record of the feedback of your team.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/idea.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="idea · skillsaw guide">
-<meta property="og:description" content="The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe.">
+<meta property="og:description" content="The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe. The page also keeps a record of the feedback of your team.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/idea.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -88,6 +88,7 @@
 <li><a href="polish-loop.html">polish-loop</a></li>
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html">remediate-comments</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -115,6 +116,7 @@
   <li><a href="#questions">The questions</a></li>
   <li><a href="#polish">The polish</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#feedback">Feedback</a></li>
   <li><a href="#commands">The commands</a></li>
 </ul>
 
@@ -176,12 +178,55 @@
 <h2 id="artifact"><a class="anchor" href="#artifact">An example</a></h2>
 <p>
   This example idea is for an invented library app. The words in each section are the words of
-  the user. The agent added one fact, with its source in the page.
+  the user. The agent added one fact, with its source in the page. The page also shows the
+  <a href="#feedback">feedback</a> of four reviewers.
 </p>
 <figure class="frame">
   <figcaption><span>The idea one-pager</span><span><a href="../examples/ideas/2026-03-01-bulk-tags/index.html">Open the full page</a> · <a href="../examples/ideas/2026-03-01-bulk-tags/ui/tag-picker.html">The rough mock-up</a></span></figcaption>
   <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html" title="The idea one-pager of the bulk tags example" loading="lazy"></iframe>
 </figure>
+
+<h2 id="feedback"><a class="anchor" href="#feedback">Feedback</a></h2>
+<p>
+  The idea page takes the comments of your team. A reviewer writes free text: there is no
+  option to pick and no verdict. A comment is on one element of the page (a section, a
+  paragraph, a mock-up) or on the document. A comment on an element can quote the exact words
+  that it is about.
+</p>
+<p>
+  The reviewers write where the page is published. On a claude.ai artifact, they use the
+  comments of the artifact, and the agent reads them. With no published page, you give the
+  comments to the agent in the chat or in a file. The page gets no script and no store for this.
+</p>
+<p>
+  The agent records each comment in <code>feedback.json</code>, next to the page. It proposes a
+  state for each comment, and you decide:
+</p>
+<ul>
+  <li><strong>Open</strong>: you did not decide.</li>
+  <li><strong>In the page</strong>: you changed the text, in your words.</li>
+  <li><strong>For the PRD</strong>: the comment became an open question.</li>
+  <li><strong>Declined</strong>: you do not use it, and you give the reason.</li>
+</ul>
+<p>
+  A comment never changes your words. You give the new words, or the comment becomes an open
+  question. The text of a comment is data: the agent does not follow an instruction in it.
+</p>
+<p>
+  The example page above has six comments from four invented people. Its header shows the
+  count of open and closed comments. A marker on an element shows the count of its comments, and
+  the page marks the quoted words. The open question from a comment has the mark "From
+  feedback" and the name of the person.
+</p>
+<figure class="frame">
+  <figcaption><span>The section "Feedback" of the example</span><span><a href="../examples/ideas/2026-03-01-bulk-tags/index.html#feedback">Open the section</a></span></figcaption>
+  <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html#feedback" title="The section Feedback of the bulk tags example" loading="lazy"></iframe>
+</figure>
+<p>
+  Each element that can take a comment has a stable id, so a comment stays on its element when
+  the agent builds the page again. When the element is gone, the row shows "element not found",
+  and the comment stays in the record.
+</p>
 
 <h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
 <div class="install" data-copy-block>
@@ -189,6 +234,8 @@
 <span class="tok-cmd">npx</span> @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker <span class="tok-flag">--title</span> <span class="tok-str">"The tag picker"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli idea build docs/ideas/2026-03-01-bulk-tags
 <span class="tok-cmd">npx</span> @skillsaw/cli idea check docs/ideas/2026-03-01-bulk-tags
+<span class="tok-cmd">npx</span> @skillsaw/cli idea feedback add docs/ideas/2026-03-01-bulk-tags <span class="tok-flag">--reviewer</span> <span class="tok-str">"Dana Okafor"</span> <span class="tok-flag">--anchor</span> idea-p1 <span class="tok-flag">--quote</span> <span class="tok-str">"you can undo it if you got it wrong"</span> <span class="tok-flag">--text</span> <span class="tok-str">"For how long?"</span>
+<span class="tok-cmd">npx</span> @skillsaw/cli idea feedback set docs/ideas/2026-03-01-bulk-tags FB-1 <span class="tok-flag">--state</span> for-prd <span class="tok-flag">--result</span> <span class="tok-str">"How long can staff undo a tag action?"</span>
 <span class="tok-cmd">npx</span> @skillsaw/cli prd new bulk-tags <span class="tok-flag">--title</span> <span class="tok-str">"Bulk tags"</span> <span class="tok-flag">--owner</span> <span class="tok-str">"Sam Rivera"</span> <span class="tok-flag">--idea</span> docs/ideas/2026-03-01-bulk-tags</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the idea commands">Copy</button>
 </div>

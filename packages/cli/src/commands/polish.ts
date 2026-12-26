@@ -5,12 +5,21 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { CONFIG_PATH, loadConfig, saveConfig } from '../core/config'
 import { today } from '../core/repo'
-import { installation, readApp, readKey, realAppDeps, appToken, type AppDeps } from '../polish/app'
+import {
+  configToken,
+  installation,
+  noApp,
+  readApp,
+  readKey,
+  realAppDeps,
+  type AppDeps,
+} from '../polish/app'
 import { diffLines } from '../polish/diff'
+import { guidesFor, type GuideHomes } from '../review-guide/match'
 import { ladderAdd, ladderOpen, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
-import { postReview, resolveRepo, type PostInput } from '../polish/post'
+import { checkRepo, postReview, resolveRepo, type PostInput } from '../polish/post'
 import {
   NO_REPORT_PAGE,
   readRecord,
@@ -66,6 +75,12 @@ const USAGE = `skillsaw polish <action>
                        Print the review guides of the diff, one path on each line: each REVIEW.md, in
                        any case, in the root of the repo and in each folder above a changed file. The
                        changed files include the changes that are not committed and the new files.
+
+  guides (--pr NUMBER | --base REF) --areas [--repo OWNER/NAME]
+                       Print each review guide that matches a changed file: a guide of the chain
+                       (.claude/review-guides, .agents/review-guides, ~/.claude/review-guides, the
+                       plugin) and each nested REVIEW.md. Each guide is one line, "Guide: <name>
+                       (<level>) <path>", then its matched files. \`hints\` names the same guides.
 
   remap --record FILE (--pr NUMBER | --head REF) [--repo OWNER/NAME] [--write]
                        After a rebase: find the line of each finding at the new head by its anchor
@@ -213,7 +228,7 @@ function diff(exec: Exec, s: DiffSource): string {
   return text
 }
 
-const NO_APP = 'polish: no GitHub App is set up, so the review posts as you. See "polish app".'
+const NO_APP = noApp('polish', 'the review')
 const GUIDE_PROBLEM =
   'a review guide of the diff. Read it, check the diff against it, then add its path to "guides".'
 
@@ -226,8 +241,25 @@ const checkPr = (pr: string | undefined) => {
 const git = (exec: Exec, cwd: string, args: string[]): string =>
   outputOf(exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])) ?? ''
 
+/** Prints each review guide that matches a file, with the files of its area. A deleted file has no review. */
+function areaGuides(io: IO, files: string[], homes: GuideHomes): number {
+  const here = [...new Set(files)].filter(f => existsSync(join(io.cwd, f))).sort()
+  const found = guidesFor(io.cwd, here, homes)
+  io.out(
+    found.length
+      ? found
+          .flatMap(m => [
+            `Guide: ${m.guide.name} (${m.guide.level}) ${m.guide.path}`,
+            ...m.files.map(f => `  ${f}`),
+          ])
+          .join('\n')
+      : 'No review guide matches the diff.',
+  )
+  return 0
+}
+
 /** Prints the review guides of the diff, of the changes that are not committed and of new files. */
-function guides(exec: Exec, args: Args, io: IO): number {
+function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   const pr = flag(args, 'pr')
   checkPr(pr)
   const base = flag(args, 'base')
@@ -240,20 +272,17 @@ function guides(exec: Exec, args: Args, io: IO): number {
       .split('\n')
       .filter(Boolean),
   ]
+  if (args.flags.areas) {
+    const plugin = deps.env.CLAUDE_PLUGIN_ROOT
+    return areaGuides(io, files, { home: deps.home, ...(plugin ? { plugin } : {}) })
+  }
   const found = reviewGuides(io.cwd, files)
   io.out(found.length ? found.join('\n') : 'No REVIEW.md applies to this diff.')
   return 0
 }
 
 /** The installation token of the app of the config, or undefined when there is no app. */
-async function token(deps: AppDeps, io: IO, repo: string): Promise<string | undefined> {
-  const app = readApp(loadConfig(io.cwd).raw, deps.env)
-  if (!app) {
-    io.err(NO_APP)
-    return undefined
-  }
-  return appToken(app, readKey(app, deps, io.cwd), repo, deps)
-}
+const token = (deps: AppDeps, io: IO, repo: string) => configToken(deps, io, repo, NO_APP)
 
 /** Posts the review. Returns the exit code: 1 when GitHub or gh fails. */
 async function post(
@@ -337,6 +366,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   const pr = flag(args, 'pr')
   checkPr(pr)
   if (args.flags.post && !pr) throw new UsageError('--post needs --pr NUMBER')
+  if (args.flags.post && flag(args, 'out') !== undefined)
+    throw new UsageError('--out has no effect with --post: give one of the two')
   const file = required(args, 'record')
   const record = readRecord(pathOf(io, file))
   // People read this text on the pull request: it must be STE before the plan or the post.
@@ -580,8 +611,9 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     summary:
       'Post the findings of a polish round as a GitHub review, list the review guides of a diff, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
-      const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish'] })
+      const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish', 'areas'] })
       const action = ACTIONS.get(args.positionals[0])
+      checkRepo(args)
       if (action) return action(exec, args, io, deps)
       throw new UsageError(
         'use `polish review`, `polish guides`, `polish remap`, `polish stack`, `polish app` or `polish ladder`; run `skillsaw polish --help` for the arguments',
