@@ -13,7 +13,7 @@ and check it with the CLI. The CLI writes `docs/bugs/index.html`; do not edit it
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
 | File | Contents |
 |------|----------|
@@ -21,7 +21,7 @@ and check it with the CLI. The CLI writes `docs/bugs/index.html`; do not edit it
 | [reference/report-rules.md](reference/report-rules.md) | The severity, the rules of the text and the checklist |
 | [../ticket/reference/trackers.md](../ticket/reference/trackers.md) | The words and the fields of each tracker, for the bug type and the severity |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## The page
 
@@ -53,7 +53,7 @@ as text in the chat.
 
 ### 1. Ask first
 
-Do the free-text interview of `skillsaw-interviews.md` (section 11) with the free-text questions
+Do the free-text interview of `../../procedures/skillsaw-page-interviews.md` with the free-text questions
 of `reference/interview.md`. Ask before you read the code: the answers tell you where to read.
 
 - Each answer can be text, a pasted image, a file path or a link. Ask for files: a screenshot or
@@ -80,7 +80,7 @@ no frame. Give each image its alt text and each video or link its caption.
 ### 3. Write the page
 
 Put each answer in its section, in a `div.authored` with `data-author="human"` and
-`data-ste="off"`, as section 11 of `skillsaw-interviews.md` says. Correct only the spelling.
+`data-ste="off"`, as `../../procedures/skillsaw-page-interviews.md` says. Correct only the spelling.
 Write `#summary` yourself, in STE, from the answers: `data-author="agent"`.
 
 - `#steps` is an ordered list: one `li` for each step.
@@ -93,7 +93,7 @@ Write `#summary` yourself, in STE, from the answers: `data-author="agent"`.
 ### 4. Read, search, then add the facts
 
 Read the code of the screen or the route, the newest commits that touch it, and the version of
-the build. Then do the tracker procedure of `skillsaw-interviews.md` (section 8), and search the
+the build. Then do the tracker procedure of `../../procedures/skillsaw-setup.md`, and search the
 tracker for the same bug: the exact error text, then the name of the component with the
 symptom. Search open and closed tickets.
 

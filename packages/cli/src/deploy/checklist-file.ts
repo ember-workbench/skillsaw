@@ -19,29 +19,34 @@ const SECTIONS: Record<string, keyof Pick<ChecklistFile, 'deploy' | 'steps' | 'r
 
 const unquote = (s: string) => s.trim().replace(/^(['"])(.*)\1$/, '$2')
 
-/** The keys of the front matter: `app`, `owner`, and the list `paths`. */
-function frontMatter(text: string): {
+interface FrontMatter {
   fields: Record<string, string>
   paths: string[]
-  body: string
-} {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
-  if (!m) return { fields: {}, paths: [], body: text }
-  const fields: Record<string, string> = {}
-  const paths: string[] = []
+}
+
+/** The keys of the front matter: `app`, `owner`, and the list `paths`. */
+function readFields(lines: string[]): FrontMatter {
+  const out: FrontMatter = { fields: {}, paths: [] }
   let list: string | undefined
-  for (const line of m[1]!.split(/\r?\n/)) {
+  for (const line of lines) {
     const item = /^\s+-\s+(.+)$/.exec(line)
     if (item && list === 'paths') {
-      paths.push(unquote(item[1]!))
+      out.paths.push(unquote(item[1]!))
       continue
     }
     const field = /^([\w-]+):\s*(.*)$/.exec(line)
     if (!field) continue
     list = field[2] ? undefined : field[1]
-    if (field[2]) fields[field[1]!] = unquote(field[2])
+    if (field[2]) out.fields[field[1]!] = unquote(field[2])
   }
-  return { fields, paths, body: text.slice(m[0].length) }
+  return out
+}
+
+/** The front matter, and the text after it. */
+function frontMatter(text: string): FrontMatter & { body: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
+  if (!m) return { fields: {}, paths: [], body: text }
+  return { ...readFields(m[1]!.split(/\r?\n/)), body: text.slice(m[0].length) }
 }
 
 /** An id from the first six words of the text, in kebab-case. */
@@ -74,18 +79,30 @@ function readLine(line: string) {
   return { main, blocking, check: parts.Check, onlyWhen: parts['Only when']?.replace(/\.$/, '') }
 }
 
+/** The command of a check: a text in backticks with arguments. A file, a page or plain words go to a person. */
+function commandOf(check: string | undefined): string | undefined {
+  const command = /^`([^`]+)`\.?$/.exec(check ?? '')?.[1]?.trim()
+  return command && /\s/.test(command) ? asVars(command) : undefined
+}
+
 function toItem(line: string, stage: 'deploy' | 'steps' | 'release'): Omit<Item, 'id'> {
-  const { main, blocking, check, onlyWhen } = readLine(line)
-  // A command in backticks with arguments runs. A file, a page or plain words go to a person.
-  const command = /^`([^`]+)`\.?$/.exec(check ?? '')?.[1]
-  const runnable = command && /\s/.test(command.trim()) ? asVars(command.trim()) : undefined
-  const checkText = check ? ` Check: ${check}` : ''
+  const { main, check, onlyWhen, ...marks } = readLine(line)
   // A step that is not done stops the deploy. After the release, each item counts for Done.
-  const isBlocking = stage === 'deploy' ? blocking : true
-  if (onlyWhen)
-    return { title: main, ask: `Only when ${onlyWhen}: ${main}${checkText}`, blocking: isBlocking }
-  if (runnable) return { title: main, run: runnable, blocking: isBlocking }
-  return { title: main, ask: `${main}${checkText}`, blocking: isBlocking }
+  const blocking = stage === 'deploy' ? marks.blocking : true
+  const run = commandOf(check)
+  if (run && !onlyWhen) return { title: main, run, blocking }
+  const question = check ? `${main} Check: ${check}` : main
+  const ask = onlyWhen ? `Only when ${onlyWhen}: ${question}` : question
+  return { title: main, ask, blocking }
+}
+
+/** The slug of the title, with -2, -3 and so on after a slug that an item has. */
+function freeId(title: string, items: Item[]): string {
+  const base = slug(title)
+  const taken = new Set(items.map(i => i.id))
+  let id = base
+  for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
+  return id
 }
 
 /** Reads a release checklist file. `file` names it in the ids of no item; it is for errors. */
@@ -102,11 +119,7 @@ export function parseChecklistFile(text: string, _file: string): ChecklistFile {
     const item = /^\s*-\s+\[[ xX]\]\s+(.+)$/.exec(line)
     if (!item || !stage) continue
     const fields = toItem(item[1]!, stage)
-    const base = slug(fields.title)
-    const taken = new Set(out[stage].map(i => i.id))
-    let id = base
-    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
-    out[stage].push({ id, ...fields })
+    out[stage].push({ id: freeId(fields.title, out[stage]), ...fields })
   }
   return out
 }

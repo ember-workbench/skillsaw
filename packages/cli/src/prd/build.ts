@@ -125,13 +125,12 @@ export function buildPage(
   dir?: string,
 ): string {
   // The tests of the criteria read run.json beside the page, so they need its folder.
-  if (dir && kind === 'prd') text = applyPrdTests(text, root, dir)
-  const css = [readFileSync(assetDir('prd', 'prd.css'), 'utf8')]
-  if (kind === 'adr') css.push(readFileSync(assetDir('adr', 'adr.css'), 'utf8'))
-  return buildText(text, {
+  const page = dir && kind === 'prd' ? applyPrdTests(text, root, dir) : text
+  const asset = (of: PageKind, name: string) => readFileSync(assetDir(of, name), 'utf8')
+  return buildText(page, {
     root,
-    css,
-    js: [readFileSync(assetDir('prd', 'prd.js'), 'utf8')],
+    css: [asset('prd', 'prd.css'), ...(kind === 'adr' ? [asset('adr', 'adr.css')] : [])],
+    js: [asset('prd', 'prd.js')],
     vendor: inline ? inlineMermaid() : linkedMermaid(),
   })
 }

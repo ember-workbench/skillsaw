@@ -1,3 +1,10 @@
+---
+paths:
+  - '**/*.{ts,mts,cts,js,mjs,cjs,gts,gjs}'
+  - '**/*.{css,html,md,yml,yaml}'
+  - '**/{package,release-kit,workbench-footer,workbench-dogfood}.json'
+---
+
 ## Ember Workbench repos: one way to build each tool
 
 This rule applies only in a repo of the Ember Workbench. A Workbench repo has

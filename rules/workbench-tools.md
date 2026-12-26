@@ -1,3 +1,10 @@
+---
+paths:
+  - '**/*.{ts,mts,cts,js,mjs,cjs,gts,gjs}'
+  - '**/*.{css,hbs}'
+  - '**/package.json'
+---
+
 ## Ember Workbench tools: use the tool for its job
 
 This rule applies only in an app that has an Ember Workbench package in its `package.json`.

@@ -31,7 +31,10 @@ const GUIDE = [
   ['Start', ['index', 'configure', 'feature', 'quick-win', 'bug', 'next', 'tree', 'publish']],
   ['Plan', ['idea', 'tech-tree', 'prd', 'adr', 'design-review']],
   ['Track', ['bug-report', 'ticket', 'tickets', 'triage']],
-  ['Build', ['quick', 'repro', 'implement']],
+  [
+    'Build',
+    ['quick', 'repro', 'implement', 'build-component', 'build-backend', 'build-integration'],
+  ],
   ['Review', ['code-quality', 'review-guide', 'polish-once', 'polish-loop', 'polish-stack', 'pr']],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
   ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
@@ -61,7 +64,10 @@ export function inline(text) {
     )
     .replace(/&lt;(\/?)sub&gt;/g, '<$1sub>')
     .replace(/&lt;br&gt;/g, '<br>')
-    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`)
+    .replace(
+      /\u0000(\d+)\u0000/g,
+      (_, i) => `<code>${code[i].replace(/^(\.\.\/)+(?=procedures\/)/, '')}</code>`,
+    )
 }
 
 /**

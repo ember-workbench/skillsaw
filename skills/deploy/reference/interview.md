@@ -1,6 +1,6 @@
 # Interview: deploy
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 One target is a small task: 0 to 3 gaps, and one question for each item that a person answers.
 
 ## Sources to read first

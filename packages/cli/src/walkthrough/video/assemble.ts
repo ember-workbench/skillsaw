@@ -33,38 +33,48 @@ function audioAt(a: Assembly, item: Spoken): number {
 const card = (png: string | undefined, seconds: number) =>
   png && seconds ? { png, seconds } : undefined
 
+/** A wall-clock time as seconds from the start of step 1. */
+type Rel = (wall: number) => number
+
+/** The pointer and the ring of each click, when the aid is on. */
+function pointerAid(
+  { aids, images, view, rec }: Assembly,
+  rel: Rel,
+): Pick<Mux, 'pointer' | 'ring'> {
+  if (!aids.pointer) return { pointer: undefined, ring: undefined }
+  return {
+    pointer: {
+      png: images.pointer!,
+      start: { x: view.w / 2, y: view.h / 2 },
+      moves: rec.moves.map(m => ({ at: rel(m.at), x: m.x, y: m.y, seconds: MOVE_SECONDS })),
+    },
+    ring: {
+      png: images.ring!,
+      size: RING_SIZE,
+      clicks: rec.clicks.map(c => ({
+        ...c,
+        at: Math.round((rel(c.at) - RING_EARLY) * 1000) / 1000,
+      })),
+    },
+  }
+}
+
 /** The input of the ffmpeg call. Each time of an aid is in seconds from the start of step 1. */
 export function toMux(a: Assembly): Mux {
-  const first = a.rec.take.steps[0]!.start
-  const rel = (wall: number) => Math.round(wall - first) / 1000
-  const { aids, images, plan } = a
+  const { aids, images, plan, rec } = a
+  const first = rec.take.steps[0]!.start
+  const rel: Rel = wall => Math.round(wall - first) / 1000
   return {
-    rec: a.rec.file,
+    rec: rec.file,
     out: a.out,
     view: a.view,
     ...a.colours,
     trim: plan.main.trim,
     seconds: plan.main.seconds,
-    pointer: aids.pointer
-      ? {
-          png: images.pointer!,
-          start: { x: a.view.w / 2, y: a.view.h / 2 },
-          moves: a.rec.moves.map(m => ({ at: rel(m.at), x: m.x, y: m.y, seconds: MOVE_SECONDS })),
-        }
-      : undefined,
-    ring: aids.pointer
-      ? {
-          png: images.ring!,
-          size: RING_SIZE,
-          clicks: a.rec.clicks.map(c => ({
-            ...c,
-            at: Math.round((rel(c.at) - RING_EARLY) * 1000) / 1000,
-          })),
-        }
-      : undefined,
-    zooms: aids.zoom ? a.rec.zooms.map(z => ({ ...z, from: rel(z.from), to: rel(z.to) })) : [],
+    ...pointerAid(a, rel),
+    zooms: aids.zoom ? rec.zooms.map(z => ({ ...z, from: rel(z.from), to: rel(z.to) })) : [],
     bars: aids.bar
-      ? { png: images.bars!, h: BAR_H, steps: a.rec.take.steps.map(s => rel(s.start)) }
+      ? { png: images.bars!, h: BAR_H, steps: rec.take.steps.map(s => rel(s.start)) }
       : undefined,
     title: card(images.title, plan.title),
     end: card(images.end, plan.endCard),

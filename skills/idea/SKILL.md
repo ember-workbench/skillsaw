@@ -18,18 +18,17 @@ The order of the pages of a feature is:
 
 **Language and rules.** The words of the user stay as the user wrote them. Write your own text
 (the lead, the summaries, the interview record) in ASD-STE100
-(`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/`
-or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
+(`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 **The status of the feature.** The idea page is the place where the team reads the status of
 the feature. The build adds a row of steps at the top, with the next step. Do not write the row
-by hand (`skillsaw-interviews.md`, section 13).
+by hand (`../../procedures/skillsaw-status.md`).
 
-**Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
+**Design system.** Before each mock-up, do the design system procedure of `../../procedures/skillsaw-mockups.md`.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Rules of this skill
 
@@ -43,7 +42,7 @@ by hand (`skillsaw-interviews.md`, section 13).
 
 ### 1. Interview
 
-Do the choice interview of `skillsaw-interviews.md` (section 12) with
+Do the choice interview of `../../procedures/skillsaw-page-interviews.md` with
 [reference/interview.md](reference/interview.md). Take the idea from the argument of the command,
 or ask it first. Then ask the rounds of the bank, and read the code between the rounds.
 
@@ -53,12 +52,12 @@ or ask it first. Then ask the rounds of the bank, and read the code between the 
 npx @skillsaw/cli idea new <slug> --title "<title>" --owner "<owner>"
 ```
 
-Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7)
+Do the livery procedure and the folder check of `../../procedures/skillsaw-setup.md`
 first. The key `docs.idea` of `.skillsaw/config.json` can change the folder.
 
 ### 3. Polish and write the sections
 
-Propose the polish of each section (section 11 of `skillsaw-interviews.md`), and put the result
+Propose the polish of each section (`../../procedures/skillsaw-page-interviews.md`), and put the result
 that the user chooses into the `div.authored` of the section. Remove each `todo` class.
 
 | Section | From the question |

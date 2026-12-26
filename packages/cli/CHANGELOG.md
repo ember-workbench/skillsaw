@@ -1,5 +1,51 @@
 # @skillsaw/cli
 
+## 0.26.0
+
+### Minor Changes
+
+- 0f8a6b5: A parameter list within its limit now scores 100 in the health. Before, a function with 3 of 4 permitted parameters scored 75, so only a change of a public signature could raise its health. Above the limit the score is the same as before. The health of old code can go up with no change of the code: compare two reports only when the same version made them.
+- 36e0595: `skillsaw quality gate` compares the health of each package of the repo with its minimum, and ends with exit code 1 when a package is below it. Use it in CI. `quality.gate` in `.skillsaw/config.json` gives the minimums: `min` (default 95), `margin`, `packages` (the minimum of one package) and `ignore`. A failure lists the functions that cost the package the most points. The gate needs lizard: with no lizard it stops with an error, and does not pass.
+- 58117a9: An agent now loads less text in each session. The shared procedures of the skills (the interviews, the setup of a repo, the publish step, the mock-ups, the status, the tests, the cross-lab review and the changed behaviour) are in `procedures/`. `skillsaw install` copies them to `.claude/procedures/` and `.agents/procedures/`, and an agent reads one only when a skill names it. `install` also removes the copies that an older version put in the rules folders, and prints each path. A local install keeps a copy that git tracks. The rules `state-machines` and `enum-comparisons` have `paths`, so Claude Code loads them only for a code file.
+
+### Patch Changes
+
+- 3a09fb4: `idea check` finds the file of a mock-up link that has a query or a hash, such as `ui/tag-picker.html#empty`. `idea build` names the page that has no runtime markers.
+- 3352922: `publish` refuses a page with a work item whose id has a slash. Before, such an id wrote a Markdown file out of the publish folder.
+
+## 0.25.0
+
+### Minor Changes
+
+- 4d3d9e9: Three new skills build the three layers of a feature. `build-component` makes one reusable component with its harness and its design check. `build-backend` makes one unit of the back end, and the data model is always separate from the endpoints. `build-integration` joins them into one flow and proves it with Playwright through harnesses. `implement` reads the skill of the layer of its ticket. `tickets` and `prd` cut the work into these layers, small units first, and never put two layers in one ticket.
+- f7e5be2: `quality measure` gives the coupling of Go, Rust and Solidity with no toolchain: skillsaw reads the imports itself. A Go repo can have its `go.mod` in any folder, or more than one. Solidity is a new language, with the complexity and size limits and the remappings of Foundry. Go has a second linter, gocognit, for CQ-BRANCH. staticcheck runs in the folder of the nearest `go.mod`, and Clippy at the root of the Cargo workspace. A linter that fails with no finding now shows as "not measured", and not as 0 findings. A git submodule is not in an import graph.
+
+  The route handlers of the usual web frameworks are exempt from CQ-PARAM: NestJS, tsoa, TypeGraphQL, FastAPI, Flask, Litestar, Django REST, Spring, Micronaut, JAX-RS, ASP.NET Core, Actix Web, Rocket and axum. The interceptors of gRPC in Go and the functions of the ERC standards are also exempt. `quality.exempt.decorators` of the config adds the decorators of the team.
+
+- 46c0c47: One PRD is now one stack of pull requests. `implement` starts each ticket from the branch of the ticket before it. `pr` waits with the polish until the stack is complete, then runs `polish-stack` on all the layers as one change, with the contracts between them. The new `skillsaw polish ladder open` records a pull request before its first polish round. `skillsaw next` has a new Polish step between Build and Prove. The Build step is done when each work item has a pull request. Before, it waited for the merge.
+- 6450be9: `skillsaw e2e verify` fails when the branch changes a screen and no test compared a screen with a design. Before, a run with no design passed as backend work. `tests.visual.ui` of the config gives the globs of the screen files, and the default is the common UI file types. `--base` gives the branch below in a stack. `--no-design "<reason>"` accepts a change that needs no design, and the output shows the reason. The `pr` skill also runs the check when only `tests.report` is set.
+
+## 0.24.0
+
+### Minor Changes
+
+- 6c78d31: A repo has one doc target and one task target. `docs set --target claude|lumberyard|notion|linear`
+  sets where the team reads the pages, and `tracker set --kind` accepts `kiln`. The new `publish`
+  skill sends a page to Notion or Linear with its section emoji, grids and folds.
+
+  The idea page and the bug report show the steps of their process as a row at the top. The CLI
+  finds each step from the pages, the tickets and the pull requests. `skillsaw next [<page>]`
+  prints the steps and the next step, and the new `next` skill starts the skill of that step.
+
+- 78ae5b1: `skillsaw e2e verify` proves a feature end to end. It reads a Playwright JSON report and the Switchyard design page of each machine. It fails for a failed test, or a screen that differs from its design by more than 1% of a region. It also fails for a test that loosens the threshold, and for a state, a transition or a guard branch that no test ran. With no design, it checks the tests only. `tests.visual.designs` and `tests.visual.threshold` of the config give the design pages and the threshold. The `implement` skill runs it before the gate, and the `pr` skill does not open a pull request while it fails.
+- a9246b7: The health no longer counts a parameter list that the author cannot change. In Python, `self`, `cls`, `*args` and `**kwargs` do not count. The signatures that Express, Django, a context manager and ASGI set are exempt from CQ-PARAM. A `skillsaw-exempt CQ-PARAM: <reason>` comment above a function exempts the metric for that function. `quality measure` and the report list each exempt metric, and `quality.exempt` of the config sets the permitted metrics and the framework switch.
+- 8029108: Three new skills start the three types of work: `feature`, `quick-win` and `bug`. Each one makes sure that the work has the correct process, looks for open work with the same subject, and starts the first skill of the process.
+
+### Patch Changes
+
+- 32c9b1e: With the doc target `linear`, the `publish` skill writes an idea into the description of its Linear project. The PRD, the ADRs and the release one-pager are documents of that project.
+- 7a81e16: The code review of `polish-once` at `high` now lists each behaviour that the change gives to code outside the diff, and checks the consumers of each one. A review then finds a test or a rule that the change breaks in a file that the diff does not change.
+
 ## 0.23.0
 
 ### Minor Changes

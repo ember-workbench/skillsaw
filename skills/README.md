@@ -27,7 +27,10 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `bug-report` | Turns a bug into one page in the words of the reporter. The page has what happened, what they expected and the steps. It also has the screenshots, the screen recordings, the logs and the environment. Each answer can be a file or a link. | `docs/bugs/YYYY-MM-DD-slug/index.html` and `media/` | `bug new`, `bug attach`, `bug status`, `build`, `check` |
 | `repro` | Writes one test that fails with the symptom of a bug before the fix, and records it on the bug page. | A failing test, and `#repro` of the bug page | `bug status` |
 | `quick` | Takes a small change to a merged pull request on the change ladder: Patch, Fix or Win. It measures the diff, and does only the steps of the rung. A migration, auth, a new dependency, a decision, a business process or the size raises the rung. | A branch and a pull request with the label of its rung | `ladder check`, `ladder init` |
-| `implement` | Builds one ticket on a feature branch with a test first for each acceptance criterion: red, green, the scoped tests and a commit. The full gate of the project runs before each push and before the pull request. Each change that a user can see gets pictures in the PR media store. Then it hands off to `pr`. | Commits on the feature branch, the pictures in the media repo of `pr.media`, and a comment on the ticket | `tracker show`, `markdown --item` |
+| `implement` | Builds one ticket on a feature branch, with the skill of its layer: `build-component`, `build-backend` or `build-integration`. It works with a test first for each acceptance criterion: red, green, the scoped tests and a commit. The full gate of the project runs before each push and before the pull request. Each change that a user can see gets pictures in the PR media store. Then it hands off to `pr`. | Commits on the feature branch, the pictures in the media repo of `pr.media`, and a comment on the ticket | `tracker show`, `markdown --item` |
+| `build-component` | Builds one small reusable component with its harness, each of its states and its design check. The component calls no server, so it ships before a screen uses it. | One component, its harness and its tests | `design show`, `e2e verify` |
+| `build-backend` | Builds one unit of the back end: the data model, the contract, one operation or one event. The data model is always separate from the endpoints. | One back-end unit with its tests, and the list "What the next layer uses" | None |
+| `build-integration` | Joins the components and the back end into one flow, and proves it with Playwright scenarios through harnesses. Each screen is compared with its design. | One flow, its feature file and its design pages in `tests.visual.designs` | `e2e verify` |
 | `ticket` | Writes or reviews one ticket in the issue tracker (build, decision or tracking). The ticket has its size, its priority, its epic or project and links back to the pages. | A ticket in the tracker, or its text when the agent has no tool for the tracker | `tracker show`, `tracker url` |
 | `tickets` | Cuts a feature, a work item, a one-pager or a PRD into a set of tickets in one epic or project. Sets the dependency path in the target and between targets. | Tickets in the tracker, and `data-issue` on the PRD work items | `tracker show`, `tracker url`, `prd build`, `prd check` |
 | `tree` | Builds the knowledge base: each skillsaw page in one tree of initiatives, projects and documents, with a What's new feed. Each page gets the same frame: the tree, a search and a breadcrumb back to its parents. The agent places the pages that have no link, and publishes the pages to claude.ai. | `<docs>/index.html` and `tree.json` (folder `docs.tree`) | `tree build`, `show`, `check`, `stale`, `publish-record` |
@@ -37,11 +40,11 @@ A skill calls the CLI as `npx @skillsaw/cli <command>`.
 | `next` | Continues a feature, a bug or a quick win from the step where it is. It reads the status from the idea page, the bug report or the pull request. It names the next step and starts the skill of that step. With no page, it lists the open work. | None. The idea page and the bug report show the steps as a row at the top. | `next`, `tracker url` |
 | `publish` | Sends one page to Notion or Linear as a native page or document. The copy keeps the section emoji, the grids and the folds, and has each diagram as static Mermaid text. It links back to the interactive page on claude.ai. With no tool for the target, it writes the copy to a file. | A Notion page or a Linear document, and its link in `.skillsaw/targets.json`. With no tool: `.skillsaw/publish/<key>/notion.md` or `linear.md`. | `publish`, `tracker url`, `tree show` |
 | `triage` | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview for each one. Each item gets a verdict (PRD, interim description, close, keep, merge, split, defer), and the agent applies it after the user says yes. A run can stop and continue. | `docs/triage/YYYY-MM-DD-slug/` with `triage.json` (the source and the state of the run) and `index.html` | `tracker show`, `tracker url`, `triage new`, `add`, `next`, `build`, `check`, `status`, `publish-record` |
-| `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`, or `polish-stack` for a stack. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | None |
+| `pr` | Opens a pull request, then calls `polish-once` or `polish-loop`, or `polish-stack` for a stack. A layer of a PRD gets no polish before its stack is complete. | The pull request and its comments. With no `gh` or no GitHub remote: `.skillsaw/polish/<branch-slug>/pull-request.md` and one `round-<n>.md` for each round. | `polish ladder open`, `next` |
 | `switchyard`, `switchyard-design` | Synced copies from the Switchyard repo. Do not edit them here. | None | None |
 
 The skills that make a page also use `livery show` and `livery set` for the look of the pages.
-The rule `skillsaw-interviews.md` gives the livery procedure and the folder check, one time for
+The procedure `../procedures/skillsaw-setup.md` gives the livery procedure and the folder check, one time for
 each repo. `docs set` writes the folders. `index <kind>` writes the index page of one artifact
 type again. `index all` writes the index of each type that has a page or an index.
 
@@ -67,7 +70,11 @@ type again. `index all` writes the index of each type that has a page or an inde
 
 A skill names a rule by its file name. The file is in `.claude/rules/` (npm install, Claude
 Code), in `.agents/rules/` (npm install, other agents), or in `rules/` of the skillsaw plugin
-(`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code).
+(`${CLAUDE_PLUGIN_ROOT}/rules/` in Claude Code). After an npm install, Claude Code loads a rule by itself.
+
+A skill names a procedure by its path from the file, for example
+`../../procedures/<name>.md` in a `SKILL.md`. The path is correct in each install, because `procedures/`
+is always next to `skills/`. An agent reads a procedure only when a skill names it.
 
 ## Review guides
 
@@ -126,6 +133,13 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
 | `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
 | `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
+| `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
+| `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
+| `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | CLI: `src/quality/exempt.ts` |
+| `quality.gate.min` | 95 | The minimum health of each package in `quality gate`. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.margin` | 0 | The gate passes a score that is below the minimum by this number of points. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.packages` | `{}` | The minimum of one package, by its folder: `{ "packages/auth": 85 }`. | CLI: `src/quality/gate-config.ts` |
+| `quality.gate.ignore` | `[]` | The folders and the files that are not in the score of the gate, for example generated code. | CLI: `src/quality/gate-config.ts` |
 | `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
 | `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
 | `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |
@@ -149,11 +163,14 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
 | `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
-| `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
+| `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`../procedures/cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop` and `polish-stack`. | Agent: `polish-loop`, `polish-stack`, `pr` |
 | `polish.comments` | `false` (`pr`: `true`) | `true`: each round makes a commit and posts a comment on the pull request, or writes it to `.skillsaw/polish/` when there is no pull request. `polish-stack` writes each review to a file, and posts it only after the user pushed. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.report` | `artifact` | Where the quality report of each round goes. `artifact`: one claude.ai artifact, as a rung of the polish ladder. `repo`: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of `polish-stack` goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.gates` | The commands that the agent finds | The gate commands of the repo, as a list. | Agent: `polish-once` |
+| `tests.visual.designs` | `[]` | The Switchyard design pages (`machine.html`, or its folder) of the feature. `e2e verify` checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design. | CLI: `src/commands/e2e.ts`. `--design`. |
+| `tests.visual.threshold` | `0.01` | The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify. | CLI: `src/commands/e2e.ts`. `--threshold`. |
+| `tests.visual.ui` | The common UI file types | The globs of the files of a screen. Tests and stories never count. A branch that changes one fails `e2e verify` when no test compared a screen with a design. `--no-design "<reason>"` accepts a change that needs no design. | CLI: `src/e2e/screens.ts`. |
 | `pr.base` | The default branch of the remote | The base branch of the pull request and of the polish diff. | Agent: `pr`, `polish-once`, `polish-loop` |
 | `pr.draft` | `true` | `true`: open the pull request as a draft. | Agent: `pr` |
 | `pr.titlePattern` | The style of the last commits | The pattern of the title, with `{summary}`, `{type}`, `{scope}`, `{ticket}`. | Agent: `pr` |

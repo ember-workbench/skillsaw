@@ -381,32 +381,36 @@
 
 <section id="rollout">
   <h2>Rollout and Migration</h2>
-  <p>Deploy the backend first. Turn on the flag <code>export_jobs</code> for staff, then for 10% of teams, then for all teams. To go back, turn off the flag: the button uses the endpoint of today until WI-5 removes it.</p>
+  <p>Deploy the backend first. Turn on the flag <code>export_jobs</code> for staff, then for 10% of teams, then for all teams. To go back, turn off the flag: the button uses the endpoint of today until a teardown ticket removes it.</p>
 </section>
 
 <section id="work-items">
   <h2>Work Items</h2>
   <p>Proposed issues for the tracker. One item or more covers each requirement.</p>
   <figure class="work-graph" id="fig-work-items" data-title="Work item dependencies"></figure>
-  <article class="work" id="WI-1" data-depends="" data-reqs="FR-1 NFR-1" data-estimate="5" data-state="done" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-1</span>ExportJob model and ExportWorker</h3>
-    <p>The migration, the state machine and the worker. Tests cover each transition and the 200-page fixture.</p>
+  <article class="work" id="WI-1" data-depends="" data-reqs="FR-2" data-estimate="2" data-state="done" data-team="Frontend" data-issue="">
+    <h3><span class="work-id">WI-1</span>Export dialog with four states</h3>
+    <p>Component. The states waiting, rendering, ready and failed, each with its harness and its design. It calls no server.</p>
   </article>
-  <article class="work" id="WI-2" data-depends="WI-1" data-reqs="FR-1 FR-2" data-estimate="3" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-2</span>Endpoints to start and read an export job</h3>
-    <p>POST and GET, with permission tests for a member, a different member and a user with no access.</p>
+  <article class="work" id="WI-2" data-depends="" data-reqs="FR-1" data-estimate="2" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-2</span>ExportJob model and its migration</h3>
+    <p>Back end, data model. The table, the state machine and a test for each transition.</p>
   </article>
-  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-2" data-estimate="5" data-estimate-min="3" data-estimate-max="8" data-team="Frontend" data-issue="">
-    <h3><span class="work-id">WI-3</span>Export dialog with progress and download</h3>
-    <p>The dialog behind the flag <code>export_jobs</code>, with the states waiting, rendering, ready and failed.</p>
+  <article class="work" id="WI-3" data-depends="WI-2" data-reqs="FR-1 FR-2" data-estimate="3" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-3</span>Endpoints to start and read an export job</h3>
+    <p>Back end, operation. The create and read pair with its small contract: POST and GET, with permission tests for a member, a different member and a user with no access.</p>
   </article>
-  <article class="work" id="WI-4" data-depends="WI-1" data-reqs="NFR-2" data-estimate="2" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-4</span>Cleanup job for export files</h3>
-    <p>Runs each hour. Deletes files of jobs that became ready more than 7 days ago.</p>
+  <article class="work" id="WI-4" data-depends="WI-2" data-reqs="FR-1 NFR-1" data-estimate="3" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-4</span>ExportWorker that renders the file</h3>
+    <p>Back end, operation. Tests cover the 200-page fixture.</p>
   </article>
-  <article class="work" id="WI-5" data-depends="WI-3" data-reqs="FR-1" data-estimate="1" data-team="Backend" data-issue="">
-    <h3><span class="work-id">WI-5</span>Remove the export endpoint of today</h3>
-    <p>After the flag is on for all teams for one release.</p>
+  <article class="work" id="WI-5" data-depends="WI-2" data-reqs="NFR-2" data-estimate="2" data-team="Backend" data-issue="">
+    <h3><span class="work-id">WI-5</span>Cleanup job for export files</h3>
+    <p>Back end, operation. Runs each hour. Deletes files of jobs that became ready more than 7 days ago.</p>
+  </article>
+  <article class="work" id="WI-6" data-depends="WI-1 WI-3 WI-4" data-reqs="FR-2" data-estimate="3" data-estimate-min="2" data-estimate-max="5" data-team="Frontend" data-issue="">
+    <h3><span class="work-id">WI-6</span>Start an export and download the file</h3>
+    <p>Integration. The dialog behind the flag <code>export_jobs</code>, with a scenario for each state through the harness.</p>
   </article>
 </section>
 
@@ -418,7 +422,7 @@
     <p>Render the 200-page and the 1,000-page fixture with 1, 2 and 4 workers and measure the time and the memory.</p>
     <p class="decides"><b>Decides:</b> If the worker splits a notebook into chunks. The backend lead decides.</p>
   </article>
-  <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-3">
+  <article class="future" id="FW-2" data-kind="stretch" data-depends="WI-6">
     <h3><span class="future-id">FW-2</span>A list of past exports in the notebook menu</h3>
     <p>Members can download a file again in its 7 days with no new render.</p>
   </article>

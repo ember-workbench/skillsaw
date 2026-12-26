@@ -24,9 +24,9 @@ as `npx @skillsaw/cli walkthrough <action>`.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Publish.** After each `new` or `build`, do the publish procedure of `skillsaw-interviews.md` (section 9).
+**Publish.** After each `new` or `build`, do the publish procedure of `../../procedures/skillsaw-publish.md`.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Secrets
 
@@ -40,8 +40,8 @@ as `npx @skillsaw/cli walkthrough <action>`.
 ## 1. Read and interview
 
 Read the sources of `reference/interview.md`. Do the livery procedure and the folder check of
-`skillsaw-interviews.md` (sections 6 and 7). Then do the interview as that rule says, with the
-question bank of `reference/interview.md`. Add the two test questions of `skillsaw-tests.md`.
+`../../procedures/skillsaw-setup.md`. Then do the interview as `../../procedures/skillsaw-interviews.md` says, with the
+question bank of `reference/interview.md`. Add the two test questions of `../../procedures/skillsaw-tests.md`.
 
 ## 2. Save the profile
 
@@ -87,7 +87,7 @@ Write `steps.json` from the approved script of the feature, as `reference/steps.
 Replace the placeholder flow with one item in `flows` for each flow of the script, and give
 each step the `flow` of its tab. With no PRD and no one-pager, cover the main path only, use the
 labels of the UI, and record the two as assumptions. In video mode, add the `video` section and
-the approved texts (`reference/video.md`). Give each step its test, as `skillsaw-tests.md` says.
+the approved texts (`reference/video.md`). Give each step its test, as `../../procedures/skillsaw-tests.md` says.
 
 ## 6. Capture
 
@@ -139,7 +139,7 @@ detail in `<details class="more">`. The summary of a fold names what is in it, f
 - **Before you start** (the callout): one sentence with the app and the setting. In the fold:
   the address, the account or role, and the data.
 - **Interview record**: "N questions made this walkthrough.", and a row for each question and
-  assumption (`skillsaw-interviews.md`, section 5). Also the row "Which features do the
+  assumption (`../../procedures/skillsaw-interviews.md`, section 5). Also the row "Which features do the
   walkthroughs show?" with the approved features and the source User.
 - **Changelog**: the summary gives the date of the last change. The author of an agent row is
   the owner with "(agent)" after it.

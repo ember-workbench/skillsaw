@@ -76,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -137,7 +140,7 @@
   <li><strong>Confirm.</strong> The agent tells you what it will open, with real values, and waits. A pull request is public to the team.</li>
   <li><strong>Commit and push the work.</strong> It stages each path by name.</li>
   <li><strong>Open the pull request.</strong> As a draft by default. The title uses your pattern, or the style of the last commits.</li>
-  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack.</li>
+  <li><strong>Polish.</strong> <a href="polish-loop.html"><code>polish-loop</code></a> by default. Each round makes one commit, pushes it and posts one review, with each finding on its line. Each round also adds a rung to the ladder of the pull request in the <a href="tree.html">knowledge base</a>. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab does the code review, each area review and the security review, for example <code>/skillsaw:pr reviewer=auto</code>. When the branch is a part of a stack of pull requests, the skill calls <a href="polish-stack.html"><code>polish-stack</code></a>. That skill does not push: it gives you one push command for the stack. A layer of a PRD waits: the polish starts when each work item of the PRD has a pull request.</li>
   <li><strong>Result.</strong> The URL, the outcome of the polish, the findings that are not fixed, and the gate counts.</li>
 </ol>
 <h3 id="with-no-github"><a class="anchor" href="#with-no-github">With no GitHub</a></h3>
@@ -1132,7 +1135,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.rounds</code></td><td><code>5</code></td><td>The default round limit of <code>polish-loop</code> and <code>polish-stack</code>.</td><td>Agent: <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>

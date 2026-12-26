@@ -1,6 +1,6 @@
 <!--
 title: skillsaw: skills that make your AI coding agent ask before it writes
-description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each ticket and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
+description: skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.
 -->
 <header class="hero-band">
   <div class="wood" aria-hidden="true"></div>
@@ -127,6 +127,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <p><a href="guide/implement.html"><code>implement</code></a>, with the full gate before each push</p>
       </li>
       <li>
+        <h3>Pull requests that a person can read</h3>
+        <p class="was">Without it, the table, the endpoints and the screen are in one diff, and the reviewer reads none of them well.</p>
+        <p><a href="guide/build-component.html"><code>build-component</code></a>, <a href="guide/build-backend.html"><code>build-backend</code></a> and <a href="guide/build-integration.html"><code>build-integration</code></a></p>
+      </li>
+      <li>
         <h3>A short path for a small change</h3>
         <p class="was">Without it, a one-line fix waits for a PRD, or a migration goes out as a "small fix" with no check.</p>
         <p><a href="guide/quick.html"><code>quick</code></a>, on the change ladder</p>
@@ -206,7 +211,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td>Patch</td><td>Copy or style only</td><td>The tests that exist</td><td>None</td><td>The next deploy</td></tr>
           <tr><td>Fix</td><td>A defect</td><td>A test that fails first</td><td><code>polish-once</code> at medium</td><td>The deploy and the release checklist</td></tr>
           <tr><td>Win</td><td>A small new behavior</td><td>The test first</td><td><code>polish-once</code> at medium</td><td>A changeset, the deploy and the release checklist</td></tr>
-          <tr><td>Feature</td><td>Anything larger</td><td>The chain decides</td><td><code>polish-loop</code> on each pull request, then <code>polish-stack</code></td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
+          <tr><td>Feature</td><td>Anything larger</td><td>The test first, at each layer</td><td><code>polish-stack</code> on the full stack</td><td>The one-pager, the deploy, the release checklist and the flag</td></tr>
         </tbody>
       </table>
     </div>
@@ -234,7 +239,8 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <li><b>PRD</b><span>The PRD is approved.</span></li>
           <li><b>Decisions</b><span>No ADR is open.</span></li>
           <li><b>Tickets</b><span>Each work item has a ticket.</span></li>
-          <li><b>Build</b><span>Each work item is merged.</span></li>
+          <li><b>Build</b><span>Each work item has a pull request.</span></li>
+          <li><b>Polish</b><span>The full stack is polished.</span></li>
           <li><b>Prove</b><span>The Q/A steps or a walkthrough are there.</span></li>
           <li><b>Rollout</b><span>The PRD is shipped.</span></li>
     </ol>
@@ -291,7 +297,61 @@ claude plugin install skillsaw@skillsaw</code></pre>
   </div>
 </section>
 
-<section class="section" id="targets" aria-labelledby="targets-title">
+<section class="section" id="layers" aria-labelledby="layers-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Build</p>
+      <h2 id="layers-title">A feature is built in three layers<a class="section-link" href="#layers" aria-label="Link to “A feature is built in three layers”">#</a></h2>
+      <p>
+        <a href="guide/tickets.html"><code>tickets</code></a> cuts a feature into small units, and
+        never puts two layers in one ticket. <a href="guide/implement.html"><code>implement</code></a>
+        builds each unit on the branch of the one before it, so one PRD is one stack. When the last
+        unit has its pull request, <a href="guide/polish-stack.html"><code>polish-stack</code></a>
+        polishes the stack as one change and checks the contracts between the layers.
+      </p>
+    </div>
+    <ul class="cards">
+      <li class="card">
+        <h3><a href="guide/build-component.html">Components</a></h3>
+        <p>
+          One reusable component with its harness. Each state has a test and a comparison with its
+          design. It calls no server, so it can ship before a screen uses it.
+        </p>
+      </li>
+      <li class="card">
+        <h3><a href="guide/build-backend.html">The back end</a></h3>
+        <p>
+          One table, one contract or one operation. The data model is always separate from the
+          endpoints, so the reviewer of a migration reads no endpoint.
+        </p>
+      </li>
+      <li class="card">
+        <h3><a href="guide/build-integration.html">Integrations</a></h3>
+        <p>
+          One flow of the user. It joins parts that exist. Playwright controls the app through
+          the harnesses, with the real back end.
+        </p>
+      </li>
+    </ul>
+    <div class="table-wrap" tabindex="0" role="group" aria-label="An example stack of five pull requests">
+      <table>
+        <thead><tr><th>Pull request</th><th>Layer</th><th>What the layers above use</th></tr></thead>
+        <tbody>
+          <tr><td>5. Start an export and download it</td><td>Integration</td><td>Nothing: it is the top</td></tr>
+          <tr><td>4. The worker that renders the file</td><td>Back end</td><td>The states of a job</td></tr>
+          <tr><td>3. Endpoints to start and read a job</td><td>Back end</td><td>The response and its error codes</td></tr>
+          <tr><td>2. The <code>export_jobs</code> table</td><td>Back end</td><td>The columns and the model</td></tr>
+          <tr><td>1. A progress bar with four states</td><td>Component</td><td>The inputs, the events and the harness</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      An invented example. The stack merges from the bottom up, after the polish.
+    </p>
+  </div>
+</section>
+
+<section class="section soft" id="targets" aria-labelledby="targets-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Publish targets</p>
@@ -682,7 +742,19 @@ claude plugin install skillsaw@skillsaw</code></pre>
         <code>build --run</code> puts the result of each test on the page, and cuts a GIF of each
         Q/A check from the Playwright video.
       </p>
-      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a></p>
+      <h3>Build is done when each state is proved</h3>
+      <p>
+        Each screen has a design reference: the Switchyard design page of its machine. Each
+        scenario compares the screen with its design, with 1% of each region as the limit.
+        <code>e2e verify</code> names each state, transition and guard branch that no test ran.
+        It also fails when a screen changed and no test compared a screen with a design.
+        <code>implement</code> closes each gap, and <code>pr</code> does not open a pull request
+        while verify fails.
+      </p>
+      <pre><code>✓ payment.authorized   design 0.4%
+✗ payment.declined     design 3.1%  region "retry" moved 14 px left
+States 18/19  Transitions 24/26  Guards 3/4</code></pre>
+      <p><a class="button ghost" href="guide/e2e-tests.html">Read about the tests</a> <a class="button ghost" href="guide/implement.html#verify">Read about verify</a></p>
     </div>
     <a class="shot" href="guide/qa-steps.html#tests">
       <img src="images/qa-impl-light.png" alt="A Q/A check with the status Passed and its Implementation tab: four step definitions, each with its file and line" width="784" height="1076" loading="lazy">
@@ -781,11 +853,12 @@ claude plugin install skillsaw@skillsaw</code></pre>
 <section class="section" id="rules" aria-labelledby="rules-title">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">The rules that ship</p>
-      <h2 id="rules-title">Six rules that the skills obey<a class="section-link" href="#rules" aria-label="Link to “Six rules that the skills obey”">#</a></h2>
+      <p class="eyebrow">The rules and procedures that ship</p>
+      <h2 id="rules-title">Three rules and the shared procedures<a class="section-link" href="#rules" aria-label="Link to “Three rules and the shared procedures”">#</a></h2>
       <p>
         A rule is a Markdown file in your repo. The agent reads it when it plans, writes and
-        reviews code. You can change each rule. <a href="guide/rules.html">Read about the rules.</a>
+        reviews code. A procedure is a file that the skills share. The agent reads it only when a
+        skill names it. You can change each file. <a href="guide/rules.html">Read about the rules.</a>
       </p>
     </div>
     <ul class="cards">
@@ -857,9 +930,9 @@ claude plugin install skillsaw@skillsaw</code></pre>
       </div>
       <h3 style="margin-top: 2rem">The limits, stated</h3>
       <ul>
-        <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C# and Rust.</li>
-        <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby and Rust. We did not verify it for Go, Java, Kotlin and C#.</li>
-        <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python and Go only.</li>
+        <li>The measurement has thresholds for TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
+        <li>We verified the linter step against a real tool run for TypeScript and JavaScript, Python, Ruby, Go and Rust. We did not verify it for Java, Kotlin and C#.</li>
+        <li>The CLI measures the coupling metric for TypeScript and JavaScript, Python, Go, Rust and Solidity only.</li>
         <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers. The agent reviews them by hand.</li>
       </ul>
     </div>
@@ -869,7 +942,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><th>Command</th><th>Use</th></tr>
         </thead>
         <tbody>
-          <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills and the rules into a repo, for the team or for you only.</td></tr>
+          <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills, the rules and the procedures into a repo, for the team or for you only.</td></tr>
           <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
           <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
@@ -878,6 +951,7 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <tr><td><code>review</code></td><td>Make, open, close and merge a design review, and print its summary.</td></tr>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
+          <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>

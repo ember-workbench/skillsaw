@@ -18,14 +18,19 @@ export function checkReport(path: string): string[] {
   const doc = parse(source)
   const problems = [...markerProblems(source), ...rowProblems(path)]
   if (!doc.findAll('p', 'lead')[0]?.text().trim()) problems.push('the header has no p.lead')
-  for (const id of SECTIONS)
-    if (doc.byId(id)?.tag !== 'section') problems.push(`section#${id} is missing`)
-  for (const id of ['q-score', 'q-matrix', 'q-findings', 'q-trend', 'q-graph'])
-    if (!doc.byId(id)) problems.push(`#${id} is missing`)
+  problems.push(...partProblems(doc))
   const data = doc.byId('quality-data')
   if (!data) return [...problems, 'script#quality-data is missing']
   return [...problems, ...dataProblems(data.text())]
 }
+
+const PARTS = ['q-score', 'q-matrix', 'q-findings', 'q-trend', 'q-graph']
+
+/** The sections and the parts that the page does not have. */
+const partProblems = (doc: ReturnType<typeof parse>): string[] => [
+  ...SECTIONS.filter(id => doc.byId(id)?.tag !== 'section').map(id => `section#${id} is missing`),
+  ...PARTS.filter(id => !doc.byId(id)).map(id => `#${id} is missing`),
+]
 
 function markerProblems(source: string): string[] {
   return ['skillsaw:style', 'skillsaw:script']
@@ -88,13 +93,17 @@ interface DataValue {
 }
 
 function valueProblems(value: DataValue): string[] {
-  const problems: string[] = []
-  if (value.schema !== 1) problems.push('quality-data: "schema" must be 1')
-  if (!value.m?.score || !Array.isArray(value.m.files))
-    problems.push('quality-data: the measurement has no score or no files')
-  if (!Array.isArray(value.history)) problems.push('quality-data: "history" must be a list')
-  if (Array.isArray(value.findings)) problems.push(...value.findings.flatMap(findingProblems))
-  else problems.push('quality-data: "findings" must be a list')
-  if (Array.isArray(value.findings)) problems.push(...findingProse(value.findings))
-  return problems
+  const rules: [boolean, string][] = [
+    [value.schema === 1, 'quality-data: "schema" must be 1'],
+    [
+      Boolean(value.m?.score) && Array.isArray(value.m?.files),
+      'quality-data: the measurement has no score or no files',
+    ],
+    [Array.isArray(value.history), 'quality-data: "history" must be a list'],
+    [Array.isArray(value.findings), 'quality-data: "findings" must be a list'],
+  ]
+  const problems = rules.filter(([ok]) => !ok).map(([, message]) => message)
+  const { findings } = value
+  if (!Array.isArray(findings)) return problems
+  return [...problems, ...findings.flatMap(findingProblems), ...findingProse(findings)]
 }

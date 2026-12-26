@@ -165,3 +165,45 @@ describe('a scenario on the page', () => {
     expect(renderFold(v)).toContain('<li>the reader has 10 active holds</li>')
   })
 })
+
+describe('the Background of a Rule', () => {
+  const RULES = `Feature: Holds
+  Background:
+    Given a library
+
+  Rule: Readers
+    Scenario: A reader
+      When a reader comes in
+
+  Rule: Staff
+    Background:
+      Given a desk
+
+    Scenario: A clerk
+      When a clerk comes in
+`
+  const steps = (name: string) => {
+    writeFileSync(join(root, 'e2e/features/rules.feature'), RULES)
+    const s = findScenario(root, { path: 'e2e/features/rules.feature', name })!
+    return { steps: s.steps.map(x => x.text), source: s.source }
+  }
+
+  it('goes with the scenarios of its rule only, after the Background of the feature', () => {
+    expect(steps('A reader')).toEqual({
+      steps: ['a library', 'a reader comes in'],
+      source: 'Background:\n  Given a library\n\nScenario: A reader\n  When a reader comes in',
+    })
+    expect(steps('A clerk')).toEqual({
+      steps: ['a library', 'a desk', 'a clerk comes in'],
+      source:
+        'Background:\n  Given a library\n\nBackground:\n  Given a desk\n\nScenario: A clerk\n  When a clerk comes in',
+    })
+  })
+
+  it('does not go with a scenario of a different rule when the feature has no Background', () => {
+    const text = RULES.replace(/ {2}Background:\n {4}Given a library\n\n/, '')
+    writeFileSync(join(root, 'e2e/features/rules.feature'), text)
+    const s = findScenario(root, { path: 'e2e/features/rules.feature', name: 'A reader' })!
+    expect(s.steps.map(x => x.text)).toEqual(['a reader comes in'])
+  })
+})

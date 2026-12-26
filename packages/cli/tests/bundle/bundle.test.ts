@@ -6,6 +6,8 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -250,6 +252,10 @@ describe('publish tree: the Markdown for agents', () => {
     expect(read(dir, 'prd/2026-12-01-example/index.html')).toContain(
       'href="../../adr/0001-example/index.html#decision"',
     )
+    // The index of the reports has Markdown. A report has none, so its link opens the page.
+    const report = files.find(f => /^quality\/[^/]+\/index\.html$/.test(f))!
+    const reports = read(dir, 'quality/index.md')
+    expect(reports).toContain(`(${report.replace('quality/', '')})`)
   })
 
   it('names the map and the path form of each page in the head of the viewer', () => {
@@ -412,6 +418,109 @@ describe('publish tree: the options and the checks', () => {
       'tree.json',
     ])
     expect(listed.every(f => f.changed && f.path === join(root, OUT, f.as))).toBe(true)
+  })
+
+  it('refuses an --out that has the repo or the pages in it, and removes nothing', async () => {
+    // The repo is in a folder of its own: with no check, `--out ..` removes that folder.
+    const root = join(mkdtempSync(join(tmpdir(), 'skillsaw-bundle-')), 'repo')
+    cpSync(fixture, root, { recursive: true })
+    const before = listFiles(root)
+    for (const out of ['.', '..', 'docs', root, join(root, 'docs')]) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect(res, out).toMatchObject({
+        code: 2,
+        err: `error: --out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
+      })
+    }
+    expect(listFiles(root)).toEqual(before)
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/public')).code).toBe(0)
+  })
+
+  it('refuses an --out that is a folder of pages or is in one, and removes nothing', async () => {
+    const root = copy(fixture)
+    // A page that the command cannot read is a source too.
+    mkdirSync(join(root, 'docs/ideas/2026-12-03-broken'), { recursive: true })
+    writeFileSync(join(root, 'docs/ideas/2026-12-03-broken/index.html'), '<p>Not a page yet</p>')
+    symlinkSync(join(root, 'docs'), join(root, 'link'))
+    const before = listFiles(root)
+    const outs = [
+      'docs/prd',
+      'docs/adr/',
+      PRD,
+      `${PRD}/out`,
+      'docs/prd/public',
+      'docs/prd/.out',
+      'docs/ideas',
+    ]
+    for (const out of [
+      ...outs,
+      'docs/ideas/2026-12-03-broken',
+      'link',
+      'link/prd',
+      'link/prd/new/public',
+      'docs/notes',
+      join(root, ADR),
+    ]) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect(res, out).toMatchObject({
+        code: 2,
+        err: `error: --out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
+      })
+    }
+    expect(listFiles(root)).toEqual(before)
+  })
+
+  it('writes to a folder next to the folders of the pages, two times', async () => {
+    const root = copy(fixture)
+    for (const out of ['docs/site', 'docs/site/docs', 'docs/prd-site', 'out/x', OUT, OUT])
+      expect(await run(root, 'publish', 'tree', '--out', out), out).toMatchObject({ code: 0 })
+    expect(listFiles(join(root, 'docs/prd')).length).toBeGreaterThan(1)
+  })
+
+  it('refuses the folder of the knowledge base and of the pages when they are apart', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { tree: 'kb' } }))
+    mkdirSync(join(root, 'kb'))
+    expect(await run(root, 'tree', 'build')).toMatchObject({ code: 0 })
+    for (const out of ['kb', 'docs', 'docs/adr']) {
+      const res = await run(root, 'publish', 'tree', '--out', out)
+      expect([res.code, res.err]).toEqual([
+        2,
+        expect.stringContaining(`--out ${out} has the pages`),
+      ])
+    }
+    expect(existsSync(join(root, 'kb/tree.json'))).toBe(true)
+  })
+
+  it('refuses a folder between the knowledge base and a folder of pages', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { adr: 'docs/decisions/adr', prd: 'docs/prd' } }))
+    mkdirSync(join(root, 'docs/decisions'))
+    renameSync(join(root, 'docs/adr'), join(root, 'docs/decisions/adr'))
+    const res = await run(root, 'publish', 'tree', '--out', 'docs/decisions')
+    expect([res.code, res.err]).toEqual([2, expect.stringContaining('--out docs/decisions has')])
+    expect(existsSync(join(root, 'docs/decisions/adr/0001-example/index.html'))).toBe(true)
+  })
+
+  it('writes next to the pages of a kind that has the docs folder itself', async () => {
+    const root = copy(fixture)
+    setConfig(root, c => ({ ...c, docs: { adr: 'docs' } }))
+    renameSync(join(root, ADR), join(root, 'docs/0001-example'))
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/0001-example')).code).toBe(2)
+    expect((await run(root, 'publish', 'tree', '--out', 'docs/0001-example/a')).code).toBe(2)
+    for (const out of ['docs/site', 'docs/site'])
+      expect(await run(root, 'publish', 'tree', '--out', out)).toMatchObject({ code: 0 })
+    expect(existsSync(join(root, 'docs/0001-example/index.html'))).toBe(true)
+  })
+
+  it('refuses a work item whose id is a path out of the bundle', async () => {
+    const root = copy(fixture)
+    const prd = join(root, PRD, 'index.html')
+    const id = '../../../../../../out'
+    writeFileSync(prd, readFileSync(prd, 'utf8').replaceAll('id="WI-1"', `id="${id}"`))
+    const res = await run(root, 'publish', 'tree')
+    expect(res.code).toBe(2)
+    expect(res.err).toContain(`the id "${id}" of a work item has a slash`)
   })
 
   it('takes the mode from bundle.assets of tree.json, and refuses a wrong --assets', async () => {

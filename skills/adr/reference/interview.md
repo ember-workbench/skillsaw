@@ -1,6 +1,6 @@
 # Interview: adr
 
-The method is in `skillsaw-interviews.md`. One decision is a medium task: 4 to 10 questions.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. One decision is a medium task: 4 to 10 questions.
 
 ## Sources to read first
 
@@ -35,6 +35,6 @@ which driver wins.
 
 ## Record
 
-Put each question into `table.interview` of the page as `skillsaw-interviews.md` (section 5)
+Put each question into `table.interview` of the page as `../../../procedures/skillsaw-interviews.md` (section 5)
 says. The drivers that you found in the code have the source "Code". A
 question that does not apply is also a row, with the reason.

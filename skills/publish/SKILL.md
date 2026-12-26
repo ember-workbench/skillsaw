@@ -23,13 +23,13 @@ related pages.
 | [reference/interview.md](reference/interview.md) | The question bank |
 | [reference/targets.md](reference/targets.md) | The form of each part of a page on each target, and the section emoji |
 
-- To publish to claude.ai, do the publish procedure of `skillsaw-interviews.md` (section 9).
+- To publish to claude.ai, do the publish procedure of `../../procedures/skillsaw-publish.md`.
   This skill is for the other targets.
 - To make Linear issues from the work items of a PRD, use the `tickets` skill. This skill makes
   a Linear document, or the description of the project for an idea, and links each work item
   to its issue.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Procedure
 
@@ -37,7 +37,7 @@ related pages.
 
 1. Find the page. Build it and check it with the CLI of its kind, for example
    `npx @skillsaw/cli prd build <file>` and `npx @skillsaw/cli prd check <file>`.
-2. Do the publish procedure of `skillsaw-interviews.md` (section 9), so that the link back
+2. Do the publish procedure of `../../procedures/skillsaw-publish.md`, so that the link back
    opens the same version.
 3. Run `npx @skillsaw/cli publish <page> --json`. It writes `.skillsaw/publish/<key>/` with
    `index.md`, `index.html` and one `items/WI-n.md` for each work item.
@@ -52,7 +52,7 @@ related pages.
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. It is a small task:
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. It is a small task:
 4 questions or fewer. With the target of the config, it asks nothing: the config is the
 approval. For each other target, the last question is required, because a publish shows the
 page to other people.

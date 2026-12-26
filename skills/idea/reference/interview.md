@@ -1,6 +1,6 @@
 # Interview: idea
 
-The method is in `skillsaw-interviews.md` (section 12): one free-text question, then rounds of
+Read `../../../procedures/skillsaw-page-interviews.md` and `../../../procedures/skillsaw-interviews.md` before you ask a question. They give the method: one free-text question, then rounds of
 choice questions, then one follow-up for each choice. Ask each round with the question tool, 4
 questions or fewer in each call. Mark no option as recommended. "Other" is always there for an
 answer that the options do not give.

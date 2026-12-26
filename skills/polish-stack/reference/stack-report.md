@@ -29,7 +29,7 @@ the top branch, and before the commit of that branch.
   ledger. Stage the folder of the page and the quality index in the commit of the top branch.
 - **With `report=artifact`:** run `npx @skillsaw/cli polish stack report --out <dir>`. `<dir>`
   is a new temporary folder outside the repo (`mktemp -d`). Read the page, and publish it as a
-  new claude.ai artifact, as step 8.4 of `polish-once` says. Then run
+  new claude.ai artifact, as "Round record, then the report" of `polish-once` says. Then run
   `npx @skillsaw/cli polish stack report --link <url>`. It writes the link into `report` of
   the ledger.
 - **With no tool to publish:** give the user the path of the page, and say so in the result.

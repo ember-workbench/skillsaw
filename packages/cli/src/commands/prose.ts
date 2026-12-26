@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseArgs } from '../core/args'
 import { printCheck } from '../core/check'
-import { UsageError, type Command } from '../core/command'
+import { UsageError, type Command, type IO } from '../core/command'
 import { hookReason } from '../prose/hook'
 import { formatProblem, lintText } from '../prose/prose'
 
@@ -19,7 +19,7 @@ The rules: STE-CONTRAST, STE-DASH, STE-WORD, STE-FILLER, STE-PHRASAL, STE-QUESTI
 rules/simplified-technical-english.md gives each one. Code, quotes and front matter are not in scope.
 A repo turns the hook off with "prose": { "hook": false } in .skillsaw/config.json.`
 
-function check(files: string[], io: Parameters<Command['run']>[1]): number {
+function check(files: string[], io: IO): number {
   if (!files.length) throw new UsageError('prose check needs a file, or - for the standard input')
   const failed = files.map(file => {
     if (file === '-')
@@ -31,6 +31,19 @@ function check(files: string[], io: Parameters<Command['run']>[1]): number {
   return failed.some(Boolean) ? 1 : 0
 }
 
+/** A hook must not stop the agent because of its own error: a bad event lets the call go on. */
+function hook(io: IO): number {
+  let reason: string | null
+  try {
+    reason = hookReason(io.stdin?.() ?? '', io.cwd)
+  } catch {
+    return 0
+  }
+  if (!reason) return 0
+  io.err(reason)
+  return 2
+}
+
 export const command: Command = {
   name: 'prose',
   usage: USAGE,
@@ -39,17 +52,7 @@ export const command: Command = {
   run(argv, io) {
     const [action, ...rest] = parseArgs(argv).positionals
     if (action === 'check') return check(rest, io)
-    if (action === 'hook') {
-      // A hook must not stop the agent because of its own error: a bad event lets the call go on.
-      let reason: string | null = null
-      try {
-        reason = hookReason(io.stdin?.() ?? '', io.cwd)
-      } catch {
-        return 0
-      }
-      if (reason) io.err(reason)
-      return reason ? 2 : 0
-    }
+    if (action === 'hook') return hook(io)
     throw new UsageError('use prose check <file>… or prose hook')
   },
 }

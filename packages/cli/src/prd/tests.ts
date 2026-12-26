@@ -130,20 +130,30 @@ export function applyPrdTests(text: string, root: string, dir: string): string {
   const views = new Map<string, TestView>()
   let out = text
   for (const r of reqs) {
-    let html = r.clean
+    const own = new Map<string, TestView>()
     for (const c of r.criteria) {
       const v = view(root, c, run, cache)
-      const made = v
-        ? c.html.replace(/<\/li>$/, () => `${wrap(renderPill(v) + renderFold(v))}</li>`)
-        : c.html
-      if (v) views.set(c.id, v)
-      html = html.replace(c.html, () => made)
+      if (v) own.set(c.id, v)
     }
-    out = out.replace(r.html, () => html)
+    for (const [id, v] of own) views.set(id, v)
+    out = out.replace(r.html, () => withTests(r, own))
   }
   if (!SUMMARY.test(out)) return out
   const made = views.size ? summary(reqs, views, run, root) : '<!-- sk-tests --><!-- /sk-tests -->'
   return out.replace(SUMMARY, () => made)
+}
+
+/** The requirement with the pill and the fold of the test at the end of each criterion. */
+function withTests(r: Requirement, views: Map<string, TestView>): string {
+  let html = r.clean
+  for (const c of r.criteria) {
+    const v = views.get(c.id)
+    if (!v) continue
+    const block = wrap(renderPill(v) + renderFold(v))
+    const made = c.html.replace(/<\/li>$/, () => `${block}</li>`)
+    html = html.replace(c.html, () => made)
+  }
+  return html
 }
 
 /** The tests that `build --run` runs: each criterion with a ref. */
@@ -155,24 +165,27 @@ export function prdRunItems(text: string): RunItem[] {
 
 /** The problems of the tests of the criteria: a bad ref, or a test that is not found. */
 export function prdTestErrors(text: string, root: string): string[] {
-  const errors: string[] = []
   const cache: TestCache = {}
-  for (const r of requirementsOf(text))
-    for (const c of r.criteria) {
-      if (c.ref === undefined || isPlaceholder(c.ref)) continue
-      try {
-        if (resolveTest(root, c.id, c.ref, c.suggested, undefined, cache).status !== 'missing')
-          continue
-        const ref = parseRef(c.ref) as { path: string; name: string }
-        errors.push(
-          `${r.id}: ${ref.path} has no test "${ref.name}"; write the test, or put a suggested test in <script type="text/x-suggested-test">`,
-        )
-      } catch (e) {
-        onlyUsage(e)
-        errors.push(`${r.id}: ${(e as Error).message}`)
-      }
-    }
-  return errors
+  return requirementsOf(text).flatMap(r =>
+    r.criteria
+      .map(c => criterionProblem(root, c, cache))
+      .filter(Boolean)
+      .map(problem => `${r.id}: ${problem}`),
+  )
+}
+
+/** Why the test of a criterion is not good, or ''. */
+function criterionProblem(root: string, c: Criterion, cache: TestCache): string {
+  if (c.ref === undefined || isPlaceholder(c.ref)) return ''
+  try {
+    const { status } = resolveTest(root, c.id, c.ref, c.suggested, undefined, cache)
+    if (status !== 'missing') return ''
+    const ref = parseRef(c.ref) as { path: string; name: string }
+    return `${ref.path} has no test "${ref.name}"; write the test, or put a suggested test in <script type="text/x-suggested-test">`
+  } catch (e) {
+    onlyUsage(e)
+    return (e as Error).message
+  }
 }
 
 /** A warning for each FR that ships now with a criterion that has no test, when the PRD has tests. */

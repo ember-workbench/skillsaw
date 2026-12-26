@@ -1,6 +1,6 @@
 # Interview: tech-tree
 
-The method is in `skillsaw-interviews.md`. Read each idea first. Ask one question for each idea,
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read each idea first. Ask one question for each idea,
 oldest first, 4 or fewer in each call. A later question can use the earlier answers.
 
 | Question | Options | Skip when | Changes |

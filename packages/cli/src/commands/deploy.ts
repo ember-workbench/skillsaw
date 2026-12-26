@@ -13,6 +13,7 @@ import {
   type DeployOptions,
 } from '../deploy/run'
 import { RUNGS, isRung } from '../ladder/ladder'
+import { eachArg } from './shared'
 
 const USAGE = `skillsaw deploy <action>
 
@@ -46,11 +47,53 @@ Exit codes: 0 done (or no change for the target), 1 a checklist is not ready or 
 2 a step or the record failed, 3 a usage error.`
 
 const ACTIONS: readonly string[] = ['show', 'check', 'run', 'release']
-const BOOLEANS: Record<string, 'ci' | 'yes' | 'json' | 'dryRun'> = {
-  '--ci': 'ci',
-  '--yes': 'yes',
-  '--json': 'json',
-  '--dry-run': 'dryRun',
+const BOOLEANS = new Map<string, 'ci' | 'yes' | 'json' | 'dryRun'>([
+  ['--ci', 'ci'],
+  ['--yes', 'yes'],
+  ['--json', 'json'],
+  ['--dry-run', 'dryRun'],
+])
+
+/** The options that the arguments gave until now, and the item of the last `--accept`. */
+interface Draft {
+  opts: DeployOptions
+  accepted?: string
+}
+
+function readRung({ opts }: Draft, rung: string): void {
+  if (rung !== 'auto' && !isRung(rung))
+    throw new UsageError(`--rung must be auto or one of ${RUNGS.join(', ')}`)
+  opts.rung = rung
+}
+
+function readAnswer({ opts }: Draft, value: string): void {
+  const m = /^([\w.-]+)=(done|no|na)$/.exec(value)
+  if (!m) throw new UsageError(`--answer must be <id>=done, <id>=no or <id>=na, not ${value}`)
+  opts.answers[m[1]!] = m[2] as Answer
+}
+
+function readAccept(d: Draft, id: string): void {
+  d.accepted = id
+  d.opts.accept[id] = ''
+}
+
+function readReason({ opts, accepted }: Draft, next: () => string): void {
+  if (!accepted) throw new UsageError('--reason comes after --accept <id>')
+  opts.accept[accepted] = next()
+}
+
+/** How each flag with a value goes into the options. */
+const VALUES = new Map<string, (d: Draft, next: () => string) => void>([
+  ['--rung', (d, next) => readRung(d, next())],
+  ['--answer', (d, next) => readAnswer(d, next())],
+  ['--accept', (d, next) => readAccept(d, next())],
+  ['--reason', readReason],
+])
+
+function readTarget(opts: DeployOptions, arg: string): void {
+  if (arg.startsWith('--')) throw new UsageError(`deploy has no argument ${arg}`)
+  if (opts.target) throw new UsageError('give one target')
+  opts.target = arg
 }
 
 /** Reads the arguments after the action. */
@@ -65,36 +108,14 @@ export function parseDeployArgs(action: Action, argv: string[]): DeployOptions {
     answers: {},
     accept: {},
   }
-  let last: string | undefined
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]!
-    const next = () => {
-      const v = argv[++i]
-      if (v === undefined) throw new UsageError(`${arg} needs a value`)
-      return v
-    }
-    const bool = BOOLEANS[arg]
+  const draft: Draft = { opts }
+  eachArg(argv, (arg, next) => {
+    const bool = BOOLEANS.get(arg)
+    const read = VALUES.get(arg)
     if (bool) opts[bool] = true
-    else if (arg === '--rung') {
-      const rung = next()
-      if (rung !== 'auto' && !isRung(rung))
-        throw new UsageError(`--rung must be auto or one of ${RUNGS.join(', ')}`)
-      opts.rung = rung
-    } else if (arg === '--answer') {
-      const value = next()
-      const m = /^([\w.-]+)=(done|no|na)$/.exec(value)
-      if (!m) throw new UsageError(`--answer must be <id>=done, <id>=no or <id>=na, not ${value}`)
-      opts.answers[m[1]!] = m[2] as Answer
-    } else if (arg === '--accept') {
-      last = next()
-      opts.accept[last] = ''
-    } else if (arg === '--reason') {
-      if (!last) throw new UsageError('--reason comes after --accept <id>')
-      opts.accept[last] = next()
-    } else if (arg.startsWith('--')) throw new UsageError(`deploy has no argument ${arg}`)
-    else if (opts.target) throw new UsageError('give one target')
-    else opts.target = arg
-  }
+    else if (read) read(draft, next)
+    else readTarget(opts, arg)
+  })
   for (const [id, reason] of Object.entries(opts.accept))
     if (!reason.trim()) throw new UsageError(`--accept ${id} needs --reason <text>`)
   return opts
@@ -116,6 +137,22 @@ function init(argv: string[], io: IO, deps: DeployDeps): number {
   return 0
 }
 
+/** Runs one action. */
+async function start(argv: string[], io: IO, deps: DeployDeps): Promise<number> {
+  const [action, ...rest] = argv
+  if (action === 'init') return init(rest, io, deps)
+  if (!action || !ACTIONS.includes(action))
+    throw new UsageError(
+      'use `deploy show`, `deploy check`, `deploy run`, `deploy release` or `deploy init`; run `skillsaw deploy --help`',
+    )
+  const opts = parseDeployArgs(action as Action, rest)
+  const raw = loadConfig(io.cwd).raw
+  const config = readDeploy(raw.deploy)
+  const ladder = raw.ladder as { label?: unknown } | undefined
+  const label = typeof ladder?.label === 'string' ? ladder.label : undefined
+  return runDeploy(io.cwd, config, label, opts, deps, io)
+}
+
 /** The deploy command. `depsFor` gives the shell, the person and the clock for a repo root. */
 export function deployCommand(depsFor: (cwd: string) => DeployDeps): Command {
   return {
@@ -124,20 +161,9 @@ export function deployCommand(depsFor: (cwd: string) => DeployDeps): Command {
     summary:
       'Run the rollout of a deploy target: deploy show [<target>] | deploy check <target> | deploy run <target> [--yes] | deploy release <target> | deploy init',
     async run(argv, io) {
-      const [action, ...rest] = argv
       const deps = depsFor(io.cwd)
       try {
-        if (action === 'init') return init(rest, io, deps)
-        if (!action || !ACTIONS.includes(action))
-          throw new UsageError(
-            'use `deploy show`, `deploy check`, `deploy run`, `deploy release` or `deploy init`; run `skillsaw deploy --help`',
-          )
-        const opts = parseDeployArgs(action as Action, rest)
-        const raw = loadConfig(io.cwd).raw
-        const config = readDeploy(raw.deploy)
-        const ladder = raw.ladder as { label?: unknown } | undefined
-        const label = typeof ladder?.label === 'string' ? ladder.label : undefined
-        return await runDeploy(io.cwd, config, label, opts, deps, io)
+        return await start(argv, io, deps)
       } catch (e) {
         if (!(e instanceof UsageError)) throw e
         io.err(`error: ${e.message}`)

@@ -1,6 +1,6 @@
 # Interview: code-quality
 
-The method is in `skillsaw-interviews.md`. A review of one branch is small (0 to 3 questions).
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. A review of one branch is small (0 to 3 questions).
 The first use in a repo, or a plan for a large change, is medium (4 to 8 questions).
 
 ## Sources to read first

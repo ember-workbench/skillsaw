@@ -27,32 +27,32 @@ function findingsTable(r: RoundRecord): string {
   return `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>\n${rows.join('\n')}\n</tbody></table></div>`
 }
 
+/** A heading and its list, or nothing for an empty list. */
+const listPart = (title: string, items: string[]): string[] =>
+  items.length ? [`<h3>${title}</h3>`, list(items)] : []
+
 /** The HTML section of the round, or '' with no record. */
 export function roundSection(r: RoundRecord | undefined): string {
   if (!r) return ''
-  const parts = [
-    `<h2>${e(roundTitle(r))}</h2>`,
-    '<h3>Passes</h3>',
-    list(passTexts(r).map(rich)),
+  const notes = [...(r.notes ?? []), ...(r.stop ? [r.stop] : [])]
+  const gates = r.gates.map(g => `<code>${e(g.command)}</code>: ${rich(g.result)}`)
+  const verify = r.verify && verifyLine(r.verify).replace(/^Verify: /, '')
+  const body = [
+    ...listPart('Passes', passTexts(r).map(rich)),
     '<h3>Findings of the round</h3>',
     findingsTable(r),
+    ...listPart('Notes', notes.map(rich)),
+    ...listPart(
+      'Review guides',
+      (r.guides ?? []).map(g => `<code>${e(g)}</code>`),
+    ),
+    ...listPart('Gates', gates),
+    ...(verify === undefined ? [] : ['<h3>Verify</h3>', `<p>${rich(verify)}</p>`]),
   ]
-  const notes = [...(r.notes ?? []), ...(r.stop ? [r.stop] : [])]
-  if (notes.length) parts.push('<h3>Notes</h3>', list(notes.map(rich)))
-  if (r.guides?.length)
-    parts.push('<h3>Review guides</h3>', list(r.guides.map(g => `<code>${e(g)}</code>`)))
-  if (r.gates.length)
-    parts.push(
-      '<h3>Gates</h3>',
-      list(r.gates.map(g => `<code>${e(g.command)}</code>: ${rich(g.result)}`)),
-    )
-  if (r.verify)
-    parts.push('<h3>Verify</h3>', `<p>${rich(verifyLine(r.verify).replace(/^Verify: /, ''))}</p>`)
   // The title stays. One line, then a fold with the parts of the round.
-  const [title, ...body] = parts
   const count = r.findings.length
   return (
-    `<section id="round">\n${title}\n<p>${count} ${count === 1 ? 'finding' : 'findings'} in the round.</p>\n` +
+    `<section id="round">\n<h2>${e(roundTitle(r))}</h2>\n<p>${count} ${count === 1 ? 'finding' : 'findings'} in the round.</p>\n` +
     `${fold('Show the round', `\n${body.join('\n')}\n`)}\n</section>`
   )
 }

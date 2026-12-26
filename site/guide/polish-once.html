@@ -76,6 +76,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -151,7 +154,7 @@
     <tbody>
       <tr><td><code>low</code></td><td>The changed lines</td><td>Critical</td></tr>
       <tr><td><code>medium</code></td><td>Each changed file in full</td><td>Critical and Important</td></tr>
-      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, and their tests</td><td>Critical, Important and Nit</td></tr>
+      <tr><td><code>high</code></td><td>Each changed file, the callers of each changed symbol, their tests, and the consumers of each changed behaviour</td><td>Critical, Important and Nit</td></tr>
     </tbody>
   </table>
 </div>
@@ -1076,7 +1079,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
   the value as an argument or in <code>polish.reviewer</code>. Each reviewer CLI runs read-only.
   If a file changes in the run, the round stops. The round record, the review and the commit
   name the reviewer. So a review app such as Kiln can show who wrote the code and who reviewed
-  it. <a href="rules.html#cross-lab">The rule</a> lists the command for each lab.
+  it. <a href="rules.html#cross-lab">The procedure</a> lists the command for each lab.
 </p>
 <h3 id="reviewer-config"><a class="anchor" href="#reviewer-config">How to configure it</a></h3>
 <ol>
@@ -1162,7 +1165,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
-<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
+<tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.report</code></td><td><code>artifact</code></td><td>Where the quality report of each round goes. <code>artifact</code>: one claude.ai artifact, as a rung of the polish ladder. <code>repo</code>: the quality folder of the branch, in the round commit, and its page key in the rung of the ladder. The stack report of <code>polish-stack</code> goes to the same place. The knowledge base puts the page under the plan of the ladder, else in the Maintenance group. The review has the polish marker with its page key.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list.</td><td>Agent: <code>polish-once</code></td></tr>

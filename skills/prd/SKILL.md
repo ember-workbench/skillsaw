@@ -11,9 +11,9 @@ edit it) and `docs/prd/_assets/` (Mermaid).
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
-**Design system.** Before each mock-up, do the design system procedure of `skillsaw-interviews.md` (section 10).
+**Design system.** Before each mock-up, do the design system procedure of `../../procedures/skillsaw-mockups.md`.
 
-**Publish.** After each `new` or `build`, do the publish and status procedures of `skillsaw-interviews.md` (sections 9, 13).
+**Publish.** After each `new` or `build`, do the publish and status procedures of `../../procedures/skillsaw-publish.md` and `../../procedures/skillsaw-status.md`.
 
 | File | Contents |
 |------|----------|
@@ -52,11 +52,11 @@ state*.
 
 1. Read the index (`npx @skillsaw/cli markdown docs/prd`) or the folder names in `docs/prd/`. If a PRD covers the feature, change it. Do not make a second one.
 2. Read the sources in `reference/interview.md`. Collect `path:line` references.
-3. Do the livery procedure and the folder check of `skillsaw-interviews.md` (sections 6 and 7).
+3. Do the livery procedure and the folder check of `../../procedures/skillsaw-setup.md`.
 
 ### 3. Interview
 
-Do the choice interview of `skillsaw-interviews.md` (section 12) with the rounds of
+Do the choice interview of `../../procedures/skillsaw-page-interviews.md` with the rounds of
 `reference/interview.md`. Each open
 decision of the answers, and each open question of the idea, becomes a decision card with an
 ADR (the `adr` skill), or a row of *Open questions*. Write a compliance regime that the user names into

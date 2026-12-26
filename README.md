@@ -31,7 +31,7 @@ skillsaw gives the agent a method for each of those parts:
 
 | Skill                             | What it does                                                                                                                                                                                                   | Artifact                                                                                                                           |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `code-quality`                    | A quality method for plan, code and review work in 8 languages, with metric IDs and thresholds for changed code only.                                                                                          | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                            |
+| `code-quality`                    | A quality method for plan, code and review work in 9 languages, with metric IDs and thresholds for changed code only.                                                                                          | A report: health score with direction, metric and file matrix, findings, history trend, coupling graph.                            |
 | `idea`                            | The first page of a feature, in the words of the user: a free-text interview finds the blast radius.                                                                                                           | An idea one-pager with rough mock-ups of the screens that the user describes.                                                      |
 | `tech-tree`                       | The order of the ideas: an interview asks which ideas each idea needs first.                                                                                                                                   | A tech tree in the knowledge base: the ideas in tiers, and an idea is locked until its needs are accepted.                         |
 | `one-pager`                       | The release one-pager, from a finished PRD, in the words of the user, with technical facts that the agent adds.                                                                                                | A one-pager with the change, the codebase, release steps and rollback, risks and migrations.                                       |
@@ -40,7 +40,10 @@ skillsaw gives the agent a method for each of those parts:
 | `quick`                           | A small change on the change ladder: Patch, Fix or Win, with only the steps of its rung. A migration, auth, a new dependency, a decision or the size moves it up.                                              | A branch and a pull request with the label of its rung.                                                                            |
 | `bug-report`                      | A bug on one page, in the words of the reporter, with the files, the severity and a search for a duplicate.                                                                                                    | `docs/bugs/YYYY-MM-DD-slug/index.html` and `media/`.                                                                               |
 | `repro`                           | One test that fails with the symptom of a bug, before the fix. It records the test on the bug page.                                                                                                            | A failing test, and the status Reproduced.                                                                                         |
-| `implement`                       | One ticket with a test first for each acceptance criterion, and the full gate before each push. Then `pr` opens the pull request.                                                                              |
+| `implement`                       | One ticket with a test first for each acceptance criterion, with the skill of its layer, `e2e verify` and the full gate before each push. Then `pr` opens the pull request.                                    |
+| `build-component`                 | One small reusable component with its harness, each state compared with its design. It ships before a screen uses it.                                                                                          | One component, its harness and its tests.                                                                                          |
+| `build-backend`                   | One unit of the back end: the data model, the contract, one operation or one event. The data model is always separate from the endpoints.                                                                      | One back-end unit and its tests.                                                                                                   |
+| `build-integration`               | One flow of the user that joins the components and the back end, proved with Playwright through harnesses.                                                                                                     | One flow and its scenarios.                                                                                                        |
 | `prd`                             | The low-level requirements, written from the accepted idea, with a free-text interview.                                                                                                                        | A PRD with requirements, acceptance criteria, diagrams and work items.                                                             |
 | `adr`                             | One architecture decision: drivers, options, a matrix, the decision and its consequences.                                                                                                                      | An ADR, numbered from 0001.                                                                                                        |
 | `design-review`                   | Several reviewers compare the alternatives of a plan, step by step, and give a verdict and a note. The results go into the PRD, and an ADR cites them.                                                         | A review page that works on claude.ai (sign-in, saved answers, owner progress) and from a file, with a summary after the close.    |
@@ -51,7 +54,7 @@ skillsaw gives the agent a method for each of those parts:
 | `triage`                          | Reviews the projects and epics of the tracker one at a time, worst first, with a short interview. Each one gets a verdict that you approve before it is written.                                               | A comment on each item, and a triage page that a run can continue from.                                                            |
 | `walkthrough`                     | A feature script that you approve, then a test script for QA, a help guide for users, or both, for each feature, from real screenshots.                                                                        | A walkthrough page for each feature, with its screenshots and, as an option, its narrated video.                                   |
 | `qa-steps`                        | Q/A steps for a tester, from the one-pager and the PRD. Each check is a card with the steps, the expected result and the requirement IDs.                                                                      | A Q/A steps page with Pass, Fail and Blocked buttons on each check, a JSON export and an optional Loom video.                      |
-| `e2e-tests`                       | End-to-end tests from the PRD criteria: Gherkin scenarios in feature files, step definitions that drive harnesses, and a harness for each component that has none.                                             | Feature files and step definitions, linked to the PRD, the Q/A steps and the walkthrough, which show each scenario and its result. |
+| `e2e-tests`                       | End-to-end tests from the PRD criteria: Gherkin scenarios in feature files, step definitions that drive harnesses, a design check for each screen, and a harness for each component that has none.             | Feature files and step definitions, linked to the PRD, the Q/A steps and the walkthrough, which show each scenario and its result. |
 | `review-guide`                    | The review knowledge of one area of responsibility: the globs of its files, and its sections with their severity. Only the reviewer of that area reads it. It has starters for Django, Rails, Ember and React. | A review guide in `.claude/review-guides/`, for the repo or only for you.                                                          |
 | `polish-once`                     | One round on the diff: simplify, code quality, code review, security review. It fixes each finding. Each review guide that matches gets an area review.                                                        | A round record, and a PR comment if you want one.                                                                                  |
 | `polish-loop`                     | Runs `polish-once` until a round changes nothing, the score stops going up, or the round limit.                                                                                                                | One record for each round.                                                                                                         |
@@ -110,10 +113,14 @@ folder. The CLI writes the index again each time it builds a page.
 
 The rules that ship with the skills: `state-machines`, `enum-comparisons`,
 `simplified-technical-english` (ASD-STE100, so that text is clear to all readers),
-`skillsaw-interviews`, `skillsaw-tests` (the tests of Q/A steps and walkthroughs),
-`cross-lab-review` (a code review by the CLI of a different AI lab), `workbench-repos` (only
-for a repo of the Ember Workbench) and `workbench-tools` (only for an app that uses a
-Workbench package).
+`workbench-repos` (only for a repo of the Ember Workbench) and `workbench-tools` (only for an
+app that uses a Workbench package). `simplified-technical-english` loads in each session. The
+others in this list load only for the files of their `paths`.
+
+The procedures that the skills share load only when a skill names one: the interviews, the setup
+of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
+review by the CLI of a different AI lab) and `changed-behaviour` (a review of the code that a
+change can break and does not touch).
 
 ## Install
 
@@ -136,12 +143,13 @@ install, run `/skillsaw:configure` one time: it sets the livery, the folders and
 npx @skillsaw/cli install
 ```
 
-This copies the skills and rules into your repo, so that your team can read and change them:
+This copies the skills, rules and procedures into your repo, so that your team can read and change them:
 
-- `.claude/skills`, `.claude/rules` and `.claude/agents` for Claude Code;
-- `.agents/skills` and `.agents/rules`, with a block in `AGENTS.md`, for other agents.
+- `.claude/skills`, `.claude/rules`, `.claude/procedures` and `.claude/agents` for Claude Code;
+- `.agents/skills`, `.agents/rules` and `.agents/procedures`, with a block in `AGENTS.md`, for other agents.
 
-Run the command again to get a newer version. After the install, ask your agent to do the
+Run the command again to get a newer version. It also removes a procedure that an older version
+put in the rules folders. After the install, ask your agent to do the
 `configure` skill one time.
 
 ### Only for you
@@ -182,7 +190,7 @@ npx @skillsaw/cli help
 
 | Command                                          | Use                                                                                                                                                      |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`                                        | Copy the skills and rules into a repo. `--local`: for you only (see _Only for you_).                                                                     |
+| `install`                                        | Copy the skills, rules and procedures into a repo. `--local`: for you only (see _Only for you_).                                                         |
 | `local`                                          | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
 | `livery show`, `livery set`                      | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                          | Show or set the folder of each artifact type.                                                                                                            |
@@ -196,6 +204,7 @@ npx @skillsaw/cli help
 | `ladder check`, `init`, `show`                   | Find the rung of a change on the change ladder: patch, fix, win or feature.                                                                              |
 | `deploy show`, `check`, `run`, `release`, `init` | The rollout of a deploy target: the deploy checklist, the steps, the release checklist, then the record of the deploy.                                   |
 | `quality doctor`, `measure`, `report`, `check`   | Find the measuring tools, measure a change, and write the report.                                                                                        |
+| `quality gate`                                   | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
 | `hints`                                          | Advisory structure hints on the files that an agent changed. It never blocks.                                                                            |
 | `prose check`, `prose hook`                      | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
 | `index`                                          | Write the index page of an artifact type.                                                                                                                |
@@ -211,7 +220,7 @@ pnpm typecheck
 pnpm test
 ```
 
-`CLAUDE.md` gives the layout of the repo and the contract of an artifact. The Switchyard skills
+`AGENTS.md` gives the layout of the repo and the contract of an artifact. The Switchyard skills
 are a copy: change them in the switchyard repo, then run `pnpm sync:switchyard`.
 
 ## Licence

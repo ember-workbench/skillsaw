@@ -43,8 +43,7 @@ user as they are. Do not ask for a yes first.
 
 ### 4. Say what comes next
 
-When the `bug-report` skill ends, do the status procedure of `skillsaw-interviews.md`
-(section 13). Tell the user the link of the bug report and the next step. Do not start the
+When the `bug-report` skill ends, do the status procedure of `../../procedures/skillsaw-status.md`. Tell the user the link of the bug report and the next step. Do not start the
 repro: the user runs `/skillsaw:next <bug report>`.
 
 ## Checklist
