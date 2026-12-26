@@ -1,5 +1,69 @@
 # @skillsaw/cli
 
+## 0.27.0
+
+### Minor Changes
+
+- 730d617: The `e2e-tests` skill now makes one scenario run on four targets: `local` (the default), `test`, `staging` (also `sandbox`) and `production`. `tests.targets` of `.skillsaw/config.json` has the base URL of each target and the name of the environment variable that holds its sign-in. The config never has a secret value. The skill writes one target module that reads `E2E_TARGET`, and gives the base URL, the sign-in and the tag filter to the runner. A step definition that writes data calls `writes()`, or `writes('local')` for a step that needs direct access. The tags `@smoke` and `@local-only` say where a scenario runs. Only `@smoke` scenarios run on production, and a smoke scenario is read-only. The new command `tests check` refuses a `@smoke` scenario with a step that writes data, with a step that has no step definition or with `@local-only`. It also refuses a step that test or staging does not support in a scenario with no `@local-only`, and a `tests.targets` section with a problem. `prd build`, `qa-steps build` and `walkthrough build` take `--run --target <name>`. The test command gets the target in `E2E_TARGET`, `run.json` records it, and the page shows the target of the last run. Only an explicit `--target production` selects production: the environment and the config do not. A run on production stops while `tests check` finds a problem.
+- 68b1fca: `hints` now names the review guides that match each file, after the structure hints. A guide has one line with its name, its level and its path, and its section headings with their severity follow. One line tells the agent to read the guide before it changes more code of that area. The command does not print the text of a guide. So the reviewer and the agent that writes code know the guide of the area. `hints --hook` names a guide one time for each session and repo. A small file in `skillsaw-hints/` of the temporary folder of the system records the guides of the session. With no session id, the hook names each guide in one line. `polish guides --areas` prints each review guide that matches a changed file, with its files. The two commands use one match, `src/review-guide/match.ts`. It has the chain of the four folders, `paths: []` and the nested `REVIEW.md`. A glob of `paths` has the rules of a `:(glob)` pathspec of git. `hints` stays advice: the exit code is 0, an error prints nothing, and a file with no guide and no structure hint prints nothing.
+- 32bce30: The idea page records feedback. A reviewer comments on an element of the page or on the
+  document, where the page is published. `idea feedback add` records a comment in
+  `feedback.json`, and `idea feedback set` writes the state that the owner gives it: `open`,
+  `in-page`, `for-prd` or `declined`. `idea build` shows the record in the page: a count in the
+  header, a marker on each element with comments, the quoted words, the open questions from
+  comments and a section "Feedback". Each paragraph of the words of the user and each mock-up
+  gets a stable id. `idea check` reports an invalid record, and warns about a comment whose
+  element is gone.
+- f3798db: Add the `remediate-comments` skill. It reads the review comments of a pull request that have no
+  answer: people, bots and the open findings of the polish rounds. Each thread gets a verdict, a fix
+  in a commit of its own and a reply with the state, the change and the author line. The skill asks
+  before the push and before the replies, and resolves a thread only with `resolve=yes`. The new
+  command `remediate threads` prints the queue, also from a comments file with `--from-file`, and
+  `remediate reply` posts the replies or writes them to files with `--out`. `polish review` now
+  refuses `--out` with `--post`, and `polish` and `remediate` refuse a `--repo` value that is not
+  `OWNER/NAME`. The site has a guide page for the skill, and the Review phase of the skills map and
+  the Feature workflow have it after `pr`.
+- b0cc4b8: Add the `vendor` command. `skillsaw vendor <skill...>` copies only the named skills into
+  `.claude/skills` and `.agents/skills`, with the rules, the procedures and the agents that they need.
+  `.skillsaw/vendor.json` records the skills, the version of the CLI and the hash of each file. A run
+  with no name updates the recorded set. The command names each file that you changed and that it
+  replaces, and `--dry-run` shows these files first. It does not change `AGENTS.md`.
+
+### Patch Changes
+
+- de5c418: `bug attach` reads a log with a quoted value that has millions of escapes. It stopped with "RangeError: Maximum call stack size exceeded" and copied no file. It also reads a value in a line that is cut.
+- 009dae7: A command that writes to a pipe gives all its text to a slow reader. The process stopped after 64 KB, with the exit code 0, so `skillsaw markdown <page> | …` could give a half page. A program that starts the CLI must read the pipe while the CLI runs. If it waits for the exit first, and the text is over 64 KB, it waits with no end.
+- eb53231: The CLI starts in half of the time. It loads the code highlighter only for a page that shows a test, and Node keeps the compiled code of the CLI for the next start.
+- c3807cb: The hooks of the plugin wait less. The hint hook starts the CLI only for a source file, or for a file that can have a review guide. With no review guide, an edit of a page, a document or a test takes a few milliseconds. Before, it took almost one second. The two hooks start the copy of the CLI in the repo, or the copy that npx has, and use `npx` only to find it.
+- 7d86f4d: The `implement` skill also finds the test and gate commands in `AGENTS.md`. Before, it looked only in `CLAUDE.md`, so in a repo with only `AGENTS.md` it used `polish.gates` or the CI workflow.
+- 140326a: `tree stale`, `publish tree` and `publish` of a PRD read each page one time. Before, they read the full page again for each of its work items. The files that they write are the same.
+- e9b3a16: `adr new` counts each folder and each file of the ADR folder whose name starts with four digits and a hyphen. So a Markdown ADR such as `0007-old-markdown.md` and a folder such as `0009-OAuth_Flow` keep their numbers, and two ADRs cannot get the same number. In a repo with Markdown ADRs, the next page continues their numbers: after `0007-old-markdown.md` it is `0008`, and before it was `0001`. A file with a date at the start of its name counts too: after `2026-12-04-notes.md` the next number is `2027`, so keep such a file in a different folder. `adr check` refuses a superseded ADR that links itself as its replacement.
+- f57b41e: A design review on claude.ai keeps the answers of a reviewer. The page writes only after it has the row of the reviewer, so the answers of an earlier round stay. A copy of the row from an earlier visit is not the row. Until then, the page does not say that the answers are on claude.ai. An answer that is only in the browser goes to claude.ai when the page opens again. The text of a note stays when the page connects. The answers that the reviewer gives with a typed name before the page connects go to claude.ai. The older answers of that typed name do not. The results show also when the names do not load. The owner gets a message when the close fails.
+- cd39a0f: In a PRD page, the diff colours of a class diagram do not count the front matter of the diagram. The chart of the work items lists the items of a team whose name has two spaces. A diagram does not follow the pointer after the button is up outside it.
+- 338cb54: The history chart of the quality report shows no commit label over a different label. Before, the label of the last run was over the label near it in a history of 10 runs or more.
+- 39b1289: The tour of a walkthrough page has no script error for a hash that is not a correct URL text, such as `#100%`.
+- 5081ec7: In the knowledge base viewer, a page that takes more than 6 seconds gets its share links and its layout when it is ready. A second click on a link to a part whose id is not ASCII goes to the part again.
+- 1088e26: `bug attach` removes more secret values from a log or a JSON file before the copy: an `Authorization` or `Cookie` header after a prefix or in quotes, a full quoted value with spaces or separators, a token after `Bearer`, a value after the `=>` of a Ruby hash, the password of a URL and the user of a web URL, each text of a list such as `"set-cookie": […]`, a number in a JSON field with a secret name, and a secret in the value of a HAR header. A log with a very long line does not make the command slow.
+- aa7f7b1: `publish tree --out DIR` refuses a folder that has pages of the repo in it, such as `.`, `docs` or `docs/prd`, and a folder that is in a folder of pages, such as `docs/prd/public`. Before, the command removed all that was in the folder. A folder next to the pages, such as `docs/site`, still works. `publish tree` also refuses a page with a work item whose id has a slash, because the id is the name of a file.
+- 0a9d7ef: `skillsaw polish` and `skillsaw polish stack` refuse a word such as `constructor` with the usage error.
+- 1c375a4: `skillsaw e2e verify` reads `--design=PATH`, as it reads `--design PATH`. `skillsaw deploy` takes a target with a name such as `constructor`, and refuses it when the config does not have it.
+- c79bb77: The SVG logo of a page keeps no code: an event attribute after a slash or a quote, a script with no end tag, a script tag that a removal makes, and a `javascript:` URL with character references all go away. A docs folder with a slash at its end (`docs/adr/`) is the same folder as with none, so the other kinds do not go inside it. If your config has such a folder, the pages that an earlier version put into `docs/adr/prd` are not found now: move them to `docs/prd`, or run `skillsaw docs set --prd docs/adr/prd`. `docs show` and the `tree` commands warn of each such folder. The HTML parser keeps an unknown character reference as it is. The error for an empty `--epic` names `--epic`.
+- bc5fae8: `deploy` gives a clear error for a version file that is not JSON, where it stopped with a crash. A person can type an answer to a deploy question in capital letters, such as `Done`.
+- 7f8a08d: `skillsaw review build` refuses a stage file that is in `stages/`, which the build removes, and a step id or a variant key that puts a copy outside the review folder. `review check` accepts a step with no list of variants and the last line of a file with no newline at its end. `review new` leaves no folder when it stops.
+- 60480fc: `skillsaw markdown` and the Markdown view keep each blank line of a code block. The command also reads an index page with no list of records and a page with an unknown element or a CSS escape of a character that is not valid.
+- 86f08b1: `one-pager check` finds the file of a mock-up link or an image that has a query or a hash. `one-pager new --prd` leaves no page when the PRD has no cell for the link, so a second try can run.
+- 14084b1: `skillsaw polish stack init` reads the base branches of the pull requests when `gh stack view` gives no open branch. `skillsaw polish stack restore` looks for all saved heads before it moves the first branch.
+- f2c1d8f: `skillsaw polish review` and `polish guides` read a changed file whose path git quotes, also when the path has an emoji.
+- f3f5892: `skillsaw prd check` and `adr check` read a Mermaid source after its front matter, so a config such as `flowchart:` needs no explanation. The check also finds a missing explanation for an element with the name `constructor`, and it refuses a cited line 0.
+- 3b47805: The prose check finds more text and gives the correct place. The hook reads the body of `gh pr review --comment --body "…"`. The check of a Markdown file reads the text between two horizontal rules, and skips a code fence that has a shorter fence in it. The place of a block that starts with a space or inline code is its own id, not the id of the block before it.
+- ab5c68c: `skillsaw quality` gives no warning about the work tree for a symbolic link whose file is not there. A threshold section with the name of a method of an object, such as `constructor`, is an error.
+- c900bbc: The tests of a Q/A check or a walkthrough step: a Gherkin scenario gets the Background of the feature and of its own rule, not of a different rule. The harness table reads `import base, { AHarness, type BHarness }`. A report or a `run.json` that is not JSON gives a clear error, where the command stopped with a crash.
+- 0e285a6: `skillsaw tree build` does not stop for a changelog date such as 2026-13-01, a project URL with a bad percent code or an issue URL that is not valid.
+- 620fe47: The tech tree of the knowledge base cuts a long title between two characters, so an emoji at the cut stays whole. A build makes the folder of `docs set --tree DIR` when it is not there.
+- ff69f85: `triage check` gives a problem line for an item with no signals, where it stopped with a crash. `triage add` refuses signals that are a list before it writes. `triage add`, `build` and `next` accept two items with no update date, and `check` reports them.
+- 8a4533a: The audio cache of a walkthrough video keeps no answer of an engine that is not a WAV file. The error of a cloud engine never has a part of the key. `skillsaw walkthrough voice samples` takes an absolute path and the page too.
+- 9f91318: The error of `skillsaw walkthrough capture` hides each secret in full, also when one secret starts with a different one. The capture with `--start` also stops an app that ignores the first signal. Before, it did not end.
+
 ## 0.26.0
 
 ### Minor Changes
