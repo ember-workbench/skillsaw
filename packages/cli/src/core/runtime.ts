@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { UsageError } from './command'
-import { loadConfig } from './config'
+import { loadConfig, type Livery } from './config'
 import { faviconUri, liveryCss, logoMarkup } from './livery'
 import { assetDir } from './paths'
 
@@ -46,38 +46,44 @@ export interface BuildOptions {
   markdown?: boolean
 }
 
+const runtimeFile = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
+
+const scriptTag = (source: string) => `<script>\n${inlineJs(source)}</script>`
+
+/** The style block: the icon, the web fonts, the embed mark and the styles. */
+function styleBlock(livery: Livery, { root, css = [], markdown = true }: BuildOptions): string {
+  const fonts = livery.fontsUrl ? `<link rel="stylesheet" href="${livery.fontsUrl}">` : ''
+  // A document page marks embed mode in the head, so the first paint in the viewer has its theme.
+  const head = markdown ? scriptTag(runtimeFile('embed-head.js')) : ''
+  const styles = [liveryCss(livery), runtimeFile('base.css'), ...css].join('\n')
+  return (
+    `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}${head}` +
+    `<style>\n${styles}</style><!-- /skillsaw:style -->`
+  )
+}
+
+/** The script block: the vendor files, the livery data, then the scripts of the runtime and the kind. */
+function scriptBlock(livery: Livery, options: BuildOptions): string {
+  const { root, js = [], vendor = [], markdown = true } = options
+  const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
+  const base = [data, runtimeFile('base.js')]
+  // A document page also gets the share control, last, so it finds what the kind scripts drew.
+  const scripts = markdown
+    ? [...base, runtimeFile('markdown.js'), ...js, runtimeFile('share.js')]
+    : [...base, ...js]
+  return `<!-- skillsaw:script -->${vendor.join('\n')}${scripts.map(scriptTag).join('\n')}<!-- /skillsaw:script -->`
+}
+
 /**
  * Returns the page with its two runtime blocks filled from the current assets and livery.
  * The page keeps its own content, so a second build gives the same text.
  */
-export function buildText(
-  text: string,
-  { root, css = [], js = [], vendor = [], markdown = true }: BuildOptions,
-): string {
+export function buildText(text: string, options: BuildOptions): string {
   if (!STYLE.test(text) || !SCRIPT.test(text)) {
     throw new UsageError('missing <!-- skillsaw:style --> or <!-- skillsaw:script --> markers')
   }
-  const { livery } = loadConfig(root)
-  const fonts = livery.fontsUrl ? `<link rel="stylesheet" href="${livery.fontsUrl}">` : ''
-  const base = readFileSync(assetDir('runtime', 'base.css'), 'utf8')
-  const runtime = (name: string) => readFileSync(assetDir('runtime', name), 'utf8')
-  // A document page marks embed mode in the head, so the first paint in the viewer has its theme.
-  const head = markdown ? `<script>\n${inlineJs(runtime('embed-head.js'))}</script>` : ''
-  const style =
-    `<!-- skillsaw:style --><link rel="icon" href="${faviconUri(livery, root)}">${fonts}${head}` +
-    `<style>\n${[liveryCss(livery), base, ...css].join('\n')}</style><!-- /skillsaw:style -->`
-  const data = `window.SKILLSAW=${inlineJson({ brand: logoMarkup(livery, root), name: livery.name })}`
-  // A document page also gets the share control, last, so it finds what the kind scripts drew.
-  const scripts = [
-    data,
-    runtime('base.js'),
-    ...(markdown ? [runtime('markdown.js')] : []),
-    ...js,
-    ...(markdown ? [runtime('share.js')] : []),
-  ]
-  const script =
-    `<!-- skillsaw:script -->${vendor.join('\n')}` +
-    scripts.map(s => `<script>\n${inlineJs(s)}</script>`).join('\n') +
-    `<!-- /skillsaw:script -->`
+  const { livery } = loadConfig(options.root)
+  const style = styleBlock(livery, options)
+  const script = scriptBlock(livery, options)
   return text.replace(STYLE, () => style).replace(SCRIPT, () => script)
 }

@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists.
+description: Open a pull request, then run polish-once or polish-loop on it and post one review for each round, with each finding inline on its line and a reply with its remediation. With no `gh` or no GitHub remote, it writes the pull request text and the reviews to files. Use when the user asks to create, open or ship a pull request; do not use it to review or edit a pull request that exists: `remediate-comments` answers its review comments.
 argument-hint: "[branch=NAME] [title=TEXT] [polish=none|once|loop] [order=pr-first|polish-first] [level=low|medium|high] [comments=yes|no] [rounds=N] [base=REF] [draft=yes|no] [reviewer=self|auto|LAB/MODEL]"
 ---
 

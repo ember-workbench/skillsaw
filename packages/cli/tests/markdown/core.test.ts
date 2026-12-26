@@ -140,6 +140,18 @@ describe('toMarkdown', () => {
     ).toBe('```diff\n {\n   "a": 1,\n-  "b": 2\n+  "c": 3\n }\n```\n')
   })
 
+  it('keeps each blank line of a code block', () => {
+    expect(md('<pre><code>a\n\n\n\nb</code></pre>')).toBe('```\na\n\n\n\nb\n```\n')
+  })
+
+  it('names a state of a diagram with its own text, also when it is a word such as constructor', () => {
+    const mermaid = (state: string) =>
+      `<script type="text/x-mermaid" data-state="${state}">a</script>`
+    expect(md(`<figure class="uml">${mermaid('constructor')}${mermaid('proposed')}</figure>`)).toBe(
+      '*Constructor:*\n\n```mermaid\na\n```\n\n*Proposed:*\n\n```mermaid\na\n```\n',
+    )
+  })
+
   it('writes images, frames and videos as links, and leaves out the data of a data URL', () => {
     expect(
       md(`<p><img src="screens/a b.png" alt="Before"> <img src="data:image/png;base64,AAAA" alt="Inline">

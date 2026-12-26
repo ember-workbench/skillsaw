@@ -6,7 +6,7 @@ import { isAbsolute, join, posix } from 'node:path'
 import { flag, required, type Args } from '../core/args'
 import { UsageError, type IO } from '../core/command'
 import { today } from '../core/repo'
-import { CLAUDE_URL, type Ladder, type ParentFrom } from '../tree/core'
+import { CLAUDE_URL, type Ladder, type ParentFrom, type Rung } from '../tree/core'
 import {
   findParent,
   ladderKey,
@@ -19,7 +19,7 @@ import {
 import { ladderContext, reportPage, writeLadders } from '../tree/tree'
 import type { Exec } from './exec'
 import { resolveRepo } from './post'
-import { NO_REPORT_PAGE, STATES, readRecord, reportKey } from './record'
+import { NO_REPORT_PAGE, STATES, readRecord, reportKey, type RoundRecord } from './record'
 
 /** The pull request of `gh pr view`. */
 interface PrView {
@@ -35,20 +35,25 @@ function git(exec: Exec, cwd: string, args: string[]): string {
   return r && r.code === 0 ? r.stdout.trim() : ''
 }
 
+const viewArgs = (target: string, fields: string, repo: string | undefined): string[] => [
+  'pr',
+  'view',
+  target,
+  '--json',
+  fields,
+  ...(repo ? ['--repo', repo] : []),
+]
+
+const textOr = (v: unknown): string => (typeof v === 'string' ? v : '')
+
 /** The pull request of a number or of the branch, or undefined with no gh or no pull request. */
 function prView(exec: Exec, target: string, repo: string | undefined): PrView | undefined {
-  const fields = ['--json', 'number,title,body,url']
-  const r = exec('gh', ['pr', 'view', target, ...fields, ...(repo ? ['--repo', repo] : [])])
+  const r = exec('gh', viewArgs(target, 'number,title,body,url', repo))
   if (!r || r.code !== 0) return undefined
   try {
-    const v = JSON.parse(r.stdout) as Partial<PrView>
-    if (!Number.isInteger(v.number)) return undefined
-    return {
-      number: v.number!,
-      title: typeof v.title === 'string' ? v.title : '',
-      body: typeof v.body === 'string' ? v.body : '',
-      url: typeof v.url === 'string' ? v.url : '',
-    }
+    const { number, title, body, url } = JSON.parse(r.stdout) as Partial<PrView>
+    if (!Number.isInteger(number)) return undefined
+    return { number: number!, title: textOr(title), body: textOr(body), url: textOr(url) }
   } catch {
     return undefined
   }
@@ -80,10 +85,7 @@ function parentOf(
   pull: { branch: string; body?: string; repo?: string },
 ): { parent: string; from: ParentFrom } | undefined {
   if (forced !== undefined) return { parent: forced, from: 'flag' }
-  if (old)
-    return old.parent === undefined
-      ? undefined
-      : { parent: old.parent, from: old.parentFrom ?? 'flag' }
+  if (old) return old.parent === undefined ? undefined : parentOfLadder(old, old.parent)
   return findParent({
     ...pull,
     pages: ctx.pages,
@@ -92,18 +94,29 @@ function parentOf(
   })
 }
 
+const parentOfLadder = (l: Ladder, parent: string): { parent: string; from: ParentFrom } => ({
+  parent,
+  from: l.parentFrom ?? 'flag',
+})
+
 /** The facts of the pull request: from gh, else from `--pr`, else from the ladder that is there. */
 function pullFacts(view: PrView | undefined, pr: string | undefined, old: Ladder | undefined) {
   const number = view?.number ?? (pr ? Number(pr) : old?.pr)
   // The title and the link of the old ladder are of its own pull request only.
   const same = old?.pr === undefined || old.pr === number ? old : undefined
-  const prUrl = view?.url || same?.prUrl
+  const { title, prUrl } = sameFacts(view, same)
   return {
-    title: view?.title || same?.title || undefined,
+    title,
     ...(number === undefined ? {} : { pr: number }),
     ...(prUrl ? { prUrl } : {}),
   }
 }
+
+/** The title and the link of the pull request, or the ones of its ladder. */
+const sameFacts = (view: PrView | undefined, same: Ladder | undefined) => ({
+  title: view?.title || same?.title || undefined,
+  prUrl: view?.url || same?.prUrl,
+})
 
 /** The state and the rounds that a ladder keeps. A new ladder is open and has no round. */
 const history = (old: Ladder | undefined): Pick<Ladder, 'state' | 'closed' | 'rungs'> =>
@@ -129,21 +142,19 @@ function branchLadder(exec: Exec, args: Args, io: IO, action: 'open' | 'add') {
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
   const known = action === 'add' && old?.pr ? String(old.pr) : branch
   const view = prView(exec, pr ?? known, repo)
-  const found = parentOf(forced, ctx, old, {
-    branch,
-    ...(view ? { body: view.body } : {}),
-    ...(repo ? { repo } : {}),
-  })
+  const found = parentOf(forced, ctx, old, pullOf(branch, view, repo))
   const { title = branch, ...pull } = pullFacts(view, pr, old)
-  const ladder: Ladder = {
-    title,
-    branch,
-    ...pull,
-    ...(found ? { parent: found.parent, parentFrom: found.from } : {}),
-    ...history(old),
-  }
+  const parent = found ? { parent: found.parent, parentFrom: found.from } : {}
+  const ladder: Ladder = { title, branch, ...pull, ...parent, ...history(old) }
   return { key, ladder, old }
 }
+
+/** The pull request, for the parent finder. */
+const pullOf = (branch: string, view: PrView | undefined, repo: string | undefined) => ({
+  branch,
+  ...(view ? { body: view.body } : {}),
+  ...(repo ? { repo } : {}),
+})
 
 /**
  * Records the pull request of the branch as a ladder with no rung, before its first polish round.
@@ -162,6 +173,28 @@ export function ladderOpen(exec: Exec, args: Args, io: IO): number {
   return 0
 }
 
+/** "round 2 of 5", or "round 2" with no round limit. */
+const roundText = (r: Rung) => `round ${r.round}${r.rounds ? ` of ${r.rounds}` : ''}`
+
+/**
+ * The record of the file, when its report is published: a claude.ai URL, or a page key whose page
+ * is in the quality folder.
+ */
+function publishedRecord(cwd: string, file: string): RoundRecord {
+  const record = readRecord(isAbsolute(file) ? file : join(cwd, file))
+  const key = reportKey(record)
+  if (!key) {
+    if (record.report && CLAUDE_URL.test(record.report)) return record
+    throw new UsageError(
+      `${file}: "report" must be the https://claude.ai/ URL of the published report, or the page key of a report in the quality folder: publish the report first, or run \`quality report\` with no --out`,
+    )
+  }
+  const { path } = reportPage(cwd, key)
+  if (!existsSync(join(cwd, path)))
+    throw new UsageError(`${file}: ${posix.dirname(path)}: ${NO_REPORT_PAGE}`)
+  return record
+}
+
 /**
  * Records the round of `--record` as a rung of the ladder of the branch. At the first rung, or with
  * `--parent`, it sets the parent; a later rung keeps it. The rung has the claude.ai URL of the
@@ -169,24 +202,14 @@ export function ladderOpen(exec: Exec, args: Args, io: IO): number {
  * written when an input is bad.
  */
 export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): number {
-  const file = required(args, 'record')
-  const record = readRecord(isAbsolute(file) ? file : join(io.cwd, file))
-  const report = reportKey(record)
-  if (!report && !(record.report && CLAUDE_URL.test(record.report)))
-    throw new UsageError(
-      `${file}: "report" must be the https://claude.ai/ URL of the published report, or the page key of a report in the quality folder: publish the report first, or run \`quality report\` with no --out`,
-    )
-  const page = report ? reportPage(io.cwd, report) : undefined
-  if (page && !existsSync(join(io.cwd, page.path)))
-    throw new UsageError(`${file}: ${posix.dirname(page.path)}: ${NO_REPORT_PAGE}`)
+  const record = publishedRecord(io.cwd, required(args, 'record'))
   const { key, ladder } = branchLadder(exec, args, io, 'add')
   const author = `${git(exec, io.cwd, ['config', 'user.name']) || 'unknown'} (agent)`
   const rung = rungOf(record, { date: today(new Date(now())), author })
   const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: putRung(ladder, rung) }))
-  const of = rung.rounds ? ` of ${rung.rounds}` : ''
-  io.out(`${key}: round ${rung.round}${of}, ${healthText(rung.health)}`)
+  io.out(`${key}: ${roundText(rung)}, ${healthText(rung.health)}`)
   io.out(parentLine(ladder))
-  io.out(findingsLine(rung.findings ?? []))
+  io.out(findingsLine(record.findings))
   written(io, paths)
   return 0
 }
@@ -205,26 +228,59 @@ function written(io: IO, paths: ReturnType<typeof writeLadders>) {
   for (const page of paths.pages) io.out(`${page}: built`)
 }
 
-/** The state of a pull request from `gh pr view --json state,mergedAt,closedAt`. */
-function prState(out: string): { state: Ladder['state']; closed?: string } | undefined {
-  try {
-    const v = JSON.parse(out) as {
-      state?: string
-      mergedAt?: string | null
-      closedAt?: string | null
-    }
-    const day = (t: string | null | undefined) =>
-      typeof t === 'string' ? t.slice(0, 10) : undefined
-    if (v.state === 'OPEN') return { state: 'open' }
-    if (v.state === 'MERGED') return { state: 'merged', ...dated(day(v.mergedAt ?? v.closedAt)) }
-    if (v.state === 'CLOSED') return { state: 'closed', ...dated(day(v.closedAt)) }
-  } catch {
-    // Not JSON: the caller reports it.
-  }
-  return undefined
+/** What `gh pr view --json state,mergedAt,closedAt` gives. */
+interface PrTimes {
+  state?: string
+  mergedAt?: string | null
+  closedAt?: string | null
 }
 
-const dated = (closed: string | undefined) => (closed ? { closed } : {})
+/** The state of a pull request from the answer of gh, or undefined for no JSON or another state. */
+function prState(out: string): PrChange | undefined {
+  try {
+    const v = JSON.parse(out) as PrTimes
+    if (v.state === 'OPEN') return { state: 'open' }
+    if (v.state === 'MERGED') return { state: 'merged', ...dated(v.mergedAt ?? v.closedAt) }
+    return v.state === 'CLOSED' ? { state: 'closed', ...dated(v.closedAt) } : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The day of a time of GitHub. */
+const dated = (time: unknown) => (textOr(time) ? { closed: textOr(time).slice(0, 10) } : {})
+
+type PrChange = Pick<Ladder, 'state' | 'closed'>
+
+/** The state of one pull request now, or why gh cannot read it. */
+function readState(exec: Exec, pr: number, repo: string | undefined): PrChange | string {
+  const r = exec('gh', viewArgs(String(pr), 'state,mergedAt,closedAt', repo))
+  const state = r?.code === 0 ? prState(r.stdout) : undefined
+  return state ?? (r?.stderr.trim() || 'no state in the answer')
+}
+
+/** Reads the state of the pull request of each open ladder, and prints it. */
+function readStates(
+  exec: Exec,
+  ladders: Record<string, Ladder>,
+  repo: string | undefined,
+  io: IO,
+): { changes: Map<string, PrChange>; failed: boolean } {
+  const changes = new Map<string, PrChange>()
+  let failed = false
+  for (const [key, { state, pr }] of Object.entries(ladders)) {
+    if (state !== 'open' || pr === undefined) continue
+    const s = readState(exec, pr, repo)
+    if (typeof s === 'string') {
+      io.err(`#${pr}: cannot read the pull request: ${s}`)
+      failed = true
+    } else {
+      io.out(`#${pr} ${s.state}${s.closed ? ` ${s.closed}` : ''}`)
+      changes.set(key, s)
+    }
+  }
+  return { changes, failed }
+}
 
 /**
  * Writes the state of the pull request of each open ladder: one `gh pr view` for each. It changes
@@ -239,23 +295,7 @@ export function ladderSync(exec: Exec, args: Args, io: IO): number {
   }
   const { tree } = ladderContext(io.cwd)
   const repo = flag(args, 'repo') ?? resolveRepo(exec, io.cwd)
-  const changes = new Map<string, Pick<Ladder, 'state' | 'closed'>>()
-  let failed = false
-  for (const [key, l] of Object.entries(tree.artifacts ?? {})) {
-    if (l.state !== 'open' || l.pr === undefined) continue
-    const fields = ['--json', 'state,mergedAt,closedAt']
-    const r = exec('gh', ['pr', 'view', String(l.pr), ...fields, ...(repo ? ['--repo', repo] : [])])
-    const s = r && r.code === 0 ? prState(r.stdout) : undefined
-    if (!s) {
-      io.err(
-        `#${l.pr}: cannot read the pull request: ${r?.stderr.trim() || 'no state in the answer'}`,
-      )
-      failed = true
-      continue
-    }
-    io.out(`#${l.pr} ${s.state}${s.closed ? ` ${s.closed}` : ''}`)
-    changes.set(key, s)
-  }
+  const { changes, failed } = readStates(exec, tree.artifacts ?? {}, repo, io)
   const paths = writeLadders(io.cwd, ladders => {
     for (const [key, s] of changes)
       ladders[key] = orderLadder({ ...ladders[key]!, closed: s.closed, state: s.state })

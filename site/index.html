@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>skillsaw: skills that make your AI coding agent ask before it writes</title>
-<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta name="description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish, pull requests and answers to the review comments of a pull request. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="skillsaw: skills that make your AI coding agent ask before it writes">
-<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish and pull requests. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
+<meta property="og:description" content="skillsaw is a set of skills for AI coding agents. It has skills for configuration, the idea one-pager, PRD, ADR, design review, the release one-pager, the release checklist of each application, the deploy, bug reports, the change ladder for small changes, a test-first build of each component, back-end unit and integration, and ticket triage. Other skills are for a knowledge base of the docs, code quality, review guides, polish, pull requests and answers to the review comments of a pull request. Another makes a walkthrough with a narrated video for each feature, another makes Q/A steps, and another writes Gherkin end-to-end tests from the PRD. Each skill reads your repo and asks only about what it cannot find. Then it makes an interactive HTML page in the colours of your project.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -154,7 +154,7 @@
       <li>
         <h3>The review</h3>
         <p class="was">Without it, a person reads 7,000 new lines, or nobody does.</p>
-        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a></p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a></p>
       </li>
       <li>
         <h3>The proof that it works</h3>
@@ -292,6 +292,7 @@
 <li><button type="button" class="lc-pick" data-skill="polish-loop"><b>polish-loop</b><span>The four passes again, until the diff is stable.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="polish-stack"><b>polish-stack</b><span>A stack of pull requests, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="pr"><b>pr</b><span>The pull request, with one inline review for each polish round.</span><span class="lc-count">12 steps · 10 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="remediate-comments"><b>remediate-comments</b><span>Each review comment gets a verdict, a fix in its own commit and a reply.</span><span class="lc-count">7 steps</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Skills of Prove">
 <li><button type="button" class="lc-pick" data-skill="walkthrough"><b>walkthrough</b><span>A test script and a help guide from real screenshots, and a video.</span><span class="lc-count">26 steps · 7 always</span></button></li>
@@ -2396,6 +2397,75 @@
 </li>
 </ol>
 </section>
+<section data-skill="remediate-comments" id="lc-remediate-comments" aria-label="Steps of remediate-comments">
+<header><h3>remediate-comments<a class="section-link" href="#lc-remediate-comments" aria-label="Link to the steps of remediate-comments">#</a></h3><span>7 steps</span><a href="guide/remediate-comments.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which comments do you want in the queue?<a class="section-link" href="#lc-remediate-comments-1" aria-label="Link to step 1 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>people<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>bots</li></ul>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.from</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want the skill to resolve each thread that it fixed?<a class="section-link" href="#lc-remediate-comments-2" aria-label="Link to step 2 of remediate-comments">#</a></p>
+<p class="lc-note"><code>no</code> (recommended): the reviewer resolves a thread after a look at the fix. <code>yes</code>: the skill resolves the thread of each Fixed reply.</p>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.resolve</code> gives it, or the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where is the comments file?<a class="section-link" href="#lc-remediate-comments-3" aria-label="Link to step 3 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The path that the user gives<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), or <code>file</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">I do not agree with this comment. What do you want?<a class="section-link" href="#lc-remediate-comments-4" aria-label="Link to step 4 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Decline with this reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it as the reviewer asks</li><li><span class="lc-mark" aria-hidden="true"></span>A ticket</li></ul>
+<p class="lc-rule">Skipped when: You agree with each comment. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This comment is not clear. What does the reviewer want?<a class="section-link" href="#lc-remediate-comments-5" aria-label="Link to step 5 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask the reviewer<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: Each comment has one meaning. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change is real, but it is not a part of this pull request. Do you want a ticket for it?<a class="section-link" href="#lc-remediate-comments-6" aria-label="Link to step 6 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no, fix it here<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no, decline it</li></ul>
+<p class="lc-rule">Skipped when: No thread is out of scope. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-remediate-comments-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The commits are ready. Do you want to push them?<a class="section-link" href="#lc-remediate-comments-7" aria-label="Link to step 7 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Skipped when: <code>push=yes</code> or <code>push=no</code>. In case (b), ask only if the user asked for a push.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="walkthrough" id="lc-walkthrough" aria-label="Steps of walkthrough">
 <header><h3>walkthrough<a class="section-link" href="#lc-walkthrough" aria-label="Link to the steps of walkthrough">#</a></h3><span>26 steps · 7 always</span><a href="guide/walkthrough.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -3185,7 +3255,7 @@
 <div role="tabpanel" id="work-feature-panel" aria-labelledby="work-feature" hidden>
 <div class="lc-flow" id="workflow-feature">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 16 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 17 stops</span></div>
 <p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -3218,6 +3288,7 @@
 <ol data-phase="review" aria-label="Stops of Review">
 <li><button type="button" class="lc-pick" data-skill="feature/pr"><b>pr</b><span>One pull request for each ticket, on the branch of the ticket before it.</span><span class="lc-count">12 steps · 10 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/polish-stack"><b>polish-stack</b><span>The full stack as one change, with the contracts between the layers checked.</span><span class="lc-count">5 steps · 5 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/remediate-comments"><b>remediate-comments</b><span>One commit and one reply for each review comment of the team. You approve the push.</span><span class="lc-count">7 steps</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Stops of Prove">
 <li><button type="button" class="lc-pick" data-skill="feature/qa-steps"><b>qa-steps</b><span>A check card for each requirement, for the tester.</span><span class="lc-count">8 steps · 4 always</span></button></li>
@@ -4018,6 +4089,75 @@
 <p class="lc-q">Is this contract map correct?<a class="section-link" href="#lc-feature-polish-stack-5" aria-label="Link to step 5 of polish-stack">#</a></p>
 <ul class="lc-opts lc-approve"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>correct</li><li><span class="lc-mark" aria-hidden="true"></span>change it</li></ul>
 <p class="lc-rule">Required. Ask it in step 3, after you find the map.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="feature/remediate-comments" id="lc-feature-remediate-comments" aria-label="Steps of remediate-comments">
+<header><h4>remediate-comments<a class="section-link" href="#lc-feature-remediate-comments" aria-label="Link to the steps of remediate-comments">#</a></h4><span>7 steps</span><a href="guide/remediate-comments.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which comments do you want in the queue?<a class="section-link" href="#lc-feature-remediate-comments-1" aria-label="Link to step 1 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>people<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>bots</li></ul>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.from</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do you want the skill to resolve each thread that it fixed?<a class="section-link" href="#lc-feature-remediate-comments-2" aria-label="Link to step 2 of remediate-comments">#</a></p>
+<p class="lc-note"><code>no</code> (recommended): the reviewer resolves a thread after a look at the fix. <code>yes</code>: the skill resolves the thread of each Fixed reply.</p>
+<p class="lc-rule">Skipped when: An argument or <code>remediate.resolve</code> gives it, or the case is (b).</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Where is the comments file?<a class="section-link" href="#lc-feature-remediate-comments-3" aria-label="Link to step 3 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The path that the user gives<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Stop</li></ul>
+<p class="lc-rule">Skipped when: The case is (a), or <code>file</code> gives it.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">I do not agree with this comment. What do you want?<a class="section-link" href="#lc-feature-remediate-comments-4" aria-label="Link to step 4 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Decline with this reason<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Fix it as the reviewer asks</li><li><span class="lc-mark" aria-hidden="true"></span>A ticket</li></ul>
+<p class="lc-rule">Skipped when: You agree with each comment. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-5">
+<span class="lc-num" aria-hidden="true">5</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This comment is not clear. What does the reviewer want?<a class="section-link" href="#lc-feature-remediate-comments-5" aria-label="Link to step 5 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Ask the reviewer<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: Each comment has one meaning. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-6">
+<span class="lc-num" aria-hidden="true">6</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">This change is real, but it is not a part of this pull request. Do you want a ticket for it?<a class="section-link" href="#lc-feature-remediate-comments-6" aria-label="Link to step 6 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>no, fix it here<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no, decline it</li></ul>
+<p class="lc-rule">Skipped when: No thread is out of scope. Ask one time for each such thread.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-remediate-comments-7">
+<span class="lc-num" aria-hidden="true">7</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The commits are ready. Do you want to push them?<a class="section-link" href="#lc-feature-remediate-comments-7" aria-label="Link to step 7 of remediate-comments">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
+<p class="lc-rule">Skipped when: <code>push=yes</code> or <code>push=no</code>. In case (b), ask only if the user asked for a push.</p>
 </div>
 </li>
 </ol>
@@ -6063,6 +6203,7 @@
         <li><code>polish review</code> refuses a round whose text is not STE, so each comment is clear to each reader.</li>
         <li>With <code>reviewer</code>, a model from a different AI lab does the code review, each area review and the security review. The review names the lab that wrote the code and the lab that reviewed it. <a href="guide/polish-once.html#reviewer">Read about the reviewer.</a></li>
         <li>A stack of pull requests gets one review for each pull request, and a stack summary on the top one. One stack report shows the whole stack. A finding goes to the pull request that owns its line. <a href="guide/polish-stack.html">Read about polish-stack.</a></li>
+        <li>When other reviewers write comments, <code>remediate-comments</code> gives each thread a verdict, a fix in its own commit and a reply with the state. It asks you before the push and before the replies. <a href="guide/remediate-comments.html">Read about remediate-comments.</a></li>
       </ul>
       <p class="review-actions">
         <a class="button" href="guide/pr.html#artifact">Read the two reviews</a>
@@ -6482,6 +6623,7 @@
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
+          <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed. It never stops the agent.</td></tr>
