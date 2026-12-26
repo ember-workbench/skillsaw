@@ -1,7 +1,7 @@
 import { refreshLocal } from '../core/local'
 import { flag, parseArgs } from '../core/args'
 import { UsageError, type Command } from '../core/command'
-import { DOC_TARGETS, loadConfig, saveConfig } from '../core/config'
+import { DOC_TARGETS, loadConfig, movedFolders, saveConfig } from '../core/config'
 import { KINDS, type Kind } from '../core/kinds'
 
 const SOURCE_TEXT = {
@@ -74,6 +74,7 @@ export const command: Command = {
     }
     io.err(`tree: ${config.tree} (${SOURCE_TEXT[config.treeSource]})`)
     io.err(`target: ${config.target}${config.place ? ` at ${config.place}` : ''}`)
+    for (const w of movedFolders(io.cwd)) io.err(`warning: ${w}`)
     return 0
   },
 }
