@@ -1,6 +1,8 @@
 # The Scribe palette of the site
 
-The search in the site header is the Scribe command palette, from a prebuilt bundle.
+The Scribe command palette is the search of the site, from a prebuilt bundle. The search of the
+shared header and footer opens it (`search` in `site/site.js`). On ember-workbench.dev, the
+palette of the Workbench takes its place, and reads the same index.
 
 - `sync.mjs` copies the bundle into `site/vendor/scribe-palette/` and `buildIndex` into
   `build-index.mjs` here. The files come from the build of Scribe PR #16, commit `1574cd5`
