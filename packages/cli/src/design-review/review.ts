@@ -36,20 +36,19 @@ function readJson(file: string): unknown {
   }
 }
 
+const LISTS = ['rounds', 'steps', 'interview', 'changelog']
+
 /** Reads `review.json`. The lists that are absent become empty lists. */
 export function readReview(dir: string): Review {
   const value = readJson(join(dir, 'review.json'))
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new UsageError(`${join(dir, 'review.json')} must be a JSON object`)
   }
-  const r = value as Review
-  return {
-    ...r,
-    rounds: r.rounds ?? [],
-    steps: r.steps ?? [],
-    interview: r.interview ?? [],
-    changelog: r.changelog ?? [],
-  }
+  const r = value as Record<string, unknown>
+  const lists = LISTS.map(key => [key, r[key] ?? []] as const)
+  const bad = lists.find(([, list]) => !Array.isArray(list))
+  if (bad) throw new UsageError(`${join(dir, 'review.json')}: ${bad[0]} must be a list`)
+  return { ...r, ...Object.fromEntries(lists) } as unknown as Review
 }
 
 export function writeReview(dir: string, review: Review): void {
@@ -87,7 +86,7 @@ export function stageTypeProblem(stage: Stage, path: string): string {
 
 /**
  * The file of a mockup or image stage, absolute. Throws when the file, or the target of a link,
- * is outside the repo: the build copies it, and the hash reads it.
+ * is outside the repo: the build copies it, and the hash reads it. Throws for a file in `stages/`.
  */
 export function stageFile(root: string, dir: string, src: string): string {
   const file = resolve(dir, src.split('#')[0]!)
@@ -95,6 +94,9 @@ export function stageFile(root: string, dir: string, src: string): string {
     ? [realpathSync(file), realpathSync(root)]
     : [file, resolve(root)]
   if (!inside(real, base)) throw new UsageError(`the stage file ${src} is outside the repo`)
+  // The build removes stages/ before it writes the copies: a source there would be lost.
+  if (inside(file, join(dir, 'stages')))
+    throw new UsageError(`the stage file ${src} is in stages/, which the build writes; move it`)
   return file
 }
 

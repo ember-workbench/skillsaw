@@ -16,7 +16,7 @@ const NEW: Record<string, string[]> = {
   prd: ['prd', 'new', 'export', '--title', 'Billing export', '--owner', 'Ann'],
   adr: ['adr', 'new', 'export-queue', '--title', 'Export Jobs Run on the Queue', '--owner', 'Ann'],
   'one-pager': ['one-pager', 'new', 'export', '--title', 'billing export', '--owner', 'Ann'],
-  bug: ['bug', 'new', 'export-fails', '--title', 'Export fails', '--reporter', 'Ann'],
+  bug: ['bug', 'new', 'export-fails', '--title', 'Export fails', '--owner', 'Ann'],
 }
 const SECTION =
   '<section id="t-legal-review" data-template>\n  <h2>Legal Review</h2>\n  <p>Ann signs before the release.</p>\n</section>\n\n'

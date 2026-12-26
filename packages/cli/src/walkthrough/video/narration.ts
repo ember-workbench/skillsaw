@@ -40,26 +40,26 @@ export function spoken(file: StepsFile, cards: boolean): Spoken[] {
 export const estimateSeconds = (text: string): number =>
   Math.round(flat(text).split(' ').filter(Boolean).length / WORDS_PER_SECOND)
 
+/** The problem of one text of the video, or `undefined` for a good one. */
+function textProblem({ kind, text }: Spoken): string | undefined {
+  if (!text && kind === 'step')
+    return 'no narration and no help text, and the video needs one of them'
+  if (!text)
+    return `no text, and the ${kind === 'intro' ? 'title' : 'end'} card of the video speaks it`
+  const seconds = estimateSeconds(text)
+  if (seconds <= MAX_SECONDS) return undefined
+  return `the narration is about ${seconds} seconds, and the limit is ${MAX_SECONDS}; make it shorter, or divide the step`
+}
+
 /** The narration problems that `check` reports. A walkthrough with no video section has none. */
 export function narrationProblems(file: StepsFile, cards: boolean): string[] {
   if (!file.video) return []
-  const problems: string[] = []
-  for (const item of spoken(file, cards)) {
+  return spoken(file, cards).flatMap(item => {
+    const why = textProblem(item)
+    if (!why) return []
     const at = item.kind === 'step' ? `step "${file.steps[item.index]!.id}"` : item.kind
-    const seconds = estimateSeconds(item.text)
-    if (!item.text && item.kind === 'step')
-      problems.push(`${at}: no narration and no help text, and the video needs one of them`)
-    else if (!item.text) {
-      problems.push(
-        `${at}: no text, and the ${item.kind === 'intro' ? 'title' : 'end'} card of the video speaks it`,
-      )
-    } else if (seconds > MAX_SECONDS) {
-      problems.push(
-        `${at}: the narration is about ${seconds} seconds, and the limit is ${MAX_SECONDS}; make it shorter, or divide the step`,
-      )
-    }
-  }
-  return problems
+    return [`${at}: ${why}`]
+  })
 }
 
 /**

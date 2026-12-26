@@ -1,6 +1,6 @@
 # Interview: tree
 
-The method is in `skillsaw-interviews.md`. Read `tree show` and `tree.json` first. Ask 0 to 4
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read `tree show` and `tree.json` first. Ask 0 to 4
 questions. A repo where each page has a parent and a group needs no question.
 
 | Question | Options | Skip when | Changes |

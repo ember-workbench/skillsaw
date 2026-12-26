@@ -361,7 +361,7 @@ describe('prd check', () => {
     expect(
       has(check(base.replace('src/app.py:2</code>', 'src/app.py:99</code>')), 'src/app.py:99'),
     ).toBe(true)
-    for (const ref of ['/etc/hosts', '../outside.py', 'src/app.py:9-1']) {
+    for (const ref of ['/etc/hosts', '../outside.py', 'src/app.py:9-1', 'src/app.py:0']) {
       expect(has(check(base.replace('src/app.py:2</code>', `${ref}</code>`)), ref), ref).toBe(true)
     }
   })
@@ -395,6 +395,14 @@ describe('prd check', () => {
     const errors = check(base.replace(/(<section id="users">\s*<h2>.*?<\/h2>)/s, m => m + fig))
     expect(has(errors, 'fig-seq', 'step 2')).toBe(true)
     expect(has(errors, 'fig-seq', 'Browser')).toBe(false)
+  })
+
+  it('needs an explanation for an element with a name such as constructor', () => {
+    const node = base.replaceAll(
+      '--> C[filled]:::added',
+      '--> C[filled]:::added --> constructor[filled]:::added',
+    )
+    expect(has(check(node), 'no explanation in uml-details for: constructor')).toBe(true)
   })
 
   it('does not read a hexagon node as a placeholder', () => {
@@ -833,13 +841,13 @@ describe('prd check', () => {
     expect(check(rows('<tr><td>Q</td><td>A</td><td>Assumption</td></tr>'))).toEqual([])
   })
 
-  it('refuses a kind that it does not know', () => {
+  it.each(['brownish', 'constructor'])('refuses the kind %s, which it does not know', kind => {
     const text = rebuild(
       base,
       t =>
         t.replace(
           '<meta name="prd:version" content="1">',
-          '<meta name="prd:kind" content="brownish">',
+          `<meta name="prd:kind" content="${kind}">`,
         ),
       s.root,
     )

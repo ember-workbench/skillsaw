@@ -1,6 +1,6 @@
 # Interview: prd
 
-The method is in `skillsaw-interviews.md` (section 12). The options come from the idea and the
+Read `../../../procedures/skillsaw-page-interviews.md` and `../../../procedures/skillsaw-interviews.md` before you ask a question. They give the method. The options come from the idea and the
 code. The PRD asks no free-text question. Read the sources first.
 
 1. **Round 1.** Ask the first three rows of the bank: the idea, the variant and the owner.
@@ -15,7 +15,7 @@ code. The PRD asks no free-text question. Read the sources first.
 3. **Round 3.** For each open question and new decision, ask "<The question>. How do we close
    it?" Give two or three real answers with their cost, then **An ADR** and **An open question**.
 4. Then ask the rows of the bank that the idea, the code and the rounds do not answer. Ask "Is
-   there anything else to add?" last (section 11).
+   there anything else to add?" last (`../../../procedures/skillsaw-page-interviews.md`).
 
 ## Sources to read first
 
@@ -57,5 +57,5 @@ Make each question specific to what you found. In this bank, the first option is
 
 ## Record
 
-Record each question in `table.interview` as `skillsaw-interviews.md` (section 5) says. A fact
+Record each question in `table.interview` as `../../../procedures/skillsaw-interviews.md` (section 5) says. A fact
 from the one-pager has the source "One-pager". A review result has "Review" and the link.

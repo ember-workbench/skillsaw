@@ -15,55 +15,56 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join, posix, relative, resolve, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 import { UsageError } from '../core/command'
-import { stripCrumbs } from '../core/crumbs'
-import { escapeHtml, parse, type Node } from '../core/html'
+import { escapeHtml } from '../core/html'
 import { KINDS, type Kind } from '../core/kinds'
 import { assetDir } from '../core/paths'
-import { buildText, inlineJs, inlineJson } from '../core/runtime'
-import { itemMarkdown, pageMarkdown } from '../markdown/page'
-import { ownFiles, PUBLISH_DIR, TOP } from '../publish/publish'
+import { buildText, inlineJson } from '../core/runtime'
+import { PUBLISH_DIR } from '../publish/publish'
 import { pageLink } from '../share/links'
 import { maintenanceReports, techTree, TREE_KEY, type Page, type TreeNode } from '../tree/core'
 import {
   kbPath,
-  linkedKey,
   MAINTENANCE,
   overviewText,
   readRepo,
   readTree,
   treeGroups,
   viewerLadders,
+  type Repo,
 } from '../tree/tree'
-import { Assets, CDN, cliVersion, integrity, vendorVersion, type AssetMode } from './assets'
+import { Assets, cliVersion, type AssetMode } from './assets'
 import { docsOf, type ViewerData, type ViewerDoc, type ViewerIndex } from './data'
 import { mapText } from './map'
+import {
+  addOwnFiles,
+  addPage,
+  bundlePath,
+  externalize,
+  OVERVIEW,
+  readSource,
+  type Site,
+  type SourcePage,
+} from './pages'
 import { precheck } from './precheck'
+
+export { OVERVIEW } from './pages'
+
+type Tree = ReturnType<typeof readTree>
+type TreeGroup = ReturnType<typeof treeGroups>[number]
 
 /** The mark of a bundle viewer: `tree publish-record tree` reads only a folder that has it. */
 export const BUNDLE_MARK = '<meta name="skillsaw:bundle" content="1">'
-export const OVERVIEW = 'overview.html'
 export const BUNDLE_DIR = `${PUBLISH_DIR}/tree`
 
-const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
-const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
-const RECORDS = /(<script type="application\/json" id="records">)([\s\S]*?)(<\/script>)/
 const HTTP = /^https?:\/\//
 const DATE = /^\d{4}-\d{2}-\d{2}$/
-
-/** Where the full PRD is, for the last line of an item file. */
-const FULL_IN_BUNDLE = 'the file `index.md` of the folder of the PRD'
-
-/** The command that builds a page of each kind. */
-const BUILD: Partial<Record<Kind, string>> = {
-  'design-review': 'review build',
-  quality: 'quality report',
-}
 
 export interface BundleOptions {
   /** Where the runtime comes from. Default: `bundle.assets` of tree.json, else `cdn`. */
@@ -83,8 +84,6 @@ export interface Plan {
   warnings: string[]
 }
 
-const flat = (text: string) => text.split(/\s+/).filter(Boolean).join(' ')
-
 /** The date of the last change of a page, else its date. */
 const lastDate = (p: Page) =>
   p.changes
@@ -93,80 +92,186 @@ const lastDate = (p: Page) =>
     .sort()
     .at(-1) ?? p.date
 
-/** The id and the heading text of each section of the page, for the tree and the search. */
-function sectionsOf(doc: Node): { id: string; text: string }[] {
-  return doc
-    .findAll('section')
-    .filter(s => s.attrs.id)
-    .flatMap(s => {
-      const h2 = s.children.find((c): c is Node => typeof c !== 'string' && c.tag === 'h2')
-      return h2 ? [{ id: s.attrs.id!, text: flat(h2.text()) }] : []
-    })
+/** One bundle that is in the works: its pages, and what the viewer needs. */
+interface Build extends Site {
+  tree: Tree
+  exclude: Set<string>
+  files: Map<string, string | Buffer>
+  /** `tracker.pagesUrl` with no slash at its end, or ''. */
+  base: string
 }
 
-/** True when the runtime blocks of the page are filled. */
-const built = (html: string) =>
-  STYLE.test(html) && (SCRIPT.exec(html)?.[0] ?? '').includes('<script')
-
-/** The script that sends a page opened alone (no viewer) to the viewer, at its page link and part. */
-function redirect(viewer: string, link: string): string {
-  const js =
-    `(function(){if(window.parent!==window||/[?&]kb=1(&|$)/.test(location.search))return;` +
-    `var p=location.hash.slice(1);location.replace(${JSON.stringify(viewer)}+` +
-    (link ? `${JSON.stringify(`#${link}`)}+(p?'--'+p:''))})()` : `(p?'#'+p:''))})()`)
-  return `<script>${inlineJs(js)}</script>\n`
+/** The public link of the repo root, or '' when the config has no http(s) link. */
+function publicBase({ config }: Site['repo']): string {
+  const pagesUrl = (config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
+  return typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : ''
 }
 
-/** The comment and the link that tell an agent where the Markdown of a page is. */
-function pointer(items: string[]): string {
-  const item = items.length
-    ? ` The context of one work item is items/<id>.md, for example items/${items[0]}.md.`
-    : ''
-  return (
-    '<link rel="alternate" type="text/markdown" href="index.md" title="This page as Markdown">\n' +
-    `<!-- For an LLM: the file index.md of this folder is the text of this page as Markdown, with the Mermaid source of each diagram.${item} The file index.md at the root of the bundle lists each page. -->\n`
-  )
+function startBuild(root: string, repo: Site['repo'], tree: Tree, mode: AssetMode): Build {
+  const exclude = new Set(tree.bundle?.exclude ?? [])
+  const files = new Map<string, string | Buffer>()
+  const put = (as: string, data: string | Buffer) => void files.set(as, data)
+  const base = publicBase(repo)
+  return {
+    root,
+    repo,
+    tree,
+    exclude,
+    files,
+    put,
+    base,
+    assets: new Assets(mode, cliVersion(), put),
+    byPath: new Map([...repo.files].map(([k, p]) => [p, k])),
+    out: new Map(
+      [...exclude]
+        .filter(k => repo.files.has(k))
+        .map(k => [k, base ? `${base}/${repo.files.get(k)}` : undefined]),
+    ),
+  }
+}
+
+/** The pages of the repo that go into the bundle. */
+const shownPages = ({ repo, exclude }: Build): Page[] => repo.pages.filter(p => !exclude.has(p.key))
+
+/** Adds a page and the pages under it, in the order of the tree. */
+function addDocs(b: Build, n: TreeNode, depth: number): ViewerDoc[] {
+  const doc = addDoc(b, n.page, depth)
+  return [doc, ...n.children.flatMap(c => addDocs(b, c, depth + 1))]
+}
+
+/** Adds one page with its files, and gives its data for the viewer. */
+function addDoc(b: Build, p: Page, depth: number): ViewerDoc {
+  const from = b.repo.files.get(p.key)!
+  const link = pageLink(p.key)
+  const source: SourcePage = { key: p.key, from, html: readSource(b.root, p.key, from), link }
+  const { md, sections } = addPage(b, source)
+  addOwnFiles(b, source)
+  return {
+    key: p.key,
+    kind: p.kind,
+    label: KINDS[p.kind as Kind]?.label ?? p.kind,
+    title: p.title,
+    status: p.status,
+    date: lastDate(p),
+    lead: p.summary,
+    path: bundlePath(b.repo, from),
+    ...(md ? { md } : {}),
+    link,
+    depth,
+    sections,
+  }
+}
+
+type Ladders = ReturnType<typeof viewerLadders>
+
+/** Adds the pages of each group, and gives the groups of the viewer. */
+function addGroups(b: Build, groups: TreeGroup[], ladders: Ladders): ViewerData['groups'] {
+  // A report page of the Maintenance group names its ladder, so the viewer puts it next to its
+  // pull request.
+  const ladderOf = maintenanceReports(shownPages(b), b.tree)
+  const project = (n: TreeNode, maintenance: boolean) => {
+    const prs = ladders.project(n)
+    const ladder = maintenance ? ladderOf.get(n.key) : undefined
+    return {
+      key: n.key,
+      title: n.page.title,
+      pane: `p-${n.key.replace(/[^A-Za-z0-9-]+/g, '-')}`,
+      docs: addDocs(b, n, 0),
+      ...(prs.length ? { prs } : {}),
+      ...(ladder ? { ladder } : {}),
+    }
+  }
+  return groups.map(g => ({
+    id: g.id,
+    title: g.title,
+    projects: g.nodes.map(n => project(n, g.id === MAINTENANCE.id)),
+  }))
+}
+
+/** Adds each kind index of the repo. */
+function addIndexes(b: Build): ViewerIndex[] {
+  return (Object.keys(KINDS) as Kind[]).flatMap(kind => {
+    const key = `${kind}/index`
+    const from = b.repo.files.get(key)
+    if (!from) return []
+    const link = pageLink(key)
+    const { md } = addPage(b, { key, from, html: readSource(b.root, key, from), link })
+    const path = bundlePath(b.repo, from)
+    return [{ key, kind, title: KINDS[kind].title, path, ...(md ? { md } : {}), link }]
+  })
+}
+
+/** The Maintenance pane of the viewer: the pull requests with no plan. */
+function maintenanceOf(groups: TreeGroup[], ladders: Ladders): Pick<ViewerData, 'maintenance'> {
+  const prs = ladders.maintenance
+  if (!prs.length && !groups.some(g => g.id === MAINTENANCE.id)) return {}
+  const { title, pane: project, id: pane } = MAINTENANCE
+  return { maintenance: { title, project, pane, prs } }
+}
+
+/** The links to the bundle: the claude.ai link of the last publish, and the public link. */
+function linksOf({ tree, base, repo }: Build): Pick<ViewerData, 'team' | 'public' | 'publicBase'> {
+  const team = tree.published[TREE_KEY]?.url
+  return {
+    ...(team && HTTP.test(team) ? { team } : {}),
+    ...(base ? { public: `${base}/${kbPath(repo.dir)}`, publicBase: base } : {}),
+  }
+}
+
+/** Adds each page, each kind index and the overview, and gives the data of the viewer. */
+function addPages(b: Build): ViewerData {
+  const { repo, tree, exclude, assets } = b
+  const groups = treeGroups(repo, tree, exclude)
+  // The pull requests of the polish ladders: each opens the report of its last round.
+  const ladders = viewerLadders(repo, tree, exclude)
+  const viewerGroups = addGroups(b, groups, ladders)
+  const indexes = addIndexes(b)
+  // The knowledge base page as the overview.
+  const html = overviewText(repo, tree, exclude)
+  addPage(b, { key: TREE_KEY, from: kbPath(repo.dir), html, link: '' })
+  return {
+    title: tree.title,
+    owner: tree.owner,
+    lead: `${repo.pages.length - b.out.size} pages in ${groups.filter(g => g.nodes.length).length} groups.`,
+    ...(tree.up ? { up: tree.up } : {}),
+    cli: assets.cli,
+    mode: assets.mode,
+    ...linksOf(b),
+    overview: OVERVIEW,
+    groups: viewerGroups,
+    ...maintenanceOf(groups, ladders),
+    ...(techTree(shownPages(b)).tiers.length ? { techTree: true as const } : {}),
+    indexes,
+  }
+}
+
+/** The page of the viewer, with its data in it. */
+function viewerHtml(root: string, data: ViewerData): string {
+  const asset = (kind: string, name: string) => readFileSync(assetDir(kind, name), 'utf8')
+  const example = docsOf(data).find(d => d.md)?.md ?? 'adr/0001-slug/index.md'
+  const viewer = asset('tree', 'viewer.html')
+    .replace('__MARK__', () => BUNDLE_MARK)
+    .replaceAll('__TITLE__', () => escapeHtml(data.title))
+    .replace('__DATA__', () => inlineJson(data))
+    .replace('__EXAMPLE__', () => escapeHtml(example))
+  return buildText(viewer, {
+    root,
+    markdown: false,
+    css: [asset('tree', 'viewer.css')],
+    js: [asset('tree', 'viewer.js'), asset('runtime', 'share.js')],
+  })
 }
 
 /**
- * Each link to a page that stays out of the bundle gets the public link of the page, or becomes
- * text when the page has none. A kind index loses the rows of those pages.
+ * The full link of a page link. The map links to the place of the bundle (DEC-8): the files bundle
+ * is for the public site, where a reader cannot open the team link, and the CDN bundle is for
+ * claude.ai.
  */
-function cutExcluded(
-  html: string,
-  from: string,
-  byPath: Map<string, string>,
-  out: Map<string, string | undefined>,
-): string {
-  if (!out.size) return html
-  const target = (href: string) => {
-    const key = linkedKey(from, href.replaceAll('&amp;', '&'), byPath)
-    return key && out.has(key) ? { url: out.get(key) } : undefined
-  }
-  return html
-    .replace(
-      /<a\b([^>]*?)\shref="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g,
-      (all, before: string, href: string, after: string, inner: string) => {
-        const t = target(href)
-        if (!t) return all
-        if (!t.url) return `<span>${inner}</span>`
-        const part = href.includes('#') ? href.slice(href.indexOf('#')) : ''
-        return `<a${before} href="${escapeHtml(t.url + part)}"${after}>${inner}</a>`
-      },
-    )
-    .replace(RECORDS, (all, open: string, json: string, close: string) => {
-      let rows: unknown
-      try {
-        rows = JSON.parse(json)
-      } catch {
-        return all
-      }
-      if (!Array.isArray(rows)) return all
-      const kept = (rows as Record<string, unknown>[]).filter(
-        r => !(typeof r?.href === 'string' && target(r.href)),
-      )
-      return open + inlineJson(kept) + close
-    })
+function placeLink(data: ViewerData): (link: string) => string {
+  const [first, second] =
+    data.mode === 'files' ? [data.public, data.team] : [data.team, data.public]
+  const home = first ?? second ?? 'index.html'
+  return link => `${home}#${link}`
 }
 
 /** The bundle in memory. It writes nothing. */
@@ -174,270 +279,62 @@ export function planBundle(root: string, opts: BundleOptions = {}): Plan {
   const repo = readRepo(root)
   if (!repo.pages.length)
     throw new UsageError('the repo has no pages: the bundle needs one or more')
+  const dir = outDir(repo, opts.out)
   const tree = readTree(root, repo.dir)
   const mode = opts.assets ?? tree.bundle?.assets ?? 'cdn'
-  const cli = cliVersion()
-  const exclude = new Set(tree.bundle?.exclude ?? [])
-  const warnings: string[] = []
-  for (const key of exclude)
-    if (!repo.files.has(key))
-      warnings.push(`tree.json: bundle.exclude names ${key}, which is not a page`)
-  const files = new Map<string, string | Buffer>()
-  const put = (as: string, data: string | Buffer) => files.set(as, data)
-  const assets = new Assets(mode, cli, put)
+  const b = startBuild(root, repo, tree, mode)
+  const warnings = [...b.exclude]
+    .filter(key => !repo.files.has(key))
+    .map(key => `tree.json: bundle.exclude names ${key}, which is not a page`)
+  const data = addPages(b)
+  const viewer = externalize(b, viewerHtml(root, data), 'index.html', join(root, repo.dir))
+  b.put('index.html', viewer)
+  b.put('tree.json', JSON.stringify(data, null, 2) + '\n')
+  const map = mapText(data, placeLink(data))
+  b.put('index.md', map)
+  b.put('llms.txt', map)
+  warnings.push(...precheck(b.files))
+  const { cli } = b.assets
+  return { dir, mode, cli, files: b.files, data, warnings }
+}
 
-  const pagesUrl = (repo.config.raw.tracker as Record<string, unknown> | undefined)?.pagesUrl
-  const base =
-    typeof pagesUrl === 'string' && HTTP.test(pagesUrl) ? pagesUrl.replace(/\/+$/, '') : ''
-  const byPath = new Map([...repo.files].map(([k, p]) => [p, k]))
-  const out = new Map(
-    [...exclude]
-      .filter(k => repo.files.has(k))
-      .map(k => [k, base ? `${base}/${repo.files.get(k)}` : undefined]),
+/** The path with each link followed. A part that is not there stays as it is. */
+const realPath = (path: string): string =>
+  existsSync(path) ? realpathSync.native(path) : join(realPath(dirname(path)), basename(path))
+
+/** True when `path` is the folder `dir` or is in it. */
+function isIn(dir: string, path: string): boolean {
+  const [top] = relative(dir, path).split(sep)
+  return top !== '..' && !isAbsolute(relative(dir, path))
+}
+
+/**
+ * The folder of each page, and the folder of each kind. A kind folder that has the knowledge base
+ * in it is left out: the other folders of the knowledge base are next to its pages.
+ */
+function pageFolders(repo: Repo): string[] {
+  const kinds = Object.values(repo.config.docs).filter(dir => !isIn(dir, repo.dir))
+  return [...kinds, ...repo.pages.map(p => posix.dirname(repo.files.get(p.key)!))]
+}
+
+/**
+ * The folder of the bundle. `writePlan` removes all that is in it, so it cannot have the knowledge
+ * base or a page in it, and it cannot be in a folder of pages: the sources of the pages are there.
+ */
+function outDir(repo: Repo, out: string | undefined): string {
+  const { root } = repo
+  if (!out) return join(root, BUNDLE_DIR)
+  const dir = resolve(root, out)
+  const real = realPath(dir)
+  const has = (path: string) => isIn(real, realPath(join(root, path)))
+  if (
+    has(repo.dir) ||
+    pageFolders(repo).some(folder => has(folder) || isIn(realPath(join(root, folder)), real))
   )
-  /** The path of a repo file in the bundle: under the folder of the knowledge base. */
-  const at = (path: string) => {
-    const rel = posix.relative(repo.dir, path)
-    if (rel.startsWith('..'))
-      throw new UsageError(
-        `${path} is not in the folder of the knowledge base (${repo.dir}), so the bundle cannot have it`,
-      )
-    return rel
-  }
-
-  /**
-   * The Markdown links: a link to a page of the bundle opens the Markdown of the page, and a link
-   * to the knowledge base page opens the map. A quality report has no Markdown, so its link stays.
-   */
-  const linkable = new Map(byPath).set(kbPath(repo.dir), TREE_KEY)
-  const mdLinks = (html: string, from: string) =>
-    html.replace(/(<a\b[^>]*?\shref=")([^"]*)(")/g, (all, a: string, href: string, b: string) => {
-      const raw = href.replaceAll('&amp;', '&')
-      const key = linkedKey(from, raw, linkable)
-      if (!key || out.has(key) || (key.startsWith('quality/') && key !== 'quality/index'))
-        return all
-      const cut = raw.search(/[?#]/)
-      const path = cut === -1 ? raw : raw.slice(0, cut)
-      const rest = cut === -1 ? '' : raw.slice(cut)
-      const md = /\.html?$/i.test(path)
-        ? path.replace(/[^/]*\.html?$/i, 'index.md')
-        : `${path.replace(/\/+$/, '')}/index.md`
-      return a + escapeHtml(md + rest) + b
-    })
-
-  /** The styles and the scripts of the runtime blocks, as assets or CDN links. */
-  const externalize = (html: string, as: string, pageDir: string) => {
-    const up = '../'.repeat(as.split('/').length - 1)
-    const vendor = (name: string): string | undefined => {
-      const file = join(pageDir, '..', '_assets', name)
-      if (!existsSync(file)) return undefined
-      return up + assets.bytes(name, readFileSync(file))
-    }
-    return html
-      .replace(STYLE, block =>
-        block
-          .replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) => assets.script(js, up))
-          .replace(/<style>\n([\s\S]*?)<\/style>/g, (_all, css: string) => assets.style(css, up)),
-      )
-      .replace(SCRIPT, block =>
-        block
-          .replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) => assets.script(js, up))
-          .replace(/<script src="\.\.\/_assets\/([\w.-]+)"><\/script>/g, (all, name: string) => {
-            // Mermaid from the CDN, at the version of the vendor file of the page.
-            const licence = join(
-              pageDir,
-              '..',
-              '_assets',
-              name.replace(/\.min\.js$/, '.LICENSE.txt'),
-            )
-            const lib = name.replace(/\.min\.js$/, '')
-            const version = mode === 'cdn' ? vendorVersion(licence, lib) : undefined
-            const file = join(pageDir, '..', '_assets', name)
-            if (version && existsSync(file))
-              return `<script src="${CDN}/${lib}@${version}/dist/${name}" integrity="${integrity(readFileSync(file))}" crossorigin="anonymous"></script>`
-            const src = vendor(name)
-            return src ? `<script src="${src}"></script>` : all
-          })
-          .replace(/\.\.\/_assets\/([\w.-]+)/g, (all, name: string) => vendor(name) ?? all),
-      )
-  }
-
-  /** Puts one HTML file of the repo into the bundle, with its Markdown. */
-  const add = (key: string, from: string, html: string, link: string, own: boolean) => {
-    const as = key === TREE_KEY ? OVERVIEW : at(from)
-    const dir = posix.dirname(as)
-    const text = cutExcluded(stripCrumbs(html), from, byPath, out)
-    // The Markdown, before the runtime moves: it reads the styles of the page.
-    let md: string | undefined
-    const doc = parse(text)
-    const items = doc
-      .findAll('article')
-      .filter(a => a.classes().has('work') || a.classes().has('future'))
-      .map(a => a.attrs.id ?? '')
-      .filter(Boolean)
-    if (key !== TREE_KEY) {
-      const source = mdLinks(text, from)
-      try {
-        md = pageMarkdown(source)
-      } catch (e) {
-        if (!(e instanceof UsageError)) throw e
-      }
-      if (md !== undefined) {
-        put(posix.join(dir, 'index.md'), md)
-        for (const id of items)
-          put(posix.join(dir, 'items', `${id}.md`), itemMarkdown(source, id, FULL_IN_BUNDLE))
-      }
-    }
-    const page = externalize(text, as, dirname(join(root, from)))
-    const top = TOP.exec(page)?.[0].length ?? 0
-    const viewer = `${'../'.repeat(as.split('/').length - 1)}index.html`
-    const head = redirect(viewer, link) + (md === undefined ? '' : pointer(items))
-    put(as, page.slice(0, top) + head + page.slice(top))
-    if (own) {
-      const pageDir = dirname(join(root, from))
-      for (const rel of ownFiles(pageDir, html))
-        put(posix.join(dir, rel), readFileSync(join(pageDir, ...rel.split('/'))))
-    }
-    return {
-      md: md === undefined ? undefined : posix.join(dir, 'index.md'),
-      sections: sectionsOf(doc),
-    }
-  }
-
-  const source = (key: string, from: string) => {
-    const html = readFileSync(join(root, from), 'utf8')
-    if (!built(html)) {
-      const kind = key.split('/')[0] as Kind
-      const cmd = BUILD[kind] ?? `${kind} build`
-      throw new UsageError(`${from} is not built: run \`skillsaw ${cmd} ${posix.dirname(from)}\``)
-    }
-    return html
-  }
-
-  // The pages, in the order of the tree.
-  const groups = treeGroups(repo, tree, exclude)
-  const docs = (n: TreeNode, depth: number): ViewerDoc[] => {
-    const p = n.page
-    const from = repo.files.get(p.key)!
-    const link = pageLink(p.key)
-    const { md, sections } = add(p.key, from, source(p.key, from), link, true)
-    const doc: ViewerDoc = {
-      key: p.key,
-      kind: p.kind,
-      label: KINDS[p.kind as Kind]?.label ?? p.kind,
-      title: p.title,
-      status: p.status,
-      date: lastDate(p),
-      lead: p.summary,
-      path: at(from),
-      ...(md ? { md } : {}),
-      link,
-      depth,
-      sections,
-    }
-    return [doc, ...n.children.flatMap(c => docs(c, depth + 1))]
-  }
-  // The pull requests of the polish ladders: each opens the report of its last round. A report
-  // page of the Maintenance group names its ladder, so the viewer puts it next to its pull request.
-  const ladders = viewerLadders(repo, tree, exclude)
-  const ladderOf = maintenanceReports(
-    repo.pages.filter(p => !exclude.has(p.key)),
-    tree,
-  )
-  const viewerGroups: ViewerData['groups'] = groups.map(g => ({
-    id: g.id,
-    title: g.title,
-    projects: g.nodes.map(n => {
-      const prs = ladders.project(n)
-      const ladder = g.id === MAINTENANCE.id ? ladderOf.get(n.key) : undefined
-      return {
-        key: n.key,
-        title: n.page.title,
-        pane: `p-${n.key.replace(/[^A-Za-z0-9-]+/g, '-')}`,
-        docs: docs(n, 0),
-        ...(prs.length ? { prs } : {}),
-        ...(ladder ? { ladder } : {}),
-      }
-    }),
-  }))
-
-  // The kind indexes, and the knowledge base page as the overview.
-  const indexes: ViewerIndex[] = []
-  for (const kind of Object.keys(KINDS) as Kind[]) {
-    const key = `${kind}/index`
-    const from = repo.files.get(key)
-    if (!from) continue
-    const link = pageLink(key)
-    const { md } = add(key, from, source(key, from), link, false)
-    indexes.push({
-      key,
-      kind,
-      title: KINDS[kind].title,
-      path: at(from),
-      ...(md ? { md } : {}),
-      link,
-    })
-  }
-  add(TREE_KEY, kbPath(repo.dir), overviewText(repo, tree, exclude), '', false)
-
-  // The viewer, with its data in it.
-  const team = tree.published[TREE_KEY]?.url
-  const data: ViewerData = {
-    title: tree.title,
-    owner: tree.owner,
-    lead: `${repo.pages.length - out.size} pages in ${groups.filter(g => g.nodes.length).length} groups.`,
-    ...(tree.up ? { up: tree.up } : {}),
-    cli,
-    mode,
-    ...(team && HTTP.test(team) ? { team } : {}),
-    ...(base ? { public: `${base}/${kbPath(repo.dir)}`, publicBase: base } : {}),
-    overview: OVERVIEW,
-    groups: viewerGroups,
-    ...(ladders.maintenance.length || groups.some(g => g.id === MAINTENANCE.id)
-      ? {
-          maintenance: {
-            title: MAINTENANCE.title,
-            project: MAINTENANCE.pane,
-            pane: MAINTENANCE.id,
-            prs: ladders.maintenance,
-          },
-        }
-      : {}),
-    ...(techTree(repo.pages.filter(p => !exclude.has(p.key))).tiers.length
-      ? { techTree: true as const }
-      : {}),
-    indexes,
-  }
-  const viewer = readFileSync(assetDir('tree', 'viewer.html'), 'utf8')
-    .replace('__MARK__', () => BUNDLE_MARK)
-    .replaceAll('__TITLE__', () => escapeHtml(tree.title))
-    .replace('__DATA__', () => inlineJson(data))
-    .replace('__EXAMPLE__', () =>
-      escapeHtml(docsOf(data).find(d => d.md)?.md ?? 'adr/0001-slug/index.md'),
+    throw new UsageError(
+      `--out ${out} has the pages of the repo in it or is in a folder of pages, and the bundle replaces the full folder: give a different folder`,
     )
-  const page = buildText(viewer, {
-    root,
-    markdown: false,
-    css: [readFileSync(assetDir('tree', 'viewer.css'), 'utf8')],
-    js: [
-      readFileSync(assetDir('tree', 'viewer.js'), 'utf8'),
-      readFileSync(assetDir('runtime', 'share.js'), 'utf8'),
-    ],
-  })
-  put('index.html', externalize(page, 'index.html', join(root, repo.dir)))
-  put('tree.json', JSON.stringify(data, null, 2) + '\n')
-  // The map links to the place of the bundle (DEC-8): the files bundle is for the public site, where
-  // a reader cannot open the team link, and the CDN bundle is for claude.ai.
-  const [first, second] = mode === 'files' ? [data.public, data.team] : [data.team, data.public]
-  const home = first ?? second
-  const link = (l: string) => (home ? `${home}#${l}` : `index.html#${l}`)
-  const map = mapText(data, link)
-  put('index.md', map)
-  put('llms.txt', map)
-
-  warnings.push(...precheck(files))
-  const dir = opts.out ? resolve(root, opts.out) : join(root, BUNDLE_DIR)
-  return { dir, mode, cli, files, data, warnings }
+  return dir
 }
 
 /** Each file under a folder, as a path in the folder with forward slashes. */

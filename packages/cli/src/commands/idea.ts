@@ -33,36 +33,53 @@ function need(args: Args, name: string): string {
 
 const rel = (io: IO, path: string) => relative(io.cwd, path)
 
-function run(args: Args, io: IO): number {
-  const [action, ...rest] = args.positionals
-  if (action === 'new' && rest[0]) {
-    const file = newIdea(io.cwd, {
-      slug: rest[0],
-      title: need(args, 'title'),
-      owner: need(args, 'owner'),
-      date: flag(args, 'date'),
-    })
-    updateIndex(io.cwd, 'idea')
-    io.out(rel(io, file))
-    return 0
-  }
-  if (action === 'ui' && rest[0] && rest[1]) {
-    io.out(rel(io, newUi(io.cwd, rest[0], rest[1], need(args, 'title'))))
-    return 0
-  }
-  if (action === 'build' && rest.length) {
-    for (const path of rest)
-      for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
-    updateIndex(io.cwd, 'idea')
-    return 0
-  }
-  if (action === 'check' && rest.length) {
-    // No `some`: each page must print its result.
-    const failed = rest.map(path => printCheck(io, path, checkFile(io.cwd, path)))
-    return failed.includes(true) ? 1 : 0
-  }
-  throw new UsageError(HINT)
+/** What an action reads: the arguments after the action name, the flags and the I/O. */
+interface Call {
+  args: Args
+  rest: string[]
+  io: IO
 }
+
+function runNew({ args, rest, io }: Call): number {
+  if (!rest[0]) throw new UsageError(HINT)
+  const file = newIdea(io.cwd, {
+    slug: rest[0],
+    title: need(args, 'title'),
+    owner: need(args, 'owner'),
+    date: flag(args, 'date'),
+  })
+  updateIndex(io.cwd, 'idea')
+  io.out(rel(io, file))
+  return 0
+}
+
+function runUi({ args, rest, io }: Call): number {
+  if (!rest[0] || !rest[1]) throw new UsageError(HINT)
+  io.out(rel(io, newUi(io.cwd, rest[0], rest[1], need(args, 'title'))))
+  return 0
+}
+
+function runBuild({ rest, io }: Call): number {
+  if (!rest.length) throw new UsageError(HINT)
+  for (const path of rest)
+    for (const file of buildIdea(io.cwd, path)) io.out(`built ${rel(io, file)}`)
+  updateIndex(io.cwd, 'idea')
+  return 0
+}
+
+function runCheck({ rest, io }: Call): number {
+  if (!rest.length) throw new UsageError(HINT)
+  // No `some`: each page must print its result.
+  const failed = rest.map(path => printCheck(io, path, checkFile(io.cwd, path)))
+  return failed.includes(true) ? 1 : 0
+}
+
+const ACTIONS = new Map<string | undefined, (c: Call) => number>([
+  ['new', runNew],
+  ['ui', runUi],
+  ['build', runBuild],
+  ['check', runCheck],
+])
 
 export const command: Command = {
   name: 'idea',
@@ -70,12 +87,10 @@ export const command: Command = {
   summary:
     'Idea one-pager: idea new <slug> --title T --owner O | ui <dir> <name> --title T | build <file>… | check <file>…',
   run(argv, io) {
-    let args: Args
-    try {
-      args = parseArgs(argv)
-    } catch (e) {
-      throw new UsageError((e as Error).message)
-    }
-    return run(args, io)
+    const args = parseArgs(argv)
+    const [action, ...rest] = args.positionals
+    const handler = ACTIONS.get(action)
+    if (!handler) throw new UsageError(HINT)
+    return handler({ args, rest, io })
   },
 }

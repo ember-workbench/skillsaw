@@ -640,6 +640,7 @@ describe(`the viewer of the bundle${reason}`, () => {
         `document.querySelector('.kbv-drawer').getAttribute('aria-expanded')`,
       ),
     ).toBe('true')
+    await page.waitForFunction(`document.activeElement === document.querySelector('.kbv-search')`)
     await page.keyboard.press('Escape')
     await page.waitForFunction(
       `document.querySelector('.kbv-drawer').getAttribute('aria-expanded') === 'false'`,
@@ -654,6 +655,8 @@ describe(`the viewer of the bundle${reason}`, () => {
     await page.waitForFunction(
       `getComputedStyle(document.querySelector('.kbv-tree')).visibility === 'visible'`,
     )
+    // The open drawer moves the focus to the search a moment later: wait for it, then go to the link.
+    await page.waitForFunction(`document.activeElement === document.querySelector('.kbv-search')`)
     await page.focus('.kbv-tree a[href="#adr-0001-example"]')
     await page.keyboard.press('Enter')
     await showsPage(page, '/adr/0001-example/index.html')

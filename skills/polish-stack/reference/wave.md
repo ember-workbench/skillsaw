@@ -25,7 +25,7 @@ All loops review at one time, against the snapshot. No loop changes a file.
 - **If not:** do each loop yourself, from the bottom up. Read the ledger again before each
   loop.
 - **With `reviewer` not `self`:** run each prompt in the folder of its loop, as
-  `cross-lab-review.md` says.
+  `../../../procedures/cross-lab-review.md` says.
 
 ```text
 You are the review loop of one pull request of a stack. Change no file.
@@ -72,14 +72,14 @@ Go from the bottom up. Do these steps for each branch whose loop reviewed in thi
 for each branch with an approved message, one branch at a time:
 
 1. Run `git checkout <branch>`.
-2. Do the code-quality pass: step 4 of `polish-once`, with `--base <below>`. It runs here
+2. Do the "Code-quality pass" of `polish-once`, with `--base <below>`. It runs here
    because it needs the tools of the repo.
 3. Fix each finding that the level includes: the findings of the loop on its own code, and
    each approved message for this branch. A fix that changes behaviour gets a test first, in
    this branch.
 4. Do not change code that a different pull request owns. When an approved contract change
    breaks a caller that you know, fix that caller later in this phase, in its owner branch.
-5. Run the gates (step 7 of `polish-once`). Then measure again for `score.after`.
+5. Run the gates ("Gates" of `polish-once`). Then measure again for `score.after`.
 6. Stage each changed path by name and make one commit. Do not stage `.skillsaw/polish/`.
 7. Set each message that the commit fixed to `closed`, with `fixedIn`. Add the round to
    `changed` of each contract entry that the commit changed.
@@ -156,13 +156,13 @@ the branch below it has them.
 2. From the bottom up, for each branch:
    1. Run `git checkout <branch>`. If the branch below got a commit in this pass, run the
       `Restack:` command of `polish stack status` for this branch.
-   2. Do step 8 of `polish-once`, items 1 to 5, with the last round record of the branch and
+   2. Do "Round record, then the report" of `polish-once`, items 1 to 5, with the last round record of the branch and
       `--base <below>`. With `report=repo`, the report page goes into the quality folder.
    3. On the top branch, build the stack report now (`stack-report.md`).
-   4. Stage each file that the commands wrote by name, as step 9.1 of `polish-once` says, and
+   4. Stage each file that the commands wrote by name, as "Commit and review" of `polish-once` says, and
       make one commit. With no such file, make no commit.
 3. Run `polish remap --record <file> --head <branch> --write` for each record of a branch
    whose head changed.
-4. On the top branch, do step 4 of `polish-loop`: the ladder sync and the knowledge base.
+4. On the top branch, do "Knowledge base" of `polish-loop`: the ladder sync and the knowledge base.
 5. On a conflict that is not simple, restore. The branches go back to their heads before this
    pass, and the fixes of the rounds stay.

@@ -1,6 +1,6 @@
 # Interview: configure
 
-The method is in `skillsaw-interviews.md`. Read the sources first. Ask the required questions, then the gaps.
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. Read the sources first. Ask the required questions, then the gaps.
 This is a small task: 0 to 7 questions.
 
 ## Sources to read first
@@ -21,13 +21,13 @@ Ask in this order. The option that you recommend is first.
 
 | Question | Options | Skip when | Changes |
 |----------|---------|-----------|---------|
-| Which name, accent colour and logo do the pages of this repo get? | The options of `skillsaw-interviews.md`, section 6, step 4. | **Required.** | `livery set --name --accent --logo`. |
+| Which name, accent colour and logo do the pages of this repo get? | The options of `../../../procedures/skillsaw-setup.md`, Livery, step 3. | **Required.** | `livery set --name --accent --logo`. |
 | Which fonts do the pages use? | **The fonts of the repo that you found** (recommended): name them and the stylesheet URL. **System fonts**: the default. | The repo has no web fonts, or the user did not ask about fonts. | `livery set --font-sans --font-serif --font-mono --fonts-url`. |
-| In which folders do you want the skillsaw pages? | The options of `skillsaw-interviews.md`, section 7, step 4. | **Required.** | `docs set`. |
+| In which folders do you want the skillsaw pages? | The options of `../../../procedures/skillsaw-setup.md`, Folders, step 3. | **Required.** | `docs set`. |
 | Where does the team read the pages of this repo? | Single choice. **claude.ai** (recommended): the default, with no other step. **Notion**: the user gives the link of the parent page. **Linear**: the user gives the link of the project or the team. **Lumberyard**: the config accepts it, but skillsaw cannot send a page to it yet. | **Required.** Removed when `docs show` gives a `target` that is not `claude`, and the user did not ask about it. | `docs set --target --place`. |
 | Do you want templates that your team can edit, for the sections and the questions of each page? | Multi-select: **Idea**, **PRD**, **ADR**, **Release one-pager**, **Bug report**. Then **None** (recommended for a new repo): each skill uses its own questions. | `docs show` has `templates`, or the user did not ask about templates and the target is `claude`. | Step 4 of the skill: `docs set --template`, `template save`. |
-| Which issue tracker does this repo use, and where do its tickets go? | The options of `skillsaw-interviews.md`, section 8, step 4. It is the task target. Add **No tracker**: skip the tracker. | **Required.** | `tracker set --kind --space`. |
-| At which https URL are the pages of this repo served? | The options of `skillsaw-interviews.md`, section 8, step 4. | **Required.** Removed when the user chose no tracker. | `tracker set --pages-url`. |
+| Which issue tracker does this repo use, and where do its tickets go? | The options of `../../../procedures/skillsaw-setup.md`, Tracker, step 4. It is the task target. Add **No tracker**: skip the tracker. | **Required.** | `tracker set --kind --space`. |
+| At which https URL are the pages of this repo served? | The options of `../../../procedures/skillsaw-setup.md`, Tracker, step 4. | **Required.** Removed when the user chose no tracker. | `tracker set --pages-url`. |
 | What is the URL of one issue, with `{id}` for the issue ID? | **The form of the tracker** (recommended): `https://linear.app/<workspace>/issue/{id}` for Linear, `https://<site>.atlassian.net/browse/{id}` for Jira. **None**. | The user chose no tracker, or the tracker is GitHub: a GitHub issue ID has its repo. | `tracker set --issue-url`. |
 | Which design system and app chrome do the mock-ups use? | **The values that you found** (recommended): the token files, the component catalog, the rule files and the chrome file. You wrote the chrome file from the layout component. **A claude.ai design system**: the user gives the link. **Other values**: the user gives them. | **Required.** Removed when the repo has no user interface. | The arguments of `design set`. |
 | Which changes move up the change ladder? | Multi-select. **The rules that you found** (recommended): each rule of `ladder.raise` with the files that it matches in the repo. Add a rule with a question, for example "Does the change materially change a business process?". | **Required.** Removed when the user did not ask about the ladder and `ladder` is set. | `ladder.raise`, and the `paths` of each rule. |

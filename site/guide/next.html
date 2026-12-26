@@ -52,6 +52,9 @@
 <li><p>Start</p><ul>
 <li><a href="index.html">Start here</a></li>
 <li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
 <li><a href="next.html" aria-current="page">next</a></li>
 <li><a href="tree.html">tree</a></li>
 <li><a href="publish.html">publish</a></li>
@@ -74,6 +77,9 @@
 <li><a href="quick.html">quick</a></li>
 <li><a href="repro.html">repro</a></li>
 <li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
 </ul></li>
 <li><p>Review</p><ul>
 <li><a href="code-quality.html">code-quality</a></li>
@@ -126,7 +132,7 @@
   <table>
     <thead><tr><th>Process</th><th>The page that shows the status</th><th>The steps, in order</th></tr></thead>
     <tbody>
-      <tr><td>Feature</td><td>The idea page</td><td>Idea, PRD, Decisions, Tickets, Build, Prove, Rollout</td></tr>
+      <tr><td>Feature</td><td>The idea page</td><td>Idea, PRD, Decisions, Tickets, Build, Polish, Prove, Rollout</td></tr>
       <tr><td>Bug</td><td>The bug report</td><td>Report, Repro, Fix, Release</td></tr>
       <tr><td>Quick win</td><td>The pull request, with the label of its rung</td><td>Change, Pull request, Polish, Deploy</td></tr>
     </tbody>
@@ -161,7 +167,8 @@
       <tr><td>PRD</td><td>The PRD has the status Approved, Building or Shipped.</td><td><a href="prd.html"><code>prd</code></a></td></tr>
       <tr><td>Decisions</td><td>No ADR of the feature has the status Proposed. With no ADR, the step is not necessary.</td><td><a href="adr.html"><code>adr</code></a></td></tr>
       <tr><td>Tickets</td><td>Each work item of the PRD has a ticket.</td><td><a href="tickets.html"><code>tickets</code></a></td></tr>
-      <tr><td>Build</td><td>Each work item has a merged pull request, or the PRD is Shipped.</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td></tr>
+      <tr><td>Build</td><td>Each work item has a pull request, open or merged, or the PRD is Shipped.</td><td><a href="implement.html"><code>implement</code></a>, then <a href="pr.html"><code>pr</code></a></td></tr>
+      <tr><td>Polish</td><td>The pull request of each work item is merged or has a polish round.</td><td><a href="polish-stack.html"><code>polish-stack</code></a></td></tr>
       <tr><td>Prove</td><td>The feature has a Q/A steps page or a walkthrough.</td><td><a href="qa-steps.html"><code>qa-steps</code></a>, <a href="walkthrough.html"><code>walkthrough</code></a></td></tr>
       <tr><td>Rollout</td><td>The PRD has the status Shipped. The release one-pager comes first.</td><td><a href="one-pager.html"><code>one-pager</code></a>, then <a href="deploy.html"><code>deploy</code></a></td></tr>
       <tr><td>Report, Repro, Fix, Release</td><td>The status of the bug report.</td><td><a href="bug-report.html"><code>bug-report</code></a>, <a href="repro.html"><code>repro</code></a>, <a href="quick.html"><code>quick</code></a>, <a href="deploy.html"><code>deploy</code></a></td></tr>
@@ -170,7 +177,8 @@
 </div>
 <p>
   The Build step reads the pull requests from the polish ladders of the knowledge base. A pull
-  request that names its work item counts for that work item.
+  request that names its work item counts for that work item. <code>pr</code> records each one
+  when it opens, with <code>polish ladder open</code>.
 </p>
 
 <h2 id="cli"><a class="anchor" href="#cli">The command</a></h2>
@@ -182,7 +190,7 @@
   knowledge base that holds the pages.
 </p>
 <nav class="pager" aria-label="Guide pages">
-<a class="pager-prev" href="configure.html" rel="prev"><span>Before</span>configure</a>
+<a class="pager-prev" href="bug.html" rel="prev"><span>Before</span>bug</a>
 <a class="pager-next" href="tree.html" rel="next"><span>Next</span>tree</a>
 </nav>
 </main>

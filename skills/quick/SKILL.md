@@ -17,7 +17,7 @@ against it.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## The rungs
 
@@ -57,7 +57,7 @@ and only with a reason that goes in the pull request.
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. The interview of
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. The interview of
 this skill also asks the required questions of the `pr` skill. One small change is a small task:
 0 to 3 gaps.
 
