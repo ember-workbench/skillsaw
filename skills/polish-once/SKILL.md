@@ -189,3 +189,5 @@ skip it too. Run
 - The link of the knowledge base, or a note that it is not published.
 - With `comments=no`: a note that nothing is committed.
 - Each assumption that you made with no question.
+
+For the comments of other reviewers, use `remediate-comments`.

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { flag, parseArgs } from '../core/args'
-import { UsageError, type Command } from '../core/command'
+import { flag, parseArgs, type Args } from '../core/args'
+import { UsageError, type Command, type IO } from '../core/command'
 import { loadConfig, saveConfig } from '../core/config'
 import { parse } from '../core/html'
 import { pageUrl, TRACKERS } from '../core/tracker'
@@ -67,13 +67,13 @@ function bundleUrl(
     return undefined // not a page of the knowledge base: its address, as before
   }
   if (!(key in record.pages)) return undefined
-  const base = team
-    ? record.url
-    : pagesUrl
-      ? `${pagesUrl.replace(/\/+$/, '')}/${kbPath(repo.dir)}`
-      : ''
+  const base = team ? record.url : viewerUrl(pagesUrl, repo.dir)
   return base ? withPart(base, pageLink(key)) : undefined
 }
+
+/** The address of the viewer of the bundle under the pages URL. */
+const viewerUrl = (pagesUrl: string | undefined, dir: string) =>
+  pagesUrl && `${pagesUrl.replace(/\/+$/, '')}/${kbPath(dir)}`
 
 /** The own claude.ai link of a page, from `published` of tree.json. */
 function teamUrl(root: string, path: string): string {
@@ -87,6 +87,79 @@ function teamUrl(root: string, path: string): string {
   return url
 }
 
+type Tracker = Record<string, string> | undefined
+
+/** What an action reads: the tracker of the config, the file, the flags and the I/O. */
+interface Call {
+  args: Args
+  path: string | undefined
+  tracker: Tracker
+  io: IO
+}
+
+function runShow({ tracker, io }: Call): number {
+  io.out(JSON.stringify(tracker ?? {}, null, 2))
+  // Exit code 1 tells a skill that the repo has no tracker config, so the skill asks for it.
+  return tracker ? 0 : 1
+}
+
+const isUrl = (text: string) => /^https:\/\/[^\s"<>]+$/.test(text)
+
+/** The flags of `tracker set`: the config key, the rule of the value, and the message for a bad value. */
+const FLAGS: [flag: string, key: string, ok: (value: string) => boolean, message: string][] = [
+  [
+    'kind',
+    'kind',
+    v => (TRACKERS as readonly string[]).includes(v),
+    `--kind must be one of: ${TRACKERS.join(', ')}`,
+  ],
+  ['space', 'space', () => true, ''],
+  ['pages-url', 'pagesUrl', isUrl, '--pages-url must be an https URL'],
+  [
+    'issue-url',
+    'issueUrl',
+    v => isUrl(v) && v.includes('{id}'),
+    '--issue-url must be an https URL with {id} in it',
+  ],
+]
+
+function runSet({ args, io }: Call): number {
+  const patch: Record<string, string> = {}
+  for (const [name, key, ok, message] of FLAGS) {
+    const value = flag(args, name)
+    if (value === undefined) continue
+    if (!ok(value)) throw new UsageError(message)
+    patch[key] = value
+  }
+  if (!Object.keys(patch).length)
+    throw new UsageError('tracker set needs one flag or more, for example --kind')
+  saveConfig(io.cwd, { tracker: patch })
+  io.out(JSON.stringify(section(loadConfig(io.cwd).raw), null, 2))
+  return 0
+}
+
+/** The link of a page with no part: in the bundle, else its own link. */
+function linkOf(root: string, path: string, team: boolean, pagesUrl: string | undefined): string {
+  const inBundle = bundleUrl(root, path, team, pagesUrl)
+  if (inBundle !== undefined) return inBundle
+  return team ? teamUrl(root, path) : pageUrl(root, path, pagesUrl)
+}
+
+function runUrl({ args, path, tracker, io }: Call): number {
+  if (!path) throw new UsageError('use `tracker url <file>`')
+  const part = flag(args, 'part')
+  if (part !== undefined) checkPart(io.cwd, path, part)
+  const url = linkOf(io.cwd, path, args.flags.team === true, tracker?.pagesUrl)
+  io.out(withPart(url, part ?? ''))
+  return 0
+}
+
+const ACTIONS = new Map<string | undefined, (c: Call) => number>([
+  ['show', runShow],
+  ['set', runSet],
+  ['url', runUrl],
+])
+
 export const command: Command = {
   name: 'tracker',
   usage: USAGE,
@@ -95,47 +168,9 @@ export const command: Command = {
   run(argv, io) {
     const args = parseArgs(argv, { booleans: ['team'] })
     const [action, path] = args.positionals
-    const config = loadConfig(io.cwd)
-    const tracker = section(config.raw)
-    if (action === 'show') {
-      io.out(JSON.stringify(tracker ?? {}, null, 2))
-      // Exit code 1 tells a skill that the repo has no tracker config, so the skill asks for it.
-      return tracker ? 0 : 1
-    }
-    if (action === 'set') {
-      const kind = flag(args, 'kind')
-      const space = flag(args, 'space')
-      const pagesUrl = flag(args, 'pages-url')
-      const issueUrl = flag(args, 'issue-url')
-      if (kind !== undefined && !(TRACKERS as readonly string[]).includes(kind))
-        throw new UsageError(`--kind must be one of: ${TRACKERS.join(', ')}`)
-      if (pagesUrl !== undefined && !/^https:\/\/[^\s"<>]+$/.test(pagesUrl))
-        throw new UsageError('--pages-url must be an https URL')
-      if (
-        issueUrl !== undefined &&
-        !(/^https:\/\/[^\s"<>]+$/.test(issueUrl) && issueUrl.includes('{id}'))
-      )
-        throw new UsageError('--issue-url must be an https URL with {id} in it')
-      const patch = Object.fromEntries(
-        Object.entries({ kind, space, pagesUrl, issueUrl }).filter(e => e[1] !== undefined),
-      )
-      if (!Object.keys(patch).length)
-        throw new UsageError('tracker set needs one flag or more, for example --kind')
-      saveConfig(io.cwd, { tracker: patch })
-      io.out(JSON.stringify(section(loadConfig(io.cwd).raw), null, 2))
-      return 0
-    }
-    if (action === 'url') {
-      if (!path) throw new UsageError('use `tracker url <file>`')
-      const part = flag(args, 'part')
-      if (part !== undefined) checkPart(io.cwd, path, part)
-      const team = args.flags.team === true
-      const url =
-        bundleUrl(io.cwd, path, team, tracker?.pagesUrl) ??
-        (team ? teamUrl(io.cwd, path) : pageUrl(io.cwd, path, tracker?.pagesUrl))
-      io.out(withPart(url, part ?? ''))
-      return 0
-    }
-    throw new UsageError('use `tracker show`, `tracker set` or `tracker url`')
+    const tracker = section(loadConfig(io.cwd).raw)
+    const handler = ACTIONS.get(action)
+    if (!handler) throw new UsageError('use `tracker show`, `tracker set` or `tracker url`')
+    return handler({ args, path, tracker, io })
   },
 }

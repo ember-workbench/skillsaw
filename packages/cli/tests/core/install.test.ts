@@ -104,6 +104,21 @@ describe('install', () => {
     const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
     expect(install(repo, { dryRun: true }).length).toBeGreaterThan(0)
     expect(existsSync(join(repo, '.claude'))).toBe(false)
+    expect(existsSync(join(repo, 'AGENTS.md'))).toBe(false)
+  })
+
+  it('replaces its old block in AGENTS.md, and leaves the text around it', () => {
+    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
+    const file = join(repo, 'AGENTS.md')
+    const old = '<!-- skillsaw:start -->old<!-- skillsaw:end -->'
+    writeFileSync(file, `Before\n${old}\nAfter\n`)
+    expect(install(repo).at(-1)).toBe(file)
+    expect(readFileSync(file, 'utf8')).toMatch(/^Before\n<!-- skillsaw:start -->\n## skillsaw/)
+    expect(readFileSync(file, 'utf8').endsWith('<!-- skillsaw:end -->\nAfter\n')).toBe(true)
+    writeFileSync(file, 'Mine')
+    install(repo)
+    expect(readFileSync(file, 'utf8')).toMatch(/^Mine\n\n<!-- skillsaw:start -->/)
+    expect(install(repo, { keepAgents: true })).not.toContain(file)
   })
 
   it('adds its AGENTS.md block one time only and keeps the text of the user', () => {
