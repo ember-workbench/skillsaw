@@ -64,6 +64,15 @@ export const hasText = (nodes: Node[]): boolean => nodes.some(n => n.text().trim
 export const sectionOf = (doc: Node, id: string): Node | undefined =>
   doc.findAll('section').find(s => s.attrs.id === id)
 
+/** One rule of a check: true when it is met, and the error when it is not. */
+export type Rule = [ok: unknown, error: string]
+
+/** The errors of the rules that are not met, in the order of the list. */
+export const broken = (rules: Rule[]): string[] => rules.filter(([ok]) => !ok).map(([, e]) => e)
+
+/** The text of an attribute with no space at its ends, or ''. */
+export const attrText = (el: Node, name: string): string => (el.attrs[name] ?? '').trim()
+
 /** The text of a section without its `h2`. */
 export function sectionBody(sec: Node): string {
   return sec.children

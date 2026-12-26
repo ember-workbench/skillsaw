@@ -40,28 +40,41 @@ export function readApp(
   raw: Record<string, unknown>,
   env: Record<string, string | undefined>,
 ): App | undefined {
-  const app = ((raw.polish ?? {}) as Record<string, unknown>).app as
-    Record<string, unknown> | undefined
-  if (app !== undefined && (typeof app !== 'object' || app === null || Array.isArray(app)))
-    throw new UsageError('.skillsaw/config.json: polish.app must be an object: {"id", "slug"}')
-  const extra = Object.keys(app ?? {}).find(k => k !== 'id' && k !== 'slug')
-  if (extra)
-    throw new UsageError(
-      `.skillsaw/config.json: polish.app.${extra}: keys stay out of the config. Give the key in SKILLSAW_APP_KEY, or save it in ~/.config/skillsaw/.`,
-    )
-  const fromEnv = env.SKILLSAW_APP_ID
-  if (fromEnv !== undefined && !/^[1-9]\d*$/.test(fromEnv))
-    throw new UsageError('SKILLSAW_APP_ID must be the app ID, a positive integer')
-  const id = fromEnv === undefined ? app?.id : Number(fromEnv)
+  const app = appConfig(raw)
+  const id = appId(app.id, env.SKILLSAW_APP_ID)
   if (id === undefined) return undefined
-  if (!Number.isInteger(id) || (id as number) < 1)
-    throw new UsageError('.skillsaw/config.json: polish.app.id must be a positive integer')
-  const slug = app?.slug ?? DEFAULT_SLUG
+  const slug = app.slug ?? DEFAULT_SLUG
   if (typeof slug !== 'string' || !SLUG.test(slug))
     throw new UsageError(
-      '.skillsaw/config.json: polish.app.slug must be the app name in the URL, such as skillsaw-review',
+      `${CONFIG}: polish.app.slug must be the app name in the URL, such as skillsaw-review`,
     )
-  return { id: id as number, slug }
+  return { id, slug }
+}
+
+const CONFIG = '.skillsaw/config.json'
+
+/** The object of `polish.app`: only `id` and `slug`, or `{}` when the config has none. */
+function appConfig(raw: Record<string, unknown>): Record<string, unknown> {
+  const { app = {} } = (raw.polish ?? {}) as Record<string, unknown>
+  if (typeof app !== 'object' || app === null || Array.isArray(app))
+    throw new UsageError(`${CONFIG}: polish.app must be an object: {"id", "slug"}`)
+  const extra = Object.keys(app).find(k => k !== 'id' && k !== 'slug')
+  if (extra)
+    throw new UsageError(
+      `${CONFIG}: polish.app.${extra}: keys stay out of the config. Give the key in SKILLSAW_APP_KEY, or save it in ~/.config/skillsaw/.`,
+    )
+  return app as Record<string, unknown>
+}
+
+/** The app ID of the environment, else of the config. */
+function appId(config: unknown, fromEnv: string | undefined): number | undefined {
+  if (fromEnv !== undefined) {
+    if (/^[1-9]\d*$/.test(fromEnv)) return Number(fromEnv)
+    throw new UsageError('SKILLSAW_APP_ID must be the app ID, a positive integer')
+  }
+  if (config === undefined) return undefined
+  if (Number.isInteger(config) && (config as number) >= 1) return config as number
+  throw new UsageError(`${CONFIG}: polish.app.id must be a positive integer`)
 }
 
 /**
@@ -72,31 +85,36 @@ export function readApp(
  */
 export function readKey(app: App, deps: AppDeps, cwd: string): string {
   const given = deps.env.SKILLSAW_APP_KEY
-  const home = `~/.config/skillsaw/${app.slug}.pem`
-  let pem: string
-  if (given?.includes('-----BEGIN')) pem = given
-  else if (given) {
-    const path = resolve(cwd, given.replace(/^~(?=\/)/, deps.home))
-    if (!existsSync(path))
-      throw new UsageError(`SKILLSAW_APP_KEY names ${given}, which is not there`)
-    pem = readFileSync(path, 'utf8')
-  } else {
-    const path = join(deps.home, '.config/skillsaw', `${app.slug}.pem`)
-    if (!existsSync(path))
-      throw new UsageError(
-        `cannot find the private key of the GitHub App ${app.slug}: set SKILLSAW_APP_KEY to the key or to its .pem file, or save the key at ${home}`,
-      )
-    pem = readFileSync(path, 'utf8')
-  }
+  const pem = given ? givenKey(given, deps, cwd) : homeKey(app, deps)
   try {
     createPrivateKey(pem)
   } catch {
     // The error of node can contain a part of the key: give a message of our own.
     throw new UsageError(
-      `${given ? 'SKILLSAW_APP_KEY' : home} is not a PEM private key. Generate a new key in the settings of the app.`,
+      `${given ? 'SKILLSAW_APP_KEY' : homePath(app)} is not a PEM private key. Generate a new key in the settings of the app.`,
     )
   }
   return pem
+}
+
+const homePath = (app: App) => `~/.config/skillsaw/${app.slug}.pem`
+
+/** The key of `SKILLSAW_APP_KEY`: the text, or the file that it names. */
+function givenKey(given: string, deps: AppDeps, cwd: string): string {
+  if (given.includes('-----BEGIN')) return given
+  const path = resolve(cwd, given.replace(/^~(?=\/)/, deps.home))
+  if (!existsSync(path)) throw new UsageError(`SKILLSAW_APP_KEY names ${given}, which is not there`)
+  return readFileSync(path, 'utf8')
+}
+
+/** The key in the home folder. */
+function homeKey(app: App, deps: AppDeps): string {
+  const path = join(deps.home, '.config/skillsaw', `${app.slug}.pem`)
+  if (!existsSync(path))
+    throw new UsageError(
+      `cannot find the private key of the GitHub App ${app.slug}: set SKILLSAW_APP_KEY to the key or to its .pem file, or save the key at ${homePath(app)}`,
+    )
+  return readFileSync(path, 'utf8')
 }
 
 const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url')

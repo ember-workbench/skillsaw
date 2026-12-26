@@ -14,7 +14,7 @@ and levels, `area-review.md` the area review, `round-comment.md` the record and 
 `verify.md` the verify phase and the review account. For a stack of pull requests, use
 `polish-stack`.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Safety rules
 
@@ -60,7 +60,7 @@ Find the case before the interview, and tell the user.
 
 ### 1. Interview
 
-Do the interview as `skillsaw-interviews.md` says, with `reference/interview.md`. An argument
+Do the interview as `../../procedures/skillsaw-interviews.md` says, with `reference/interview.md`. An argument
 or a config value gives the first option. When a caller gives the arguments, ask nothing.
 
 ### 2. Check the scope
@@ -111,12 +111,13 @@ To keep the code of an `Important` or `Nit` finding, accept it as "Accepted find
 4. Put each printed path in `guides` of the round record: `polish review` refuses a record
    that leaves one out.
 5. Do the area review (`reference/area-review.md`), also after a built-in command.
+6. At `high`, do the procedure `../../procedures/changed-behaviour.md`, also after a built-in command.
 
 ### 6. Security-review pass
 
 The command is `/security-review`. Fix each actionable finding that the level includes.
 
-With `reviewer` not `self`, do steps 5 and 6 as `cross-lab-review.md` says.
+With `reviewer` not `self`, do steps 5 and 6 as `../../procedures/cross-lab-review.md` says.
 
 For steps 3 to 6: a fix that changes behaviour gets a test first, and the test must fail
 before the fix. A refactor needs no new test; the current tests must pass.
@@ -175,8 +176,7 @@ that found nothing.
 
 In a loop, skip this step: `polish-loop` does it one time, at its end. With `report=repo`,
 skip it too. Run
-`npx @skillsaw/cli tree build`, then the publish procedure of `skillsaw-interviews.md`
-(section 9). With `comments=yes`, commit and push the files that changed.
+`npx @skillsaw/cli tree build`, then the publish procedure of `../../procedures/skillsaw-publish.md`. With `comments=yes`, commit and push the files that changed.
 
 ## Result
 

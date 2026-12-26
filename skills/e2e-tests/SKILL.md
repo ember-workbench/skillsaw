@@ -11,9 +11,8 @@ harnesses and assert with the `should` matchers of Harnessed. Then the skill lin
 to the pages that it proves, so the PRD, the Q/A steps and the walkthrough show the test, its
 result and, for a Q/A check, a GIF of the run.
 
-**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named
-rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
-`skillsaw-tests.md` gives the refs, the suggested tests and `build --run`.
+**Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
+`../../procedures/skillsaw-tests.md` gives the refs, the suggested tests and `build --run`.
 
 | File | Contents |
 |------|----------|
@@ -21,7 +20,7 @@ rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in
 
 The `qa-steps` and `walkthrough` skills run this procedure when the user wants the missing tests.
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Procedure
 
@@ -48,7 +47,7 @@ The `qa-steps` and `walkthrough` skills run this procedure when the user wants t
 
 ### 2. Interview
 
-Do the interview of `skillsaw-interviews.md` with `reference/interview.md`. One feature is a
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One feature is a
 medium task: 4 to 10 questions.
 
 ### 3. Write the feature files
@@ -95,7 +94,27 @@ Write one step file for each feature file, for example `e2e/steps/holds.steps.ts
 Run each scenario that is not planned. It must pass. If it fails because the feature has a bug,
 tell the user; do not change the scenario to make it pass.
 
-### 6. Link the tests
+### 6. Check each screen against its design
+
+Use Playwright with playwright-bdd for a screen when the repo can. Only Playwright compares a
+screen with its design.
+
+1. Turn the walkthroughs of each Switchyard design into scenarios:
+   `npx switchyard design gherkin <design folder> --subject '<subject>' --out e2e/features/<area>.feature`.
+   Each step checks the state and compares the screen.
+2. Register the shared steps one time: `defineDesignSteps(Then, find)` of
+   `@harnessed-ts/playwright/design`. `find` gives the harness of a subject name.
+3. In each other scenario of a screen, add the two steps after the `Then` of the criterion:
+   `the "<subject>" is in the state "<state>"` and
+   `the "<subject>" matches the design "<ref>"`.
+4. Attach the traces of each machine in an `afterEach`, as `switchyard-trace`.
+5. Run the tests with the JSON reporter, then `npx @skillsaw/cli e2e verify`. Write a scenario
+   for each state, transition and guard branch that it reports.
+
+`../../procedures/skillsaw-tests.md`, section 6, gives the config and the threshold. Backend work has no screen:
+its scenarios have no design step.
+
+### 7. Link the tests
 
 The ref of a scenario is `<feature file>#<scenario name>`, from the repo root.
 
@@ -116,8 +135,8 @@ npx @skillsaw/cli walkthrough build docs/walkthroughs/<dir>/index.html [--run]
 `check` gives an error for a ref with no scenario, and a warning for each FR with a criterion
 that has no test. Correct each error.
 
-### 7. Result
+### 8. Result
 
 Tell the user the feature files, the scenarios for each FR, the planned scenarios, the new
-harnesses and where they are, and each step that failed. Add a changelog row to each page that
+harnesses and where they are, each step that failed, and the `e2e verify` result. Add a changelog row to each page that
 you changed.

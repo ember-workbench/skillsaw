@@ -8,7 +8,7 @@ paths:
 # Skill text
 
 This guide is for the reviewer of the skill text: each `SKILL.md` and each reference file.
-`CLAUDE.md` has the rules of the repo. This guide adds what a reviewer of a skill knows.
+`AGENTS.md` has the rules of the repo. This guide adds what a reviewer of a skill knows.
 A section with `(Important)` on its heading gives Important findings. A break of a `**Must:**`
 line is Important too. Each other finding is a Nit.
 
@@ -58,7 +58,7 @@ result, with more steps.
 
 ## The interview
 
-`rules/skillsaw-interviews.md` gives the method. A skill does not repeat it.
+`procedures/skillsaw-interviews.md` gives the method. A skill does not repeat it.
 
 **Must:** Each skill has `reference/interview.md` with one question bank: a table with the columns Question, Options, Skip when, Changes.
 

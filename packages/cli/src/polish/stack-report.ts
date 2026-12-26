@@ -1,7 +1,15 @@
 // The stack report of `polish-stack`: one page for the whole stack, from the ledger and the round
 // records of each pull request. This file gives the text of the template tokens. No I/O here.
 import { escapeHtml as e, fold } from '../core/html'
-import { SEAM, type Ledger, type Message } from './ledger'
+import {
+  SEAM,
+  type Contract,
+  type Decision,
+  type Ledger,
+  type Message,
+  type StackBranch,
+  type Wave,
+} from './ledger'
 import type { RoundRecord } from './record'
 
 /** How a stack run ended. */
@@ -32,40 +40,49 @@ export interface StackReportData {
 }
 
 const waves = (l: Ledger) => l.waves.filter(w => !w.finish)
+/** The heads at the end of the last round: the start of the report pass, else the heads of now. */
+const roundsEnd = (l: Ledger, heads: Record<string, string>) =>
+  l.waves.find(w => w.finish)?.start ?? heads
+const openCount = (l: Ledger) => l.messages.filter(m => m.state === 'open').length
+const pendingCount = (l: Ledger) => l.decisions.filter(d => d.state === 'pending').length
 
 /**
  * The end state of the run. The report pass moves each branch, so the heads at the end of the
  * rounds are the saved heads of the report pass, when the ledger has them.
  */
 export function endState(ledger: Ledger, heads: Record<string, string>): EndState {
-  const last = waves(ledger).at(-1)
-  const end = ledger.waves.find(w => w.finish)?.start ?? heads
-  const stable =
-    last !== undefined &&
-    !ledger.waves.some(w => w.restored) &&
-    ledger.branches.every(b => last.start[b.branch] === end[b.branch]) &&
-    !ledger.messages.some(m => m.state === 'open') &&
-    !ledger.decisions.some(d => d.state === 'pending')
-  if (stable) return 'stable'
+  if (isStable(ledger, heads)) return 'stable'
   const atLimit = ledger.rounds !== undefined && ledger.round >= ledger.rounds
   return atLimit && !ledger.waves.at(-1)?.restored ? 'limit' : 'stopped'
+}
+
+/** True when the last round changed no branch, and nothing waits. */
+function isStable(ledger: Ledger, heads: Record<string, string>): boolean {
+  const last = waves(ledger).at(-1)
+  if (!last || ledger.waves.some(w => w.restored)) return false
+  const end = roundsEnd(ledger, heads)
+  const same = ledger.branches.every(b => last.start[b.branch] === end[b.branch])
+  return same && openCount(ledger) + pendingCount(ledger) === 0
 }
 
 const END = {
   stable: {
     state: 'up',
+    callout: 'ok',
     status: 'Stable',
     lead: 'The stack is stable.',
     text: 'The last round changed no branch, and no message or decision is open.',
   },
   limit: {
     state: 'warn',
+    callout: 'warn',
     status: 'Round limit',
     lead: 'The run stopped at the round limit.',
     text: 'The last round of the limit changed a branch, or a message or a decision is open.',
   },
   stopped: {
     state: 'down',
+    callout: 'bad',
     status: 'Stopped',
     lead: 'Stopped before the stack was stable.',
     text: 'The run stopped before the stack was stable, and before the round limit.',
@@ -78,6 +95,27 @@ const TYPE_NAMES = {
   restack: 'Restack',
 } as const
 const DECISION_NAMES = { pending: 'Pending', approved: 'Approved', refused: 'Refused' } as const
+
+const MESSAGE_HEAD = [
+  'ID',
+  'Round',
+  'Type',
+  'Raised in',
+  'Owner',
+  'Message',
+  'State',
+  'Decision of the user',
+]
+const ROUND_HEAD = ['Round', 'Loops that reviewed', 'Heads that moved', 'Fix commits', 'Restored']
+const REVIEW_HEAD = [
+  'Round',
+  'Pull request',
+  'Findings',
+  'Fixed',
+  'Commit',
+  'Reviewer lab',
+  'Author labs',
+]
 
 /** Text with `code` spans for the parts in backticks. */
 const rich = (s: string) => e(s).replace(/`([^`]+)`/g, '<code>$1</code>')
@@ -92,8 +130,7 @@ const row = (cells: string[], attrs = '') =>
 function counts(records: RoundRecord[]) {
   const all = records.flatMap(r => r.findings)
   const of = (state: string) => all.filter(f => f.state === state).length
-  const known = { fixed: of('fixed'), accepted: of('accepted'), notFixed: of('not-fixed') }
-  return { ...known, other: all.length - known.fixed - known.accepted - known.notFixed }
+  return { fixed: of('fixed'), accepted: of('accepted'), notFixed: of('not-fixed') }
 }
 
 /** The health before the first measured round, and after the last one. */
@@ -104,244 +141,284 @@ function health(records: RoundRecord[]): string {
   return typeof before === 'number' ? `${before} → ${after}` : `${after}`
 }
 
-/** The names and the tables of one report. */
-function parts(d: StackReportData) {
-  const { ledger } = d
+/** The names that the tables of one report use. */
+interface Names {
+  short: (branch: string) => string
+  list: (branches: string[]) => string
+}
+
+function namesOf(ledger: Ledger): Names {
   const name = new Map(
     ledger.branches.map(b => [b.branch, b.pr === undefined ? b.branch : `#${b.pr}`]),
   )
   const short = (branch: string) => e(name.get(branch) ?? branch)
-  const names = (list: string[]) => list.map(short).join(', ') || 'None'
-  const facts = (branch: string): PullFacts => d.pulls[branch] ?? { records: [] }
+  return { short, list: branches => branches.map(short).join(', ') || 'None' }
+}
 
-  const stack = ledger.branches.map(b => {
-    const p = facts(b.branch)
-    const n = counts(p.records)
-    const size = p.size
-      ? `${plural(p.size.files, 'file')}, +${p.size.added} −${p.size.removed}`
-      : 'Not measured'
-    const found = p.records.length
-      ? `${n.fixed} fixed, ${n.accepted} accepted, ${n.notFixed} not fixed`
-      : 'No round record'
-    const report = !p.report
-      ? 'None'
-      : p.report.href
-        ? `<a href="${e(p.report.href)}">${e(p.report.text)}</a>`
-        : `<code>${e(p.report.text)}</code>`
-    const cell = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
-    const score = health(p.records)
-    // The line of the row: the health, with the hover card of the metric, and the fixed findings.
-    const sum = [
-      score === 'Not measured'
-        ? ''
-        : `<span data-tip="tip-health" tabindex="0">Health ${score}</span>`,
-      p.records.length ? `${n.fixed} fixed` : '',
-    ].filter(Boolean)
-    // One row: the title, then a fold with the facts. The base runtime opens the fold from the title.
-    return (
-      `<li><article class="card ps-row" id="pr-${e(String(b.pr ?? b.branch))}">` +
-      (b.pr === undefined ? '' : `<span class="id">#${b.pr}</span>`) +
-      `<h3>${e(b.title ?? p.title ?? b.branch)}</h3>` +
-      fold(
-        'Show the pull request',
-        `<p><code>${e(b.branch)}</code> on <code>${e(b.base)}</code></p>` +
-          `<dl class="q-facts">${cell('Size', size)}${cell('Health', score)}${cell('Findings', found)}${cell('Quality report', report)}</dl>`,
-      ) +
-      (sum.length ? `<p class="ps-sum">${sum.join(' · ')}</p>` : '') +
-      `</article></li>`
-    )
-  })
+const id = (text: string) => `<span class="id">${e(text)}</span>`
+const code = (text: string) => `<code>${e(text)}</code>`
+const codeOr = (text: string | null | undefined, none: string) => (text ? code(text) : none)
 
-  const contracts = ledger.contracts.map(c => {
-    const changed = c.changed?.length
-    return row(
-      [
-        `<span class="id">${e(c.id)}</span>`,
-        rich(c.kind),
-        rich(c.name),
-        short(c.owner),
-        names(c.users),
-        changed
-          ? `<span class="q-pill q-new">Changed in ${c.changed!.length === 1 ? 'round' : 'rounds'} ${c.changed!.join(', ')}</span>`
-          : 'No change',
-      ],
-      changed ? ' data-changed="yes"' : '',
-    )
-  })
+const sizeText = (size: PullFacts['size']) =>
+  size ? `${plural(size.files, 'file')}, +${size.added} −${size.removed}` : 'Not measured'
 
+function foundText(records: RoundRecord[]): string {
+  if (!records.length) return 'No round record'
+  const n = counts(records)
+  return `${n.fixed} fixed, ${n.accepted} accepted, ${n.notFixed} not fixed`
+}
+
+function reportText(report: PullFacts['report']): string {
+  if (!report) return 'None'
+  return report.href ? `<a href="${e(report.href)}">${e(report.text)}</a>` : code(report.text)
+}
+
+/** The line of the row: the health, with the hover card of the metric, and the fixed findings. */
+function sumLine(score: string, records: RoundRecord[]): string {
+  const sum = [
+    score === 'Not measured'
+      ? ''
+      : `<span data-tip="tip-health" tabindex="0">Health ${score}</span>`,
+    records.length ? `${counts(records).fixed} fixed` : '',
+  ].filter(Boolean)
+  return sum.length ? `<p class="ps-sum">${sum.join(' · ')}</p>` : ''
+}
+
+/** The facts of one pull request, for the fold of its row. */
+function pullFacts(b: StackBranch, p: PullFacts, score: string): string {
+  const cell = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
+  return (
+    `<p>${code(b.branch)} on ${code(b.base)}</p>` +
+    `<dl class="q-facts">${cell('Size', sizeText(p.size))}${cell('Health', score)}${cell('Findings', foundText(p.records))}${cell('Quality report', reportText(p.report))}</dl>`
+  )
+}
+
+/** One row: the title, then a fold with the facts. The base runtime opens the fold from the title. */
+function pullRow(b: StackBranch, p: PullFacts): string {
+  const score = health(p.records)
+  return (
+    `<li><article class="card ps-row" id="pr-${e(String(b.pr ?? b.branch))}">` +
+    (b.pr === undefined ? '' : `<span class="id">#${b.pr}</span>`) +
+    `<h3>${e(b.title ?? p.title ?? b.branch)}</h3>` +
+    fold('Show the pull request', pullFacts(b, p, score)) +
+    `${sumLine(score, p.records)}</article></li>`
+  )
+}
+
+function contractRow(c: Contract, names: Names): string {
+  const changed = c.changed ?? []
+  const pill = `<span class="q-pill q-new">Changed in ${changed.length === 1 ? 'round' : 'rounds'} ${changed.join(', ')}</span>`
+  return row(
+    [
+      id(c.id),
+      rich(c.kind),
+      rich(c.name),
+      names.short(c.owner),
+      names.list(c.users),
+      changed.length ? pill : 'No change',
+    ],
+    changed.length ? ' data-changed="yes"' : '',
+  )
+}
+
+function stateText(m: Message, names: Names): string {
+  if (m.state === 'open') return 'Open'
+  if (m.state === 'refused') return 'Refused'
+  return m.fixedIn ? `Fixed in ${names.short(m.fixedIn)}` : 'Closed'
+}
+
+/** Where the message is: its line, its file, its contract entry, or nothing. */
+function place(m: Message): string {
+  if (m.file) return `<code>${e(m.file)}${m.line ? `:${m.line}` : ''}</code> `
+  return m.contract ? `${e(m.contract)}: ` : ''
+}
+
+const decisionText = (d: Decision | undefined) =>
+  d
+    ? `${id(d.id)} <span class="ps-decision" data-status="${d.state}"><span class="tag">${DECISION_NAMES[d.state]}</span></span> ${rich(d.question)}`
+    : 'None'
+
+function messageRows(ledger: Ledger, names: Names): string[] {
   const decision = new Map(ledger.decisions.map(x => [x.id, x]))
-  const state = (m: Message) => {
-    if (m.state === 'open') return 'Open'
-    if (m.state === 'refused') return 'Refused'
-    return m.fixedIn ? `Fixed in ${short(m.fixedIn)}` : 'Closed'
-  }
-  const place = (m: Message) =>
-    m.file
-      ? `<code>${e(m.file)}${m.line ? `:${m.line}` : ''}</code> `
-      : m.contract
-        ? `${e(m.contract)}: `
-        : ''
-  const messages = ledger.messages.map(m => {
-    const dec = m.decision === undefined ? undefined : decision.get(m.decision)
-    return row([
-      `<span class="id">${e(m.id)}</span>`,
+  return ledger.messages.map(m =>
+    row([
+      id(m.id),
       String(m.round),
       TYPE_NAMES[m.type],
-      m.from === SEAM ? 'Seam review' : short(m.from),
-      names(m.to),
+      m.from === SEAM ? 'Seam review' : names.short(m.from),
+      names.list(m.to),
       `${place(m)}${rich(m.text)}`,
-      state(m),
-      dec
-        ? `<span class="id">${e(dec.id)}</span> <span class="ps-decision" data-status="${dec.state}"><span class="tag">${DECISION_NAMES[dec.state]}</span></span> ${rich(dec.question)}`
-        : 'None',
-    ])
-  })
-
-  const all = waves(ledger)
-  const records = ledger.branches.flatMap(b =>
-    facts(b.branch).records.map(r => ({ branch: b.branch, r })),
+      stateText(m, names),
+      decisionText(m.decision === undefined ? undefined : decision.get(m.decision)),
+    ]),
   )
-  // A round ends where the next one starts; the last round ends at the report pass, else now.
-  const end = ledger.waves.find(w => w.finish)?.start ?? d.heads
-  const rounds = all.map((w, i) => {
-    const of = records.filter(x => x.r.round === w.round)
-    const next = all[i + 1]?.start ?? end
-    const moved = ledger.branches.map(b => b.branch).filter(b => w.start[b] !== next[b])
-    const commits = of.filter(x => x.r.commit)
-    return row([
-      String(w.round),
-      of.length ? names(of.map(x => x.branch)) : 'No round record',
-      names(moved),
-      commits.length
-        ? commits.map(x => `${short(x.branch)} <code>${e(x.r.commit!)}</code>`).join(', ')
-        : 'None',
-      w.restored ? '<span class="q-pill q-down">Restored</span>' : 'No',
-    ])
-  })
+}
 
-  const reviews = [...records]
-    .sort((a, b) => a.r.round - b.r.round)
-    .map(({ branch, r }) =>
-      row([
-        String(r.round),
-        short(branch),
-        String(r.findings.length),
-        String(r.findings.filter(f => f.state === 'fixed').length),
-        r.commit ? `<code>${e(r.commit)}</code>` : 'None',
-        r.reviewer ? `<code>${e(r.reviewer)}</code>` : 'Not recorded',
-        r.authors?.length ? e(r.authors.join(', ')) : 'Not recorded',
-      ]),
+/** One round record, with its branch. */
+interface Loop {
+  branch: string
+  r: RoundRecord
+}
+
+function roundRow(w: Wave, moved: string[], loops: Loop[], names: Names): string {
+  const commits = loops
+    .filter(x => x.r.commit)
+    .map(x => `${names.short(x.branch)} ${code(x.r.commit!)}`)
+  return row([
+    String(w.round),
+    loops.length ? names.list(loops.map(x => x.branch)) : 'No round record',
+    names.list(moved),
+    commits.join(', ') || 'None',
+    w.restored ? '<span class="q-pill q-down">Restored</span>' : 'No',
+  ])
+}
+
+function roundRows(d: StackReportData, loops: Loop[], names: Names): string[] {
+  const all = waves(d.ledger)
+  const end = roundsEnd(d.ledger, d.heads)
+  return all.map((w, i) => {
+    // A round ends where the next one starts; the last round ends at the report pass, else now.
+    const next = all[i + 1]?.start ?? end
+    const moved = d.ledger.branches.map(b => b.branch).filter(b => w.start[b] !== next[b])
+    return roundRow(
+      w,
+      moved,
+      loops.filter(x => x.r.round === w.round),
+      names,
     )
-  const total = counts(records.map(x => x.r))
-  return { stack, contracts, messages, rounds, reviews, total }
+  })
+}
+
+const reviewRow = ({ branch, r }: Loop, names: Names) =>
+  row([
+    String(r.round),
+    names.short(branch),
+    String(r.findings.length),
+    String(counts([r]).fixed),
+    codeOr(r.commit, 'None'),
+    codeOr(r.reviewer, 'Not recorded'),
+    r.authors?.length ? e(r.authors.join(', ')) : 'Not recorded',
+  ])
+
+const line = (text: string) => `<p>${e(text)}</p>`
+
+/** The end state of the run, then the push command. */
+function endSection(end: (typeof END)[EndState], push: string | undefined): string {
+  const callout = `<div class="callout ${end.callout}"><p><strong>${end.status}.</strong> ${end.text}</p></div>`
+  if (!push) return callout + empty('Nothing to push: the remote has the head of each branch.')
+  return (
+    callout +
+    fold(
+      'Show the push command',
+      `<p>This one command pushes the stack. The agent does not run it.</p><pre>${code(push)}</pre>`,
+    )
+  )
+}
+
+function contractsSection(ledger: Ledger, names: Names): string {
+  const rows = ledger.contracts.map(c => contractRow(c, names))
+  if (!rows.length) return empty('The contract map has no entry.')
+  const changed = ledger.contracts.filter(c => c.changed?.length).map(c => c.id)
+  return (
+    line(
+      `${plural(rows.length, 'contract entry', 'contract entries')}. ` +
+        (changed.length ? `Changed in this run: ${changed.join(', ')}.` : 'No change in this run.'),
+    ) +
+    fold(
+      'Show the contract map',
+      '<p>A contract entry is one thing that an upper pull request uses from a lower one.</p>' +
+        table(['ID', 'Kind', 'Name', 'Owner', 'Users', 'In this run'], rows),
+    )
+  )
+}
+
+function messagesSection(ledger: Ledger, names: Names): string {
+  const rows = messageRows(ledger, names)
+  if (!rows.length) return empty('No loop sent a message.')
+  const open = openCount(ledger)
+  const pending = pendingCount(ledger)
+  return (
+    line(
+      `${plural(rows.length, 'message')}, ${open} open. ` +
+        `${plural(pending, 'decision')} ${pending === 1 ? 'waits' : 'wait'} for the user.`,
+    ) +
+    fold(
+      'Show the messages',
+      '<p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>' +
+        table(MESSAGE_HEAD, rows),
+      // An open message or a pending decision is not optional: the user must see it.
+      open + pending > 0,
+    )
+  )
+}
+
+function roundsSection(d: StackReportData, loops: Loop[], names: Names): string {
+  const rows = roundRows(d, loops, names)
+  if (!rows.length) return empty('No round ran.')
+  const restored = waves(d.ledger).filter(w => w.restored).length
+  return (
+    line(`${plural(rows.length, 'round')}${restored ? `, ${restored} restored` : ''}.`) +
+    fold(
+      'Show the rounds',
+      '<p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p>' +
+        table(ROUND_HEAD, rows),
+    )
+  )
+}
+
+function reviewsSection(loops: Loop[], names: Names): string {
+  if (!loops.length) return empty('The run has no round record.')
+  const rows = [...loops].sort((a, b) => a.r.round - b.r.round).map(x => reviewRow(x, names))
+  const found = loops.flatMap(x => x.r.findings).length
+  const { fixed } = counts(loops.map(x => x.r))
+  return (
+    line(`${plural(rows.length, 'round record')}. ${plural(found, 'finding')}, ${fixed} fixed.`) +
+    fold(
+      'Show the reviews',
+      '<p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>' +
+        table(REVIEW_HEAD, rows),
+    )
+  )
+}
+
+/** The texts of the round that the run reached: for the lead, and for the facts. */
+function roundTexts({ round, rounds }: Ledger): { lead: string; fact: string } {
+  if (!round) return { lead: 'no round ran', fact: 'None' }
+  const fact = rounds === undefined ? `${round}` : `${round} of ${rounds}`
+  return { lead: `round ${fact}`, fact }
 }
 
 /** What the template tokens of a stack report page become. */
 export function stackReportFill(d: StackReportData): Record<string, string> {
   const { ledger } = d
-  const p = parts(d)
+  const names = namesOf(ledger)
+  const facts = (branch: string): PullFacts => d.pulls[branch] ?? { records: [] }
+  const loops = ledger.branches.flatMap(b =>
+    facts(b.branch).records.map(r => ({ branch: b.branch, r })),
+  )
+  const total = counts(loops.map(x => x.r))
   const end = END[endState(ledger, d.heads)]
-  const of = ledger.rounds === undefined ? '' : ` of ${ledger.rounds}`
-  const round = ledger.round ? `round ${ledger.round}${of}` : 'no round ran'
+  const round = roundTexts(ledger)
   const top = ledger.branches.at(-1)!.branch
-  const line = (text: string) => `<p>${e(text)}</p>`
-  const changed = ledger.contracts.filter(c => c.changed?.length).map(c => c.id)
-  const open = ledger.messages.filter(m => m.state === 'open').length
-  const pending = ledger.decisions.filter(x => x.state === 'pending').length
-  const restored = waves(ledger).filter(w => w.restored).length
-  const found = p.total.fixed + p.total.accepted + p.total.notFixed + p.total.other
+  const lead =
+    `${plural(ledger.branches.length, 'pull request')}, ${round.lead}. ${end.lead} ` +
+    `${plural(total.fixed, 'finding')} fixed, ${total.accepted} accepted.`
   return {
     TITLE: e(`Polish stack: ${top}`),
-    LEAD: e(
-      `${plural(ledger.branches.length, 'pull request')}, ${round}. ${end.lead} ` +
-        `${plural(p.total.fixed, 'finding')} fixed, ${p.total.accepted} accepted.`,
-    ),
+    LEAD: e(lead),
     STATE: end.state,
     STATUS: end.status,
     OWNER: e(d.owner),
     TOP: e(top),
     TRUNK: e(ledger.trunk),
-    ROUND: e(ledger.round ? `${ledger.round}${of}` : 'None'),
+    ROUND: e(round.fact),
     DATE: e(d.date),
-    END:
-      `<div class="callout ${{ up: 'ok', warn: 'warn', down: 'bad' }[end.state]}"><p><strong>${end.status}.</strong> ${end.text}</p></div>` +
-      (d.push
-        ? fold(
-            'Show the push command',
-            `<p>This one command pushes the stack. The agent does not run it.</p><pre><code>${e(d.push)}</code></pre>`,
-          )
-        : empty('Nothing to push: the remote has the head of each branch.')),
-    STACK: `<ol class="ps-stack wide">\n${p.stack.join('\n')}\n</ol>`,
-    CONTRACTS: p.contracts.length
-      ? line(
-          `${plural(p.contracts.length, 'contract entry', 'contract entries')}. ` +
-            (changed.length
-              ? `Changed in this run: ${changed.join(', ')}.`
-              : 'No change in this run.'),
-        ) +
-        fold(
-          'Show the contract map',
-          '<p>A contract entry is one thing that an upper pull request uses from a lower one.</p>' +
-            table(['ID', 'Kind', 'Name', 'Owner', 'Users', 'In this run'], p.contracts),
-        )
-      : empty('The contract map has no entry.'),
-    MESSAGES: p.messages.length
-      ? line(
-          `${plural(p.messages.length, 'message')}, ${open} open. ` +
-            `${plural(pending, 'decision')} ${pending === 1 ? 'waits' : 'wait'} for the user.`,
-        ) +
-        fold(
-          'Show the messages',
-          '<p>A loop sends a message when a change has an effect on a different pull request. The user decides before the fix.</p>' +
-            table(
-              [
-                'ID',
-                'Round',
-                'Type',
-                'Raised in',
-                'Owner',
-                'Message',
-                'State',
-                'Decision of the user',
-              ],
-              p.messages,
-            ),
-          // An open message or a pending decision is not optional: the user must see it.
-          open + pending > 0,
-        )
-      : empty('No loop sent a message.'),
-    ROUNDS: p.rounds.length
-      ? line(`${plural(p.rounds.length, 'round')}${restored ? `, ${restored} restored` : ''}.`) +
-        fold(
-          'Show the rounds',
-          '<p>A loop that reviewed has a round record for the round. A restored round put each branch back to its saved head.</p>' +
-            table(
-              ['Round', 'Loops that reviewed', 'Heads that moved', 'Fix commits', 'Restored'],
-              p.rounds,
-            ),
-        )
-      : empty('No round ran.'),
-    REVIEWS: p.reviews.length
-      ? line(
-          `${plural(p.reviews.length, 'round record')}. ${plural(found, 'finding')}, ${p.total.fixed} fixed.`,
-        ) +
-        fold(
-          'Show the reviews',
-          '<p>One row for each round record. The reviewer lab is there when a different lab did the review.</p>' +
-            table(
-              [
-                'Round',
-                'Pull request',
-                'Findings',
-                'Fixed',
-                'Commit',
-                'Reviewer lab',
-                'Author labs',
-              ],
-              p.reviews,
-            ),
-        )
-      : empty('The run has no round record.'),
-    CHANGELOG: `<tr><td>${e(d.date)}</td><td>${e(d.owner)}</td><td>Built the stack report: ${e(end.status.toLowerCase())}, ${e(round)}.</td></tr>`,
+    END: endSection(end, d.push),
+    STACK: `<ol class="ps-stack wide">\n${ledger.branches.map(b => pullRow(b, facts(b.branch))).join('\n')}\n</ol>`,
+    CONTRACTS: contractsSection(ledger, names),
+    MESSAGES: messagesSection(ledger, names),
+    ROUNDS: roundsSection(d, loops, names),
+    REVIEWS: reviewsSection(loops, names),
+    CHANGELOG: `<tr><td>${e(d.date)}</td><td>${e(d.owner)}</td><td>Built the stack report: ${e(end.status.toLowerCase())}, ${e(round.lead)}.</td></tr>`,
   }
 }

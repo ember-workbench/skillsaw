@@ -4,7 +4,7 @@ The CLI of [skillsaw](https://ember-workbench.dev/skillsaw/): skills for AI codi
 an adaptive interview and an HTML artifact in the livery of your repo.
 
 ```sh
-npx @skillsaw/cli install     # copy the skills and rules into this repo
+npx @skillsaw/cli install     # copy the skills, rules and procedures into this repo
 npx @skillsaw/cli help        # list the commands
 ```
 
@@ -24,6 +24,7 @@ The skills call the other commands to build and check their pages:
 | `walkthrough`                                                                                                                     | `profile`, `new`, `capture` (`--video`), `build` (`--inline`), `check`.                                                                                                                        |
 | `walkthrough voice`, `walkthrough video`, `walkthrough doctor`                                                                    | Pick, install and test the voice of a video; set its aids, cards and pause; show what a video needs.                                                                                           |
 | `quality doctor`, `measure`, `report`, `check`                                                                                    | Measure a change and write the report in `<date>-<branch-slug>`, then `-02`, `-03`.                                                                                                            |
+| `quality gate`                                                                                                                    | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                                                             |
 | `quality report --no-save`, `--accepted FILE`                                                                                     | Print the summary only, or give the list of the findings that the team keeps.                                                                                                                  |
 | `polish review`                                                                                                                   | Post a polish round as a GitHub review: inline findings, a reply to each, and the round table. Or write the plan with `--out`.                                                                 |
 | `polish guides`                                                                                                                   | Print the review guides of a diff: each `REVIEW.md` of the root and of each folder above a changed file. `polish review` refuses a record that leaves one out.                                 |

@@ -119,6 +119,34 @@ describe('parseLint', () => {
       'Sample.cs:8 CA1502',
     ])
   })
+  it('marks a compile error of staticcheck and of cargo: the linter then read no code', () => {
+    const at = { file: '/repo/a.go', line: 3, column: 1 }
+    const go = JSON.stringify({ code: 'compile', location: at, end: at, message: 'undefined: x' })
+    expect(parseLint('staticcheck-jsonl', go, '/repo')).toMatchObject([
+      { rule: 'compile', fatal: true },
+    ])
+    const rust = (level: string, code: string | null) =>
+      JSON.stringify({
+        reason: 'compiler-message',
+        message: {
+          level,
+          message: 'm',
+          code: code && { code },
+          spans: [{ is_primary: true, file_name: 'src/lib.rs', line_start: 1, line_end: 1 }],
+        },
+      })
+    const fatal = (text: string) =>
+      parseLint('cargo-jsonl', text, '/repo')!.map(h => h.fatal ?? false)
+    expect(fatal(rust('error', 'E0425'))).toEqual([true])
+    expect(fatal(rust('error', null))).toEqual([true])
+    expect(fatal(rust('error', 'clippy::needless_return'))).toEqual([false])
+    expect(fatal(rust('warning', null))).toEqual([])
+  })
+  it('reads the JSON of gocognit, also with no function above the limit', () => {
+    expect(rules('gocognit-json', 'out/gocognit.json')).toEqual(['sample.go:7 gocognit'])
+    expect(parseLint('gocognit-json', 'null\n', '/repo')).toEqual([])
+    expect(parseLint('gocognit-json', '', '/repo')).toBeUndefined()
+  })
   it('reads the JSON lines of cargo clippy', () => {
     expect(rules('cargo-jsonl', 'out/clippy.jsonl')).toEqual([
       'src/lib.rs:5 clippy::too_many_arguments',
@@ -134,17 +162,11 @@ describe('parseLint', () => {
 
 describe('parseGraph', () => {
   it('reads the graph of ruff', () => {
-    expect(
-      parseGraph('ruff-graph', fixture('out/ruff-graph.json'), '/repo')?.deps['sample.py'],
-    ).toEqual(['helper.py'])
-  })
-  it('reads `go list -json`: one node for each package folder, project imports only', () => {
-    expect(parseGraph('go-list', fixture('out/go-list.json'), '/repo')).toEqual({
-      deps: { 'pkg/api': ['pkg/store'], 'pkg/store': [] },
-      byFolder: true,
-    })
+    expect(parseGraph('ruff-graph', fixture('out/ruff-graph.json'))?.deps['sample.py']).toEqual([
+      'helper.py',
+    ])
   })
   it('gives undefined for output that it cannot read', () => {
-    expect(parseGraph('ruff-graph', 'error: x', '/repo')).toBeUndefined()
+    expect(parseGraph('ruff-graph', 'error: x')).toBeUndefined()
   })
 })

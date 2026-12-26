@@ -17,13 +17,13 @@ round.
 | `rounds`                                    | A number, 1 or more | `polish.rounds`, else 5 |
 | `level`, `comments`, `base`, `pr`, `report`, `reviewer` | As in `polish-once` | As in `polish-once`     |
 
-**Status.** Last, do `skillsaw-interviews.md`, section 13.
+**Status.** Last, do `../../procedures/skillsaw-status.md`.
 
 ## Steps
 
 ### 1. Interview
 
-Do the interview one time, before round 1, as `skillsaw-interviews.md` says, with
+Do the interview one time, before round 1, as `../../procedures/skillsaw-interviews.md` says, with
 `reference/interview.md`. An argument or a config value gives the first option. When a caller
 (`pr`) gives the arguments, ask nothing.
 
@@ -33,7 +33,7 @@ This skill works on one branch. In case (a), run `npx @skillsaw/cli polish stack
 lists two or more pull requests, the branch is a part of a stack: tell the user to use
 `polish-stack`, and stop. Continue on the one branch only if the user asks.
 
-Do step 2 of `polish-once` (the scope check) one time, and give its base to each round. Then,
+Do "Check the scope" of `polish-once` one time, and give its base to each round. Then,
 when no other tool writes files in the repo, measure:
 
 ```bash
@@ -64,7 +64,7 @@ For each round, from 1 to `rounds`:
 
 If no condition is true, start the next round.
 
-- Each round saves one report and one history point (`polish-once`, step 8). The loop saves
+- Each round saves one report and one history point (`polish-once`, "Round record"). The loop saves
   no report.
 - Each round reads `.skillsaw/polish/<branch-slug>/accepted.json` and does not fix an
   accepted finding again.
@@ -76,8 +76,7 @@ If no condition is true, start the next round.
 - With `comments=yes`, test the conditions after step 7 of the round, before its review.
   If one is true, put the stop line in `stop` of its round record
   (`polish-once/reference/round-comment.md`).
-- Each round adds its rung to the ladder of the branch in `tree.json` (`polish-once`, step
-  8), and puts that change in the commit of the round. No round publishes the knowledge base.
+- Each round adds its rung to the ladder of the branch in `tree.json` (`polish-once`, "Round record"), and puts that change in the commit of the round. No round publishes the knowledge base.
 - With `report=repo`, each round commits its report page into the quality folder of the
   branch. Its rung has the page key of the report. The knowledge base puts the report page
   under the plan of the ladder, else in the Maintenance group. The review has the polish marker
@@ -89,7 +88,7 @@ Do this one time, after the last round:
 
 1. In case (a), run `npx @skillsaw/cli polish ladder sync`. It writes the state of the pull
    request of each open ladder.
-2. With `report=artifact`, do step 10 of `polish-once`: `tree build`, the publish procedure,
+2. With `report=artifact`, do "Knowledge base" of `polish-once`: `tree build`, the publish procedure,
    and with `comments=yes` one commit of the files that changed.
 
 ## Result

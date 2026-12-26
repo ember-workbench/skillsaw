@@ -118,42 +118,49 @@ function linkedDir(root: string, reviewDir: string, target: Target): string | un
 
 const NAMES: Record<Target, string> = { prd: 'PRD', onePager: 'one-pager' }
 
+/** True when the file is the page of a design review. */
+const isReviewPage = (reviewsDir: string, file: string): boolean =>
+  basename(file) === 'index.html' &&
+  resolve(file).startsWith(reviewsDir + sep) &&
+  existsSync(join(dirname(file), 'review.json'))
+
+/** The reviews that name the page folder in their `links` and that the page does not link. */
+function missingReviews(root: string, dir: string, target: Target, linked: string[]): string[] {
+  const reviewsDir = reviewsOf(root)
+  if (!existsSync(reviewsDir)) return []
+  return readdirSync(reviewsDir)
+    .map(name => join(reviewsDir, name))
+    .filter(d => existsSync(join(d, 'review.json')) && !linked.includes(d))
+    .filter(d => linkedDir(root, d, target) === dir)
+}
+
+const reviewsOf = (root: string): string => join(root, docsDir(loadConfig(root), 'design-review'))
+
 /** The errors of the review links of a PRD or one-pager page at `path`, with the reviews of each link. */
 export function inboundErrors(
   root: string,
   path: string,
   target: Target,
 ): { errors: string[]; reviews: string[] } {
-  const reviewsDir = join(root, docsDir(loadConfig(root), 'design-review'))
+  const reviewsDir = reviewsOf(root)
   const page = resolve(path)
   const errors: string[] = []
   const reviews: string[] = []
   for (const href of reviewHrefs(readFileSync(page, 'utf8'), target)) {
     const file = linkedFile(href, page, root)
-    if (
-      !file ||
-      basename(file) !== 'index.html' ||
-      !resolve(file).startsWith(reviewsDir + sep) ||
-      !existsSync(join(dirname(file), 'review.json'))
-    ) {
+    if (!file || !isReviewPage(reviewsDir, file))
       errors.push(`the review link ${href} does not point to the index.html of a design review`)
-    } else if (linkedDir(root, dirname(file), target) !== dirname(page)) {
+    else if (linkedDir(root, dirname(file), target) !== dirname(page))
       errors.push(
         `the design review at ${href} does not name this ${NAMES[target]} in links.${target} of its review.json`,
       )
-    } else reviews.push(dirname(file))
+    else reviews.push(dirname(file))
   }
-  const missing = existsSync(reviewsDir)
-    ? readdirSync(reviewsDir)
-        .map(name => join(reviewsDir, name))
-        .filter(d => existsSync(join(d, 'review.json')) && !reviews.includes(d))
-        .filter(d => linkedDir(root, d, target) === dirname(page))
-    : []
-  for (const d of missing) {
+  const from = target === 'prd' ? 'prd' : 'one-pager'
+  for (const d of missingReviews(root, dirname(page), target, reviews))
     errors.push(
-      `the design review ${basename(d)} names this ${NAMES[target]}, but the page does not link it; run \`review new\` with --from-${target === 'prd' ? 'prd' : 'one-pager'}, or link it`,
+      `the design review ${basename(d)} names this ${NAMES[target]}, but the page does not link it; run \`review new\` with --from-${from}, or link it`,
     )
-  }
   return { errors, reviews }
 }
 

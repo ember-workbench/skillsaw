@@ -101,8 +101,11 @@ export async function makeAudio(
       `${audioKey(text, { engine: c.engine.name, voice: c.voice, settings: c.model })}.wav`,
     )
     const made = !existsSync(file)
-    if (made) writeWhole(file, await c.engine.speak(text, c.voice, c.model))
-    clips.push({ file, seconds: wavInfo(readFileSync(file)).seconds, made })
+    const wav = made ? await c.engine.speak(text, c.voice, c.model) : readFileSync(file)
+    // Before the write: an answer that is not a WAV file must not stay in the cache.
+    const { seconds } = wavInfo(wav)
+    if (made) writeWhole(file, wav)
+    clips.push({ file, seconds, made })
   }
   return clips
 }

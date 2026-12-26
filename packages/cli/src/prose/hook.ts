@@ -42,6 +42,15 @@ function texts(value: Json, key = ''): string[] {
 const record = (v: Json): Record<string, Json> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, Json>) : {}
 
+/** The texts of the tracker writes of a Composio call. */
+function composioTexts(input: Json): string[] {
+  const { tools } = record(input)
+  return (Array.isArray(tools) ? tools : [])
+    .map(record)
+    .filter(t => COMPOSIO_WRITE.test(String(t.tool_slug ?? '')))
+    .flatMap(t => texts(t.arguments))
+}
+
 /**
  * The texts that the tool call writes, or none when the tool is not a write. A Bash call writes
  * when it runs `gh pr` or `gh issue` with a title, a body or a body file (relative to `cwd`), or a
@@ -49,13 +58,7 @@ const record = (v: Json): Record<string, Json> =>
  */
 export function writtenTexts(toolName: string, input: Json, cwd = '.'): string[] {
   if (toolName === 'Bash') return ghTexts(String(record(input).command ?? ''), cwd)
-  if (COMPOSIO.test(toolName)) {
-    const tools = record(input).tools
-    return (Array.isArray(tools) ? tools : [])
-      .map(record)
-      .filter(t => COMPOSIO_WRITE.test(String(t.tool_slug ?? '')))
-      .flatMap(t => texts(t.arguments))
-  }
+  if (COMPOSIO.test(toolName)) return composioTexts(input)
   return WRITE_TOOL.test(toolName) && !MESSAGE_TOOL.test(toolName) ? texts(input) : []
 }
 

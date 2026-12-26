@@ -1,6 +1,6 @@
 # Interview: bug
 
-The method is in `skillsaw-interviews.md`. This is a small task: 0 to 2 questions. The
+Read `../../../procedures/skillsaw-interviews.md` before you ask a question. It gives the method. This is a small task: 0 to 2 questions. The
 `bug-report` skill has its own interview.
 
 | Question | Options | Skip when | Changes |

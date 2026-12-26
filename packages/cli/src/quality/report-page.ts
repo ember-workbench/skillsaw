@@ -82,12 +82,21 @@ function glossaryBody(metrics: string, limits: string): string {
   )
 }
 
+const EXEMPT_BY = {
+  comment: 'A comment',
+  framework: 'A framework signature',
+  config: 'The config of the repo',
+}
+
 function notMeasured(spec: Spec, m: Measurement): string {
   const notes = [...new Set(m.files.map(f => f.language))].flatMap(id => {
     const lang = spec.languages[id]!
-    return lang.couplingNote
-      ? [`<li><strong>${e(lang.name)}:</strong> CQ-COUP. ${e(lang.couplingNote)}</li>`]
-      : []
+    const note = (ids: string, text: string) =>
+      `<li><strong>${e(lang.name)}:</strong> ${ids}. ${e(text)}</li>`
+    return [
+      ...(lang.linterNote ? [note('CQ-BRANCH, CQ-SIMP', `${lang.linterNote}.`)] : []),
+      ...(lang.couplingNote ? [note('CQ-COUP', lang.couplingNote)] : []),
+    ]
   })
   const rows = m.notMeasured.map(
     n =>
@@ -155,44 +164,66 @@ export interface PageData {
   health: string
 }
 
+/**
+ * The exempt metrics: each function with a metric that is not in the health, and the reason.
+ * The section shows them so that an exempt metric is never hidden.
+ */
+export function exemptSection(m: Measurement): string {
+  if (!m.exemptions?.length) return ''
+  const rows = m.exemptions.map(
+    x =>
+      `<tr><td><code>${e(x.file)}:${x.line}</code></td><td><code>${e(x.name)}</code></td><td>${e(x.id)}</td>` +
+      `<td>${EXEMPT_BY[x.by]}</td><td>${e(x.reason)}</td></tr>`,
+  )
+  return (
+    `<h3>Exempt metrics</h3>` +
+    `<p>These metrics are not in the health and break no limit. A <code>skillsaw-exempt</code> comment or a signature that a framework sets makes a metric exempt.</p>` +
+    `<table><thead><tr><th>Place</th><th>Function</th><th>Metric</th><th>Source</th><th>Reason</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
+  )
+}
+
+/** The colour and the word of each direction of the health. */
+const DIRECTIONS: Record<Measurement['score']['direction'], { state: string; word: string }> = {
+  UP: { state: 'up', word: 'UP' },
+  DOWN: { state: 'down', word: 'DOWN' },
+  SAME: { state: 'warn', word: 'No change' },
+  NEW: { state: 'warn', word: 'New code' },
+}
+
+function trendLine(runs: HistoryRun[], after: number | null): string {
+  const measured = runs.filter(r => r.score !== null).length
+  const now = after === null ? '' : ` The health now is ${after}.`
+  return `${plural(measured, 'run')} of this branch.${now}`
+}
+
+const couplingLine = (coupling: Measurement['coupling']) =>
+  coupling
+    ? `${plural(coupling.nodes.length, 'module')} and ${plural(coupling.edges.length, 'import')} in the graph.`
+    : 'The coupling was not measured for this change.'
+
 export function pageFill(d: PageData): Record<string, string> {
-  const { m, review } = d
+  const { m, review, spec } = d
+  const { after, direction } = m.score
+  const { state, word } = DIRECTIONS[direction]
+  const lead = `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`
+  const data = { schema: 1, m, findings: d.findings, history: d.runs, healthy: spec.healthy }
   return {
     TITLE: e(`Code quality: ${m.branch}`),
-    LEAD: e(
-      `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`,
-    ),
-    STATE: { UP: 'up', DOWN: 'down', SAME: 'warn', NEW: 'warn' }[m.score.direction],
-    STATUS: e(
-      m.score.after === null
-        ? 'Not measured'
-        : `${{ UP: 'UP', DOWN: 'DOWN', SAME: 'No change', NEW: 'New code' }[m.score.direction]} · ${m.score.after}`,
-    ),
+    LEAD: e(lead),
+    STATE: state,
+    STATUS: e(after === null ? 'Not measured' : `${word} · ${after}`),
     OWNER: e(d.owner),
     BRANCH: e(m.branch),
     BASE: e(`${m.base} (${m.baseSha})`),
     DATE: d.date,
-    NOT_MEASURED: notMeasured(d.spec, m),
+    NOT_MEASURED: notMeasured(spec, m) + exemptSection(m),
     COMMANDS: commandsHtml(review),
-    TREND_LINE: e(
-      `${plural(d.runs.filter(r => r.score !== null).length, 'run')} of this branch.` +
-        (m.score.after === null ? '' : ` The health now is ${m.score.after}.`),
-    ),
-    COUPLING_LINE: e(
-      m.coupling
-        ? `${plural(m.coupling.nodes.length, 'module')} and ${plural(m.coupling.edges.length, 'import')} in the graph.`
-        : 'The coupling was not measured for this change.',
-    ),
-    GLOSSARY: glossary(d.spec, m),
-    TIPS: tips(d.spec),
+    TREND_LINE: e(trendLine(d.runs, after)),
+    COUPLING_LINE: e(couplingLine(m.coupling)),
+    GLOSSARY: glossary(spec, m),
+    TIPS: tips(spec),
     INTERVIEW: interviewHtml(review?.interview ?? []),
     CHANGELOG: changelogHtml(d.runs),
-    DATA: inlineJson({
-      schema: 1,
-      m,
-      findings: d.findings,
-      history: d.runs,
-      healthy: d.spec.healthy,
-    }),
+    DATA: inlineJson(data),
   }
 }

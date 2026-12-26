@@ -44,7 +44,7 @@ are the same as here. `Good` is not a finding to fix. It has no Critical level.
 |-------|----------------------|---------------------------------|
 | `low` | The changed lines | Critical |
 | `medium` | Each changed file in full | Critical and Important |
-| `high` | Each changed file, the callers of each changed symbol, and their tests | Critical, Important and Nit |
+| `high` | Each changed file, the callers of each changed symbol, their tests, and the consumers of each changed behaviour | Critical, Important and Nit |
 
 Report a finding that the level does not fix in the round record, with the state "Not fixed:
 below the level".
@@ -56,7 +56,14 @@ sentence that says what to do. Before you record a finding, make sure that it is
 
 - Read the code around it. Do not record a finding from the diff lines only.
 - Name the input, the state or the caller that shows the problem. If you cannot, do not record it.
-- Do not record a problem in code that the diff does not change, unless the change makes it worse.
+- Do not record a problem in code that the diff does not change, unless the change causes it
+  or makes it worse (`../../../procedures/changed-behaviour.md`).
+
+## Exempt metrics
+
+Do not add a `skillsaw-exempt` comment to raise the health. Add one only for a parameter list
+that a framework or an SDK sets, and give that reason (`code-quality/reference/exempt.md`). Each
+comment that the round adds is a finding of the round record, so the reviewer sees it.
 
 ## Accepted findings
 
@@ -111,12 +118,16 @@ So `low` fixes nothing, `medium` fixes the Important findings and `high` fixes a
    - Errors: the code ignores no error; a failure does not leave data half written.
    - Tests: each new behaviour has a test, and the test fails without the change.
    - Rules: the change obeys each rule from item 1.
-3. Record each finding as "A finding" says.
+3. At `high`, do the procedure `../../../procedures/changed-behaviour.md`.
+4. Record each finding as "A finding" says.
 
 ## Security review
 
 Look only at what the diff adds or changes. For each item, follow the data from the input to
 its use.
+
+At `high`, also read the list of `../../../procedures/changed-behaviour.md` for a side effect that sends data to a
+new place.
 
 1. Injection: user input in SQL, a shell command, a file path, HTML, a template or a regular
    expression.
