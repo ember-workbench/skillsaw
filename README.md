@@ -190,6 +190,7 @@ npx @skillsaw/cli help
 | Command                                          | Use                                                                                                                                                      |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `install`                                        | Copy the skills, rules and procedures into a repo. `--local`: for you only (see _Only for you_).                                                         |
+| `vendor <skill...>`                              | Copy only the named skills, with what they need, and record them. No name: update the set.                                                               |
 | `local`                                          | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
 | `livery show`, `livery set`                      | Show or set the livery.                                                                                                                                  |
 | `docs show`, `docs set`                          | Show or set the folder of each artifact type.                                                                                                            |

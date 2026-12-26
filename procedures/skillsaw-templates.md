@@ -39,7 +39,8 @@ Do this procedure before the interview of one of the five kinds:
    - **A section with no block and an id that starts with `t-`:** ask one free-text question.
      Use the heading as its words.
    - **A section with no block and no spot:** write it from the repo and the code. Ask nothing.
-5. Ask each **Required** question of the bank that the template did not ask.
+5. Ask each **Required** question of the bank that the template did not ask, and that no
+   argument and no config value answers.
 6. Ask the bank questions of each section in `kept`. The template does not have these sections,
    but the page needs them. Tell the user which sections they are.
 

@@ -203,8 +203,17 @@ function sheetOf(root: Node): Node {
   return sheet ?? mains[0] ?? root.findAll('body')[0] ?? root
 }
 
-/** The tree of the sheet of the page, with its CSS, as base.js gives it to the converter. */
+/** The last page and its tree. A publish reads one page for its text and for each work item. */
+let last: { html: string; tree: MdNode } | undefined
+
+/** The tree of the sheet of the page. Do not change it: the next call for the page gets it too. */
 function pageTree(html: string): MdNode {
+  if (last?.html !== html) last = { html, tree: readTree(html) }
+  return last.tree
+}
+
+/** Reads the sheet of the page, with its CSS, as base.js gives it to the converter. */
+function readTree(html: string): MdNode {
   const root = parse(html)
   if (root.byId('quality-data')) throw new UsageError(QUALITY)
   preparePrd(root)
