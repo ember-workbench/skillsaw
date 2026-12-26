@@ -72,11 +72,23 @@ function help(io: IO): number {
 }
 
 const wantsHelp = (argv: string[]) => argv.includes('--help') || argv.includes('-h')
+const isHelp = (name: string | undefined) => !name || ['help', '--help', '-h'].includes(name)
+
+/** Runs one command. A usage error prints as one line, with the exit code 2. */
+async function runCommand(command: Command, argv: string[], io: IO): Promise<number> {
+  try {
+    return await command.run(argv, io)
+  } catch (e) {
+    if (!(e instanceof UsageError)) throw e
+    io.err(`error: ${e.message}`)
+    return 2
+  }
+}
 
 /** Runs the CLI. Returns the exit code: 0 for success, 1 for a failed check, 2 for a usage error. */
 export async function main(argv: string[], io: IO): Promise<number> {
   const [name, ...rest] = argv
-  if (!name || name === 'help' || name === '--help' || name === '-h') return help(io)
+  if (isHelp(name)) return help(io)
   const found = COMMANDS.find(c => c.name === name)
   if (!found) {
     io.err(`error: skillsaw has no command "${name}". Run \`skillsaw help\`.`)
@@ -86,13 +98,7 @@ export async function main(argv: string[], io: IO): Promise<number> {
     io.out(found.usage ?? found.summary)
     return 0
   }
-  try {
-    return await found.run(rest, io)
-  } catch (e) {
-    if (!(e instanceof UsageError)) throw e
-    io.err(`error: ${e.message}`)
-    return 2
-  }
+  return runCommand(found, rest, io)
 }
 
 const invoked = process.argv[1]
