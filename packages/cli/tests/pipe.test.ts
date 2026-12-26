@@ -20,7 +20,8 @@ beforeAll(async () => {
   await build({ entry, outDir: bundle, format: ['esm'], config: false, silent: true })
   root = mkdtempSync(join(tmpdir(), 'skillsaw-pipe-'))
   mkdirSync(join(root, '.git'))
-  expect(cli('cat', ['note', 'new', 'Long']).code).toBe(0)
+  // A CI runner has no git name, so the command needs an owner.
+  expect(cli('cat', ['note', 'new', 'Long', '--owner', 'Ann']).code).toBe(0)
 }, 60_000)
 
 afterAll(() => {
