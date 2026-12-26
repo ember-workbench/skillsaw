@@ -39,6 +39,19 @@ describe('adr new', () => {
     expect(create('log-choice')).toContain('0008-log-choice')
   })
 
+  it('counts a folder whose slug has a form that the CLI does not write', () => {
+    mkdirSync(join(root, 'docs/adr/0009-OAuth_Flow'))
+    expect(create('log-choice')).toContain('0010-log-choice')
+  })
+
+  it('counts the Markdown ADRs, so a new page does not get the number of one of them', () => {
+    writeFileSync(join(root, 'docs/adr/0007-old-markdown.md'), '# 7. Old')
+    expect(create('log-choice')).toContain('0008-log-choice')
+    writeFileSync(join(root, 'docs/adr/README.md'), '# ADRs')
+    writeFileSync(join(root, 'docs/adr/12-short.md'), '# Not a number of an ADR')
+    expect(create('cache-choice')).toContain('0009-cache-choice')
+  })
+
   it('uses the docs folder of the config', () => {
     mkdirSync(join(root, '.skillsaw'))
     writeFileSync(
@@ -258,6 +271,52 @@ describe('adr check', () => {
     mkdirSync(join(root, 'docs/adr/0002-next'))
     writeFileSync(join(root, 'docs/adr/0002-next/index.html'), '<p>next</p>')
     expect(check(by)).toEqual([])
+  })
+
+  it('refuses a superseded ADR that links itself', () => {
+    const self = base.replace(
+      'data-status="proposed"><span class="tag">Proposed</span>',
+      'data-status="superseded"><span class="tag">Superseded</span> by <a href="index.html">this</a>',
+    )
+    expect(check(self)).toEqual([
+      'a superseded ADR links the ADR that replaced it in the status cell',
+    ])
+  })
+
+  it('gives one line for each broken rule of the options, in order', () => {
+    const errors = (from: string | RegExp, to: string) => check(base.replace(from, to))
+    expect(errors(/<ol class="drivers">[\s\S]*?<\/ol>/, '<ol class="drivers"></ol>')).toEqual([
+      '#drivers needs at least one li with an id such as D-1',
+      'matrix row D-1 is not a driver',
+      'matrix row D-2 is not a driver',
+    ])
+    expect(errors(/id="OPT-2"/, 'id="B"').slice(0, 2)).toEqual([
+      'option id "B" must look like OPT-1',
+      'matrix columns OPT-1, OPT-2 must be the options OPT-1, B',
+    ])
+    expect(errors(/<ul class="pros">[\s\S]*?<\/ul>/, '')).toEqual([
+      'OPT-1 needs at least one item in ul.pros',
+    ])
+    expect(errors(/<table class="matrix">[\s\S]*?<\/table>/, '')).toEqual([
+      '#options needs a table.matrix with a score for each option and each driver',
+    ])
+    expect(errors(/<p class="chosen"[^>]*>/, '<p>')).toEqual([
+      '#decision needs p.chosen with data-option="OPT-n"',
+    ])
+  })
+
+  it('finds sections out of order, no consequence and a header with no prd cell', () => {
+    const drivers = /<section id="drivers">[\s\S]*?<\/section>/.exec(base)![0]
+    const moved = base.replace(drivers, '').replace('<section id="context">', `${drivers}$&`)
+    expect(check(moved)).toEqual([
+      'sections are out of order; expected context, drivers, options, decision, consequences, confirmation, interview, changelog',
+    ])
+    expect(check(base.replace(/<ul class="consequences">/, '<ul>'))).toEqual([
+      '#consequences needs ul.consequences with at least one item',
+    ])
+    expect(check(base.replace('<dd data-meta="prd">None</dd>', ''))).toEqual([
+      'header is missing prd (a PRD link, or None)',
+    ])
   })
 
   it('needs the number of the folder', () => {

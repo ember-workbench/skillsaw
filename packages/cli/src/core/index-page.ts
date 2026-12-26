@@ -116,18 +116,11 @@ export function docRow(
   }
 }
 
-/**
- * Writes `<docs folder of the kind>/index.html` from all pages in that folder (`<id>/index.html`),
- * newest id first. Each skill runs this after it writes or changes a page. Then it builds the
- * knowledge base and the breadcrumbs again (`refreshTree`).
- * A page that is not a skillsaw page is left out, and its path comes back in `skipped`.
- */
-export function updateIndex(
-  root: string,
-  kind: Kind,
+/** The row of each page in `dir`, and the path of each page that is not a skillsaw page. */
+function readRows(
+  dir: string,
   summary?: (doc: Node) => string,
-): { path: string; rows: Row[]; skipped: string[] } {
-  const dir = join(root, docsDir(loadConfig(root), kind))
+): { rows: Row[]; skipped: string[] } {
   const rows: Row[] = []
   const skipped: string[] = []
   const names = existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []
@@ -141,11 +134,15 @@ export function updateIndex(
       skipped.push(page)
     }
   }
-  rows.sort((a, b) => b.id.localeCompare(a.id))
+  return { rows: rows.sort((a, b) => b.id.localeCompare(a.id)), skipped }
+}
+
+/** The text of the index page of a kind, before the build. */
+function indexText(kind: Kind, rows: Row[]): string {
   const type = KINDS[kind]
   // The writer of the pages: the skill of the kind, or the command of a kind that a person writes.
   const [writer, by] = 'skill' in type ? [type.skill, 'skill'] : [kind, 'command']
-  const text = readFileSync(assetDir('runtime', 'index-page.html'), 'utf8')
+  return readFileSync(assetDir('runtime', 'index-page.html'), 'utf8')
     .replaceAll('__LABEL__', type.label)
     .replaceAll('__TITLE__', type.title)
     .replace('__EMOJI__', type.emoji)
@@ -153,6 +150,22 @@ export function updateIndex(
     .replaceAll('__BY__', by)
     .replaceAll('__KIND__', kind)
     .replace('__ROWS__', () => inlineJson(rows))
+}
+
+/**
+ * Writes `<docs folder of the kind>/index.html` from all pages in that folder (`<id>/index.html`),
+ * newest id first. Each skill runs this after it writes or changes a page. Then it builds the
+ * knowledge base and the breadcrumbs again (`refreshTree`).
+ * A page that is not a skillsaw page is left out, and its path comes back in `skipped`.
+ */
+export function updateIndex(
+  root: string,
+  kind: Kind,
+  summary?: (doc: Node) => string,
+): { path: string; rows: Row[]; skipped: string[] } {
+  const dir = join(root, docsDir(loadConfig(root), kind))
+  const { rows, skipped } = readRows(dir, summary)
+  const text = indexText(kind, rows)
   mkdirSync(dir, { recursive: true })
   const path = join(dir, 'index.html')
   writeFileSync(path, buildText(text, { root }))
