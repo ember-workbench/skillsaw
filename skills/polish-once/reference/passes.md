@@ -1,7 +1,8 @@
 # The passes
 
 Each pass reads the current diff: `git diff <base>...HEAD` and the changes that are not
-committed. Each pass has a method in this file: a full replacement for a built-in
+committed. In a later round of `polish-loop`, it reads only the scope that the loop gives
+(`polish-loop/reference/later-rounds.md`). Each pass has a method in this file: a full replacement for a built-in
 command of the agent.
 
 | Pass | Built-in command, if the agent has it | Method |
@@ -21,6 +22,7 @@ conditions is necessary:
 - The command does not start other agents: their cost does not show in the round.
 - The command does not ask the user a question. A round that a caller started has no user.
 - You are the main agent of the session.
+- In a later round of a loop, the command reads only the scope.
 - The command keeps the review level of the round: it does not fix more than the level
   includes.
 
@@ -35,8 +37,7 @@ result which of the two you used for each pass.
 | Important | A probable defect, a broken rule of the repo, or code that the next change will break. |
 | Nit | A small improvement. The code is correct without it. |
 
-The `code-quality` skill has the levels `Important`, `Nit` and `Good`. `Important` and `Nit`
-are the same as here. `Good` is not a finding to fix. It has no Critical level.
+The `code-quality` skill has no Critical level. Its level `Good` is not a finding to fix.
 
 ## Review levels
 
@@ -93,8 +94,7 @@ Give each finding a severity:
 
 A simplify finding is not Critical: a defect belongs to the code-review pass.
 
-So `low` fixes nothing, `medium` fixes the Important findings and `high` fixes all. At
-`medium`, record 10 Nits or fewer as "Not fixed: below the level".
+At `medium`, record 10 Nits or fewer as "Not fixed: below the level".
 
 1. Reuse: for each new function, search the repo for code that does the same work. Use it.
 2. Remove: code that nothing calls, an option that has one value, a wrapper that adds nothing,
