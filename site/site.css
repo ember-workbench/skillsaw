@@ -3334,6 +3334,273 @@ td:first-child code {
   padding: 0;
 }
 
+/* The interview map: people, skills, sources and result, with the three parts of one run at the
+   side. With no script, each run shows below the others. */
+.imap-box {
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+
+.imap-box h3 {
+  font-size: 1.35rem;
+}
+
+.imap {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.imap > * {
+  min-width: 0;
+}
+
+.imap ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imap-band,
+.imap-run {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.imap-band {
+  padding: 0.9rem 1rem;
+}
+
+.imap-name {
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.imap-name b {
+  margin-right: 0.35rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.imap .imap-chips,
+.imap-skills div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* The two borders have the same size with the padding, so a chip does not move the others. */
+.imap-chip {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.imap-chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+}
+
+.imap .imap-skills {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.imap-skills li {
+  display: grid;
+  grid-template-columns: 3.75rem 1fr;
+  align-items: center;
+}
+
+.imap-skills span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.imap-skills button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  font: 600 0.82rem/1 var(--font-mono);
+  cursor: pointer;
+}
+
+.imap-skills button:hover {
+  border-color: var(--accent);
+}
+
+.imap-skills button[aria-pressed='true'] {
+  border-color: var(--button);
+  background: var(--button);
+  color: #fff;
+}
+
+/* The line between two bands, with the direction of the flow. */
+.imap-flow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  min-height: 2.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.imap-flow::before {
+  content: '\2191' / '';
+  font-size: 1.1rem;
+}
+
+.imap-flow.down::before {
+  content: '\2193' / '';
+}
+
+.imap-flow.asked,
+.imap-part.asked .imap-n {
+  color: var(--amber);
+}
+
+.imap-flow.found,
+.imap-part.found .imap-n {
+  color: var(--ok);
+}
+
+.imap-panel {
+  display: grid;
+  gap: var(--gap);
+}
+
+.imap-run {
+  min-width: 0;
+  padding: 1.1rem;
+}
+
+.imap-run > header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.9rem;
+}
+
+.imap-run h3 {
+  margin: 0;
+  font: 600 1rem/1.4 var(--font-mono);
+}
+
+.imap-run > .small {
+  margin: 0.9rem 0 0;
+}
+
+.imap-parts {
+  display: grid;
+  gap: 1.5rem 1.1rem;
+}
+
+.imap-part {
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--muted);
+}
+
+.imap-part.found {
+  border-top-color: var(--ok);
+}
+
+.imap-part.asked {
+  border-top-color: var(--amber);
+}
+
+.imap-part h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.95rem;
+}
+
+.imap-n {
+  color: var(--muted);
+  font: 600 1.9rem/1 var(--font-mono);
+}
+
+.imap-part ul {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.imap-part li {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--bg-soft);
+}
+
+.imap-part p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.imap-part li p + p {
+  margin-top: 0.35rem;
+}
+
+.imap-part .imap-q {
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.imap-part .imap-src {
+  color: var(--ok);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+}
+
+.imap-part .imap-none {
+  color: var(--muted);
+  -webkit-line-clamp: none;
+}
+
+@media (min-width: 720px) {
+  .imap-parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .imap {
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .imap.is-changed .imap-run {
+    animation: chat-in 0.25s ease-out;
+  }
+}
+
 /* The "#" link of a section heading, to share it. It shows on hover or focus. */
 .section-link {
   margin-inline-start: 0.4rem;

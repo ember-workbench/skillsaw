@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { highlight, highlightBlocks } from './highlight.mjs'
+import { interviewMap, mapTotal } from './site-interview-map.mjs'
 import { lifecycleView } from './site-lifecycle.mjs'
 import { renderFooter } from './workbench-footer/footer.mjs'
 
@@ -864,6 +865,8 @@ function directivesOf(root) {
   return {
     interview: (skill, tab = '0') => interviewView(interview(skill), Number(tab)),
     chat: skill => chatView(interview(skill)),
+    'interview-map': () => interviewMap(interview, inline),
+    'map-total': part => String(mapTotal(interview, part)),
     count: (skill, part) => String(interview(skill)[part].length),
     commands: skill => commandsView(interview(skill)),
     config: (...prefixes) => configKeys(readme, prefixes),

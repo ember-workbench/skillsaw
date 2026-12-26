@@ -120,10 +120,8 @@ async function exit(code: number): Promise<void> {
   process.exit(code)
 }
 
-const invoked = process.argv[1]
-  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
-  : false
-if (invoked) {
+/** Runs the arguments of the process, then ends it with the exit code. */
+export function start(): void {
   // Commands work on the repo that contains the current folder.
   const io: IO = {
     cwd: repoRoot(process.cwd()),
@@ -136,3 +134,8 @@ if (invoked) {
     return exit(70)
   })
 }
+
+const invoked = process.argv[1]
+  ? realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false
+if (invoked) start()
