@@ -322,6 +322,38 @@
     show(box.querySelector('details[data-start]') || box.querySelector('details'))
   }
 
+  // The interview map. A click, Enter or Space on a skill shows its run: the counts, the people,
+  // the sources, the result and the panel. With no script, each run shows below the others.
+  function interviewMap(box) {
+    var all = function (selector) {
+      return Array.prototype.slice.call(box.querySelectorAll(selector))
+    }
+    var buttons = all('button[data-run]')
+    function select(button) {
+      var run = button.getAttribute('data-run')
+      buttons.forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button))
+      })
+      all('[data-for]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-for') !== run
+      })
+      all('[data-runs]').forEach(function (el) {
+        el.classList.toggle('is-on', el.getAttribute('data-runs').split(' ').indexOf(run) >= 0)
+      })
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        select(button)
+        box.classList.add('is-changed')
+        box.querySelector('[role="status"]').textContent = button.getAttribute('data-said')
+      })
+    })
+    all('[data-flow]').forEach(function (el) {
+      el.hidden = false
+    })
+    select(box.querySelector('button[aria-pressed="true"]'))
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     var each = function (selector, fn) {
       Array.prototype.forEach.call(document.querySelectorAll(selector), fn)
@@ -331,6 +363,7 @@
     each('[data-copy]', copyButton)
     each('[data-livery]', livery)
     each('[data-chat]', chat)
+    each('[data-interview-map]', interviewMap)
     each('[data-lifecycle="ladder"]', ladder)
     each('[data-lifecycle="kanban"]', kanban)
   })
