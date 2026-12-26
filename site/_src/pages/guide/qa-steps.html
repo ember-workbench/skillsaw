@@ -178,6 +178,7 @@ Then('the page says {string}', async ({ world }, text: string) =&gt; {
   <li>For a GIF, use Playwright with <code>use: { video: 'on' }</code> and the JSON reporter. The CLI needs ffmpeg to cut the GIF.</li>
   <li>A JUnit XML report from a different runner gives the results only, with no GIF.</li>
   <li><code>build</code> with no <code>--run</code> uses the last <code>run.json</code>. It never runs the command.</li>
+  <li><code>build --run --target staging</code> runs on one of the <a href="e2e-tests.html#targets">targets</a>. The Tests section then shows the target of the run. With no <code>--target</code>, the run is on local.</li>
   <li><code>check</code> gives an error for a path that is not in the repo. It also gives an error for a test that is not in its file and has no suggested code. A check with no test gets a warning.</li>
 </ul>
 <p>The Tests section of the page gives the summary, the harnesses, the code of each custom harness and the run:</p>
@@ -194,6 +195,8 @@ Then('the page says {string}', async ({ world }, text: string) =&gt; {
     <tbody>
       <tr><td><code>tests.run</code></td><td>empty</td><td>The command that runs the tests, for example <code>pnpm playwright test</code>. <code>build --run</code> needs it.</td></tr>
       <tr><td><code>tests.report</code></td><td>empty</td><td>The report file of the run: Playwright JSON or JUnit XML, for example <code>test-results/report.json</code>.</td></tr>
+      <tr><td><code>tests.targets.&lt;target&gt;.baseUrl</code></td><td>empty</td><td>The URL of the app on one target: <code>local</code>, <code>test</code>, <code>staging</code> or <code>production</code>. <code>build --run --target</code> needs it for a remote target. See <a href="e2e-tests.html#targets">the targets</a>.</td></tr>
+      <tr><td><code>tests.targets.&lt;target&gt;.signIn</code></td><td>empty</td><td>The name of the environment variable that holds the sign-in of the target, for example <code>E2E_STAGING_SIGN_IN</code>. Never a secret value.</td></tr>
     </tbody>
   </table>
 </div>

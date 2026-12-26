@@ -92,6 +92,75 @@ describe('runTests', () => {
     expect(readFileSync(join(page, 'shots/QA-1.gif')).subarray(0, 6).toString()).toBe('GIF89a')
   })
 
+  describe('the target', () => {
+    /** A command that writes E2E_TARGET of its environment into target.txt, and an empty report. */
+    const witness = () => {
+      writeFileSync(
+        join(root, 'fake.js'),
+        `const fs = require('fs')
+fs.writeFileSync('target.txt', String(process.env.E2E_TARGET))
+fs.writeFileSync('report.json', JSON.stringify({ suites: [] }))`,
+      )
+      return 'node fake.js'
+    }
+    const ran = () => readFileSync(join(root, 'target.txt'), 'utf8')
+    const TARGETS = {
+      staging: { baseUrl: 'https://staging.shelfmark.example' },
+      production: { baseUrl: 'https://shelfmark.example' },
+    }
+
+    it('runs on local with no target, and records it', () => {
+      config({ run: witness(), report: 'report.json' })
+      expect(runTests(root, page, []).target).toBe('local')
+      expect(ran()).toBe('local')
+      expect(JSON.parse(readFileSync(join(page, 'run.json'), 'utf8')).target).toBe('local')
+    })
+
+    it('gives the target to the command in E2E_TARGET, and records it', () => {
+      config({ run: witness(), report: 'report.json', targets: TARGETS })
+      expect(runTests(root, page, [], () => {}, 'staging').target).toBe('staging')
+      expect(ran()).toBe('staging')
+    })
+
+    it('selects production only from its argument: not from the environment or the config', () => {
+      config({ run: witness(), report: 'report.json', target: 'production', targets: TARGETS })
+      const before = process.env.E2E_TARGET
+      process.env.E2E_TARGET = 'production'
+      try {
+        expect(runTests(root, page, []).target).toBe('local')
+        expect(ran()).toBe('local')
+      } finally {
+        if (before === undefined) delete process.env.E2E_TARGET
+        else process.env.E2E_TARGET = before
+      }
+    })
+
+    it('refuses a remote target that the config does not have, before the tests run', () => {
+      config({ run: witness(), report: 'report.json' })
+      expect(() => runTests(root, page, [], () => {}, 'test')).toThrow(/tests\.targets\.test/)
+      expect(existsSync(join(root, 'target.txt'))).toBe(false)
+    })
+
+    it('refuses production while a smoke scenario has a step that writes data', () => {
+      config({ run: witness(), report: 'report.json', targets: TARGETS })
+      mkdirSync(join(root, 'e2e'))
+      writeFileSync(
+        join(root, 'e2e/holds.steps.ts'),
+        `When('the reader places a hold', async () => {\n  writes()\n})\n`,
+      )
+      writeFileSync(
+        join(root, 'e2e/holds.feature'),
+        'Feature: Holds\n\n  @smoke\n  Scenario: Place a hold\n    When the reader places a hold\n',
+      )
+      expect(() => runTests(root, page, [], () => {}, 'production')).toThrow(
+        /e2e\/holds\.feature.*a smoke scenario is read-only/s,
+      )
+      expect(existsSync(join(root, 'target.txt'))).toBe(false)
+      // The same repo runs on staging: only production needs the smoke rules.
+      expect(runTests(root, page, [], () => {}, 'staging').target).toBe('staging')
+    })
+  })
+
   it('does not write a GIF out of the page folder for a strange id', () => {
     config({ run: fakeRun([spec('x', 'passed')]), report: 'report.json' })
     runTests(root, page, [{ id: '../../evil', ref: 'e2e/a.spec.ts#x' }])

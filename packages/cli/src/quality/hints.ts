@@ -1,8 +1,10 @@
-// Advisory hints on the lines that an agent just changed. This never blocks: each error gives
-// no hint, and the command always exits 0.
-import { existsSync } from 'node:fs'
+// Advisory hints on the lines that an agent just changed, and the review guides of each file.
+// This never blocks: each error gives no hint, and the command always exits 0.
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { loadConfig } from '../core/config'
+import { guideSections, guidesFor, type Guide, type GuideHomes } from '../review-guide/match'
 import { exemptConfig, tune } from './exempt'
 import { changedRanges, type Range } from './git'
 import { FN_KEYS, limitsOf } from './health'
@@ -107,23 +109,31 @@ function fileHints(root: string, file: string, run: Run): string[] {
   return [...lizardHints(target, t, touched), ...lintHints(target, lang, touched)]
 }
 
-/**
- * The hints for the files that the agent just edited, as text. An empty string: no hint.
- * A file outside the repo, a test file and a language that skillsaw does not know give no hint.
- */
-export function hints(root: string, files: string[], run: Run): string {
-  const lines = files.flatMap(given => {
+/** Where `hints` finds the guides outside the repo, and where the hook keeps its state. */
+export interface HintPlaces extends GuideHomes {
+  /** The folder of the session files of the hook. Absent: the hook keeps no state. */
+  state?: string
+}
+
+/** A file from the repo root with `/`, or null for a file outside the repo. */
+function repoFile(root: string, given: string): string | null {
+  const file = relative(root, isAbsolute(given) ? given : resolve(root, given))
+    .split(sep)
+    .join('/')
+  return file === '' || file.startsWith('..') || isAbsolute(file) ? null : file
+}
+
+function structureLines(root: string, files: string[], run: Run): string[] {
+  return files.flatMap(file => {
     try {
-      const file = relative(root, isAbsolute(given) ? given : resolve(root, given))
-        .split(sep)
-        .join('/')
-      return file === '' || file.startsWith('..') || isAbsolute(file)
-        ? []
-        : fileHints(root, file, run)
+      return fileHints(root, file, run)
     } catch {
       return [] // advice only: a failure gives no hint
     }
   })
+}
+
+function structureBlock(lines: string[]): string {
   if (!lines.length) return ''
   return [
     'Structure hints (advisory) for the code that you just changed:',
@@ -133,15 +143,116 @@ export function hints(root: string, files: string[], run: Run): string {
   ].join('\n')
 }
 
+/** The review guides of one file. */
+interface GuideNote {
+  file: string
+  guides: Guide[]
+}
+
+/** The review guides of each file that exists and that git does not ignore. */
+function guideNotes(root: string, files: string[], run: Run, places: HintPlaces): GuideNote[] {
+  try {
+    const matches = guidesFor(root, [...new Set(files)], places)
+    return [...new Set(matches.flatMap(m => m.files))]
+      .filter(file => existsSync(join(root, file)) && !ignoredByGit(root, file, run))
+      .sort()
+      .map(file => ({
+        file,
+        guides: matches.filter(m => m.files.includes(file)).map(m => m.guide),
+      }))
+  } catch {
+    return [] // advice only: a failure names no guide
+  }
+}
+
+/** The block that names the guides. With `full`, each guide also has its section headings. */
+function guideBlock(notes: GuideNote[], full: boolean): string {
+  if (!notes.length) return ''
+  return [
+    'Review guides (advisory) of the files that you just changed:',
+    ...notes.flatMap(note => [
+      note.file,
+      ...note.guides.flatMap(g => [
+        `  ${g.name} (${g.level}): ${g.path}`,
+        ...(full ? guideSections(g).map(heading => `    ${heading}`) : []),
+      ]),
+    ]),
+    'Read each guide before you change more code of its area.',
+  ].join('\n')
+}
+
+const blocks = (...parts: string[]) => parts.filter(Boolean).join('\n\n')
+
+/**
+ * The hints for the files that the agent just edited, as text: the structure hints, then the
+ * review guides of each file with their section headings. An empty string: no hint.
+ * A file outside the repo gives no hint. A test file and a language that skillsaw does not know
+ * give no structure hint.
+ */
+export function hints(root: string, files: string[], run: Run, places: HintPlaces = {}): string {
+  const inRepo = files.flatMap(given => repoFile(root, given) ?? [])
+  return blocks(
+    structureBlock(structureLines(root, inRepo, run)),
+    guideBlock(guideNotes(root, inRepo, run, places), true),
+  )
+}
+
+/**
+ * The guides that this session did not get, and a record that it now has them. The state is one
+ * small file for each session and repo. null: there is no state, or it is not writable.
+ */
+function newToSession(
+  root: string,
+  session: unknown,
+  notes: GuideNote[],
+  dir: string | undefined,
+): GuideNote[] | null {
+  if (typeof session !== 'string' || !session || !dir) return null
+  // A hash, so the id of a session is never a part of a path.
+  const key = createHash('sha256').update(`${root}\0${session}`).digest('hex').slice(0, 32)
+  const file = join(dir, `${key}.json`)
+  let seen: string[] = []
+  try {
+    const saved: unknown = JSON.parse(readFileSync(file, 'utf8'))
+    if (Array.isArray(saved)) seen = saved.filter(v => typeof v === 'string')
+  } catch {
+    // No file: this is the first guide of the session.
+  }
+  const fresh = notes
+    .map(n => ({ ...n, guides: n.guides.filter(g => !seen.includes(g.file)) }))
+    .filter(n => n.guides.length > 0)
+  if (!fresh.length) return fresh
+  try {
+    mkdirSync(dir, { recursive: true })
+    const all = new Set([...seen, ...fresh.flatMap(n => n.guides.map(g => g.file))])
+    writeFileSync(file, JSON.stringify([...all]))
+  } catch {
+    return null
+  }
+  return fresh
+}
+
 /**
  * The answer to a Claude Code PostToolUse event: the JSON with `additionalContext`, or an empty
- * string when there is no hint or the event is not readable.
+ * string when there is no hint or the event is not readable. With a session id and a state
+ * folder, the hook names a guide one time for each session. If not, it names each guide in one
+ * line, with no section headings.
  */
-export function hookOutput(event: string, root: string, run: Run): string {
+export function hookOutput(event: string, root: string, run: Run, places: HintPlaces = {}): string {
   try {
-    const path = (JSON.parse(event) as { tool_input?: { file_path?: unknown } }).tool_input
-      ?.file_path
-    const context = typeof path === 'string' ? hints(root, [path], run) : ''
+    const input = JSON.parse(event) as {
+      session_id?: unknown
+      tool_input?: { file_path?: unknown }
+    }
+    const path = input.tool_input?.file_path
+    const file = typeof path === 'string' ? repoFile(root, path) : null
+    if (!file) return ''
+    const notes = guideNotes(root, [file], run, places)
+    const fresh = newToSession(root, input.session_id, notes, places.state)
+    const context = blocks(
+      structureBlock(structureLines(root, [file], run)),
+      fresh ? guideBlock(fresh, true) : guideBlock(notes, false),
+    )
     return context
       ? JSON.stringify({
           hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: context },

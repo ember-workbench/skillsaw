@@ -1,0 +1,5 @@
+---
+'@skillsaw/cli': minor
+---
+
+`hints` now names the review guides that match each file, after the structure hints. A guide has one line with its name, its level and its path, and its section headings with their severity follow. One line tells the agent to read the guide before it changes more code of that area. The command does not print the text of a guide. So the reviewer and the agent that writes code know the guide of the area. `hints --hook` names a guide one time for each session and repo. A small file in `skillsaw-hints/` of the temporary folder of the system records the guides of the session. With no session id, the hook names each guide in one line. `polish guides --areas` prints each review guide that matches a changed file, with its files. The two commands use one match, `src/review-guide/match.ts`. It has the chain of the four folders, `paths: []` and the nested `REVIEW.md`. A glob of `paths` has the rules of a `:(glob)` pathspec of git. `hints` stays advice: the exit code is 0, an error prints nothing, and a file with no guide and no structure hint prints nothing.
