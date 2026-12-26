@@ -3,6 +3,7 @@
   "name": "skillsaw",
   "logo": "skillsaw.svg",
   "indexFile": "index.html",
+  "header": true,
   "links": [
     ["Guide", "guide/"],
     ["GitHub", "https://github.com/ember-workbench/skillsaw"],

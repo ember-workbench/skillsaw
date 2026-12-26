@@ -26,8 +26,12 @@ and `hooks/`.
 Do not edit it.
 
 `scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
-`ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. The settings of
-the site footer are in `workbench-footer.json`; `scripts/build-site.mjs` renders the footer.
+`ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. It has the header,
+the footer and the look of each Workbench site. The settings are in `workbench-footer.json`.
+`scripts/build-site.mjs` renders the header and the footer into each page. It also copies
+`workbench-footer.css`, `workbench-landing.css` (the marketing page) and `workbench-guide.css`
+(the guide) into `site/`. `site/site.css` has only the parts that the kit does not have. The site
+is dark, with no light theme.
 
 The interview map of the landing page is `scripts/site-interview-map.mjs`. Its counts and its
 examples come from `site/examples/interviews/`; `MAP_RUNS` gives the result, the people and the
@@ -36,8 +40,9 @@ sources of each run. Run `pnpm site` after a change to a record.
 Before a change to the site, read https://ember-workbench.dev/BRAND.md. It gives the type, the
 code colours, the copy rules and the checks of each Workbench site.
 
-The search in the site header is the Scribe palette. `site/vendor/scribe-palette/` is a copy of
-the bundle; `scripts/scribe-palette/README.md` tells how to update it. Run
+On ember-workbench.dev, the search in the header and in the footer opens the palette of the
+Workbench. In another place, it opens the Scribe palette of this site (`search` in
+`site/site.js`). `site/vendor/scribe-palette/` is a copy of the bundle; `scripts/scribe-palette/README.md` tells how to update it. Run
 `node scripts/scribe-palette/index.mjs` before a local preview, or the search finds nothing.
 
 ## Gates
