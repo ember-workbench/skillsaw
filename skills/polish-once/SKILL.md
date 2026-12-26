@@ -124,9 +124,9 @@ before the fix. A refactor needs no new test; the current tests must pass.
 
 ### 7. Gates
 
-Run the gates: `polish.gates`, else the commands of the agent instructions, manifest scripts
-or CI config. Fix the cause of each failure and run the gate again. Record the pass and fail
-counts.
+Run `npx @skillsaw/cli gates run`. With no `polish.gates`, add `--cmd "<command>"` for each command
+of the agent instructions, manifest scripts or CI config. Fix the cause of each failure and run
+the gates again. Record the pass and fail counts.
 
 ### 8. Round record, then the report
 

@@ -9,6 +9,7 @@ import { command as deploy } from './commands/deploy'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
 import { command as e2e } from './commands/e2e'
+import { command as gates } from './commands/gates'
 import { command as hints } from './commands/hints'
 import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
@@ -46,6 +47,7 @@ export const COMMANDS: Command[] = [
   onePager,
   quality,
   polish,
+  gates,
   hints,
   prose,
   walkthrough,

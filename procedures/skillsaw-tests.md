@@ -88,6 +88,10 @@ screen are the common UI file types, else the globs of `tests.visual.ui`. In a s
 branch below with `--base`. For a copy change that needs no design, give
 `--no-design "<reason>"`, and put the reason in the pull request.
 
+Put the JSON reporter in the Playwright config, so that each run of all the tests writes the report:
+`reporter: [['list'], ['json', { outputFile: 'test-results/report.json' }]]`. The full gate then
+writes the report that verify reads, and the tests run one time.
+
 Do not loosen the threshold in a test. Do not mask a region to hide a change. Mask only a value
 that changes on each run, for example a date.
 

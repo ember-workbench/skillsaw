@@ -64,8 +64,8 @@ description: The implement skill builds one ticket on a feature branch with a te
 
 <h2 id="verify">Each state is proved</h2>
 <p>
-  For a component and an integration, before the full gate, the skill runs the end-to-end tests with the JSON reporter, then
-  <code>e2e verify</code>. Verify reads the report and the design page of each machine. It fails
+  For a component and an integration, the skill runs <code>e2e verify</code> after the full gate.
+  The end-to-end tests of the gate wrote the report, so they run one time. Verify reads the report and the design page of each machine. It fails
   for a failed test and for a screen that differs from its design by more than 1% of a region. It
   also fails for each state, transition or guard branch that no test ran. It also
   fails when a screen changed and no test compared a screen with a design.
@@ -102,7 +102,8 @@ Not ready:
   The full gate is the gate commands of <code>CLAUDE.md</code> or
   <code>AGENTS.md</code>, else <code>polish.gates</code>, else
   the CI command of a pull request. It runs before each push and before the pull request. Each
-  red-green step runs only the scoped tests. A failure in the gate is the work of this skill to fix, also in a file that it
+  red-green step runs only the scoped tests. <code>gates run</code> runs the commands, and does not run a gate again that passed on the same
+  code. A failure in the gate is the work of this skill to fix, also in a file that it
   did not touch. The pull request body gets the pass and fail counts.
 </p>
 

@@ -60,9 +60,9 @@ part.
 
 ### 4. Prove the flow
 
-Add the design page of each machine of the flow to `tests.visual.designs`. Then run the tests and
-`npx @skillsaw/cli e2e verify --base <base>` (`implement`, "Prove each state"). Each state, transition and
-guard branch has a scenario. Then go back to `implement`, at the full gate.
+Add the design page of each machine of the flow to `tests.visual.designs`. Then go back to
+`implement`, at the full gate and "Prove each state". Each state, transition and guard branch has
+a scenario.
 
 ## Checklist
 
