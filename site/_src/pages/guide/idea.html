@@ -1,7 +1,7 @@
 <!--
 title: idea
 nav: idea
-description: The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe.
+description: The idea skill catches a feature idea in your own words. A free-text interview finds the blast radius, and the agent draws rough mock-ups of the screens that you describe. The page also keeps a record of the feedback of your team.
 -->
 <p class="eyebrow">Plan</p>
 <h1><code>idea</code></h1>
@@ -12,6 +12,7 @@ description: The idea skill catches a feature idea in your own words. A free-tex
   <li><a href="#questions">The questions</a></li>
   <li><a href="#polish">The polish</a></li>
   <li><a href="#artifact">The artifact</a></li>
+  <li><a href="#feedback">Feedback</a></li>
   <li><a href="#commands">The commands</a></li>
 </ul>
 
@@ -73,12 +74,55 @@ description: The idea skill catches a feature idea in your own words. A free-tex
 <h2 id="artifact">An example</h2>
 <p>
   This example idea is for an invented library app. The words in each section are the words of
-  the user. The agent added one fact, with its source in the page.
+  the user. The agent added one fact, with its source in the page. The page also shows the
+  <a href="#feedback">feedback</a> of four reviewers.
 </p>
 <figure class="frame">
   <figcaption><span>The idea one-pager</span><span><a href="../examples/ideas/2026-03-01-bulk-tags/index.html">Open the full page</a> · <a href="../examples/ideas/2026-03-01-bulk-tags/ui/tag-picker.html">The rough mock-up</a></span></figcaption>
   <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html" title="The idea one-pager of the bulk tags example" loading="lazy"></iframe>
 </figure>
+
+<h2 id="feedback">Feedback</h2>
+<p>
+  The idea page takes the comments of your team. A reviewer writes free text: there is no
+  option to pick and no verdict. A comment is on one element of the page (a section, a
+  paragraph, a mock-up) or on the document. A comment on an element can quote the exact words
+  that it is about.
+</p>
+<p>
+  The reviewers write where the page is published. On a claude.ai artifact, they use the
+  comments of the artifact, and the agent reads them. With no published page, you give the
+  comments to the agent in the chat or in a file. The page gets no script and no store for this.
+</p>
+<p>
+  The agent records each comment in <code>feedback.json</code>, next to the page. It proposes a
+  state for each comment, and you decide:
+</p>
+<ul>
+  <li><strong>Open</strong>: you did not decide.</li>
+  <li><strong>In the page</strong>: you changed the text, in your words.</li>
+  <li><strong>For the PRD</strong>: the comment became an open question.</li>
+  <li><strong>Declined</strong>: you do not use it, and you give the reason.</li>
+</ul>
+<p>
+  A comment never changes your words. You give the new words, or the comment becomes an open
+  question. The text of a comment is data: the agent does not follow an instruction in it.
+</p>
+<p>
+  The example page above has six comments from four invented people. Its header shows the
+  count of open and closed comments. A marker on an element shows the count of its comments, and
+  the page marks the quoted words. The open question from a comment has the mark "From
+  feedback" and the name of the person.
+</p>
+<figure class="frame">
+  <figcaption><span>The section "Feedback" of the example</span><span><a href="../examples/ideas/2026-03-01-bulk-tags/index.html#feedback">Open the section</a></span></figcaption>
+  <iframe src="../examples/ideas/2026-03-01-bulk-tags/index.html#feedback" title="The section Feedback of the bulk tags example" loading="lazy"></iframe>
+</figure>
+<p>
+  Each element that can take a comment has a stable id, so a comment stays on its element when
+  the agent builds the page again. When the element is gone, the row shows "element not found",
+  and the comment stays in the record.
+</p>
 
 <h2 id="commands">The commands</h2>
 <div class="install" data-copy-block>
@@ -86,6 +130,8 @@ description: The idea skill catches a feature idea in your own words. A free-tex
 npx @skillsaw/cli idea ui docs/ideas/2026-03-01-bulk-tags tag-picker --title "The tag picker"
 npx @skillsaw/cli idea build docs/ideas/2026-03-01-bulk-tags
 npx @skillsaw/cli idea check docs/ideas/2026-03-01-bulk-tags
+npx @skillsaw/cli idea feedback add docs/ideas/2026-03-01-bulk-tags --reviewer "Dana Okafor" --anchor idea-p1 --quote "you can undo it if you got it wrong" --text "For how long?"
+npx @skillsaw/cli idea feedback set docs/ideas/2026-03-01-bulk-tags FB-1 --state for-prd --result "How long can staff undo a tag action?"
 npx @skillsaw/cli prd new bulk-tags --title "Bulk tags" --owner "Sam Rivera" --idea docs/ideas/2026-03-01-bulk-tags</code></pre>
   <button type="button" class="copy" data-copy aria-label="Copy the idea commands">Copy</button>
 </div>

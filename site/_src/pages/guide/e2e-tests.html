@@ -1,7 +1,7 @@
 <!--
 title: e2e-tests
 nav: e2e-tests
-description: The e2e-tests skill writes the end-to-end tests of a feature from the acceptance criteria of its PRD, as Gherkin scenarios with step definitions that drive Harnessed harnesses. It links each scenario to the PRD, the Q/A steps and the walkthrough.
+description: The e2e-tests skill writes the end-to-end tests of a feature from the acceptance criteria of its PRD, as Gherkin scenarios with step definitions that drive Harnessed harnesses. It links each scenario to the PRD, the Q/A steps and the walkthrough. One scenario runs on local, test, staging and production, and only read-only smoke scenarios run on production.
 -->
 <p class="eyebrow">Prove</p>
 <h1><code>e2e-tests</code></h1>
@@ -13,6 +13,9 @@ description: The e2e-tests skill writes the end-to-end tests of a feature from t
   <li><a href="#features">Feature files</a></li>
   <li><a href="#harnesses">Harnesses</a></li>
   <li><a href="#steps">Step definitions</a></li>
+  <li><a href="#targets">The targets</a></li>
+  <li><a href="#smoke">Smoke scenarios</a></li>
+  <li><a href="#run">Run on a target</a></li>
   <li><a href="#links">The links</a></li>
   <li><a href="#interview">The interview</a></li>
 </ul>
@@ -38,7 +41,8 @@ description: The e2e-tests skill writes the end-to-end tests of a feature from t
   <li><strong>Interview.</strong> Required: the requirements and their feature files, the Gherkin runner, and if the agent runs the tests. Then the gaps: a medium task, 4 to 10 questions.</li>
   <li><strong>Write the feature files.</strong> One file for each area of the PRD.</li>
   <li><strong>Write the harnesses.</strong> Only for a component that has none.</li>
-  <li><strong>Write the step definitions.</strong> One step file for each feature file. Then run each scenario that is not planned.</li>
+  <li><strong>Write the step definitions.</strong> One step file for each feature file. Then run each scenario that is not planned, on local.</li>
+  <li><strong>Make the scenarios run on each target.</strong> The targets go into the config, one module reads the target, and the smoke scenarios get <code>@smoke</code>. Then <code>tests check</code> checks the tags.</li>
   <li><strong>Link the tests.</strong> Put the ref of each scenario on the PRD criterion, the Q/A check and the walkthrough step that it proves. Then build and check each page.</li>
 </ol>
 
@@ -90,6 +94,7 @@ description: The e2e-tests skill writes the end-to-end tests of a feature from t
   <li><strong>The Background</strong> has the Given steps that each scenario of the file has, for example the sign-in.</li>
   <li><strong>The name of a scenario</strong> says the behaviour, with no requirement ID.</li>
   <li><strong>The tags</strong> name the requirements: <code>@FR-n</code> above each scenario.</li>
+  <li><strong>Where a scenario runs.</strong> <code>@smoke</code> and <code>@local-only</code> say on which <a href="#targets">targets</a> the scenario runs.</li>
   <li><strong>A planned scenario.</strong> A criterion whose code is not there yet gets <code>@planned</code>. With playwright-bdd it also gets <code>@fixme</code>, so the runner skips it. With a different runner, add <code>not @planned</code> to the tags filter.</li>
 </ul>
 
@@ -135,6 +140,129 @@ description: The e2e-tests skill writes the end-to-end tests of a feature from t
   pass.
 </p>
 
+<h2 id="targets">The targets</h2>
+<p>
+  One scenario runs on each target that it supports. A run has one of four targets.
+  <code>sandbox</code> is a second name of <code>staging</code>. <code>local</code> is the
+  default.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The four targets of a run">
+  <table>
+    <thead><tr><th>Target</th><th>What runs</th><th>Who starts the run</th><th>Data rules</th></tr></thead>
+    <tbody>
+      <tr><td><code>local</code></td><td>Each scenario that is not planned</td><td>The agent or a developer</td><td>A step can write data. A step can seed the database.</td></tr>
+      <tr><td><code>test</code></td><td>Each scenario with no <code>@planned</code> and no <code>@local-only</code></td><td>CI, after a deploy to the test environment</td><td>A step writes data only through the app or its API.</td></tr>
+      <tr><td><code>staging</code></td><td>The same scenarios as <code>test</code></td><td>CI, after a deploy to staging</td><td>The same rules as <code>test</code>.</td></tr>
+      <tr><td><code>production</code></td><td>Only <code>@smoke</code> scenarios</td><td>CI, after a release, or a person with an explicit target</td><td>No step writes data.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The <code>tests.targets</code> section of <code>.skillsaw/config.json</code> has the base URL of
+  each target, and the name of the environment variable that holds the sign-in of its test
+  account. The config never has a secret value: the secret store of CI sets the variable. The
+  interview asks for the targets one time.
+</p>
+<div class="install">
+  <pre><code>"tests": {
+  "run": "pnpm e2e",
+  "report": "test-results/report.json",
+  "targets": {
+    "local": { "baseUrl": "http://localhost:4200" },
+    "test": { "baseUrl": "https://test.shelfmark.example", "signIn": "E2E_TEST_SIGN_IN" },
+    "staging": { "baseUrl": "https://staging.shelfmark.example", "signIn": "E2E_STAGING_SIGN_IN" },
+    "production": { "baseUrl": "https://shelfmark.example", "signIn": "E2E_PRODUCTION_SIGN_IN" }
+  }
+}</code></pre>
+</div>
+<p>
+  The skill writes one target module, for example <code>e2e/support/target.ts</code>. It reads
+  <code>E2E_TARGET</code> and the config, and it gives the base URL, the sign-in and the tag
+  filter of the run to the runner. No other file has a host name.
+</p>
+<ul>
+  <li>A step opens a path. The runner adds the base URL of the target.</li>
+  <li>The sign-in step names a role, for example "the reader signs in". The target gives the test account.</li>
+  <li>A step definition that creates, changes or deletes data calls <code>writes()</code> on its first line. The call stops the step on production.</li>
+  <li>A step that needs direct access, for example a database seed, calls <code>writes('local')</code>. Its scenario gets <code>@local-only</code>.</li>
+</ul>
+<div class="install">
+  <pre><code>Given('the reader has {int} active holds', async ({ world }, n: number) =&gt; {
+  writes('local')
+  await world.db.seedHolds(n)
+})
+
+When('the reader places a hold at {string}', async ({ world }, branch: string) =&gt; {
+  writes()
+  await world.page(HoldFormHarness).submit(branch)
+})</code></pre>
+</div>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The tags of the targets">
+  <table>
+    <thead><tr><th>Tag</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>@smoke</code></td><td>The scenario is read-only and runs on each target. Only smoke scenarios run on production.</td></tr>
+      <tr><td><code>@local-only</code></td><td>The scenario runs only on local.</td></tr>
+      <tr><td><code>@planned</code></td><td>The code is not there yet. The scenario runs on no target.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="smoke">Smoke scenarios</h2>
+<p>
+  A smoke scenario shows that the feature works after a release. The agent gives
+  <code>@smoke</code> to 1 to 3 scenarios of each feature file. Each one obeys these rules:
+</p>
+<ul>
+  <li><strong>Critical path.</strong> If the scenario fails, the feature is not usable.</li>
+  <li><strong>Read-only.</strong> The scenario does not create, change or delete data. No step of it calls <code>writes()</code>.</li>
+  <li><strong>Fast.</strong> It runs in 30 seconds or less.</li>
+  <li><strong>Stable.</strong> It uses the test account of the target and data that is always there.</li>
+  <li><strong>Complete.</strong> Each step has a step definition, and the scenario has no <code>@local-only</code>.</li>
+</ul>
+<p>
+  <code>tests check</code> reads each feature file of the repo and its step definitions. It
+  refuses a <code>@smoke</code> scenario with a step that writes data, with a step that has no
+  definition, or with <code>@local-only</code>. It also refuses a step that test or staging does
+  not support in a scenario with no <code>@local-only</code>, and a <code>tests.targets</code>
+  section with a problem.
+</p>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli tests check</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the check command">Copy</button>
+</div>
+
+<h2 id="run">Run on a target</h2>
+<p>
+  <code>E2E_TARGET</code> selects the target of a run. <code>pnpm e2e</code> is the test command
+  of the repo, for example <code>bddgen &amp;&amp; playwright test</code>.
+</p>
+<div class="install">
+  <pre><code>pnpm e2e                          # local
+E2E_TARGET=test pnpm e2e
+E2E_TARGET=staging pnpm e2e       # or E2E_TARGET=sandbox
+E2E_TARGET=production pnpm e2e    # smoke only</code></pre>
+</div>
+<p>
+  <strong>Production needs an explicit target.</strong> The agent runs on production only when
+  you name production as the target in the request for that run. No default, no config value and
+  no decision of the agent selects production. <code>build --run</code> ignores an
+  <code>E2E_TARGET</code> that is already set: only <code>--target production</code> selects
+  production. It refuses the run while <code>tests check</code> finds a problem.
+</p>
+<p>
+  CI can run the scenarios after each deploy and each release. The secret store of CI sets each
+  sign-in variable. The skill shows these commands; it writes a workflow only when you ask.
+</p>
+<div class="install">
+  <pre><code># After a deploy to the test environment, or to staging
+npx @skillsaw/cli tests check
+E2E_TARGET=staging pnpm e2e
+
+# After a release
+npx @skillsaw/cli tests check
+E2E_TARGET=production pnpm e2e</code></pre>
+</div>
 <h2 id="design">Each screen against its design</h2>
 <p>
   Playwright with playwright-bdd comes first for a screen: only Playwright compares a screen with
@@ -185,12 +313,13 @@ npx @skillsaw/cli walkthrough build docs/walkthroughs/2026-04-14-hold-queue/inde
 <p>
   <code>--run</code> runs the <code>tests.run</code> command of the config and puts the results on
   the page. The <a href="qa-steps.html#config">config keys of the tests</a> are on the Q/A steps
-  page. <code>check</code> gives an error for a ref with no scenario. It gives a warning for each
+  page. Add <code>--target staging</code> to run on a target: the page then shows the target of
+  the run. <code>check</code> gives an error for a ref with no scenario. It gives a warning for each
   FR with a criterion that has no test.
 </p>
 
 <h2 id="interview">The interview</h2>
-<p>The question bank has 7 questions. The agent asks only the questions that the repo does not answer.</p>
+<p>The question bank has 10 questions. The agent asks only the questions that the repo does not answer.</p>
 <div class="table-wrap" tabindex="0" role="group" aria-label="The questions of the e2e-tests interview">
   <table>
     <thead><tr><th>Question</th><th>Recommended</th></tr></thead>
@@ -201,7 +330,10 @@ npx @skillsaw/cli walkthrough build docs/walkthroughs/2026-04-14-hold-queue/inde
       <tr><td>Where do the new harnesses go?</td><td>Beside the component, in the test support of its package.</td></tr>
       <tr><td>Does each new harness get its own test?</td><td>Yes, a harness test.</td></tr>
       <tr><td>What do I do with a criterion whose code is not there yet?</td><td>Write the scenario and tag it <code>@planned</code>.</td></tr>
-      <tr><td>Do you want me to run the tests and put the results on the pages?</td><td>Yes, when the config has a <code>tests</code> command.</td></tr>
+      <tr><td>On which targets do these scenarios run, and what is the URL of each one?</td><td>The targets that the agent found in the repo.</td></tr>
+      <tr><td>Which environment variable holds the sign-in of the test account of each remote target?</td><td>The secret names of the repo. The agent asks for the name only.</td></tr>
+      <tr><td>Which scenarios are the smoke tests that also run on production?</td><td>The scenarios that the agent selected with the smoke rules.</td></tr>
+      <tr><td>Do you want me to run the tests and put the results on the pages?</td><td>Yes, on local, when the config has a <code>tests</code> command.</td></tr>
     </tbody>
   </table>
 </div>

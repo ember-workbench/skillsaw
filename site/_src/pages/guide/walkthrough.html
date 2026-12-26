@@ -170,7 +170,7 @@ description: The walkthrough skill makes a test script for QA and a help guide f
 <ul>
   <li><strong><code>"test"</code></strong> is the path of the feature file from the repo root, <code>#</code>, and the name of the scenario. <code>"manual"</code> marks a step that a test cannot do.</li>
   <li><strong><code>"suggestedTest"</code></strong> holds a scenario that is not in the repo, in Given, When and Then. The page shows it as Suggested, with a dashed border.</li>
-  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page.</li>
+  <li><strong><code>build --run</code></strong> runs the <code>tests.run</code> command of the config and reads its report. It writes <code>run.json</code> beside the page. <code>--target</code> selects one of the <a href="e2e-tests.html#targets">targets</a> of the run.</li>
 </ul>
 <p>
   Each step shows a status pill: Not run, Passed, Failed, Planned, Suggested or Manual. A

@@ -9,10 +9,13 @@ argument-hint: "[name=NAME] [level=repo|user] [paths=GLOB,GLOB] [starter=NAME|li
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
 A review guide has what the reviewers of one area of responsibility know: the conventions, the
-traps and the reasons. Only the reviewer of that area reads it, in the area review of
-`polish-once` (`polish-once/reference/area-review.md`). So a long guide adds nothing to the main
-context of the agent. With `reviewer` not `self`, the CLI of a different AI lab does that
-review (`../../procedures/cross-lab-review.md`).
+traps and the reasons. The reviewer of that area reads it, in the area review of
+`polish-once` (`polish-once/reference/area-review.md`). With `reviewer` not `self`, the CLI of
+a different AI lab does that review (`../../procedures/cross-lab-review.md`).
+
+After an edit of a file of the area, `npx @skillsaw/cli hints <file>` names the guide and its
+section headings to the agent that writes the code. That agent then reads the guide. So a long
+guide adds nothing to the main context of a task that does not touch the area.
 
 | File | Contents |
 |------|----------|
@@ -73,7 +76,8 @@ answers its question.
 3. Tell the user which guide of a lower level this guide replaces. The agent then reads only
    the new file.
 4. Run `npx @skillsaw/cli prose check <file>` on the guide. Correct each problem.
-5. For the `repo` level, tell the user to commit the files. For the `user` level, tell the user
+5. Run `npx @skillsaw/cli hints <file>` on one file of the area. It must name the guide.
+6. For the `repo` level, tell the user to commit the files. For the `user` level, tell the user
    that the guide applies only on this machine, and that a round record shows it as `(user)`.
 
 ## Change a guide
