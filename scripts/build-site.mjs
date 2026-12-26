@@ -766,7 +766,7 @@ function head(page, up) {
 <meta property="og:image" content="${ORIGIN}social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="skillsaw: skills for AI coding agents. Each one asks before it writes.">
+<meta property="og:image:alt" content="Skillsaw: Skills that make your agent ask before it writes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">

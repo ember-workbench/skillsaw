@@ -38,10 +38,10 @@ description: The remediate-comments skill reads the review comments of a pull re
   <li><strong>Interview.</strong> Which comments go in the queue, and if the skill resolves a thread. An argument or a config value skips the question.</li>
   <li><strong>Check the scope.</strong> The branch is the head of the pull request, and the working tree is clean. For a branch of a stack, the skill stops and names <a href="polish-stack.html"><code>polish-stack</code></a>.</li>
   <li><strong>Read the queue.</strong> <code>remediate threads</code> lists each thread, review body and top-level comment that needs an answer. The agent shows the queue with the verdict that it proposes for each thread, and waits for your yes.</li>
-  <li><strong>Fix each thread.</strong> A test first when the behaviour changes, the smallest change, the gates, then one commit for that thread. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab checks each fix.</li>
-  <li><strong>Gates.</strong> All the gates one time on the last commit.</li>
+  <li><strong>Fix each thread.</strong> A test first when the behaviour changes, the smallest change, the tests of the files that changed, then one commit for that thread. With <a href="polish-once.html#reviewer"><code>reviewer</code></a>, a model from a different AI lab checks each fix.</li>
+  <li><strong>Gates.</strong> All the gates one time on the last commit, for all the threads.</li>
   <li><strong>Review the whole branch.</strong> One <a href="polish-once.html"><code>polish-once</code></a> round against the base of the pull request. A fix for a comment can add a new defect, and the reviewer reads the full pull request again after the push.</li>
-  <li><strong>Push.</strong> The agent shows the commits and asks first.</li>
+  <li><strong>Push.</strong> The code that goes to GitHub must pass each gate. The agent shows the commits and asks first.</li>
   <li><strong>Reply.</strong> <code>remediate reply</code> posts one reply in each thread. The agent shows you the replies first.</li>
   <li><strong>Read the queue again.</strong> New comments can come while the agent works. The skill does up to three rounds.</li>
 </ol>
@@ -69,7 +69,7 @@ description: The remediate-comments skill reads the review comments of a pull re
   <table>
     <thead><tr><th>Verdict</th><th>When</th><th>What the agent does</th><th>The reply</th></tr></thead>
     <tbody>
-      <tr><td>Fix</td><td>The comment asks for a change, and the change is correct.</td><td>A test first when the behaviour changes, the fix, the gates and one commit.</td><td>✅ Fixed, with the commit</td></tr>
+      <tr><td>Fix</td><td>The comment asks for a change, and the change is correct.</td><td>A test first when the behaviour changes, the fix, its tests and one commit.</td><td>✅ Fixed, with the commit</td></tr>
       <tr><td>Decline</td><td>The change is wrong or not necessary, and you agree.</td><td>No commit.</td><td>⏸️ Declined, with the reason</td></tr>
       <tr><td>Ask</td><td>The comment is not clear, or the agent does not agree with it.</td><td>It asks you. Then the thread gets one of the other verdicts.</td><td>The reply of that verdict</td></tr>
       <tr><td>Out of scope</td><td>The change is correct, but it is not a part of this pull request.</td><td>With your yes, the <a href="ticket.html"><code>ticket</code></a> skill files a ticket.</td><td>🛠️ Ticket, with the link</td></tr>
