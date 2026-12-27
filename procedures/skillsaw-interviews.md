@@ -30,6 +30,8 @@ questions" does not skip a required question.
 
 ## 2. Ask the required questions, then the gaps
 
+- For an idea, a PRD, an ADR, a release one-pager or a bug report, first do
+  `skillsaw-templates.md`. A template of the team can give the sections and the questions.
 - Ask each required question that no argument and no config value answers. See "Required
   questions" below.
 - Obey the **Skip when** rule of each other question.

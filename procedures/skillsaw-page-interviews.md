@@ -1,6 +1,6 @@
 # Page interviews: the idea, the PRD, the bug report and the release one-pager
 
-These two interviews get the words of the user. Also read `skillsaw-interviews.md`: it has the rules for all interviews.
+These two interviews get the words of the user. Also read `skillsaw-interviews.md`: it has the rules for all interviews. Before the first question, do `skillsaw-templates.md`: a template of the team can give the sections and the questions.
 
 ## Free-text interview
 
