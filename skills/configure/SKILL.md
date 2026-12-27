@@ -73,6 +73,7 @@ Run the commands of the four sections with the answers:
 npx @skillsaw/cli livery set --name "<name>" --accent '#rrggbb' [--logo <path>] [--accent-dark '#rrggbb'] [--font-sans "<fonts>"] [--fonts-url https://…]
 npx @skillsaw/cli docs set --adr <dir> --prd <dir> --one-pager <dir> --walkthrough <dir> --quality <dir> --design-review <dir>
 npx @skillsaw/cli docs set --target <claude|lumberyard|notion|linear> [--place https://…]
+npx @skillsaw/cli docs set --template <idea|prd|adr|one-pager|bug>=https://…
 npx @skillsaw/cli tracker set --kind <linear|github|jira|kiln|other> --space "<space>" [--pages-url https://…] [--issue-url https://…/{id}]
 npx @skillsaw/cli design set --system "<name>" --tokens <a.css> --components <path|URL> --rules <a.md> --chrome <file> [--fonts-url https://…] [--claude https://claude.ai/…]
 ```
@@ -100,7 +101,26 @@ Run `docs set` only when the folders are not the `docs/<kind>` defaults (`../../
 Run `tracker set` only when the team uses a tracker. Run `design set` only when the repo has
 a user interface.
 
-### 4. Report
+
+### 4. Templates
+
+Do this step when the user chose templates in the interview. A template gives the sections and
+the questions of one kind of page (`../../procedures/skillsaw-templates.md`).
+
+1. For each kind that the user chose, run `npx @skillsaw/cli template default <kind>`.
+2. **Notion:** make one page for each kind below the place of the doc target, with that
+   Markdown. Keep each `<agent>` line and each `[…]` spot as plain text.
+3. **Linear:** make one document template for each kind. The body of a document template is
+   `templateData.descriptionData` of the `templateCreate` mutation, as ProseMirror JSON: one
+   heading node for each heading 2, and one paragraph node for each other line. With no tool
+   that can do this, make a normal document and tell the user.
+4. Run `npx @skillsaw/cli docs set --template <kind>=<link>` for each one.
+5. Send the same Markdown to `npx @skillsaw/cli template save <kind>`, and commit the copy.
+6. **`claude` or `lumberyard`:** do only step 5. The team edits the file in the repo.
+
+Tell the user where each template is, and that the team can edit it there.
+
+### 5. Report
 
 1. Run `livery show`, `docs show`, `tracker show`, `design show`, `ladder show` and
    `deploy show` again.
