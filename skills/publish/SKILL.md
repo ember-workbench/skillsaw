@@ -11,7 +11,8 @@ replaces it. The interactive page stays on claude.ai, and each copy links back t
 
 A repo has one doc target: `target` of `npx @skillsaw/cli docs show`. With the target `notion`
 or `linear`, each skill that builds a page does this skill after the build, and asks no
-question. With the target `lumberyard`, tell the user that skillsaw cannot send to it yet.
+question. With the target `lumberyard`, this skill sends nothing: Lumberyard reads the repo. Run
+`npx @skillsaw/cli publish check <page>` and give the user the link or the problem.
 
 The skill sends no navigation: no contents rail, no breadcrumb, no Share button and no bar of
 related pages.

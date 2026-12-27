@@ -1034,6 +1034,7 @@ table.matrix td[data-score='bad']::before {
     <ul>
       <li><code>publish.target</code> in <code>.skillsaw/config.json</code> names the one doc target of the repo: <code>claude</code>, <code>lumberyard</code>, <code>notion</code> or <code>linear</code>. <code>docs set --target</code> writes it. The tracker (<code>tracker.kind</code>) is the task target.</li>
       <li><code>publish.place</code> names the parent page, the project or the team of the target that gets a new page.</li>
+      <li>The target <code>lumberyard</code> has no renderer: Lumberyard reads the pages from the default branch of the repo. <code>publish.place</code> is the link of the team, and <code>publish check</code> reads its index.</li>
       <li><code>skillsaw publish &lt;page&gt; --target notion</code> writes <code>.skillsaw/publish/&lt;key&gt;/notion/</code>. With no <code>--target</code>, the command does what it does today.</li>
       <li><code>.skillsaw/targets.json</code> records one URL for each page and target, so a second publish updates the same page. In the first version, the <code>publish</code> skill is the renderer of Notion and Linear.</li>
       <li>One shared reference tells each skill to publish to each target of its kind. No other skill text changes.</li>
@@ -1131,6 +1132,7 @@ table.matrix td[data-score='bad']::before {
       <tr><td>2026-12-15</td><td>Joe Gaudet (agent)</td><td>Changed the config to one doc target for a repo (<code>publish.target</code>) and one task target (the tracker). Added that the <code>publish</code> skill is the first renderer.</td></tr>
         <tr><td class="num">2026-12-15</td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr>
       <tr><td class="num">2026-12-15</td><td>Joe Gaudet (agent)</td><td>Accepted: the owner chose OPT-1 in the interview.</td></tr>
+      <tr><td class="num">2026-12-15</td><td>Joe Gaudet (agent)</td><td>Added the target <code>lumberyard</code>: no renderer, and <code>publish check</code>.</td></tr>
     </tbody>
   </table></div></div></details>
 </section>
