@@ -905,6 +905,7 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
         </thead>
         <tbody>
           <tr><td><code>install</code>, <code>local</code></td><td>Copy the skills, the rules and the procedures into a repo, for the team or for you only.</td></tr>
+          <tr><td><code>vendor</code></td><td>Copy only the skills that you name, with the rules, the procedures and the agents that they need. With no name, update the recorded skills.</td></tr>
           <tr><td><code>livery show</code>, <code>livery set</code></td><td>Show or set the name, the colour and the logo of the pages.</td></tr>
           <tr><td><code>docs show</code>, <code>docs set</code></td><td>Show or set the folders of the pages.</td></tr>
           <tr><td><code>design set</code>, <code>mockup</code>, <code>check</code></td><td>Record the design system of your app, and start each mock-up in it.</td></tr>
@@ -943,6 +944,11 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
     <div class="side installs-box">
       <div>
         <p>The plugin gives Claude Code the skills, the optional subagents and the structure hints hook. With npm, each agent gets the same skill files in your repo.</p>
+        <p>
+          <code>vendor</code> copies only the skills that you name, and does not change <code>AGENTS.md</code>.
+          <code>.skillsaw/vendor.json</code> records them. With no name, the command updates the
+          recorded skills. With <code>--dry-run</code>, it prints the paths and writes nothing.
+        </p>
         <p class="review-actions">
           <a class="b1" href="guide/index.html">Read the guide</a>
           <a class="b2" href="https://github.com/ember-workbench/skillsaw">GitHub</a>
@@ -959,6 +965,11 @@ claude plugin install skillsaw@skillsaw</code></pre>
           <p class="install-label">Any agent, with npm</p>
           <pre><code>npx @skillsaw/cli install</code></pre>
           <button type="button" class="copy" data-copy aria-label="Copy the npm command">Copy</button>
+        </div>
+        <div class="install" data-copy-block>
+          <p class="install-label">Only the skills that you name: <a href="guide/index.html#vendor">add and update them</a></p>
+          <pre><code>npx @skillsaw/cli vendor adr prd</code></pre>
+          <button type="button" class="copy" data-copy aria-label="Copy the vendor command">Copy</button>
         </div>
         <div class="install" data-copy-block>
           <p class="install-label">Only for you: <a href="guide/index.html#local">no change for your team</a></p>

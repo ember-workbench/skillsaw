@@ -965,6 +965,7 @@ does not answer. It is a part of Ember Workbench and has the MIT licence.
 
 Install as a Claude Code plugin: \`claude plugin marketplace add joegaudet/skillsaw\`, then
 \`claude plugin install skillsaw@skillsaw\`. Install for any agent: \`npx @skillsaw/cli install\`.
+Copy only some skills: \`npx @skillsaw/cli vendor adr prd\`.
 
 ## Guide
 
