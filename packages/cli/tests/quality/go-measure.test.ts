@@ -140,10 +140,10 @@ describe('the linters of Go', () => {
     )
   })
 
-  it('give a hint after an edit: gocognit reads one file, staticcheck the full module', () => {
+  it('give a hint after an edit: gocognit reads one file, staticcheck the full module', async () => {
     const root = repoOf(service('svc'), change)
     const run = runWith({ gocognit: tangled, staticcheck: () => ({ code: 0, stdout: '' }) })
-    expect(hints(root, [file], run)).toContain(`${file}:3 CQ-BRANCH gocognit`)
+    expect(await hints(root, [file], run)).toContain(`${file}:3 CQ-BRANCH gocognit`)
     expect(run.calls.map(c => c.cmd)).not.toContain('staticcheck')
   })
 })

@@ -429,7 +429,6 @@ const STARTERS = [
   'rails',
   'rails-engine',
   'rails-migrations',
-  'ember',
   'ember-addon',
   'react',
 ]
@@ -474,8 +473,6 @@ const STARTER_COVERS = {
     'The Ruby code of a gem or an engine that Rails apps install: load order, code reload, the namespace, threads and migrations.',
   'rails-migrations':
     'The migration files of a Rails app, in `db/migrate/`. The lines about locks are for PostgreSQL.',
-  ember:
-    'The components, routes, services and templates of an Ember app, in `.gts`, `.gjs`, TypeScript, JavaScript and `.hbs` files.',
   'ember-addon':
     'The components, modifiers, helpers and services of an addon that Ember apps install: the public API, cleanup, server rendering and accessibility.',
   react:

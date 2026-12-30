@@ -7,6 +7,7 @@ import { measure } from '../quality/measure'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
 import { OWN } from '../quality/imports'
 import { findTool, installHint, realRun, type Run } from '../quality/run'
+import { standardLines } from '../quality/standard'
 import { languageOf, loadSpec, type Language, type Spec } from '../quality/spec'
 import { table } from '../quality/table'
 import { readRecord } from '../polish/record'
@@ -14,6 +15,7 @@ import { readRecord } from '../polish/record'
 const USAGE = `skillsaw quality <action>
 
   doctor                                    List the measuring tools of each language in the repo: present or missing.
+                                            Then list its standard linters, and the rules of the review guides that are off.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
@@ -35,9 +37,12 @@ const USAGE = `skillsaw quality <action>
 const HINT =
   'use `quality doctor`, `measure`, `report`, `gate` or `check <file>`; run `skillsaw quality --help` for the arguments'
 
+const trackedFiles = (io: IO, run: Run) =>
+  (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0').filter(Boolean)
+
 /** The languages of the files that git tracks. */
 function languagesOf(spec: Spec, io: IO, run: Run): string[] {
-  const files = (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0')
+  const files = trackedFiles(io, run)
   return Object.keys(spec.languages).filter(id => files.some(f => languageOf(spec, f) === id))
 }
 
@@ -90,6 +95,7 @@ function doctor(io: IO, run: Run): number {
       ? `Missing: ${missing.join(', ')}. A metric with no tool shows as "not measured". It is not a failure.`
       : 'All tools are present.',
   )
+  standardLines(spec, io.cwd, trackedFiles(io, run), run).forEach(io.out)
   return 0
 }
 

@@ -490,6 +490,16 @@ describe('polish guides --areas', () => {
     ])
   })
 
+  it('finds the guides that ship with the CLI when the shell has no CLAUDE_PLUGIN_ROOT', async () => {
+    const root = areaRepo()
+    writeFileSync(join(root, 'lib/job.py'), 'x = 1\n')
+    const g = remote(c => (c.args.includes('ls-files') ? { stdout: 'lib/job.py\n' } : undefined))
+    const r = await run(['guides', '--base', 'main', '--areas'], g.exec, root, noApp({ env: {} }))
+    expect(r.out).toMatch(
+      /^Guide: python \(plugin\) \S+\/review-guides\/python\.md\n  lib\/job\.py$/m,
+    )
+  })
+
   it('says when no review guide matches, and keeps the list of each REVIEW.md with no --areas', async () => {
     const r = await run(['guides', '--pr', '7', '--areas'], remote().exec)
     expect(r.out).toBe('No review guide matches the diff.')

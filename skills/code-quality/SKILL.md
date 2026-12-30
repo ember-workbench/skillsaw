@@ -78,7 +78,7 @@ only.
 ## 4. Tools
 
 ```sh
-npx @skillsaw/cli quality doctor        # the missing tools, with install commands
+npx @skillsaw/cli quality doctor        # missing tools and linters, and guide rules that are off
 npx @skillsaw/cli quality measure [--base <ref>] [--json]   # the changed files against the base
 npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new page, a history point, the index
 npx @skillsaw/cli quality report --no-save   # the summary only
@@ -103,7 +103,8 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines, a
 ## 5. Hints after each edit
 
 After each edit of a source file, run `hints` on it, unless the Claude Code hook does. Fix a
-finding when the fix makes the code easier to read; else say why in the hand-off.
+finding when the fix makes the code easier to read; else say why in the hand-off. Fix each
+lint error of the repo that it shows.
 
 `hints` also names each review guide that matches the file, with its section headings
 (`review-guide/reference/guide-format.md`). Read a guide that it names before you change more

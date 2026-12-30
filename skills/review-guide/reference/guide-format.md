@@ -48,6 +48,7 @@ Do not flag:
 |------|------|
 | `name` | The name of the area, in kebab-case: small letters, digits and `-`. It is also the file name. The one exception is the name of a nested `REVIEW.md` (see below). |
 | `paths` | A list of globs from the repo root. `*` matches in one folder. `**` matches each number of folders, also zero. Git reads the globs, so a brace list (`*.{ts,js}`) matches nothing: write one glob for each file type. |
+| `needs` | Optional: the name of one npm package. The guide then matches a file only when the nearest `package.json` above the file names that package in its dependencies. A folder with its own `package.json`, such as `e2e/`, needs the package there too. |
 | `paths: []` | The guide is off. It matches no file. |
 | The text | One section for each risk or topic, with a heading that a finding can cite. |
 | `**Must:**` | A line that starts with `**Must:**` is mandatory. A break of it is `Important`. |
@@ -107,14 +108,16 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 | 1 | `.claude/review-guides/` in the repo | `repo` |
 | 2 | `.agents/review-guides/` in the repo | `repo` |
 | 3 | `~/.claude/review-guides/` of the user | `user` |
-| 4 | `${CLAUDE_PLUGIN_ROOT}/review-guides/` of the plugin | `plugin` |
+| 4 | `review-guides/` of the plugin (`${CLAUDE_PLUGIN_ROOT}`). When a shell does not have that variable, the CLI uses its own copy. | `plugin` |
 
 - The agent collects the guides of all four folders by `name`.
 - When two guides have the same `name`, the guide of the nearest folder wins. It replaces the
   whole file of the other guide. The agent does not merge the text of two guides.
 - A guide with `paths: []` also wins over a guide of a later folder. So a repo can switch off a
   guide of the user or of the plugin.
-- skillsaw ships no guide: the folder of level 4 is empty. A starter of the `review-guide`
+- skillsaw ships five guides at level 4: `ember`, `ember-tests`, `python`, `ruby` and `go`. They
+  have only rules that are true for each repo of that language. To change one for a repo, write
+  a guide with the same `name` in the repo. A starter of the `review-guide`
   skill (`review-guide/SKILL.md`, "Starters") is in no folder of the chain. It is a guide only
   after the skill copies it into a repo.
 - A rule of the repo wins over a guide.
@@ -122,7 +125,7 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 ## Find the guides that match
 
 1. List the `.md` files of the four folders. A folder that does not exist has no guide.
-2. Read only the frontmatter of each file: `name` and `paths`.
+2. Read only the frontmatter of each file: `name`, `paths` and `needs`.
 3. For each `name`, keep the guide of the nearest folder. Record its level name.
 4. Remove each guide with `paths: []`.
 5. Match each glob against the files that you review. For the changed files of a branch:
@@ -135,7 +138,7 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
    The first command gives the files with a change, committed or not, and no deleted file.
    The second gives the new files that git does not track. For all the files of the repo:
    `git ls-files -- ':(glob)<glob>'`.
-6. A guide matches when one file or more matches one of its globs. Keep the list of the
+6. A guide matches when one file or more matches one of its globs, and its `needs`. Keep the list of the
    matched files of each guide.
 7. Add each nested `REVIEW.md` that is above a file that you review, as "A nested `REVIEW.md`"
    says. Leave out one whose `name` a guide of step 3 has.

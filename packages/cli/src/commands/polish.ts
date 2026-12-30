@@ -15,7 +15,7 @@ import {
   type AppDeps,
 } from '../polish/app'
 import { diffLines } from '../polish/diff'
-import { guidesFor, type GuideHomes } from '../review-guide/match'
+import { guidesFor, pluginHome, type GuideHomes } from '../review-guide/match'
 import { ladderAdd, ladderOpen, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
@@ -282,8 +282,7 @@ function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
       .filter(Boolean),
   ]
   if (args.flags.areas) {
-    const plugin = deps.env.CLAUDE_PLUGIN_ROOT
-    return areaGuides(io, files, { home: deps.home, ...(plugin ? { plugin } : {}) })
+    return areaGuides(io, files, { home: deps.home, plugin: pluginHome(deps.env) })
   }
   const found = reviewGuides(io.cwd, files)
   io.out(found.length ? found.join('\n') : 'No REVIEW.md applies to this diff.')

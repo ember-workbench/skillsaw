@@ -111,8 +111,8 @@ describe('a template over a limit', () => {
   const withLizard: Run = (cmd, args, opts) =>
     cmd === 'lizard' ? { code: 0, stdout: '1 file analyzed.\n' } : run(cmd, args, opts)
 
-  it('gives a hint after an edit', () => {
-    expect(hints(root, ['app/busy.gts'], withLizard)).toContain(
+  it('gives a hint after an edit', async () => {
+    expect(await hints(root, ['app/busy.gts'], withLizard)).toContain(
       'app/busy.gts:2 CQ-CC template: CC 12 > 10',
     )
   })

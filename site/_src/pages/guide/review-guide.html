@@ -1,7 +1,7 @@
 <!--
 title: review-guide
 nav: review-guide
-description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.
+description: The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. The plugin has guides for Ember, Python, Ruby and Go. A starter for Django, Rails, an Ember addon or React gives the first version of your own guide. See the guide of this repo.
 -->
 <h1><code>review-guide</code></h1>
 <p class="lead">What the reviewers of one area know, in one file for the reviewer and the coder of that area.</p>
@@ -60,6 +60,7 @@ description: The review-guide skill writes a review guide: one Markdown file wit
       <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
       <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
       <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>. Git reads the globs, so write one glob for each file type: a brace list matches nothing.</td></tr>
+      <tr><td><code>needs</code></td><td>Optional: the name of one npm package. The guide then matches a file only when the nearest <code>package.json</code> above the file names that package.</td></tr>
       <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
       <tr><td>The text</td><td>One <a href="#sections">section</a> for each risk or topic.</td></tr>
       <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. A break of it is Important.</td></tr>
@@ -117,9 +118,28 @@ description: The review-guide skill writes a review guide: one Markdown file wit
   <li>The agent collects the guides of all four folders by name.</li>
   <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
   <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
-  <li>skillsaw ships no active guide. The folder of the plugin is empty, and a <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>The plugin has five active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
   <li>A rule of the repo wins over a guide.</li>
 </ul>
+
+<h3 id="shipped">The guides of the plugin</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The five guides of the plugin">
+  <table>
+    <thead><tr><th>Guide</th><th>Files</th></tr></thead>
+    <tbody>
+      <tr><td><code>ember</code></td><td>The code and the templates of an app or an addon, in a package that has <code>ember-source</code></td></tr>
+      <tr><td><code>ember-tests</code></td><td>The tests of that package</td></tr>
+      <tr><td><code>python</code></td><td><code>**/*.py</code></td></tr>
+      <tr><td><code>ruby</code></td><td><code>**/*.rb</code></td></tr>
+      <tr><td><code>go</code></td><td><code>**/*.go</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  They have only rules that are true for each repo of that language. When a linter checks a
+  rule, the guide gives the name of the linter rule. <code>quality doctor</code> then tells you
+  which of these rules your repo has off.
+</p>
 
 <h2 id="nested">A nested <code>REVIEW.md</code></h2>
 <p>
@@ -182,11 +202,10 @@ description: The review-guide skill writes a review guide: one Markdown file wit
 <p>
   A starter is a review guide for one framework. It ships with the skill, in
   <code>skills/review-guide/starters/</code>, but it is not active. It becomes a guide only
-  when you tell the skill to copy it into your repo. There are three reasons:
+  when you tell the skill to copy it into your repo. There are two reasons:
 </p>
 <ul>
   <li>A team owns its guide. A guide is the knowledge of the team, and the starter is only the first version.</li>
-  <li>An active guide of the plugin gives findings that no person asked for.</li>
   <li>The versions of a framework are different. A line that is correct for one version is wrong for a different one.</li>
 </ul>
 <p>
@@ -205,7 +224,7 @@ description: The review-guide skill writes a review guide: one Markdown file wit
   sections and the text from the starter file.
 </p>
 <p>
-  Five starters have an example. Each example is a real run. The change is small and is for Shelfmark, an invented library
+  Four starters have an example. Each example is a real run. The change is small and is for Shelfmark, an invented library
   app. It breaks some sections of the starter, and it has one case of a
   <code>Do not flag:</code> list. A subagent got the prompt of the
   <a href="#area-review">area review</a> with the starter text and the change. The page shows

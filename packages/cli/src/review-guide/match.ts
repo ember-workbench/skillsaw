@@ -4,7 +4,9 @@
 // `hints` and `polish guides --areas` use it.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
+import { payloadDir } from '../core/paths'
 import { reviewGuides } from '../polish/guides'
+import { foldersAbove } from '../quality/sources'
 import type { GUIDE_LEVELS } from '../polish/record'
 
 export type GuideLevel = (typeof GUIDE_LEVELS)[number]
@@ -19,15 +21,23 @@ export interface Guide {
   file: string
   /** The globs from the repo root. An empty list: the guide is off. */
   paths: string[]
+  /** An npm package. The guide matches a file only when its nearest `package.json` names it. */
+  needs?: string
 }
 
 /** The folders outside the repo that can have guides. Absent: that level has no guide. */
 export interface GuideHomes {
   /** The home folder of the user. */
   home?: string
-  /** The root folder of the plugin (`CLAUDE_PLUGIN_ROOT`). */
+  /** The root folder of the plugin (`pluginHome`). */
   plugin?: string
 }
+
+/**
+ * The folder with the guides that ship with skillsaw: the plugin, or the copy in the CLI. An agent
+ * runs a command in a shell with no `CLAUDE_PLUGIN_ROOT`, and a repo can use skillsaw with no plugin.
+ */
+export const pluginHome = (env: NodeJS.ProcessEnv): string => env.CLAUDE_PLUGIN_ROOT || payloadDir()
 
 /** A guide with the files that it matches. */
 export interface GuideMatch {
@@ -100,11 +110,11 @@ export function globMatch(glob: string, file: string): boolean {
 
 const unquote = (v: string) => v.trim().replace(/^(['"])(.*)\1$/, '$2')
 
-/** The `name` and the `paths` of the frontmatter. null: the file has no frontmatter. */
-function frontmatter(text: string): { name?: string; paths: string[] } | null {
+/** The `name`, the `needs` and the `paths` of the frontmatter. null: the file has no frontmatter. */
+function frontmatter(text: string): (Pick<Guide, 'paths' | 'needs'> & { name?: string }) | null {
   const block = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)?.[1]
   if (block === undefined) return null
-  let name: string | undefined
+  const meta: { name?: string; needs?: string } = {}
   const paths: string[] = []
   let inPaths = false
   for (const line of block.split(/\r?\n/)) {
@@ -112,12 +122,14 @@ function frontmatter(text: string): { name?: string; paths: string[] } | null {
     const item = /^\s*-\s+(.+)$/.exec(line)
     if (key) {
       inPaths = key[1] === 'paths'
-      if (key[1] === 'name') name = unquote(key[2]!)
+      const value = unquote(key[2]!)
+      const field = (['name', 'needs'] as const).find(f => f === key[1])
+      if (field && value) meta[field] = value
       const inline = inPaths ? /^\s*\[(.*)\]\s*$/.exec(key[2]!) : null
       if (inline) paths.push(...inline[1]!.split(',').map(unquote).filter(Boolean))
     } else if (inPaths && item) paths.push(unquote(item[1]!))
   }
-  return { ...(name ? { name } : {}), paths }
+  return { ...meta, paths }
 }
 
 const read = (file: string): string | null => {
@@ -141,8 +153,8 @@ function guidesOf(dir: string, level: GuideLevel, shown: string): Guide[] {
     .flatMap(n => {
       const meta = frontmatter(read(join(dir, n)) ?? '')
       if (!meta) return []
-      const name = meta.name ?? n.slice(0, -'.md'.length)
-      return [{ name, level, path: `${shown}/${n}`, file: join(dir, n), paths: meta.paths }]
+      const name = n.slice(0, -'.md'.length)
+      return [{ name, ...meta, level, path: `${shown}/${n}`, file: join(dir, n) }]
     })
 }
 
@@ -176,6 +188,18 @@ function nestedGuide(root: string, path: string): Guide {
   return { name, level: 'repo', path, file: join(root, path), paths: [`${dir}/**`] }
 }
 
+/** True when the nearest `package.json` of the file names the npm package. */
+function hasPackage(root: string, file: string, name: string): boolean {
+  const manifests = foldersAbove(file).map(dir => read(join(root, dir, 'package.json')))
+  const nearest = manifests.find(text => text !== null)
+  try {
+    const { dependencies, devDependencies, peerDependencies } = JSON.parse(nearest ?? '{}')
+    return name in { ...dependencies, ...devDependencies, ...peerDependencies }
+  } catch {
+    return false
+  }
+}
+
 /**
  * The guides that match one file or more, each with its matched files: the guides of the chain
  * by name, then each nested `REVIEW.md`. The files are paths from the repo root, with `/`.
@@ -190,7 +214,11 @@ export function guidesFor(root: string, files: string[], homes: GuideHomes = {})
   return [...chain, ...nested]
     .map(guide => ({
       guide,
-      files: files.filter(f => guide.paths.some(glob => globMatch(glob, f))),
+      files: files.filter(
+        f =>
+          guide.paths.some(glob => globMatch(glob, f)) &&
+          (!guide.needs || hasPackage(root, f, guide.needs)),
+      ),
     }))
     .filter(m => m.files.length > 0)
 }

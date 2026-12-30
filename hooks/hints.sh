@@ -1,21 +1,27 @@
 #!/bin/sh
-# PostToolUse of an edit: the structure hints and the review guides of the file. It starts the CLI
-# only for a file that can have one of them, so most edits of a page, a document or a test do not
-# wait. The CLI has the exact rules (`languageOf` and `isTest` in packages/cli/src/quality/spec.ts,
+# PostToolUse of an edit: the structure hints, the lint errors and the review guides of the file.
+# It starts the CLI only for a file that can have one of them, so most edits of a page or a
+# document do not wait. The CLI has the exact rules (`languageOf` and `isTest` in packages/cli/src/quality/spec.ts,
 # `guidesFor` in packages/cli/src/review-guide/match.ts), and a test compares them.
 input=$(cat)
 # A quote in the text of the edit has a backslash, so only a key of the event can match.
 file=$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p' | head -n 1)
 [ -n "$file" ] || exit 0
 
-# True for a source file that is not a test: it can have a structure hint.
-is_source() {
-  # The languages of packages/cli/assets/quality/metrics.json.
+# True for a file of code, also for a test.
+is_code() {
+  # The languages of packages/cli/assets/quality/metrics.json, and the templates of Ember.
   case $file in
     *.ts | *.tsx | *.js | *.jsx | *.mjs | *.cjs | *.gts | *.gjs) ;;
-    *.py | *.rb | *.go | *.java | *.kt | *.kts | *.cs | *.rs | *.sol) ;;
+    *.py | *.rb | *.go | *.java | *.kt | *.kts | *.cs | *.rs | *.sol | *.hbs) ;;
     *) return 1 ;;
   esac
+}
+
+# True for a source file that is not a test: it can have a structure hint.
+is_source() {
+  is_code || return 1
+  case $file in *.hbs) return 1 ;; esac
   name=${file##*/}
   case ${name%.*} in
     test_* | *[._-]test | *[._-]spec) return 1 ;;
@@ -43,7 +49,8 @@ any() {
 # in a folder of the file. The REVIEW.md of the root is not the guide of an area.
 can_have_guide() {
   any "$HOME"/.claude/review-guides/*.md && return 0
-  [ -n "$CLAUDE_PLUGIN_ROOT" ] && any "$CLAUDE_PLUGIN_ROOT"/review-guides/*.md && return 0
+  # The plugin has guides in each repo, and all of them are for code.
+  is_code && [ -n "$CLAUDE_PLUGIN_ROOT" ] && any "$CLAUDE_PLUGIN_ROOT"/review-guides/*.md && return 0
   dir=$file
   while [ "$dir" != "${dir%/*}" ]; do
     dir=${dir%/*}

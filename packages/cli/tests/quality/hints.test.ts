@@ -9,8 +9,8 @@ describe('hints', () => {
   const root = pyRepo()
   const run = fakeRun(root)
 
-  it('gives the findings on the changed lines of a file', () => {
-    const text = hints(root, ['sample.py'], run)
+  it('gives the findings on the changed lines of a file', async () => {
+    const text = await hints(root, ['sample.py'], run)
     expect(text).toContain('Structure hints (advisory)')
     expect(text).toContain('sample.py:8 CQ-CC tangled: CC 12 > 10')
     expect(text).toContain('sample.py:8 CQ-PARAM tangled: parameters 6 > 5')
@@ -19,35 +19,35 @@ describe('hints', () => {
     )
   })
 
-  it('gives no hint for the parameters of a route handler, and keeps the other hints', () => {
+  it('gives no hint for the parameters of a route handler, and keeps the other hints', async () => {
     const api = pyRepo()
     const lines = readFileSync(join(api, 'sample.py'), 'utf8').split('\n')
     lines[6] = '@router.get("/x")'
     write(api, 'sample.py', lines.join('\n'))
-    const text = hints(api, ['sample.py'], fakeRun(api))
+    const text = await hints(api, ['sample.py'], fakeRun(api))
     expect(text).not.toContain('CQ-PARAM')
     expect(text).toContain('sample.py:8 CQ-CC tangled: CC 12 > 10')
   })
 
-  it('gives no hint for a function that the edit did not touch', () => {
-    expect(hints(root, ['helper.py'], run)).toBe('')
+  it('gives no hint for a function that the edit did not touch', async () => {
+    expect(await hints(root, ['helper.py'], run)).toBe('')
   })
 
-  it('accepts an absolute path', () => {
-    expect(hints(root, [join(root, 'sample.py')], run)).toContain('sample.py:8 CQ-CC')
+  it('accepts an absolute path', async () => {
+    expect(await hints(root, [join(root, 'sample.py')], run)).toContain('sample.py:8 CQ-CC')
   })
 
-  it('ignores a file outside the repo, a file that is absent and a language that it does not know', () => {
-    expect(hints(root, ['/etc/hosts', '../x.py', 'nope.py', 'README.md'], run)).toBe('')
+  it('ignores a file outside the repo, a file that is absent and a language that it does not know', async () => {
+    expect(await hints(root, ['/etc/hosts', '../x.py', 'nope.py', 'README.md'], run)).toBe('')
   })
 
-  it('ignores a test file', () => {
+  it('ignores a test file', async () => {
     write(root, 'test_sample.py', 'def test_a():\n    assert True\n')
-    expect(hints(root, ['test_sample.py'], run)).toBe('')
+    expect(await hints(root, ['test_sample.py'], run)).toBe('')
   })
 
-  it('gives nothing when the tools are absent', () => {
-    expect(hints(root, ['sample.py'], fakeRun(root, []))).toBe('')
+  it('gives nothing when the tools are absent', async () => {
+    expect(await hints(root, ['sample.py'], fakeRun(root, []))).toBe('')
   })
 })
 
@@ -55,29 +55,33 @@ describe('hookOutput', () => {
   const root = pyRepo()
   const run = fakeRun(root)
 
-  it('reads a PostToolUse event and gives the additionalContext JSON', () => {
+  it('reads a PostToolUse event and gives the additionalContext JSON', async () => {
     const event = JSON.stringify({
       hook_event_name: 'PostToolUse',
       tool_name: 'Edit',
       tool_input: { file_path: join(root, 'sample.py') },
     })
-    const out = JSON.parse(hookOutput(event, root, run))
+    const out = JSON.parse(await hookOutput(event, root, run))
     expect(out.hookSpecificOutput.hookEventName).toBe('PostToolUse')
     expect(out.hookSpecificOutput.additionalContext).toContain('sample.py:8 CQ-CC')
   })
 
-  it('gives no output for an event that it cannot read, or with no hint', () => {
-    expect(hookOutput('not json', root, run)).toBe('')
-    expect(hookOutput('{}', root, run)).toBe('')
+  it('gives no output for an event that it cannot read, or with no hint', async () => {
+    expect(await hookOutput('not json', root, run)).toBe('')
+    expect(await hookOutput('{}', root, run)).toBe('')
     expect(
-      hookOutput(JSON.stringify({ tool_input: { file_path: join(root, 'helper.py') } }), root, run),
+      await hookOutput(
+        JSON.stringify({ tool_input: { file_path: join(root, 'helper.py') } }),
+        root,
+        run,
+      ),
     ).toBe('')
   })
 
-  it('fails open when a tool throws', () => {
+  it('fails open when a tool throws', async () => {
     const event = JSON.stringify({ tool_input: { file_path: join(root, 'sample.py') } })
     expect(
-      hookOutput(event, root, () => {
+      await hookOutput(event, root, () => {
         throw new Error('boom')
       }),
     ).toBe('')
@@ -111,9 +115,9 @@ describe('hints with review guides', () => {
     return root
   }
 
-  it('names the guide of a file after the structure hints: name, level, path and sections', () => {
+  it('names the guide of a file after the structure hints: name, level, path and sections', async () => {
     const root = repo()
-    const text = hints(root, ['sample.py'], fakeRun(root))
+    const text = await hints(root, ['sample.py'], fakeRun(root))
     expect(text.split('\n').slice(-7)).toEqual([
       '',
       'Review guides (advisory) of the files that you just changed:',
@@ -127,10 +131,10 @@ describe('hints with review guides', () => {
     expect(text).not.toContain('Text of the section')
   })
 
-  it('names a guide for a file with no structure hint, in each language and for a test file', () => {
+  it('names a guide for a file with no structure hint, in each language and for a test file', async () => {
     const root = repo()
     write(root, 'test_sample.py', 'def test_a():\n    assert True\n')
-    const text = hints(root, ['docs/a.txt', 'lib/b.txt', 'test_sample.py'], fakeRun(root, []))
+    const text = await hints(root, ['docs/a.txt', 'lib/b.txt', 'test_sample.py'], fakeRun(root, []))
     expect(text.split('\n')).toEqual([
       'Review guides (advisory) of the files that you just changed:',
       'docs/a.txt',
@@ -148,40 +152,40 @@ describe('hints with review guides', () => {
     ])
   })
 
-  it('prints nothing for a file with no guide and no structure hint', () => {
+  it('prints nothing for a file with no guide and no structure hint', async () => {
     const root = repo()
-    expect(hints(root, ['other/c.txt', 'README.md'], fakeRun(root))).toBe('')
+    expect(await hints(root, ['other/c.txt', 'README.md'], fakeRun(root))).toBe('')
     expect(
-      hints(root, ['other/c.txt', '/etc/hosts', '../x.py', 'docs/absent.txt'], fakeRun(root)),
+      await hints(root, ['other/c.txt', '/etc/hosts', '../x.py', 'docs/absent.txt'], fakeRun(root)),
     ).toBe('')
   })
 
-  it('names no guide for a file that git ignores', () => {
+  it('names no guide for a file that git ignores', async () => {
     const root = repo()
     write(root, '.gitignore', 'docs/built.txt\n')
     write(root, 'docs/built.txt', 'x\n')
-    expect(hints(root, ['docs/built.txt'], fakeRun(root))).toBe('')
+    expect(await hints(root, ['docs/built.txt'], fakeRun(root))).toBe('')
   })
 
-  it('reads the guides of the user and of the plugin', () => {
+  it('reads the guides of the user and of the plugin', async () => {
     const root = pyRepo()
     const home = mkdtempSync(join(tmpdir(), 'skillsaw-home-'))
     write(home, '.claude/review-guides/mine.md', GUIDE.replace('scripts', 'mine'))
-    const text = hints(root, ['README.md'], fakeRun(root), { home })
+    const text = await hints(root, ['README.md'], fakeRun(root), { home })
     expect(text).toBe('')
     write(root, 'docs/a.txt', 'x\n')
-    expect(hints(root, ['docs/a.txt'], fakeRun(root), { home })).toContain(
+    expect(await hints(root, ['docs/a.txt'], fakeRun(root), { home })).toContain(
       '  mine (user): ~/.claude/review-guides/mine.md',
     )
-    expect(hints(root, ['docs/a.txt'], fakeRun(root), { plugin: join(home, '.claude') })).toContain(
-      `  mine (plugin): ${join(home, '.claude/review-guides/mine.md')}`,
-    )
+    expect(
+      await hints(root, ['docs/a.txt'], fakeRun(root), { plugin: join(home, '.claude') }),
+    ).toContain(`  mine (plugin): ${join(home, '.claude/review-guides/mine.md')}`)
   })
 
-  it('gives the structure hints when a guide is not readable', () => {
+  it('gives the structure hints when a guide is not readable', async () => {
     const root = pyRepo()
     mkdirSync(join(root, '.claude/review-guides/broken.md'), { recursive: true })
-    expect(hints(root, ['sample.py'], fakeRun(root))).toContain('sample.py:8 CQ-CC')
+    expect(await hints(root, ['sample.py'], fakeRun(root))).toContain('sample.py:8 CQ-CC')
   })
 })
 
@@ -199,43 +203,43 @@ describe('hookOutput with review guides', () => {
     return { root, state: mkdtempSync(join(tmpdir(), 'skillsaw-state-')) }
   }
 
-  it('names a guide one time for each session, with a state folder', () => {
+  it('names a guide one time for each session, with a state folder', async () => {
     const { root, state } = repo()
     const run = fakeRun(root)
-    const first = context(hookOutput(event(root, 'docs/a.txt', 's1'), root, run, { state }))
+    const first = context(await hookOutput(event(root, 'docs/a.txt', 's1'), root, run, { state }))
     expect(first).toContain('  scripts (repo): .claude/review-guides/scripts.md')
     expect(first).toContain('    Arguments (Important)')
     // The same file, and a second file of the same area.
-    expect(hookOutput(event(root, 'docs/a.txt', 's1'), root, run, { state })).toBe('')
-    expect(hookOutput(event(root, 'docs/b.txt', 's1'), root, run, { state })).toBe('')
+    expect(await hookOutput(event(root, 'docs/a.txt', 's1'), root, run, { state })).toBe('')
+    expect(await hookOutput(event(root, 'docs/b.txt', 's1'), root, run, { state })).toBe('')
     // The structure hints stay.
-    const code = context(hookOutput(event(root, 'sample.py', 's1'), root, run, { state }))
+    const code = context(await hookOutput(event(root, 'sample.py', 's1'), root, run, { state }))
     expect(code).toContain('sample.py:8 CQ-CC')
     expect(code).not.toContain('Review guides')
     // A new session gets the guide again.
-    expect(context(hookOutput(event(root, 'docs/b.txt', 's2'), root, run, { state }))).toContain(
-      'scripts (repo)',
-    )
+    expect(
+      context(await hookOutput(event(root, 'docs/b.txt', 's2'), root, run, { state })),
+    ).toContain('scripts (repo)')
   })
 
-  it('keeps the sessions of two repos apart, and a session id is never a path', () => {
+  it('keeps the sessions of two repos apart, and a session id is never a path', async () => {
     const a = repo()
     const b = repo()
     const id = '../../escape'
     const places = { state: a.state }
-    expect(hookOutput(event(a.root, 'docs/a.txt', id), a.root, fakeRun(a.root), places)).not.toBe(
-      '',
-    )
-    expect(hookOutput(event(b.root, 'docs/a.txt', id), b.root, fakeRun(b.root), places)).not.toBe(
-      '',
-    )
+    expect(
+      await hookOutput(event(a.root, 'docs/a.txt', id), a.root, fakeRun(a.root), places),
+    ).not.toBe('')
+    expect(
+      await hookOutput(event(b.root, 'docs/a.txt', id), b.root, fakeRun(b.root), places),
+    ).not.toBe('')
     const names = readdirSync(a.state)
     expect(names).toHaveLength(2)
     for (const n of names) expect(n).toMatch(/^[0-9a-f]{32}\.json$/)
     expect(readdirSync(dirname(a.state)).filter(n => n === 'escape')).toEqual([])
   })
 
-  it('gives a short block each time, with no session id or no state folder', () => {
+  it('gives a short block each time, with no session id or no state folder', async () => {
     const { root, state } = repo()
     const run = fakeRun(root)
     const short = [
@@ -247,16 +251,32 @@ describe('hookOutput with review guides', () => {
     for (const places of [{ state }, {}]) {
       const session = 'state' in places ? undefined : 's1'
       for (let i = 0; i < 2; i++)
-        expect(context(hookOutput(event(root, 'docs/a.txt', session), root, run, places))).toBe(
-          short,
-        )
+        expect(
+          context(await hookOutput(event(root, 'docs/a.txt', session), root, run, places)),
+        ).toBe(short)
     }
   })
 
-  it('gives the short block when it cannot write the state', () => {
+  it('names a guide again in the next edit when the hook stopped before its answer', async () => {
+    const { root } = repo()
+    const state = join(root, 'state')
+    const run = fakeRun(root)
+    // The first hook never ends: its linter does not answer.
+    void hookOutput(event(root, 'sample.py', 's1'), root, run, {
+      state,
+      start: () => new Promise(() => {}),
+    })
+    await new Promise(done => setTimeout(done, 300))
+    const next = await hookOutput(event(root, 'sample.py', 's1'), root, run, { state })
+    expect(context(next)).toContain('Arguments (Important)')
+  })
+
+  it('gives the short block when it cannot write the state', async () => {
     const { root } = repo()
     const state = join(root, 'README.md', 'no-folder')
-    const out = context(hookOutput(event(root, 'docs/a.txt', 's1'), root, fakeRun(root), { state }))
+    const out = context(
+      await hookOutput(event(root, 'docs/a.txt', 's1'), root, fakeRun(root), { state }),
+    )
     expect(out).toContain('  scripts (repo): .claude/review-guides/scripts.md')
     expect(out).not.toContain('Arguments')
   })

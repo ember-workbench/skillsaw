@@ -20,6 +20,7 @@ site/workbench-guide.css
 packages/cli/assets/
 evals/
 procedures/
+review-guides/
 skills/
 rules/
 # Concatenated JSON stream, not valid for prettier

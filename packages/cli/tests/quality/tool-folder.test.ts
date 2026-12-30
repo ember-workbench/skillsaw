@@ -63,8 +63,8 @@ describe('a tool in the folder of an app', () => {
     ])
   })
 
-  it('gives the linter hints of the app after an edit', () => {
-    expect(hints(r.root, ['frontend/app/a.ts'], r.run)).toContain(
+  it('gives the linter hints of the app after an edit', async () => {
+    expect(await hints(r.root, ['frontend/app/a.ts'], r.run)).toContain(
       'frontend/app/a.ts:1 CQ-SIMP no-else-return Else.',
     )
   })

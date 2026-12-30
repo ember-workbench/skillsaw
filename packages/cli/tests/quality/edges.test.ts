@@ -301,7 +301,7 @@ describe('the readers of the tools', () => {
 })
 
 describe('the hints of a linter', () => {
-  it('leaves out a finding of a different file, of no metric and on a line that did not change', () => {
+  it('leaves out a finding of a different file, of no metric and on a line that did not change', async () => {
     const root = repoOf({ 'a.ts': 'one\ntwo\nthree\n' }, { 'a.ts': 'one\n2\nthree\n' })
     write(root, 'node_modules/.bin/eslint', '')
     const m = (line: number, ruleId: string | null, over = {}) => ({
@@ -323,9 +323,7 @@ describe('the hints of a linter', () => {
     const inner = fakeRun(root, [])
     const run: Run = (cmd, args, opts) =>
       cmd.endsWith('eslint') ? { code: 1, stdout: out } : inner(cmd, args, opts)
-    const lines = hints(root, ['a.ts'], run)
-      .split('\n')
-      .filter(l => l.startsWith('a.ts'))
+    const lines = (await hints(root, ['a.ts'], run)).split('\n').filter(l => l.startsWith('a.ts'))
     expect(lines).toEqual(['a.ts:2 CQ-BRANCH max-statements at 2'])
   })
 })

@@ -336,6 +336,9 @@ describe('quality doctor', () => {
       '  skillsaw     present  CQ-COUP',
       '',
       'All tools are present.',
+      '',
+      'Standard linters',
+      '  rubocop              present  the rules of its config are not readable',
     ])
   })
 })

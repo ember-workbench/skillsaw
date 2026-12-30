@@ -1,6 +1,6 @@
 ---
 name: review-guide
-description: Write, change or switch off a review guide - one Markdown file with the review knowledge of one area of responsibility (AOR), the globs of its files, and its sections with their severity. It can start from a starter for Django, Rails, Ember or React. The polish skills then review each change of that area against it. Use when the user asks for a review guide, or wants to record how reviewers check one part of the code.
+description: Write, change or switch off a review guide - one Markdown file with the review knowledge of one area of responsibility (AOR), the globs of its files, and its sections with their severity. It can start from a starter for Django, Rails, an Ember addon or React. The polish skills then review each change of that area against it. Use when the user asks for a review guide, or wants to record how reviewers check one part of the code.
 argument-hint: "[name=NAME] [level=repo|user] [paths=GLOB,GLOB] [starter=NAME|list]"
 ---
 
@@ -93,9 +93,12 @@ at the `repo` level. It replaces the whole file, so copy the text that you keep.
 ## Starters
 
 A starter is a review guide for one framework that ships with this skill. It is not active:
-no folder of the chain has it. A team owns its guide, an active guide of the plugin gives
-findings that no person asked for, and the versions of a framework are different. So a starter
-becomes a guide only when this skill copies it into a repo.
+no folder of the chain has it. A team owns its guide, and the versions of a framework are
+different. So a starter becomes a guide only when this skill copies it into a repo.
+
+The plugin has active guides for `ember`, `ember-tests`, `python`, `ruby` and `go`. Offer no
+starter for them. To add the traps of the repo, write a guide with a different `name`: it does
+not replace the guide of the plugin.
 
 | Starter | Offer it when |
 |---------|---------------|
@@ -103,7 +106,6 @@ becomes a guide only when this skill copies it into a repo.
 | `django-package` | A `pyproject.toml` has a `[build-system]` and names `django` in its dependencies, also the optional ones. |
 | `rails`, `rails-migrations` | A `Gemfile` names `rails`. |
 | `rails-engine` | A `*.gemspec` has a dependency on `rails` or `railties`, or a file in `lib/` of the gem has a `Railtie` or an `Engine`. |
-| `ember` | A `package.json` names `ember-source`. |
 | `ember-addon` | A `package.json` has `ember-addon` in its `keywords`. |
 | `react` | A `package.json` names `react`. |
 
