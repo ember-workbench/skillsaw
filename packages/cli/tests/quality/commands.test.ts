@@ -5,8 +5,12 @@ import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { hintsCommand } from '../../src/commands/hints'
 import { qualityCommand } from '../../src/commands/quality'
-import { loadSpec, type Metric } from '../../src/quality/spec'
+import { legendOf } from '../../src/quality/legend'
+import { loadSpec, thresholdsFor, type Metric } from '../../src/quality/spec'
 import { fakeRun, pyRepo, repoOf, write } from './helpers'
+
+const LANGS = Object.keys(loadSpec().languages)
+const defaults = Object.fromEntries(LANGS.map(id => [id, thresholdsFor(loadSpec(), id, undefined)]))
 
 async function run(argv: string[], root = pyRepo(), present?: string[]) {
   const out: string[] = []
@@ -74,11 +78,36 @@ describe('quality doctor', () => {
           rules: ['E722', 'S110', 'B006', 'S113', 'S602', 'ASYNC251'],
         },
       ],
+      legend: legendOf(loadSpec(), LANGS),
+      thresholds: defaults,
     })
   })
   it('gives empty lists as JSON in a repo with no language that skillsaw measures', async () => {
     const r = await run(['doctor', '--json'], repoOf({ 'a.txt': 'x\n' }, {}))
-    expect(JSON.parse(r.out)).toEqual({ schema: 1, languages: [], standard: [] })
+    expect(JSON.parse(r.out)).toMatchObject({ languages: [], standard: [], thresholds: defaults })
+  })
+  it('prints each metric, and the limits of each language, also of one with no file yet', async () => {
+    const { out } = await run(['doctor'], repoOf({ 'a.txt': 'x\n' }, {}))
+    expect(out).toContain('No file of a language that skillsaw measures.')
+    for (const m of loadSpec().metrics) expect(out, m.id).toContain(`| ${m.id} | ${m.name} |`)
+    expect(out).toContain('| Ruby (`ruby`) | 10 | 25 | 150 | 5 | 5 | 400 | 0.05, 10 importers |')
+    for (const id of LANGS) expect(out, id).toContain(`(\`${id}\`) |`)
+  })
+  it('puts each value of the team into the limits', async () => {
+    const root = pyRepo()
+    const go = { cc: 7, floc: 41, tfloc: 80, param: 3, nest: 2, loc: 99, coupDelta: 0.2 }
+    const thresholds = { coupImporters: 3, go }
+    write(root, '.skillsaw/config.json', JSON.stringify({ quality: { thresholds } }))
+    const { out } = await run(['doctor'], root, ['lizard'])
+    expect(out).toContain('| Go (`go`) | 7 | 41 | 80 | 3 | 2 | 99 | 0.2, 3 importers |')
+    expect(out).toContain('| Python (`python`) | 10 | 50 | 150 | 5 | 5 | 400 | 0.05, 3 importers |')
+  })
+  it('refuses a threshold that it does not know, as `measure` does', async () => {
+    const root = pyRepo()
+    write(root, '.skillsaw/config.json', '{"quality":{"thresholds":{"ccc":7}}}')
+    await expect(run(['doctor'], root)).rejects.toThrow(
+      /quality\.thresholds\.ccc is not a threshold/,
+    )
   })
 })
 

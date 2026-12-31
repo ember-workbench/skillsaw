@@ -305,11 +305,16 @@ describe('the output of a command', () => {
 })
 
 describe('quality doctor', () => {
+  /** The text before the metrics and the limits, which `quality/commands.test.ts` checks. */
+  const tools = (out: string) => out.split('\n\nMetrics\n')[0]!
+
   it('names the languages when the repo has no file of one, and when git fails', async () => {
     const none: Run = () => null
     const r = await runOf(qualityCommand(none), repo(), 'doctor')
     expect(r.code).toBe(0)
-    expect(r.out).toMatch(/^No file of a language that skillsaw measures\. Languages: .+, .+\.$/)
+    expect(tools(r.out)).toMatch(
+      /^No file of a language that skillsaw measures\. Languages: .+, .+\.$/,
+    )
   })
 
   it('tells of a metric with no tool, for each language', async () => {
@@ -321,7 +326,7 @@ describe('quality doctor', () => {
     })
     const r = await runOf(qualityCommand(all), repo(), 'doctor')
     const health = 'lizard       present  CQ-HEALTH, CQ-CC, CQ-FLOC, CQ-PARAM, CQ-NEST, CQ-LOC'
-    expect(r.out.split('\n')).toEqual([
+    expect(tools(r.out).split('\n')).toEqual([
       'TypeScript and JavaScript',
       `  ${health}`,
       '  eslint       present  CQ-BRANCH, CQ-SIMP',

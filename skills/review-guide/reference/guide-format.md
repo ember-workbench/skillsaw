@@ -115,8 +115,7 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
   whole file of the other guide. The agent does not merge the text of two guides.
 - A guide with `paths: []` also wins over a guide of a later folder. So a repo can switch off a
   guide of the user or of the plugin.
-- skillsaw ships six guides at level 4: `ember`, `ember-tests`, `python`, `ruby`, `go` and
-  `test-proof` (the tests of all languages). They have only rules that are true for each repo
+- skillsaw ships the guides at level 4. They have only rules that are true for each repo
   with those files. A starter of the `review-guide`
   skill (`review-guide/SKILL.md`, "Starters") is in no folder of the chain. It is a guide only
   after the skill copies it into a repo.
@@ -124,30 +123,14 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 
 ## Find the guides that match
 
-1. List the `.md` files of the four folders. A folder that does not exist has no guide.
-2. Read only the frontmatter of each file: `name`, `paths` and `needs`.
-3. For each `name`, keep the guide of the nearest folder. Record its level name.
-4. Remove each guide with `paths: []`.
-5. Match each glob against the files that you review. For the changed files of a branch:
+The CLI finds the guides of the chain, and matches their `paths` and `needs`. Do not do this match
+by hand.
 
-   ```sh
-   git diff --name-only --diff-filter=d "$(git merge-base <base> HEAD)" -- ':(glob)<glob>'
-   git ls-files --others --exclude-standard -- ':(glob)<glob>'
-   ```
-
-   The first command gives the files with a change, committed or not, and no deleted file.
-   The second gives the new files that git does not track. For all the files of the repo:
-   `git ls-files -- ':(glob)<glob>'`.
-6. A guide matches when one file or more matches one of its globs, and its `needs`. Keep the list of the
-   matched files of each guide.
-7. Add each nested `REVIEW.md` that is above a file that you review, as "A nested `REVIEW.md`"
-   says. Leave out one whose `name` a guide of step 3 has.
-
-The CLI does these steps with one copy of this rule:
-
-- `npx @skillsaw/cli polish guides --base <base> --areas` prints each guide that matches the
-  changed files of a branch: `Guide: <name> (<level>) <path>`, then its matched files.
-- `npx @skillsaw/cli hints <file>` names the guides of one file, with their section headings.
+- For the changed files of a branch: `npx @skillsaw/cli polish guides --base <base> --areas`. It
+  prints `Guide: <name> (<level>) <path>` for each guide that matches, then its matched files. The
+  changed files include the changes that are not committed and the new files.
+- For each other file, also with no change: `npx @skillsaw/cli hints <file>…`. It names the guides
+  of each file, with their section headings.
 
 Read the text of a guide only when it matches: as the reviewer of its area, or before you
 change more code of that area.

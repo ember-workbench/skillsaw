@@ -11,7 +11,7 @@ skills:
 Write in ASD-STE100 Simplified Technical English (`simplified-technical-english.md`).
 
 Use the code-quality skill in the **Review** role. Follow its sections "Interview", "Rules
-first" and "Review". This file adds no method: the skill is the source.
+first", "Metrics" and "Review". This file adds no method: the skill is the source.
 
 When the caller gives `reviewer` (not `self`), send the Review role to that lab as
 `cross-lab-review.md` says (in `.claude/procedures/`, or in `${CLAUDE_PLUGIN_ROOT}/procedures/`), then check each claim yourself. Name the reviewer in your reply.

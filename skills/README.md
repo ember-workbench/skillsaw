@@ -86,10 +86,9 @@ other task. `review-guide/reference/guide-format.md` defines its
 format, the severity of its sections and the four folders where an agent looks for it. A
 `REVIEW.md` in a folder below the repo root is a review guide for that folder.
 
-skillsaw ships six active review guides in `review-guides/` of the plugin: `ember`,
-`ember-tests`, `python`, `ruby`, `go` and `test-proof` (tests that prove something, in all
-languages). The two for Ember match only in a package that has
-`ember-source`. To change or switch off one, write a guide with the same `name` in the repo.
+skillsaw also ships active review guides, for a language, a framework or the tests. `hints <file>` names
+each one that matches a file. To change or switch off one, write a guide with the same `name` in
+the repo.
 
 It also ships eight starters in `review-guide/starters/`. Two are for an app: `django` and
 `rails`. Three are for a library that an app
@@ -140,8 +139,8 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
 | `tracker.issueUrl` | empty | The https URL of an issue, with `{id}` for the issue ID. `tree build` copies it into `links.json`, so a reader makes the link of an issue. | CLI: `src/tree/links.ts`. `tracker set --issue-url`. |
 | `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
-| `quality.thresholds.<key>` | `cc` 10, `floc` 50, `param` 5, `nest` 5, `loc` 400, `coupDelta` 0.05, `coupImporters` 10, with other defaults for some languages | A threshold for all languages. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
-| `quality.thresholds.<language>.<key>` | None | A threshold for one language: `typescript`, `python`, `ruby`, `go`, `java`, `kotlin`, `csharp`, `rust`. | CLI: `src/quality/spec.ts` |
+| `quality.thresholds.<key>` | The limits that `quality doctor` prints | A threshold for all languages. `thresholds` of `quality doctor --json` has the keys. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
+| `quality.thresholds.<language>.<key>` | None | A threshold for one language. `quality doctor` prints the key of each language. | CLI: `src/quality/spec.ts` |
 | `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
 | `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
 | `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | CLI: `src/quality/exempt.ts` |

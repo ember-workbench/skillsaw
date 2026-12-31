@@ -109,10 +109,10 @@ checks this, and that each cited section number and quoted heading is there.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
-  `REVIEW.md` and of the chain of its four folders. The plugin ships six
-  active guides in `review-guides/`: `ember`, `ember-tests`, `python`, `ruby`, `go` and
-  `test-proof`. The guides
-  of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
+  `REVIEW.md` and of the chain of its four folders. The plugin ships
+  the active guides of `review-guides/`. No skill has a list of their names: `hints` and
+  `polish guides --areas` name each guide that matches. The guides of this repo are in
+  `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
 - `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
   chain, the globs of `paths` and the nested `REVIEW.md`. `hints` and `polish guides --areas`

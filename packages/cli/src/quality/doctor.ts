@@ -1,10 +1,13 @@
-// The result of `quality doctor`: the measuring tools of each language in the repo, and the standard
-// linters that the repo needs.
+// The result of `quality doctor`: the measuring tools of each language in the repo, the standard
+// linters that the repo needs, and the metrics with their limits.
+import { loadConfig } from '../core/config'
 import { OWN } from './imports'
+import { legendOf } from './legend'
 import { cached } from './measure-lint'
 import { LIZARD_METRICS } from './measure-stats'
+import type { Measurement } from './measure-types'
 import { findTool, installHint, type Run } from './run'
-import { languageOf, type Spec } from './spec'
+import { languageOf, thresholdsFor, type Spec } from './spec'
 import { standardLinters, type StandardLinter } from './standard'
 
 /** One tool of a language, with the metrics that it measures. */
@@ -24,7 +27,8 @@ export interface DoctorLanguage {
   notMeasured: { metrics: string[]; why: string }[]
 }
 
-export interface Doctor {
+/** `legend` and `thresholds` are as in a measurement, for all languages. */
+export interface Doctor extends Pick<Measurement, 'legend' | 'thresholds'> {
   schema: 1
   languages: DoctorLanguage[]
   standard: StandardLinter[]
@@ -55,5 +59,34 @@ export function doctorOf(spec: Spec, root: string, files: string[], run: Run): D
         ...(coupling ? [] : [{ metrics: ['CQ-COUP'], why: couplingNote ?? '' }]),
       ],
     }))
-  return { schema: 1, languages, standard: standardLinters(spec, root, files, run) }
+  // Each language, not only those with a file: an agent reads the limits before it writes the first file.
+  const ids = Object.keys(spec.languages)
+  const { quality } = loadConfig(root).raw
+  return {
+    schema: 1,
+    languages,
+    standard: standardLinters(spec, root, files, run),
+    legend: legendOf(spec, ids),
+    thresholds: Object.fromEntries(ids.map(id => [id, thresholdsFor(spec, id, quality)])),
+  }
+}
+
+/** The metrics and the limits of each language, as two Markdown tables. */
+export function limitLines({ legend, thresholds }: Doctor): string[] {
+  return [
+    '',
+    'Metrics',
+    '| ID | Metric | Default limit | Measured by |',
+    '|----|--------|---------------|-------------|',
+    ...legend.metrics.map(m => `| ${m.id} | ${m.name} | ${m.threshold} | ${m.measuredBy} |`),
+    '',
+    'Limits of each language, with the values of the team. They win over a default limit.',
+    '| Language | CQ-CC | CQ-FLOC | CQ-FLOC of a template | CQ-PARAM | CQ-NEST | CQ-LOC | CQ-COUP |',
+    '|----------|-------|---------|-----------------------|----------|---------|--------|---------|',
+    ...Object.entries(thresholds).map(([id, t]) => {
+      const values = [t.cc, t.floc, t.tfloc, t.param, t.nest, t.loc]
+      const coupling = `${t.coupDelta}, ${t.coupImporters} importers`
+      return `| ${legend.languages[id]!.name} (\`${id}\`) | ${[...values, coupling].join(' | ')} |`
+    }),
+  ]
 }

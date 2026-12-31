@@ -38,8 +38,11 @@ This skill writes one file. It has no CLI command and no config key.
 
 ### 1. Read
 
-1. The guides that the chain finds, as "Find the guides that match" in
-   `reference/guide-format.md` says: the `name`, the level and the `paths` of each one.
+1. The guides that apply now ("The chain" in `reference/guide-format.md`):
+   - Run `npx @skillsaw/cli hints <file>` on some files of the area, and on one file of each
+     language of the repo. It gives the `name`, the level and the path of each guide that matches. Read the `paths` in the file of the guide.
+   - List the guides in the three folders of the repo and of the user. This also finds a guide that
+     is off, or that matches other files.
 2. The agent instructions of the repo, the rules and each `REVIEW.md`. A rule wins over a
    guide, and a guide does not copy a rule.
 3. `CODEOWNERS`, if it exists.
