@@ -1,8 +1,15 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { delimiter, join } from 'node:path'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { findProgram } from '../../src/walkthrough/video/run'
 import { runTests } from '../../src/tests/run'
 
@@ -162,8 +169,24 @@ fs.writeFileSync('report.json', JSON.stringify({ suites: [] }))`,
   })
 
   it('does not write a GIF out of the page folder for a strange id', () => {
-    config({ run: fakeRun([spec('x', 'passed')]), report: 'report.json' })
-    runTests(root, page, [{ id: '../../evil', ref: 'e2e/a.spec.ts#x' }])
-    expect(existsSync(join(root, 'docs/evil.gif'))).toBe(false)
+    // A program with the name ffmpeg that writes its last argument, so each machine cuts a GIF.
+    const bin = join(root, 'bin')
+    mkdirSync(bin)
+    writeFileSync(join(bin, 'ffmpeg'), '#!/bin/sh\nfor to; do :; done\necho GIF89a >"$to"\n', {
+      mode: 0o755,
+    })
+    const video = join(root, 'v.webm')
+    writeFileSync(video, 'x')
+    const attachments = [{ name: 'video', path: video }]
+    config({ run: fakeRun([spec('x', 'passed', { attachments })]), report: 'report.json' })
+    vi.stubEnv('PATH', `${bin}${delimiter}${process.env.PATH}`)
+    try {
+      const run = runTests(root, page, [{ id: '../../evil', ref: 'e2e/holds.spec.ts#x' }])
+      expect(run.tests['e2e/holds.spec.ts#x']?.gif).toBe('shots/______evil.gif')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(readdirSync(join(page, 'shots'))).toEqual(['______evil.gif'])
+    expect(existsSync(join(page, 'shots', '../../evil.gif'))).toBe(false)
   })
 })

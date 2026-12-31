@@ -1,9 +1,18 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { hints, hookOutput } from '../../src/quality/hints'
-import { fakeRun, pyRepo, write } from './helpers'
+import type { Run } from '../../src/quality/run'
+import { fakeRun, fixture, pyRepo, repoOf, write } from './helpers'
+
+/** `fakeRun`, with the findings of sample.py given for a different file. */
+const runFor =
+  (root: string, file: string): Run =>
+  (cmd, args, opts) => {
+    const r = fakeRun(root)(cmd, args, opts)
+    return r && cmd !== 'git' ? { ...r, stdout: r.stdout.replaceAll('sample.py', file) } : r
+  }
 
 describe('hints', () => {
   const root = pyRepo()
@@ -30,7 +39,12 @@ describe('hints', () => {
   })
 
   it('gives no hint for a function that the edit did not touch', async () => {
-    expect(await hints(root, ['helper.py'], run)).toBe('')
+    // `tangled` is over its limits at the base too. The edit is in `simple`, above it.
+    const text = fixture('src/sample.py')
+    const edited = text.replace('def simple(a)', 'def simple(b)')
+    expect(edited).not.toBe(text)
+    const api = repoOf({ 'sample.py': text }, { 'sample.py': edited })
+    expect(await hints(api, ['sample.py'], fakeRun(api))).toBe('')
   })
 
   it('accepts an absolute path', async () => {
@@ -38,12 +52,21 @@ describe('hints', () => {
   })
 
   it('ignores a file outside the repo, a file that is absent and a language that it does not know', async () => {
-    expect(await hints(root, ['/etc/hosts', '../x.py', 'nope.py', 'README.md'], run)).toBe('')
+    expect(await hints(root, ['nope.py', 'README.md'], run)).toBe('')
+    // The file outside is there and has findings, so only the check of the path can hide them.
+    const outside = join(mkdtempSync(join(tmpdir(), 'skillsaw-outside-')), 'sample.py')
+    writeFileSync(outside, fixture('src/sample.py'))
+    const path = relative(root, outside)
+    expect(await hints(root, [outside, path], runFor(root, path))).toBe('')
   })
 
   it('ignores a test file', async () => {
-    write(root, 'test_sample.py', 'def test_a():\n    assert True\n')
-    expect(await hints(root, ['test_sample.py'], run)).toBe('')
+    // The same code gives hints with a name that is not the name of a test.
+    for (const file of ['test_sample.py', 'best_sample.py'])
+      write(root, file, fixture('src/sample.py'))
+    const of = (file: string) => hints(root, [file], runFor(root, file))
+    expect(await of('best_sample.py')).toContain('best_sample.py:8 CQ-CC')
+    expect(await of('test_sample.py')).toBe('')
   })
 
   it('gives nothing when the tools are absent', async () => {
