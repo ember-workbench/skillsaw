@@ -135,6 +135,22 @@ describe('guidesFor', () => {
     expect(guidesFor(tree({}), ['a.ts'], { home }).map(m => m.guide.level)).toEqual(['user'])
   })
 
+  it('matches a guide with `needs` only when the nearest package.json names the package', () => {
+    const needs = guide('ember', ['**/*.ts']).replace('paths:', 'needs: ember-source\npaths:')
+    const root = tree({
+      '.claude/review-guides/ember.md': needs,
+      'package.json': '{"devDependencies":{"prettier":"3"}}',
+      'web/package.json': '{"devDependencies":{"ember-source":"6"}}',
+      'api/package.json': '{"dependencies":{"ember-source-map":"1"}}',
+    })
+    const files = ['a.ts', 'web/app/b.ts', 'api/app/c.ts']
+    expect(guidesFor(root, files).map(m => m.files)).toEqual([['web/app/b.ts']])
+    writeFileSync(join(root, 'package.json'), '{"peerDependencies":{"ember-source":"6"}}')
+    expect(guidesFor(root, files).map(m => m.files)).toEqual([['a.ts', 'web/app/b.ts']])
+    writeFileSync(join(root, 'package.json'), 'not JSON')
+    expect(guidesFor(root, files).map(m => m.files)).toEqual([['web/app/b.ts']])
+  })
+
   it('adds each nested REVIEW.md above a file by depth, and not the REVIEW.md of the root', () => {
     const root = tree({
       'REVIEW.md': '# Root\n',

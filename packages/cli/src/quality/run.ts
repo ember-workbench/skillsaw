@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Spec, Tool } from './spec'
@@ -13,19 +13,31 @@ export type Run = (
   opts?: { cwd?: string; timeout?: number },
 ) => { code: number; stdout: string } | null
 
-export const realRun: Run = (cmd, args, opts = {}) => {
+const options = (opts: { cwd?: string; timeout?: number }) => ({
+  cwd: opts.cwd,
   // Inherited GIT_DIR or GIT_INDEX_FILE (under a git hook) would point git at another repo.
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_')))
-  const r = spawnSync(cmd, args, {
-    cwd: opts.cwd,
-    env,
-    encoding: 'utf8',
-    timeout: opts.timeout ?? 300_000,
-    maxBuffer: 512 * 1024 * 1024,
-    stdio: ['ignore', 'pipe', 'ignore'],
-  })
+  env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+  encoding: 'utf8' as const,
+  timeout: opts.timeout ?? 300_000,
+  maxBuffer: 512 * 1024 * 1024,
+})
+
+export const realRun: Run = (cmd, args, opts = {}) => {
+  const r = spawnSync(cmd, args, { ...options(opts), stdio: ['ignore', 'pipe', 'ignore'] })
   return r.error || r.status === null ? null : { code: r.status, stdout: r.stdout }
 }
+
+/** As `Run`, but it does not wait: two tools can run at the same time. */
+export type Start = (...call: Parameters<Run>) => Promise<ReturnType<Run>>
+
+export const realStart: Start = (cmd, args, opts = {}) =>
+  new Promise(done => {
+    const child = execFile(cmd, args, options(opts), (error, stdout) => {
+      const code = error ? error.code : 0
+      done(typeof code === 'number' ? { code, stdout } : null)
+    })
+    child.stdin?.end()
+  })
 
 /** The command of a tool in the repo at `root`, or `undefined` when the tool is absent. */
 export function findTool(spec: Spec, id: string, root: string, run: Run): string | undefined {

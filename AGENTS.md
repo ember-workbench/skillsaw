@@ -13,6 +13,7 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
 | `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
 | `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
+| `review-guides/*.md`          | The active review guides of the plugin, one for each language.                                             |
 | `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
@@ -21,8 +22,8 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `site/`                       | The marketing site and the guide.                                                                          |
 | `scripts/`                    | Repo maintenance scripts.                                                                                  |
 
-`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/`
-and `hooks/`.
+`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/`,
+`hooks/` and `review-guides/`.
 Do not edit it.
 
 `scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
@@ -108,7 +109,8 @@ checks this, and that each cited section number and quoted heading is there.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
-  `REVIEW.md` and of the chain of its four folders. The plugin ships no active guide. The guides
+  `REVIEW.md` and of the chain of its four folders. The plugin ships five
+  active guides in `review-guides/`: `ember`, `ember-tests`, `python`, `ruby` and `go`. The guides
   of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
 - `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
@@ -120,7 +122,21 @@ checks this, and that each cited section number and quoted heading is there.
   no session id, the hook names each guide in one line.
 - A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
   the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
-  `review-guides/` of the plugin: that folder makes a guide active in each repo.
+  `review-guides/` of the plugin: that folder makes a guide active in each repo. A guide goes
+  there only when its rules are true for each repo of its language. When its globs also match
+  other code, such as `.ts` files, it names an npm package in `needs`.
+  `tests/review-guide/shipped.test.ts` checks the shipped guides.
+- An agent runs the CLI in a shell with no `CLAUDE_PLUGIN_ROOT`. So `pluginHome` in
+  `src/review-guide/match.ts` then gives the guides of the package (`assets/payload/`). A repo
+  with no plugin gets them too. `skillsaw install` does not copy them.
+- `standard` in `assets/quality/metrics.json` has the standard linters: `quality doctor` lists
+  them, and the guide rules that are off. A rule that a guide gives in parentheses must be in
+  that list (`tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
+  and the config of the repo. Never ship Brakeman: its license does not permit it.
+- The hook shows two things of a linter run: the metric rules, and the errors of the repo config
+  on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
+  starts the linters of a file at the same time. `src/quality/slots.ts` limits the lint runs of
+  the machine.
   `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
   shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
   run `pnpm site` after a change to one.

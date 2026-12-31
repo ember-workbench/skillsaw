@@ -33,7 +33,7 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
 </ul>
 <p>The Review role, step by step:</p>
 <ol>
-  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured".</li>
+  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured". It also lists the standard linters of each language, and the rules of the <a href="review-guide.html#shipped">review guides</a> that your config has off.</li>
   <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files. It joins their output.</li>
   <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. For example, it looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
@@ -62,6 +62,11 @@ description: The code-quality skill gives metrics with IDs and thresholds for ch
   <code>npx @skillsaw/cli hints &lt;file&gt;</code> gives hints on the lines that the agent
   changed. A hint names a function above a limit or a file that grows too long. The Claude Code
   plugin runs it as a hook after an edit. A hint is advice. It never stops the agent.
+</p>
+<p>
+  The command also shows the lint errors of your own config on the changed lines. It reads
+  ESLint, <code>ember-template-lint</code>, <code>ruff</code> and RuboCop, when your repo uses
+  them. The agent then corrects an error before the lint gate finds it.
 </p>
 <p>
   The command also names each <a href="review-guide.html">review guide</a> that matches the

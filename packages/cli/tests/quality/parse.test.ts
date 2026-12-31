@@ -84,6 +84,7 @@ describe('parseLint', () => {
         end: 24,
         rule: 'RET505',
         message: 'Unnecessary `else` after `return` statement',
+        error: true,
       },
     ])
   })

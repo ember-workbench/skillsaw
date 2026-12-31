@@ -12,6 +12,8 @@ export interface Hit {
   message: string
   /** True when the linter did not parse the file. The hit is then not a finding. */
   fatal?: true
+  /** True when the lint gate of the repo fails for it, and not only warns. */
+  error?: true
 }
 
 /** A dependency graph: each node, with the nodes that it imports. */
@@ -110,6 +112,8 @@ function cargoHit(i: Json): RawHit[] {
   ]
 }
 
+const isError = (yes: boolean): { error?: true } => (yes ? { error: true } : {})
+
 const LINT: Record<string, (out: string) => RawHit[]> = {
   'eslint-json': out =>
     (JSON.parse(out) as Json[]).flatMap(f =>
@@ -122,7 +126,7 @@ const LINT: Record<string, (out: string) => RawHit[]> = {
           end: m.endLine,
           rule: m.ruleId ?? '',
           message: m.message,
-          ...(m.fatal ? { fatal: true as const } : {}),
+          ...(m.fatal ? { fatal: true as const } : isError(m.severity === 2)),
         })),
     ),
   'ruff-json': out =>
@@ -132,6 +136,17 @@ const LINT: Record<string, (out: string) => RawHit[]> = {
       end: i.end_location?.row,
       rule: i.code,
       message: i.message,
+      error: true as const,
+    })),
+  // The issues of each file, by its path from the folder where the linter runs.
+  'template-lint-json': out =>
+    (Object.values(JSON.parse(out) as Json).flat() as Json[]).map(i => ({
+      file: i.filePath,
+      line: i.line ?? 1,
+      end: i.endLine,
+      rule: i.rule ?? '',
+      message: i.message,
+      ...(i.fatal ? { fatal: true as const } : isError(i.severity === 2)),
     })),
   'rubocop-json': out =>
     ((JSON.parse(out) as Json).files as Json[]).flatMap(f =>
@@ -141,6 +156,7 @@ const LINT: Record<string, (out: string) => RawHit[]> = {
         end: o.location.last_line,
         rule: o.cop_name,
         message: o.message,
+        ...isError(o.severity !== 'info'),
       })),
     ),
   'staticcheck-jsonl': out =>
@@ -200,6 +216,7 @@ export function parseLint(format: string, stdout: string, root: string): Hit[] |
               rule: h.rule,
               message: h.message,
               ...(h.fatal ? { fatal: h.fatal } : {}),
+              ...(h.error ? { error: h.error } : {}),
             },
           ]
         : []
@@ -215,6 +232,22 @@ const CONFIG: Record<string, (out: string) => string[]> = {
     Object.entries((JSON.parse(out) as Json).rules as Json)
       .filter(([, v]) => !off(v))
       .map(([rule]) => rule),
+  // The linter can print a line with the count of the files before the JSON.
+  'template-lint-config': out =>
+    Object.entries((JSON.parse(out.slice(out.indexOf('{'))) as Json).rules as Json)
+      .filter(([, v]) => v.severity === 2)
+      .map(([rule]) => rule),
+  // `ruff check --show-settings`: one line for each rule, `name (CODE),`.
+  'ruff-settings': out =>
+    [
+      .../^linter\.rules\.enabled = \[\n([\s\S]*?)^\]/m.exec(out)![1]!.matchAll(/\((\w+)\),$/gm),
+    ].map(m => m[1]!),
+  // `rubocop --show-cops`: a YAML block for each cop. `pending` is off.
+  'rubocop-cops': out => {
+    const cops = [...out.matchAll(/^([A-Z]\w*\/\w+):\n(?: .*\n)*? {2}Enabled: (\w+)/gm)]
+    if (!cops.length) throw new Error('no cop')
+    return cops.filter(m => m[2] === 'true').map(m => m[1]!)
+  },
 }
 
 /** The rules that the linter config of the repo enables. `undefined`: the output is not readable. */

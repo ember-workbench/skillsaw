@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { extname } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
 import { UsageError } from '../core/command'
 import { assetDir } from '../core/paths'
 
@@ -57,6 +57,35 @@ export interface Linter {
   rules: Record<string, string[]>
   /** The command that prints the rules that the config of the repo enables, for one file. */
   config?: { format: string; args: string[] }
+  /**
+   * The arguments of a hint in a repo with one of these config files. One run then gives the
+   * metric rules and the rules of the repo. Absent: `args` gives the rules of the repo too.
+   */
+  repo?: { files: RepoFile[]; args: string[] }
+}
+
+/** A file that shows that a repo uses a tool. With `text`, a regular expression that the file must match. */
+export interface RepoFile {
+  file: string
+  text?: string
+}
+
+/** A linter that a team must have for a language, with the rules of a review guide that it checks. */
+export interface Standard {
+  tool: string
+  ext: string[]
+  /** The review guide with the rules. */
+  guide: string
+  rules: string[]
+  /** The framework that needs the linter: a file of the repo that names it. */
+  when?: RepoFile
+  /** The command that prints the enabled rules. `{file}` is a file of the repo, and `{rules}` is `rules`. */
+  config?: { format: string; args: string[] }
+  /** The package with the rules, when the linter itself does not have them. */
+  plugin?: string
+  note?: string
+  /** The hook runs the linter in a repo with one of these config files. */
+  hint?: { files: RepoFile[]; format: string; args: string[] }
 }
 
 export interface Language {
@@ -77,6 +106,7 @@ export interface Spec {
   metrics: Metric[]
   tools: Record<string, Tool>
   languages: Record<string, Language>
+  standard: Standard[]
 }
 
 /** Reads `assets/quality/metrics.json`: the one source of the metric IDs, the thresholds and the tools. */
@@ -159,6 +189,21 @@ function putLanguageThresholds(
 ): void {
   for (const entry of Object.entries(values))
     putThreshold(spec, out, entry, `quality.thresholds.${language}.`)
+}
+
+/** The standard linters that read a file, from its extension. */
+export function standardFor(spec: Spec, path: string): Standard[] {
+  const ext = extname(path).toLowerCase()
+  return spec.standard.filter(s => s.ext.includes(ext))
+}
+
+/** True when the folder `dir` has one of the files, with its text. */
+export function hasFile(root: string, dir: string, files: RepoFile[]): boolean {
+  return files.some(({ file, text }) => {
+    const path = join(root, dir, file)
+    if (!existsSync(path)) return false
+    return text === undefined || new RegExp(text, 'm').test(readFileSync(path, 'utf8'))
+  })
 }
 
 /** Fills `{cc}` and the other names in a threshold text. */

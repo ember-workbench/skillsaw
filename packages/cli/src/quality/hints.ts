@@ -11,13 +11,28 @@ import { FN_KEYS, limitsOf } from './health'
 import { mergeHits, metricOf } from './measure-lint'
 import { lizard as measureFns, type Tune } from './measure-stats'
 import { parseLint, type Hit } from './parse'
-import { findTool, toolHome, type Run } from './run'
-import { isTest, languageOf, loadSpec, thresholdsFor, type Linter, type Thresholds } from './spec'
+import { findTool, toolHome, type Run, type Start } from './run'
+import { withSlot } from './slots'
+import { foldersAbove } from './sources'
+import {
+  hasFile,
+  isTest,
+  languageOf,
+  loadSpec,
+  standardFor,
+  thresholdsFor,
+  type Linter,
+  type RepoFile,
+  type Thresholds,
+} from './spec'
 
 const ID = { cc: 'CQ-CC', floc: 'CQ-FLOC', param: 'CQ-PARAM', nest: 'CQ-NEST' } as const
 const LABEL = { cc: 'CC', floc: 'code lines', param: 'parameters', nest: 'nesting' } as const
-// A hook has about 30 seconds. Two git calls, lizard and one linter stay under that.
+// A hook has about 30 seconds. The wait for a slot, two git calls, lizard and the
+// linters stay under that.
 const TIMEOUT = 10_000
+/** The most lint errors of one file in a hint. */
+const MOST = 10
 
 /** The changed lines of a file since HEAD. `null`: git does not track the file, so each line is new. */
 function changedSinceHead(root: string, run: Run, file: string): Range[] | null {
@@ -42,6 +57,10 @@ interface Target {
   root: string
   file: string
   run: Run
+  /** Starts a linter. The other commands are short, and `run` waits for them. */
+  start: Start
+  /** The folder of the slots that limit the lint runs of the machine. Absent: no limit. */
+  slots?: string
 }
 
 function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touched): string[] {
@@ -64,8 +83,11 @@ function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touche
     })
 }
 
+/** The command of a linter for a hint. */
+type Lint = Pick<Linter, 'tool' | 'format' | 'args'>
+
 /** The findings of a linter in one file, with paths from the repo root. */
-function linterHits({ root, file, run }: Target, l: Linter): Hit[] {
+async function linterHits({ root, file, run, start }: Target, l: Lint): Promise<Hit[]> {
   const spec = loadSpec()
   // The linter of the folder of an app, else the linter of the repo root.
   const home = toolHome(spec, l.tool, root, file) ?? {
@@ -75,45 +97,88 @@ function linterHits({ root, file, run }: Target, l: Linter): Hit[] {
   if (!home.bin) return []
   const cwd = join(root, home.dir)
   const args = [...l.args, relative(cwd, join(root, file))]
-  const linted = run(home.bin, args, { cwd, timeout: TIMEOUT })
+  const linted = await start(home.bin, args, { cwd, timeout: TIMEOUT })
   const hits = (linted ? parseLint(l.format, linted.stdout, cwd) : undefined) ?? []
   return mergeHits(hits.map(x => ({ ...x, file: join(home.dir, x.file) })))
 }
 
-function linterHints(target: Target, l: Linter, touched: Touched): string[] {
-  const { file } = target
-  return linterHits(target, l).flatMap(h => {
-    const id = metricOf(l, h.rule)
-    const counts = id && !h.fatal && h.file === file && touched(h.line, h.end)
-    return counts ? [`${file}:${h.line} ${id} ${h.rule} ${h.message}`] : []
-  })
+/** The hints of one file: on its structure, and the lint errors of the repo. */
+interface FileHints {
+  structure: string[]
+  errors: string[]
 }
 
-function lintHints(target: Target, lang: string, touched: Touched): string[] {
+const NO_HINT: FileHints = { structure: [], errors: [] }
+
+/** The hints of one linter run. `l`: its rules of the metrics. */
+function sortHits({ file }: Target, hits: Hit[], touched: Touched, l?: Linter): FileHints {
+  const out: FileHints = { structure: [], errors: [] }
+  for (const h of hits) {
+    if (h.fatal || h.file !== file || !touched(h.line, h.end)) continue
+    const id = l && metricOf(l, h.rule)
+    const text = `${h.rule} ${h.message.replace(/\s+/g, ' ')}`
+    if (id) out.structure.push(`${file}:${h.line} ${id} ${text}`)
+    else if (h.error) out.errors.push(`${file}:${h.line} ${text}`)
+  }
+  return out
+}
+
+/** Runs each linter of the file at the same time: the linters of the metrics, and those of the repo. */
+async function lintHints(target: Target, lang: string | undefined, touched: Touched) {
+  const { root, file } = target
+  const spec = loadSpec()
+  const uses = (files: RepoFile[]) => foldersAbove(file).some(dir => hasFile(root, dir, files))
   // A linter that reads the full project is too slow for a hint after each edit.
-  return loadSpec()
-    .languages[lang]!.linters.filter(l => l.scope === 'files')
-    .flatMap(l => linterHints(target, l, touched))
+  const measuring = (lang ? spec.languages[lang]!.linters : [])
+    .filter(l => l.scope === 'files')
+    .map(async l => {
+      const args = l.repo && uses(l.repo.files) ? l.repo.args : l.args
+      return sortHits(target, await linterHits(target, { ...l, args }), touched, l)
+    })
+  const own = standardFor(spec, file).flatMap(({ tool, hint }) =>
+    hint && uses(hint.files)
+      ? [linterHits(target, { tool, ...hint }).then(hits => sortHits(target, hits, touched))]
+      : [],
+  )
+  return Promise.all([...measuring, ...own])
 }
 
-function fileHints(root: string, file: string, run: Run): string[] {
+async function fileHints(target: Target): Promise<FileHints> {
+  const { root, file, run } = target
   const spec = loadSpec()
   const lang = languageOf(spec, file)
-  if (!lang || isTest(file) || !existsSync(join(root, file))) return []
-  if (ignoredByGit(root, file, run)) return []
-  const ranges = changedSinceHead(root, run, file)
-  const touched: Touched = (first, last) =>
-    ranges === null || ranges.some(([a, b]) => first <= b && a <= last)
-  const t = thresholdsFor(spec, lang, loadConfig(root).raw.quality)
-  const target = { root, file, run }
-  return [...lizardHints(target, t, touched), ...lintHints(target, lang, touched)]
+  if (!lang && !standardFor(spec, file).length) return NO_HINT
+  if (isTest(file) || !existsSync(join(root, file)) || ignoredByGit(root, file, run)) return NO_HINT
+  const work = async (): Promise<FileHints> => {
+    const ranges = changedSinceHead(root, run, file)
+    const touched: Touched = (first, last) =>
+      ranges === null || ranges.some(([a, b]) => first <= b && a <= last)
+    const functions = lang
+      ? lizardHints(target, thresholdsFor(spec, lang, loadConfig(root).raw.quality), touched)
+      : []
+    const linted = await lintHints(target, lang, touched)
+    const errors = linted.flatMap(l => l.errors)
+    return {
+      structure: [...functions, ...linted.flatMap(l => l.structure)],
+      errors:
+        errors.length > MOST
+          ? [...errors.slice(0, MOST), `${file}: ${errors.length - MOST} more`]
+          : errors,
+    }
+  }
+  return (target.slots ? await withSlot(target.slots, work) : await work()) ?? NO_HINT
 }
 
 /** Where `hints` finds the guides outside the repo, and where the hook keeps its state. */
 export interface HintPlaces extends GuideHomes {
   /** The folder of the session files of the hook. Absent: the hook keeps no state. */
   state?: string
+  /** Starts a linter and does not wait. Absent: `run` runs one linter after the other. */
+  start?: Start
 }
+
+const starter = (run: Run, { start }: HintPlaces): Start =>
+  start ?? (async (...call) => run(...call))
 
 /** A file from the repo root with `/`, or null for a file outside the repo. */
 function repoFile(root: string, given: string): string | null {
@@ -123,14 +188,17 @@ function repoFile(root: string, given: string): string | null {
   return file === '' || file.startsWith('..') || isAbsolute(file) ? null : file
 }
 
-function structureLines(root: string, files: string[], run: Run): string[] {
-  return files.flatMap(file => {
+/** The structure hints and the lint errors of the files, as two blocks. */
+async function codeBlocks(files: string[], target: Omit<Target, 'file'>): Promise<string[]> {
+  const all: FileHints[] = []
+  for (const file of files) {
     try {
-      return fileHints(root, file, run)
+      all.push(await fileHints({ ...target, file }))
     } catch {
-      return [] // advice only: a failure gives no hint
+      // advice only: a failure gives no hint
     }
-  })
+  }
+  return [structureBlock(all.flatMap(h => h.structure)), errorBlock(all.flatMap(h => h.errors))]
 }
 
 function structureBlock(lines: string[]): string {
@@ -140,6 +208,15 @@ function structureBlock(lines: string[]): string {
     ...lines,
     'Make the code simpler if it then reads better: extract a function, return early, flatten a branch.',
     'If the complexity is part of the problem, keep the code and say why in the hand-off.',
+  ].join('\n')
+}
+
+function errorBlock(lines: string[]): string {
+  if (!lines.length) return ''
+  return [
+    'Lint errors of this repo on the lines that you just changed:',
+    ...lines,
+    'Fix each one, or the lint gate fails.',
   ].join('\n')
 }
 
@@ -184,15 +261,21 @@ function guideBlock(notes: GuideNote[], full: boolean): string {
 const blocks = (...parts: string[]) => parts.filter(Boolean).join('\n\n')
 
 /**
- * The hints for the files that the agent just edited, as text: the structure hints, then the
- * review guides of each file with their section headings. An empty string: no hint.
+ * The hints for the files that the agent just edited, as text: the structure hints, the lint
+ * errors of the repo, then the review guides of each file with their section headings. An empty
+ * string: no hint.
  * A file outside the repo gives no hint. A test file and a language that skillsaw does not know
  * give no structure hint.
  */
-export function hints(root: string, files: string[], run: Run, places: HintPlaces = {}): string {
+export async function hints(
+  root: string,
+  files: string[],
+  run: Run,
+  places: HintPlaces = {},
+): Promise<string> {
   const inRepo = files.flatMap(given => repoFile(root, given) ?? [])
   return blocks(
-    structureBlock(structureLines(root, inRepo, run)),
+    ...(await codeBlocks(inRepo, { root, run, start: starter(run, places) })),
     guideBlock(guideNotes(root, inRepo, run, places), true),
   )
 }
@@ -238,7 +321,12 @@ function newToSession(
  * folder, the hook names a guide one time for each session. If not, it names each guide in one
  * line, with no section headings.
  */
-export function hookOutput(event: string, root: string, run: Run, places: HintPlaces = {}): string {
+export async function hookOutput(
+  event: string,
+  root: string,
+  run: Run,
+  places: HintPlaces = {},
+): Promise<string> {
   try {
     const input = JSON.parse(event) as {
       session_id?: unknown
@@ -247,12 +335,16 @@ export function hookOutput(event: string, root: string, run: Run, places: HintPl
     const path = input.tool_input?.file_path
     const file = typeof path === 'string' ? repoFile(root, path) : null
     if (!file) return ''
+    const code = await codeBlocks([file], {
+      root,
+      run,
+      start: starter(run, places),
+      ...(places.state ? { slots: join(places.state, 'slots') } : {}),
+    })
+    // After the lint: a hook that stops at its time limit must not record a guide that it did not name.
     const notes = guideNotes(root, [file], run, places)
     const fresh = newToSession(root, input.session_id, notes, places.state)
-    const context = blocks(
-      structureBlock(structureLines(root, [file], run)),
-      fresh ? guideBlock(fresh, true) : guideBlock(notes, false),
-    )
+    const context = blocks(...code, fresh ? guideBlock(fresh, true) : guideBlock(notes, false))
     return context
       ? JSON.stringify({
           hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: context },

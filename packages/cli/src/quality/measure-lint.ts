@@ -26,7 +26,7 @@ export interface Env {
 }
 
 /** A function that gives the value of `make` for a key, and makes it one time only. */
-function cached<T>(make: (id: string) => T): (id: string) => T {
+export function cached<T>(make: (id: string) => T): (id: string) => T {
   const found = new Map<string, T>()
   return id => {
     if (!found.has(id)) found.set(id, make(id))

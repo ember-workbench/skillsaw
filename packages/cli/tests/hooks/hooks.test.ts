@@ -227,8 +227,13 @@ describe('hooks/hints.sh', () => {
       compare()
       rmSync(join(home, '.claude'), { recursive: true })
       const plugin = join(repo, '../plugin')
-      put(join(plugin, 'review-guides/pages.md'), guide('**/*.html'))
+      put(join(plugin, 'review-guides/pages.md'), guide('**/*.ts'))
       compare({ CLAUDE_PLUGIN_ROOT: plugin })
+      // The guides of the plugin are for code. Each repo has them, so a page must not wait.
+      const page = sh('hints.sh', [], event(join(repo, 'src/ui/page.html')), {
+        CLAUDE_PLUGIN_ROOT: plugin,
+      })
+      expect(page.out).toBe('')
     })
 
     it('starts the CLI only below the folder of a nested REVIEW.md', () => {

@@ -18,7 +18,8 @@ export function assetDir(...parts: string[]): string {
 }
 
 /**
- * The folder that holds `skills/`, `rules/`, `procedures/`, `agents/` and `hooks/`.
+ * The folder that holds `skills/`, `rules/`, `procedures/`, `agents/`, `hooks/` and
+ * `review-guides/`.
  * In the published package it is `assets/payload`. In the repo it is the repo root.
  */
 export function payloadDir(): string {

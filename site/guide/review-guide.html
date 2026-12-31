@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>review-guide · skillsaw guide</title>
-<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<meta name="description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. The plugin has guides for Ember, Python, Ruby and Go. A starter for Django, Rails, an Ember addon or React gives the first version of your own guide. See the guide of this repo.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="review-guide · skillsaw guide">
-<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. A starter for Django, Rails, Ember or React gives the first version. See the guide of this repo.">
+<meta property="og:description" content="The review-guide skill writes a review guide: one Markdown file with the review knowledge of one area of responsibility, in sections with a severity. The reviewer of that area reads it, in the area review of each polish round. After an edit, a hint names it to the agent that writes the code. The plugin has guides for Ember, Python, Ruby and Go. A starter for Django, Rails, an Ember addon or React gives the first version of your own guide. See the guide of this repo.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/review-guide.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -182,6 +182,7 @@
       <tr><td>The file</td><td><code>&lt;name&gt;.md</code>, with frontmatter and then the guide text.</td></tr>
       <tr><td><code>name</code></td><td>The name of the area, in kebab-case, for example <code>components</code>.</td></tr>
       <tr><td><code>paths</code></td><td>A list of globs from the repo root, for example <code>**/*.gts</code> and <code>app/components/**/*.ts</code>. Git reads the globs, so write one glob for each file type: a brace list matches nothing.</td></tr>
+      <tr><td><code>needs</code></td><td>Optional: the name of one npm package. The guide then matches a file only when the nearest <code>package.json</code> above the file names that package.</td></tr>
       <tr><td><code>paths: []</code></td><td>The guide is off.</td></tr>
       <tr><td>The text</td><td>One <a href="#sections">section</a> for each risk or topic.</td></tr>
       <tr><td><code>**Must:**</code></td><td>A line that starts with <code>**Must:**</code> is mandatory. A break of it is Important.</td></tr>
@@ -253,9 +254,28 @@
   <li>The agent collects the guides of all four folders by name.</li>
   <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
   <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
-  <li>skillsaw ships no active guide. The folder of the plugin is empty, and a <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>The plugin has five active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
   <li>A rule of the repo wins over a guide.</li>
 </ul>
+
+<h3 id="shipped"><a class="anchor" href="#shipped">The guides of the plugin</a></h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The five guides of the plugin">
+  <table>
+    <thead><tr><th>Guide</th><th>Files</th></tr></thead>
+    <tbody>
+      <tr><td><code>ember</code></td><td>The code and the templates of an app or an addon, in a package that has <code>ember-source</code></td></tr>
+      <tr><td><code>ember-tests</code></td><td>The tests of that package</td></tr>
+      <tr><td><code>python</code></td><td><code>**/*.py</code></td></tr>
+      <tr><td><code>ruby</code></td><td><code>**/*.rb</code></td></tr>
+      <tr><td><code>go</code></td><td><code>**/*.go</code></td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  They have only rules that are true for each repo of that language. When a linter checks a
+  rule, the guide gives the name of the linter rule. <code>quality doctor</code> then tells you
+  which of these rules your repo has off.
+</p>
 
 <h2 id="nested"><a class="anchor" href="#nested">A nested <code>REVIEW.md</code></a></h2>
 <p>
@@ -318,11 +338,10 @@
 <p>
   A starter is a review guide for one framework. It ships with the skill, in
   <code>skills/review-guide/starters/</code>, but it is not active. It becomes a guide only
-  when you tell the skill to copy it into your repo. There are three reasons:
+  when you tell the skill to copy it into your repo. There are two reasons:
 </p>
 <ul>
   <li>A team owns its guide. A guide is the knowledge of the team, and the starter is only the first version.</li>
-  <li>An active guide of the plugin gives findings that no person asked for.</li>
   <li>The versions of a framework are different. A line that is correct for one version is wrong for a different one.</li>
 </ul>
 <p>
@@ -341,7 +360,7 @@
   sections and the text from the starter file.
 </p>
 <p>
-  Five starters have an example. Each example is a real run. The change is small and is for Shelfmark, an invented library
+  Four starters have an example. Each example is a real run. The change is small and is for Shelfmark, an invented library
   app. It breaks some sections of the starter, and it has one case of a
   <code>Do not flag:</code> list. A subagent got the prompt of the
   <a href="#area-review">area review</a> with the starter text and the change. The page shows
@@ -356,9 +375,8 @@
 <button type="button" role="tab" id="starters-tab-3" aria-controls="starters-panel-3" aria-selected="false">rails</button>
 <button type="button" role="tab" id="starters-tab-4" aria-controls="starters-panel-4" aria-selected="false">rails-engine</button>
 <button type="button" role="tab" id="starters-tab-5" aria-controls="starters-panel-5" aria-selected="false">rails-migrations</button>
-<button type="button" role="tab" id="starters-tab-6" aria-controls="starters-panel-6" aria-selected="false">ember</button>
-<button type="button" role="tab" id="starters-tab-7" aria-controls="starters-panel-7" aria-selected="false">ember-addon</button>
-<button type="button" role="tab" id="starters-tab-8" aria-controls="starters-panel-8" aria-selected="false">react</button>
+<button type="button" role="tab" id="starters-tab-6" aria-controls="starters-panel-6" aria-selected="false">ember-addon</button>
+<button type="button" role="tab" id="starters-tab-7" aria-controls="starters-panel-7" aria-selected="false">react</button>
 </div>
 <div role="tabpanel" id="starters-panel-0" aria-labelledby="starters-tab-0" tabindex="0">
 <p class="starter-covers">The Python code of a Django app, with Django REST framework: models, views, serializers, forms, signals, tasks, the admin and the URLs.</p>
@@ -1074,134 +1092,6 @@
 </details>
 </div>
 <div role="tabpanel" id="starters-panel-6" aria-labelledby="starters-tab-6" tabindex="0">
-<p class="starter-covers">The components, routes, services and templates of an Ember app, in <code>.gts</code>, <code>.gjs</code>, TypeScript, JavaScript and <code>.hbs</code> files.</p>
-<p class="starter-files"><strong>Files.</strong> <code>app/**/*.gts</code> <code>app/**/*.gjs</code> <code>app/**/*.ts</code> <code>app/**/*.js</code> <code>app/**/*.hbs</code></p>
-<ul class="starter-sections">
-<li>Args and copied state <span class="sev important">Important</span></li>
-<li>Cleanup <span class="sev important">Important</span></li>
-<li>Data loading <span class="sev important">Important</span></li>
-<li>Accessibility <span class="sev important">Important</span></li>
-<li>Tests <span class="sev lines">On each line</span></li>
-<li>Ethos <span class="sev nit">Nit</span></li>
-</ul>
-<div class="xr">
-<p class="xr-head"><span class="chip">A real run</span> <strong>Show the days that are left, and renew a loan from its row.</strong> The row of a loan shows the days that are left and gets a Renew control. The product is Shelfmark, an invented library app.</p>
-<div class="xr-cols">
-<div class="xr-change">
-<h4>The change</h4>
-<figure class="diff">
-<figcaption><code>app/components/loan-row.gts</code></figcaption>
-<div class="diff-code" tabindex="0" role="group" aria-label="The change to app/components/loan-row.gts"><span class="dl hunk">@@ -1,4 +1,6 @@</span><span class="dl ctx"><span class="dn">1</span><span class="dm"> </span>import Component from '@glimmer/component';</span><span class="dl add"><span class="dn">2</span><span class="dm">+</span>import { tracked } from '@glimmer/tracking';</span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>import { on } from '@ember/modifier';</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>import type Loan from 'shelfmark/models/loan';</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>interface Signature {</span><span class="dl hunk">@@ -6,11 +8,34 @@ interface Signature {</span><span class="dl ctx"><span class="dn">8</span><span class="dm"> </span>  Element: HTMLLIElement;</span><span class="dl ctx"><span class="dn">9</span><span class="dm"> </span>}</span><span class="dl ctx"><span class="dn">10</span><span class="dm"> </span></span><span class="dl add"><span class="dn">11</span><span class="dm">+</span>const DAY = 24 * 60 * 60 * 1000;</span><span class="dl add"><span class="dn">12</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>export default class LoanRow extends Component&lt;Signature&gt; {</span><span class="dl add"><span class="dn">14</span><span class="dm">+</span>  @tracked now = Date.now();</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  constructor(owner: unknown, args: Signature['Args']) {</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>    super(owner, args);</span><span class="dl add is-hit"><span class="dn">18</span><span class="sr-only">Finding. </span><span class="dm">+</span>    setInterval(() =&gt; (this.now = Date.now()), 60_000);</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>  }</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span></span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  get daysLeft() {</span><span class="dl add"><span class="dn">22</span><span class="dm">+</span>    return Math.ceil((Date.parse(this.args.loan.dueOn) - this.now) / DAY);</span><span class="dl add"><span class="dn">23</span><span class="dm">+</span>  }</span><span class="dl add"><span class="dn">24</span><span class="dm">+</span></span><span class="dl add"><span class="dn">25</span><span class="dm">+</span>  renew = () =&gt; {</span><span class="dl add is-hit"><span class="dn">26</span><span class="sr-only">Finding. </span><span class="dm">+</span>    this.args.loan.dueOn = new Date(Date.parse(this.args.loan.dueOn) + 14 * DAY)</span><span class="dl add"><span class="dn">27</span><span class="dm">+</span>      .toISOString()</span><span class="dl add"><span class="dn">28</span><span class="dm">+</span>      .slice(0, 10);</span><span class="dl add"><span class="dn">29</span><span class="dm">+</span>    this.args.loan.renewals += 1;</span><span class="dl add"><span class="dn">30</span><span class="dm">+</span>  };</span><span class="dl add"><span class="dn">31</span><span class="dm">+</span></span><span class="dl ctx"><span class="dn">32</span><span class="dm"> </span>  &lt;template&gt;</span><span class="dl ctx"><span class="dn">33</span><span class="dm"> </span>    &lt;li class=&quot;loan-row&quot; ...attributes&gt;</span><span class="dl add is-clear"><span class="dn">34</span><span class="sr-only">Not flagged. </span><span class="dm">+</span>      &lt;img src=&quot;/assets/spine.svg&quot; alt=&quot;&quot; /&gt;</span><span class="dl ctx"><span class="dn">35</span><span class="dm"> </span>      &lt;span data-test-title&gt;{{@loan.title}}&lt;/span&gt;</span><span class="dl ctx"><span class="dn">36</span><span class="dm"> </span>      &lt;time data-test-due datetime={{@loan.dueOn}}&gt;{{@loan.dueOn}}&lt;/time&gt;</span><span class="dl add is-hit"><span class="dn">37</span><span class="sr-only">Finding. </span><span class="dm">+</span>      &lt;span data-test-days-left&gt;{{this.daysLeft}} days&lt;/span&gt;</span><span class="dl add is-hit"><span class="dn">38</span><span class="sr-only">Finding. </span><span class="dm">+</span>      &lt;div class=&quot;loan-row__renew&quot; data-test-renew {{on &quot;click&quot; this.renew}}&gt;Renew&lt;/div&gt;</span><span class="dl ctx"><span class="dn">39</span><span class="dm"> </span>    &lt;/li&gt;</span><span class="dl ctx"><span class="dn">40</span><span class="dm"> </span>  &lt;/template&gt;</span><span class="dl ctx"><span class="dn">41</span><span class="dm"> </span>}</span></div>
-</figure>
-<figure class="diff">
-<figcaption><code>tests/integration/components/loan-row-test.gts</code></figcaption>
-<div class="diff-code" tabindex="0" role="group" aria-label="The change to tests/integration/components/loan-row-test.gts"><span class="dl hunk">@@ -1,6 +1,6 @@</span><span class="dl ctx"><span class="dn">1</span><span class="dm"> </span>import { module, test } from 'qunit';</span><span class="dl ctx"><span class="dn">2</span><span class="dm"> </span>import { setupRenderingTest } from 'shelfmark/tests/helpers';</span><span class="dl del"><span class="dn"></span><span class="dm">-</span>import { render } from '@ember/test-helpers';</span><span class="dl add"><span class="dn">3</span><span class="dm">+</span>import { click, render } from '@ember/test-helpers';</span><span class="dl ctx"><span class="dn">4</span><span class="dm"> </span>import LoanRow from 'shelfmark/components/loan-row';</span><span class="dl ctx"><span class="dn">5</span><span class="dm"> </span></span><span class="dl ctx"><span class="dn">6</span><span class="dm"> </span>module('Integration | Component | loan-row', function (hooks) {</span><span class="dl hunk">@@ -12,4 +12,11 @@ module('Integration | Component | loan-row', function (hooks) {</span><span class="dl ctx"><span class="dn">12</span><span class="dm"> </span>    assert.dom('[data-test-title]').hasText('The Dispossessed');</span><span class="dl ctx"><span class="dn">13</span><span class="dm"> </span>    assert.dom('[data-test-due]').hasText('2026-12-20');</span><span class="dl ctx"><span class="dn">14</span><span class="dm"> </span>  });</span><span class="dl add"><span class="dn">15</span><span class="dm">+</span></span><span class="dl add"><span class="dn">16</span><span class="dm">+</span>  test('a click on Renew moves the due date by 14 days', async function (assert) {</span><span class="dl add"><span class="dn">17</span><span class="dm">+</span>    const loan = { title: 'The Dispossessed', dueOn: '2026-12-20', renewals: 0 };</span><span class="dl add"><span class="dn">18</span><span class="dm">+</span>    await render(&lt;template&gt;&lt;LoanRow @loan={{loan}} /&gt;&lt;/template&gt;);</span><span class="dl add"><span class="dn">19</span><span class="dm">+</span>    await click('[data-test-renew]');</span><span class="dl add"><span class="dn">20</span><span class="dm">+</span>    assert.strictEqual(loan.dueOn, '2027-01-03');</span><span class="dl add"><span class="dn">21</span><span class="dm">+</span>  });</span><span class="dl ctx"><span class="dn">22</span><span class="dm"> </span>});</span></div>
-</figure>
-</div>
-<div class="xr-found">
-<h4>The area review: 4 findings, and 1 item that it did not flag</h4>
-<ol class="findings">
-<li class="finding">
-<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Args and copied state</span> <code>app/components/loan-row.gts:26</code></p>
-<p><code>renew</code> mutates the object that came in as the arg <code>@loan</code>: it assigns <code>this.args.loan.dueOn</code> and increments <code>this.args.loan.renewals</code> (line 29). The parent owns the loan, and the component must call an action.</p>
-<p class="finding-do"><strong>What to do.</strong> Add an arg such as <code>@onRenew</code> to the signature and call it with the loan from <code>renew</code>. Let the parent (the route or the model) change <code>dueOn</code> and <code>renewals</code> and save.</p>
-</li>
-<li class="finding">
-<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Cleanup</span> <code>app/components/loan-row.gts:18</code></p>
-<p>The constructor starts <code>setInterval</code> and nothing removes it. Each row leaves one timer that runs after the component is destroyed, and the timer sets <code>this.now</code> on a destroyed owner.</p>
-<p class="finding-do"><strong>What to do.</strong> Keep the id of the timer and clear it on destroy: <code>registerDestructor(this, () =&gt; clearInterval(id))</code> from <code>@ember/destroyable</code>, or <code>willDestroy</code>. A better structure is one clock for the list (a service or a parent) that gives <code>now</code> to each row.</p>
-</li>
-<li class="finding">
-<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Accessibility</span> <code>app/components/loan-row.gts:38</code></p>
-<p>A click handler is on a <code>div</code>, which is not interactive. It has no role and no keyboard handler, so a keyboard user cannot renew a loan.</p>
-<p class="finding-do"><strong>What to do.</strong> Use <code>&lt;button type=&quot;button&quot; data-test-renew {{on &quot;click&quot; this.renew}}&gt;Renew&lt;/button&gt;</code>.</p>
-</li>
-<li class="finding">
-<p class="finding-head"><span class="sev important">Important</span> <span class="finding-sec">Tests</span> <code>app/components/loan-row.gts:37</code></p>
-<p>The days-left text (<code>daysLeft</code>, <code>[data-test-days-left]</code>) is new behaviour of the component, and no rendering test checks it. The changed test file checks only the Renew click.</p>
-<p class="finding-do"><strong>What to do.</strong> Add a rendering test that renders a loan with a known <code>dueOn</code> and a fixed time, and asserts the text of <code>[data-test-days-left]</code>.</p>
-</li>
-<li class="finding is-clear">
-<p class="finding-head"><span class="sev clear">No finding</span> <span class="finding-sec">Accessibility</span> <code>app/components/loan-row.gts:34</code></p>
-<p><code>&lt;img src=&quot;/assets/spine.svg&quot; alt=&quot;&quot; /&gt;</code> is an image with <code>alt=&quot;&quot;</code> that is only decoration. This is the <code>Do not flag</code> item of the section.</p>
-</li>
-</ol>
-<p class="small">A subagent got the prompt of the area review (<code>skills/polish-once/reference/area-review.md</code>) with the starter text, the base and the changed files of the area. It got no other text. The text of each finding is the text of the reviewer. A "No finding" item is a case that the reviewer checked and did not record: the report of the reviewer named it.</p>
-</div>
-</div>
-</div>
-<details class="starter-text">
-<summary>The full text of <code>ember.md</code></summary>
-<div class="install">
-  <pre><code><span class="tok-cmd">---</span>
-<span class="tok-cmd">name:</span> ember
-<span class="tok-cmd">paths:</span>
-  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.gts'</span>
-  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.gjs'</span>
-  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.ts'</span>
-  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.js'</span>
-  <span class="tok-cmd">-</span> <span class="tok-str">'app/**/*.hbs'</span>
-<span class="tok-cmd">---</span></code></pre>
-</div>
-<div class="review">
-<div class="review-body md">
-<h4>Review guide: Ember</h4>
-<h5>Args and copied state (Important)</h5>
-<p>The parent owns an arg. A copy of state is correct only until its source changes.</p>
-<p>Flag:</p>
-<ul>
-<li>An assignment to an arg, or a mutation of an object or an array that came in as an arg, where the component must call an action.</li>
-<li>A tracked property that copies an arg or other tracked state, and that a modifier or other code keeps in sync, where a getter is correct.</li>
-</ul>
-<p>Do not flag:</p>
-<ul>
-<li>A local copy that is the draft of a form, when the component sends it up with an action.</li>
-</ul>
-<h5>Cleanup (Important)</h5>
-<p>Work that continues after its owner is destroyed is a memory leak, and it gives errors in later tests.</p>
-<p>Flag:</p>
-<ul>
-<li>A listener, a timer, an observer or a subscription that a modifier, a service or a component adds and does not remove.</li>
-<li>Async work that sets state after the owner is destroyed.</li>
-</ul>
-<h5>Data loading (Important)</h5>
-<p>Flag:</p>
-<ul>
-<li>A request in a component that renders for each row of a list.</li>
-<li>Page data that a component loads, where the model hook of the route is correct.</li>
-<li>A new route that loads data, with no loading state or no error state in the route or in a parent route.</li>
-</ul>
-<h5>Accessibility (Important)</h5>
-<p>Flag:</p>
-<ul>
-<li>A click handler on an HTML element that is not interactive, such as a <code>div</code>, with no role and no keyboard handler.</li>
-<li>A form control with no label.</li>
-<li>An image with no alt text.</li>
-<li>A dialog that does not manage focus.</li>
-</ul>
-<p>Do not flag:</p>
-<ul>
-<li>An image with <code>alt=&quot;&quot;</code> that is only decoration.</li>
-</ul>
-<h5>Tests</h5>
-<p>Flag:</p>
-<ul>
-<li>New behaviour of a component or a route, with no rendering test or application test that checks that behaviour (Important).</li>
-<li>A selector on a CSS class (Nit).</li>
-<li>A wait on a timer (Nit).</li>
-</ul>
-<h5>Ethos (Nit)</h5>
-<ul>
-<li>Data down, actions up.</li>
-<li>State that a user expects after a reload or in a shared link is in the URL.</li>
-<li>New code has no classic syntax: classic classes, mixins, observers, computed properties.</li>
-<li>Use a framework primitive before a library.</li>
-</ul>
-</div>
-</div>
-</details>
-</div>
-<div role="tabpanel" id="starters-panel-7" aria-labelledby="starters-tab-7" tabindex="0">
 <p class="starter-covers">The components, modifiers, helpers and services of an addon that Ember apps install: the public API, cleanup, server rendering and accessibility.</p>
 <p class="starter-files"><strong>Files.</strong> <code>src/**/*.gts</code> <code>src/**/*.gjs</code> <code>src/**/*.ts</code> <code>src/**/*.js</code></p>
 <ul class="starter-sections">
@@ -1322,7 +1212,7 @@
 </div>
 </details>
 </div>
-<div role="tabpanel" id="starters-panel-8" aria-labelledby="starters-tab-8" tabindex="0">
+<div role="tabpanel" id="starters-panel-7" aria-labelledby="starters-tab-7" tabindex="0">
 <p class="starter-covers">The components and the hooks of a React app. One section is for a framework with server components, server actions or route handlers.</p>
 <p class="starter-files"><strong>Files.</strong> <code>**/*.tsx</code> <code>**/*.jsx</code> <code>**/hooks/**/*.ts</code> <code>**/hooks/**/*.js</code> <code>**/route.ts</code> <code>**/route.js</code> <code>**/actions.ts</code> <code>**/actions.js</code></p>
 <ul class="starter-sections">

@@ -643,7 +643,7 @@ describe('build', () => {
     assert.match(first.get('index.html'), /href="guide\/review-guide\.html"/)
   })
 
-  it('shows the section form, the nested REVIEW.md and the nine starters on the review-guide page', () => {
+  it('shows the section form, the nested REVIEW.md and the eight starters on the review-guide page', () => {
     const page = first.get('guide/review-guide.html')
     for (const id of ['sections', 'nested', 'starters'])
       assert.match(page, new RegExp(`<h2 id="${id}">`), id)
@@ -658,7 +658,6 @@ describe('build', () => {
         'rails',
         'rails-engine',
         'rails-migrations',
-        'ember',
         'ember-addon',
         'react',
       ],
@@ -677,10 +676,10 @@ describe('build', () => {
     assert.match(first.get('llms.txt'), /\[review-guide\]\([^)]+\): .*starter/)
   })
 
-  // The five examples: the four framework starters and one migrations starter.
-  const EXAMPLES = ['django', 'django-migrations', 'rails', 'ember', 'react']
+  // The four examples: the three framework starters and one migrations starter.
+  const EXAMPLES = ['django', 'django-migrations', 'rails', 'react']
 
-  it('has the change and the findings of a real area review for five starters', () => {
+  it('has the change and the findings of a real area review for four starters', () => {
     for (const { name, sections } of starterRows(root)) {
       const example = starterExample(root, name)
       assert.equal(example !== undefined, EXAMPLES.includes(name), name)
@@ -912,7 +911,7 @@ describe('build', () => {
     assert.ok(at > 0)
     const section = page.slice(at, page.indexOf('</section>', at))
     assert.match(section, /<h2 id="guides-title">/)
-    for (const name of ['django', 'rails', 'ember', 'react'])
+    for (const name of ['django', 'rails', 'react'])
       assert.ok(section.includes(`<code>${name}</code>`), name)
     const { review } = starterExample(root, 'django')
     const f = review.findings[0]

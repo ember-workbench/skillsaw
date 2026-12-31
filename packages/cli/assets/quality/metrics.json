@@ -144,6 +144,12 @@
       "install": "npm install --save-dev eslint",
       "url": "https://eslint.org"
     },
+    "ember-template-lint": {
+      "bin": ["node_modules/.bin/ember-template-lint"],
+      "check": ["--version"],
+      "install": "npm install --save-dev ember-template-lint",
+      "url": "https://github.com/ember-template-lint/ember-template-lint"
+    },
     "ruff": {
       "bin": [".venv/bin/ruff", "ruff"],
       "check": ["--version"],
@@ -156,6 +162,18 @@
       "check": ["--version"],
       "install": "gem install rubocop",
       "url": "https://rubocop.org"
+    },
+    "brakeman": {
+      "bin": ["bin/brakeman", "brakeman"],
+      "check": ["--version"],
+      "install": "gem install brakeman",
+      "url": "https://brakemanscanner.org"
+    },
+    "golangci-lint": {
+      "bin": ["golangci-lint"],
+      "check": ["--version"],
+      "install": "https://golangci-lint.run/docs/welcome/install/",
+      "url": "https://golangci-lint.run"
     },
     "staticcheck": {
       "bin": ["staticcheck"],
@@ -244,6 +262,22 @@
             "--exit-zero",
             "--no-fix"
           ],
+          "repo": {
+            "files": [
+              { "file": "ruff.toml" },
+              { "file": ".ruff.toml" },
+              { "file": "pyproject.toml", "text": "^\\[tool\\.ruff" }
+            ],
+            "args": [
+              "check",
+              "--force-exclude", "--extend-select",
+              "PLR0911,PLR0912,PLR0915,SIM,RET",
+              "--output-format",
+              "json",
+              "--exit-zero",
+              "--no-fix"
+            ]
+          },
           "rules": { "CQ-BRANCH": ["PLR0911", "PLR0912", "PLR0915"], "CQ-SIMP": ["SIM", "RET"] }
         }
       ],
@@ -264,6 +298,15 @@
             "--only",
             "Metrics/AbcSize,Metrics/PerceivedComplexity,Style/GuardClause,Style/RedundantReturn,Style/SoleNestedConditional,Style/NestedTernaryOperator"
           ],
+          "repo": {
+            "files": [{ "file": ".rubocop.yml" }],
+            "args": [
+              "--force-exclusion", "--format",
+              "json",
+              "--only",
+              "Metrics/AbcSize,Metrics/PerceivedComplexity,Style/GuardClause,Style/RedundantReturn,Style/SoleNestedConditional,Style/NestedTernaryOperator,Lint,Security"
+            ]
+          },
           "rules": {
             "CQ-BRANCH": ["Metrics/AbcSize", "Metrics/PerceivedComplexity"],
             "CQ-SIMP": [
@@ -434,5 +477,89 @@
       "linterNote": "No linter of the list gives these metrics for Solidity",
       "coupling": { "tool": "skillsaw", "format": "imports", "args": [] }
     }
-  }
+  },
+  "standard": [
+    {
+      "tool": "eslint",
+      "guide": "ember",
+      "ext": [".gts", ".gjs", ".ts", ".js"],
+      "when": { "file": "package.json", "text": "\"ember-source\"\\s*:" },
+      "config": { "format": "eslint-config", "args": ["--print-config", "{file}"] },
+      "plugin": "npm install --save-dev eslint-plugin-ember",
+      "rules": ["ember/no-tracked-properties-from-args", "ember/no-side-effects"]
+    },
+    {
+      "tool": "ember-template-lint",
+      "guide": "ember",
+      "ext": [".gts", ".gjs", ".hbs"],
+      "when": { "file": "package.json", "text": "\"ember-source\"\\s*:" },
+      "config": { "format": "template-lint-config", "args": ["--print-config", "{file}"] },
+      "rules": ["no-invalid-interactive", "require-input-label", "require-valid-alt-text"],
+      "hint": {
+        "files": [
+          { "file": ".template-lintrc.js" },
+          { "file": ".template-lintrc.cjs" },
+          { "file": ".template-lintrc.mjs" }
+        ],
+        "format": "template-lint-json",
+        "args": ["--format", "json"]
+      }
+    },
+    {
+      "tool": "ruff",
+      "guide": "python",
+      "ext": [".py"],
+      "config": { "format": "ruff-settings", "args": ["check", "--show-settings", "{file}"] },
+      "rules": ["E722", "S110", "B006", "S113", "S602", "ASYNC251"]
+    },
+    {
+      "tool": "rubocop",
+      "guide": "ruby",
+      "ext": [".rb"],
+      "config": {
+        "format": "rubocop-cops",
+        "args": [
+          "--show-cops",
+          "{rules}"
+        ]
+      },
+      "rules": [
+        "Style/RescueModifier",
+        "Lint/SuppressedException",
+        "Lint/RescueException",
+        "Security/YAMLLoad",
+        "Security/MarshalLoad"
+      ]
+    },
+    {
+      "tool": "rubocop",
+      "guide": "ruby",
+      "ext": [".rb"],
+      "when": { "file": "Gemfile", "text": "^\\s*gem ['\"]rails['\"]" },
+      "config": {
+        "format": "rubocop-cops",
+        "args": [
+          "--show-cops",
+          "Style/RescueModifier,{rules}"
+        ]
+      },
+      "plugin": "gem install rubocop-rails",
+      "rules": ["Rails/UniqueValidationWithoutIndex", "Rails/TimeZone", "Rails/Date"]
+    },
+    {
+      "tool": "brakeman",
+      "guide": "ruby",
+      "ext": [".rb"],
+      "when": { "file": "Gemfile", "text": "^\\s*gem ['\"]rails['\"]" },
+      "rules": [],
+      "note": "For the gate, not the hook. Its license is free for your own software; a commercial use needs a paid license"
+    },
+    {
+      "tool": "golangci-lint",
+      "guide": "go",
+      "ext": [".go"],
+      "rules": ["errcheck", "httpresponse", "lostcancel"],
+      "note": "For the gate, not the hook. Its standard set has errcheck and govet"
+    }
+  ]
 }
