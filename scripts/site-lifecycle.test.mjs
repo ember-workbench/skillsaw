@@ -222,6 +222,12 @@ describe('workflows', () => {
     assert.deepEqual(build[3].slice(0, 3), ['quick', 'repro', 'implement'])
   })
 
+  it('puts test-audit in the Prove phase of the skills map, after e2e-tests', () => {
+    const prove = PHASES.find(([id]) => id === 'prove')
+    assert.deepEqual(prove[3].slice(-2), ['e2e-tests', 'test-audit'])
+    assert.equal(entry('prove', 'test-audit').page, 'test-audit')
+  })
+
   it('puts remediate-comments in the Review phase of the skills map, after pr', () => {
     const review = PHASES.find(([id]) => id === 'review')
     assert.deepEqual(review[3].slice(-2), ['pr', 'remediate-comments'])

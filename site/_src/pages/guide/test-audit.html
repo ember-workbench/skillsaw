@@ -1,0 +1,66 @@
+<!--
+title: test-audit
+nav: test-audit
+description: The test-audit skill finds tautological tests in unit, integration and end-to-end suites. It reads the tests, then breaks the product in a temporary worktree and runs each suspect. A test that stays green proves nothing.
+-->
+<h1><code>test-audit</code></h1>
+<p class="lead">Find the tests that stay green when the product is broken. Each verdict comes from a test run.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#proof">The proof</a></li>
+  <li><a href="#verdicts">The verdicts</a></li>
+  <li><a href="#guide">The guide</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A tautological test passes when the product is correct, and also when it is broken. One
+  example is a mock that the test reads back. Another is a <code>Then</code> that is true before
+  the <code>When</code>. Such a test adds to the count and
+  finds no defect.
+</p>
+<p>
+  To read a test is not sufficient, because a good test can look bad. So the skill breaks the
+  product and runs the test.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>Use it when a suite is green and you do not trust it, or before you merge many new tests.</p>
+<ol>
+  <li><strong>Read.</strong> The tests of the branch or of one path, and the product code that they cover.</li>
+  <li><strong>Interview.</strong> Required: the scope, and what to do with a test that proves nothing.</li>
+  <li><strong>List.</strong> Each suspect, with the product change that must make it fail.</li>
+  <li><strong>Prepare.</strong> A temporary worktree, so your files do not change. Two controls: each suspect passes with no change, and a test that you trust fails with a break.</li>
+  <li><strong>Prove.</strong> One break and one test run for each suspect.</li>
+  <li><strong>Correct.</strong> Only when you ask. The corrected test must fail with the same break.</li>
+</ol>
+
+<h2 id="proof">The proof</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The proof of each type of suspect">
+  <table>
+    <thead><tr><th>Suspect</th><th>The break</th></tr></thead>
+    <tbody>
+      <tr><td>No assertion, a mock of the subject, or the data of the factory</td><td>Break the behavior that the name of the test promises.</td></tr>
+      <tr><td>The result is there before the action, or an end-to-end assertion has no <code>await</code></td><td>Remove the action.</td></tr>
+      <tr><td>A stub, then an assertion on the stub</td><td>Break the product code that uses the response.</td></tr>
+      <tr><td>A test that nothing changes</td><td>Break the product so that the thing changes.</td></tr>
+      <tr><td>The expected value is a copy of the formula</td><td>None. The skill reports it from reading, and says so.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="verdicts">The verdicts</h2>
+<ul>
+  <li><strong>Proves nothing.</strong> The product is broken, and the test passes.</li>
+  <li><strong>Sound.</strong> The test fails at its assertion.</li>
+  <li><strong>Not proven.</strong> The test did not run, or a control failed. The result gives the reason.</li>
+</ul>
+
+<h2 id="guide">The guide</h2>
+<p>
+  The <code>test-proof</code> <a href="review-guide.html#shipped">review guide</a> defines a
+  tautological test. <a href="code-quality.html#hints"><code>hints</code></a> names it to the agent
+  that writes a test, and <a href="polish-once.html"><code>polish-once</code></a> reviews each
+  changed test against it. So most of these tests stop before an audit.
+</p>

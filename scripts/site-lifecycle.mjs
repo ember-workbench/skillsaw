@@ -69,7 +69,7 @@ export const PHASES = [
     'prove',
     'Prove',
     'Show that each feature works, with real screenshots and real test runs.',
-    ['walkthrough', 'qa-steps', 'e2e-tests'],
+    ['walkthrough', 'qa-steps', 'e2e-tests', 'test-audit'],
   ],
   [
     'rollout',
@@ -171,6 +171,7 @@ const SKILLS = {
     'e2e-tests',
     'A Gherkin scenario for each PRD criterion, on local, test, staging and production.',
   ],
+  'test-audit': ['test-audit', 'The tests that stay green when the product is broken.'],
 }
 
 /** A part of one skill: the steps of one group of its bank, with a title of its own. */

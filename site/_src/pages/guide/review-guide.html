@@ -118,12 +118,12 @@ description: The review-guide skill writes a review guide: one Markdown file wit
   <li>The agent collects the guides of all four folders by name.</li>
   <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
   <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
-  <li>The plugin has five active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>The plugin has six active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
   <li>A rule of the repo wins over a guide.</li>
 </ul>
 
 <h3 id="shipped">The guides of the plugin</h3>
-<div class="table-wrap" tabindex="0" role="group" aria-label="The five guides of the plugin">
+<div class="table-wrap" tabindex="0" role="group" aria-label="The six guides of the plugin">
   <table>
     <thead><tr><th>Guide</th><th>Files</th></tr></thead>
     <tbody>
@@ -132,11 +132,12 @@ description: The review-guide skill writes a review guide: one Markdown file wit
       <tr><td><code>python</code></td><td><code>**/*.py</code></td></tr>
       <tr><td><code>ruby</code></td><td><code>**/*.rb</code></td></tr>
       <tr><td><code>go</code></td><td><code>**/*.go</code></td></tr>
+      <tr><td><code>test-proof</code></td><td>The test files of each language: which tests pass when the product is broken. The <a href="test-audit.html"><code>test-audit</code></a> skill proves its findings.</td></tr>
     </tbody>
   </table>
 </div>
 <p>
-  They have only rules that are true for each repo of that language. When a linter checks a
+  They have only rules that are true for each repo with those files. When a linter checks a
   rule, the guide gives the name of the linter rule. <code>quality doctor</code> then tells you
   which of these rules your repo has off.
 </p>
