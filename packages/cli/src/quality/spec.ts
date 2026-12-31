@@ -210,25 +210,3 @@ export function hasFile(root: string, dir: string, files: RepoFile[]): boolean {
 export function metricText(text: string, values: Record<string, number>): string {
   return text.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all))
 }
-
-/** The metric table and the language table for `skills/code-quality/SKILL.md`, as Markdown. A test keeps them equal. */
-export function skillTables(spec: Spec): string {
-  const values = { ...spec.defaults, healthy: spec.healthy }
-  const metrics = spec.metrics.map(
-    m => `| ${m.id} | ${m.name} | ${metricText(m.threshold, values)} | ${m.measuredBy} |`,
-  )
-  const languages = Object.entries(spec.languages).map(([id, l]) => {
-    const t = { ...spec.defaults, ...l.thresholds }
-    const linters = l.linters.map(x => `${x.tool}: ${Object.keys(x.rules).join(', ')}`).join('; ')
-    return `| ${l.name} (\`${id}\`) | ${t.cc} | ${t.floc} | ${t.param} | ${t.nest} | ${t.loc} | ${linters || 'not measured'} | ${l.coupling?.tool ?? 'not measured'} |`
-  })
-  return [
-    '| ID | Metric | Threshold | Measured by |',
-    '|----|--------|-----------|-------------|',
-    ...metrics,
-    '',
-    '| Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |',
-    '|----------|-------|---------|----------|---------|--------|--------|---------|',
-    ...languages,
-  ].join('\n')
-}

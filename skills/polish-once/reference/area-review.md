@@ -6,9 +6,9 @@ defines the guide, its sections, the nested `REVIEW.md`, the chain and the match
 
 ## Procedure
 
-1. Do "Find the guides that match" of `guide-format.md` for the changed files, or for the
-   files that `polish-loop` gives. For the changed files,
-   `npx @skillsaw/cli polish guides --base <base> --areas` prints the guides and their files.
+1. Run `npx @skillsaw/cli polish guides --base <base> --areas`. It prints each guide that matches
+   the changed files, with its files. When `polish-loop` gives a list of files, run
+   `npx @skillsaw/cli hints <file>…` on that list: it can have files that the diff does not change.
 2. With no match, stop. Give one line in the result: "No review guide matches the diff."
 3. Fill the prompt below for each guide that matches. `{base}` is
    `git merge-base <base> HEAD`.

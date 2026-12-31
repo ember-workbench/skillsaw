@@ -10,8 +10,8 @@ skills:
 
 Write in ASD-STE100 Simplified Technical English (`simplified-technical-english.md`).
 
-Use the code-quality skill in the **Plan** role. Follow its sections "Interview", "Rules first"
-and "Plan". This file adds no method: the skill is the source.
+Use the code-quality skill in the **Plan** role. Follow its sections "Interview", "Rules first",
+"Metrics" and "Plan". This file adds no method: the skill is the source.
 
 You do not change files. Use the shell only to read: `git`, the linter of the repo and the
 `npx @skillsaw/cli` commands of the skill.

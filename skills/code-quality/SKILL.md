@@ -33,43 +33,24 @@ rules is a finding with the id `REVIEW`.
 Use the metric ID in each finding. **The ratchet:** a threshold applies to new or changed code
 only.
 
-<!-- metrics:start -->
-| ID | Metric | Threshold | Measured by |
-|----|--------|-----------|-------------|
-| CQ-HEALTH | Health | does not go down; 80 or more is healthy | skillsaw, from the lizard values |
-| CQ-CC | Cyclomatic complexity of a function | ≤ 10 | lizard (CCN) |
-| CQ-FLOC | Code lines of a function | ≤ 50; ≤ 150 for a template | lizard (NLOC) |
-| CQ-PARAM | Parameters of a function | ≤ 5 | lizard (PARAM) |
-| CQ-NEST | Nested control structures of a function | ≤ 5 | lizard -ENS (NS) |
-| CQ-BRANCH | Branches, returns and statements of a function | 0 new findings, with the limits of the linter | the linter of the language |
-| CQ-SIMP | Simplification smells | 0 new findings | the linter of the language |
-| CQ-LOC | Code lines of a file | a file does not grow past 400 | lizard (file NLOC) |
-| CQ-COUP | Coupling: Ce, Ca and instability | instability goes up by no more than 0.05 on a module with 10 or more importers | skillsaw for TypeScript, JavaScript, Go, Rust and Solidity, else the dependency tool of the language |
-| CQ-LCOM4 | Cohesion of a class | a class does one job | review |
-| SM-RULE | State machine rule | 0 new breaks | review, with rules/state-machines.md |
-| CQ-ENUM | String comparison where an enum is necessary | 0 new | review, with rules/enum-comparisons.md |
-| CQ-N1 | Query count of one request | no growth with the row count | review, and a query count assertion in the tests |
-| CQ-COV | Tests for the changed behavior | each change of behavior has a test that fails without it | review of the diff |
+The CLI has the metrics, the limits, the languages and the tools. They can change with no change
+of this skill, so read them there:
 
-| Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |
-|----------|-------|---------|----------|---------|--------|--------|---------|
-| TypeScript and JavaScript (`typescript`) | 10 | 50 | 4 | 5 | 400 | eslint: CQ-BRANCH, CQ-SIMP | skillsaw |
-| Python (`python`) | 10 | 50 | 5 | 5 | 400 | ruff: CQ-BRANCH, CQ-SIMP | ruff |
-| Ruby (`ruby`) | 10 | 25 | 5 | 5 | 400 | rubocop: CQ-BRANCH, CQ-SIMP | not measured |
-| Go (`go`) | 15 | 60 | 5 | 5 | 400 | staticcheck: CQ-SIMP; gocognit: CQ-BRANCH | skillsaw |
-| Java (`java`) | 10 | 50 | 5 | 5 | 400 | pmd: CQ-BRANCH, CQ-SIMP | not measured |
-| Kotlin (`kotlin`) | 15 | 60 | 6 | 5 | 400 | detekt: CQ-BRANCH, CQ-SIMP | not measured |
-| C# (`csharp`) | 10 | 50 | 5 | 5 | 400 | dotnet: CQ-SIMP | not measured |
-| Rust (`rust`) | 15 | 60 | 7 | 5 | 400 | clippy: CQ-BRANCH, CQ-SIMP | skillsaw |
-| Solidity (`solidity`) | 10 | 50 | 5 | 5 | 400 | not measured | skillsaw |
-<!-- metrics:end -->
+- **Plan and Code:** run `npx @skillsaw/cli quality doctor` before you start, also when a caller
+  gives the role. It prints each metric ID with its default limit, and the limits of each language
+  with the values of the team.
+- **Review:** `quality measure --json` gives `legend` (each metric ID, its limit, what measures it
+  and its fix) and `thresholds` (the limits of each language of the diff).
+
+If the output has no limits, the CLI is older than this skill. Tell the user, and do not guess a
+limit.
 
 - **CQ-COUP "not measured"**: review the imports of the diff by hand.
 - **CQ-HEALTH** (0 to 100) includes the old code of the changed product files. Tests do not count. Its
   direction is `UP`, `DOWN`, `SAME`, or `NEW` for only new files.
 - Team thresholds go in `quality.thresholds` of `.skillsaw/config.json`, for example
-  `{ "cc": 12, "go": { "floc": 80 } }`. The keys are `cc`, `floc`, `param`, `nest`, `loc`,
-  `coupDelta` and `coupImporters`.
+  `{ "cc": 12, "go": { "floc": 80 } }`. The keys are `cc`, `floc`, `tfloc` (a template), `param`,
+  `nest`, `loc`, `coupDelta` and `coupImporters`.
 - A parameter list that a framework sets is exempt from CQ-PARAM. That includes the route
   handlers of the usual web frameworks, and each decorator in `quality.exempt.decorators`. A
   `skillsaw-exempt` comment exempts one metric of one function: `reference/exempt.md`. In a
@@ -78,7 +59,7 @@ only.
 ## 4. Tools
 
 ```sh
-npx @skillsaw/cli quality doctor        # missing tools and linters, and guide rules that are off
+npx @skillsaw/cli quality doctor        # missing tools and linters, guide rules that are off, and the limits
 npx @skillsaw/cli quality measure [--base <ref>] [--json]   # the changed files against the base
 npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new page, a history point, the index
 npx @skillsaw/cli quality report --no-save   # the summary only
@@ -95,10 +76,9 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines, a
 - **`warnings`** not empty: find the cause, and measure again while no other tool writes files.
 - **A tool is absent:** its metrics are "not measured". Install it only when the user agrees,
   with the `quality doctor` command.
-- **`.gts`, `.gjs`:** lizard measures the script. skillsaw counts each `<template>` as one
-  function, with the limit 150 for its code lines.
-- **`.mts`, `.cts`, `.vue`, `.svelte`** are not measured. In Review, read each changed function,
-  and add one finding that names these files (`Nit` if no other).
+- **A `<template>` in a script file** counts as one function. CQ-FLOC gives its limit.
+- **`noTool`** in JSON has the changed source files that no tool reads. In Review, read each
+  changed function of them, and add one finding that names these files (`Nit` if no other).
 
 ## 5. Hints after each edit
 
@@ -143,8 +123,8 @@ change. Give no time estimates.
 Do not change source files (`polish-once` fixes the findings).
 
 1. Run `quality measure --json`, unless the caller gives its output.
-2. Read `git diff <base>...HEAD` and `git diff` for the review metrics, the smells and the
-   rules of each review guide (section 2).
+2. Read `git diff <base>...HEAD` and `git diff` for each metric that `legend` gives as measured
+   by a review, for the smells, and for the rules of each review guide (section 2).
 3. Levels: `Important` (a broken limit or rule, or the review guide says so), `Nit` (a small
    step down), `Good` (a step up, no fix). When a rule gives `Important` and the cost is small,
    keep the level and give the cost in the evidence. Only the team accepts a finding.

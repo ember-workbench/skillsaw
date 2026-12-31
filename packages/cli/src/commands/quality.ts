@@ -2,7 +2,13 @@ import { isAbsolute, join } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
-import { doctorOf, type Doctor, type DoctorLanguage, type DoctorTool } from '../quality/doctor'
+import {
+  doctorOf,
+  limitLines,
+  type Doctor,
+  type DoctorLanguage,
+  type DoctorTool,
+} from '../quality/doctor'
 import { gate, gateLines } from '../quality/gate'
 import { measure } from '../quality/measure'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
@@ -15,7 +21,7 @@ import { readRecord } from '../polish/record'
 const USAGE = `skillsaw quality <action>
 
   doctor [--json]                           List the measuring tools of each language in the repo: present or missing.
-                                            Then list its standard linters, and the rules of the review guides that are off.
+                                            Then list its standard linters, the rules of the review guides that are off, and the limits.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
@@ -87,7 +93,7 @@ function doctor(args: Args, io: IO, run: Run): number {
   const spec = loadSpec()
   const result = doctorOf(spec, io.cwd, trackedFiles(io, run), run)
   if (args.flags.json) io.out(JSON.stringify(result, null, 2))
-  else doctorLines(spec, result).forEach(io.out)
+  else [...doctorLines(spec, result), ...limitLines(result)].forEach(io.out)
   return 0
 }
 

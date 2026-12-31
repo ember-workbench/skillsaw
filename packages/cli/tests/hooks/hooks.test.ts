@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { isTest, languageOf, loadSpec } from '../../src/quality/spec'
+import { loadSpec } from '../../src/quality/spec'
 import { guidesFor } from '../../src/review-guide/match'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
@@ -138,45 +138,35 @@ describe('hooks/hints.sh', () => {
     for (const ext of exts) expect(starts(join(repo, `src/a${ext}`)), ext).toBe(true)
   })
 
-  it('starts the CLI for exactly the files that can have a hint', () => {
+  it('starts the CLI for each file of code: a test, a template and a type that it does not know', () => {
+    for (const file of [
+      'src/a.test.ts',
+      'pkg/a_test.go',
+      'spec/a.rb',
+      'contracts/A.t.sol',
+      'app/templates/a.hbs',
+      'src/with space.ts',
+      'src/a.swift',
+      'src/a.new-language',
+    ])
+      expect(starts(join(repo, file)), file).toBe(true)
+  })
+
+  it('does not start the CLI for a document or for data: most of these edits must not wait', () => {
     for (const file of [
       'README.md',
       'docs/prd/a/index.html',
       'package.json',
       'src/style.css',
+      '.github/workflows/ci.yml',
+      'Cargo.toml',
+      'pnpm-lock.yaml',
+      'Gemfile.lock',
+      'assets/logo.svg',
       'Makefile',
-      'src/a.test.ts',
-      'src/a-spec.js',
-      'src/a.test.d.ts',
-      'src/latest.ts',
-      'src/contest.py',
-      'src/test_a.py',
-      'pkg/a_test.go',
-      'src/ATest.java',
-      'src/ATests.kt',
-      'src/Attest.rs',
-      'contracts/A.t.sol',
-      'contracts/A.sol',
-      'tests/helper.ts',
-      'spec/a.rb',
-      'app/specs/a.rb',
-      'src/__tests__/a.tsx',
-      'cypress/a.ts',
-      'e2e/steps/a.ts',
-      'src/tested/a.ts',
-      'src/with space.ts',
+      '.gitignore',
     ])
-      expect(starts(join(repo, file)), file).toBe(
-        languageOf(loadSpec(), file) !== undefined && !isTest(file),
-      )
-  })
-
-  it('does not read a folder above the project as a test folder', () => {
-    const project = join(repo, 'tests/app')
-    mkdirSync(project, { recursive: true })
-    const file = join(project, 'src/a.ts')
-    const r = sh('hints.sh', [], event(file), { CLAUDE_PROJECT_DIR: project })
-    expect(r.out).toContain('hints --hook')
+      expect(starts(join(repo, file)), file).toBe(false)
   })
 
   it('reads the path of the tool input, not a path in the text of the edit', () => {
@@ -229,7 +219,8 @@ describe('hooks/hints.sh', () => {
       const plugin = join(repo, '../plugin')
       put(join(plugin, 'review-guides/pages.md'), guide('**/*.ts'))
       compare({ CLAUDE_PLUGIN_ROOT: plugin })
-      // The guides of the plugin are for code. Each repo has them, so a page must not wait.
+      // The guides of the plugin are for code, and each file of code starts the CLI. Each repo has
+      // these guides, so a page must not wait.
       const page = sh('hints.sh', [], event(join(repo, 'src/ui/page.html')), {
         CLAUDE_PLUGIN_ROOT: plugin,
       })
