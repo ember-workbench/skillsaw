@@ -115,8 +115,9 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
   whole file of the other guide. The agent does not merge the text of two guides.
 - A guide with `paths: []` also wins over a guide of a later folder. So a repo can switch off a
   guide of the user or of the plugin.
-- skillsaw ships five guides at level 4: `ember`, `ember-tests`, `python`, `ruby` and `go`. They
-  have only rules that are true for each repo of that language. A starter of the `review-guide`
+- skillsaw ships six guides at level 4: `ember`, `ember-tests`, `python`, `ruby`, `go` and
+  `test-proof` (the tests of all languages). They have only rules that are true for each repo
+  with those files. A starter of the `review-guide`
   skill (`review-guide/SKILL.md`, "Starters") is in no folder of the chain. It is a guide only
   after the skill copies it into a repo.
 - A rule of the repo wins over a guide.

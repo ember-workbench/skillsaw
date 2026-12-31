@@ -49,7 +49,7 @@ only.
 | SM-RULE | State machine rule | 0 new breaks | review, with rules/state-machines.md |
 | CQ-ENUM | String comparison where an enum is necessary | 0 new | review, with rules/enum-comparisons.md |
 | CQ-N1 | Query count of one request | no growth with the row count | review, and a query count assertion in the tests |
-| CQ-COV | Tests for the changed behavior | each change of behavior has a test | review of the diff |
+| CQ-COV | Tests for the changed behavior | each change of behavior has a test that fails without it | review of the diff |
 
 | Language | CQ-CC | CQ-FLOC | CQ-PARAM | CQ-NEST | CQ-LOC | Linter | CQ-COUP |
 |----------|-------|---------|----------|---------|--------|--------|---------|

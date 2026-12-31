@@ -10,7 +10,7 @@ import { guidesFor } from '../../src/review-guide/match'
 import { checkGuide } from './format'
 
 const DIR = join(payloadDir(), 'review-guides')
-const NAMES = ['ember', 'ember-tests', 'go', 'python', 'ruby']
+const NAMES = ['ember', 'ember-tests', 'go', 'python', 'ruby', 'test-proof']
 
 /** The names of the shipped guides that match each file, in a repo with these package.json files. */
 function matched(files: string[], packages: Record<string, string> = {}) {
@@ -25,7 +25,7 @@ function matched(files: string[], packages: Record<string, string> = {}) {
 }
 
 describe('the shipped review guides', () => {
-  it('are one guide for each language, and one for the tests of Ember', () => {
+  it('are one guide for each language, one for the tests of Ember, and one for all tests', () => {
     expect(readdirSync(DIR).sort()).toEqual(NAMES.map(n => `${n}.md`).sort())
   })
 
@@ -42,8 +42,8 @@ describe('the shipped review guides', () => {
       'web/app/routes/a.ts': ['ember'],
       'web/machines/cart/machine.ts': ['ember'],
       'packages/ui/src/modifiers/a.ts': ['ember'],
-      'web/tests/unit/a-test.ts': ['ember-tests'],
-      'web/tests/integration/a-test.gts': ['ember-tests'],
+      'web/tests/unit/a-test.ts': ['ember-tests', 'test-proof'],
+      'web/tests/integration/a-test.gts': ['ember-tests', 'test-proof'],
       'README.md': [],
       'web/app/styles/a.css': [],
     }
@@ -56,10 +56,42 @@ describe('the shipped review guides', () => {
     ).toEqual(files)
   })
 
-  it('do not match the TypeScript of a repo with no Ember', () => {
-    const files = ['app/page.ts', 'src/app/a.service.ts', 'tests/a.test.ts', 'e2e/a.spec.ts']
-    const found = matched(files, { 'package.json': '{"dependencies":{"next":"16.0.0"}}' })
-    expect(Object.values(found).flat()).toEqual([])
+  it('match only the tests in the TypeScript of a repo with no Ember', () => {
+    const files = {
+      'app/page.ts': [],
+      'src/app/a.service.ts': [],
+      'tests/a.test.ts': ['test-proof'],
+      'e2e/a.spec.ts': ['test-proof'],
+    }
+    expect(
+      matched(Object.keys(files), { 'package.json': '{"dependencies":{"next":"16.0.0"}}' }),
+    ).toEqual(files)
+  })
+
+  it('match the test files of each language with test-proof, and no fixture or helper', () => {
+    const tests = [
+      'src/a.test.tsx',
+      'src/a.spec.js',
+      'cypress/e2e/cart/add.js',
+      'cypress/e2e/a.cy.ts',
+      'e2e/features/holds.feature',
+      'e2e/steps/holds.steps.ts',
+      'api/tests/test_a.py',
+      'api/a_test.py',
+      'svc/a_test.go',
+      'spec/models/a_spec.rb',
+      'test/models/a_test.rb',
+    ]
+    const others = [
+      'tests/fixtures/a.json',
+      'tests/helpers/login.ts',
+      'src/__snapshots__/a.test.ts.snap',
+      'src/latest.ts',
+      'api/tests/factories.py',
+      'spec/spec_helper.rb',
+    ]
+    const found = matched([...tests, ...others])
+    expect(Object.keys(found).filter(f => found[f]!.includes('test-proof'))).toEqual(tests)
   })
 
   it('are not a copy in the host repo after an install: the CLI has them', () => {
