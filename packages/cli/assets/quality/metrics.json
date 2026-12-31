@@ -520,7 +520,7 @@
         "format": "rubocop-cops",
         "args": [
           "--show-cops",
-          "Style/RescueModifier,Lint/SuppressedException,Lint/RescueException,Security/YAMLLoad,Security/MarshalLoad"
+          "{rules}"
         ]
       },
       "rules": [
@@ -540,7 +540,7 @@
         "format": "rubocop-cops",
         "args": [
           "--show-cops",
-          "Style/RescueModifier,Rails/UniqueValidationWithoutIndex,Rails/TimeZone,Rails/Date"
+          "Style/RescueModifier,{rules}"
         ]
       },
       "plugin": "gem install rubocop-rails",

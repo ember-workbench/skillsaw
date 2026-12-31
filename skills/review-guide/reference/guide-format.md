@@ -48,7 +48,7 @@ Do not flag:
 |------|------|
 | `name` | The name of the area, in kebab-case: small letters, digits and `-`. It is also the file name. The one exception is the name of a nested `REVIEW.md` (see below). |
 | `paths` | A list of globs from the repo root. `*` matches in one folder. `**` matches each number of folders, also zero. Git reads the globs, so a brace list (`*.{ts,js}`) matches nothing: write one glob for each file type. |
-| `needs` | Optional: the name of one npm package. The guide then matches a file only when the nearest `package.json` above the file names that package in its dependencies. A folder with its own `package.json`, such as `e2e/`, needs the package there too. |
+| `needs` | Optional: the name of one npm package. The guide then matches a file only when the nearest `package.json` above the file names that package in `dependencies`, `devDependencies` or `peerDependencies`. A folder with its own `package.json`, such as `e2e/`, needs the package there too. |
 | `paths: []` | The guide is off. It matches no file. |
 | The text | One section for each risk or topic, with a heading that a finding can cite. |
 | `**Must:**` | A line that starts with `**Must:**` is mandatory. A break of it is `Important`. |
@@ -116,8 +116,7 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 - A guide with `paths: []` also wins over a guide of a later folder. So a repo can switch off a
   guide of the user or of the plugin.
 - skillsaw ships five guides at level 4: `ember`, `ember-tests`, `python`, `ruby` and `go`. They
-  have only rules that are true for each repo of that language. To change one for a repo, write
-  a guide with the same `name` in the repo. A starter of the `review-guide`
+  have only rules that are true for each repo of that language. A starter of the `review-guide`
   skill (`review-guide/SKILL.md`, "Starters") is in no folder of the chain. It is a guide only
   after the skill copies it into a repo.
 - A rule of the repo wins over a guide.

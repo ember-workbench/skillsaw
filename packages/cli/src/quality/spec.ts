@@ -79,7 +79,7 @@ export interface Standard {
   rules: string[]
   /** The framework that needs the linter: a file of the repo that names it. */
   when?: RepoFile
-  /** The command that prints the enabled rules. `{file}` is a file of the repo. */
+  /** The command that prints the enabled rules. `{file}` is a file of the repo, and `{rules}` is `rules`. */
   config?: { format: string; args: string[] }
   /** The package with the rules, when the linter itself does not have them. */
   plugin?: string

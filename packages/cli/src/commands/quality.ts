@@ -40,9 +40,8 @@ const HINT =
 const trackedFiles = (io: IO, run: Run) =>
   (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0').filter(Boolean)
 
-/** The languages of the files that git tracks. */
-function languagesOf(spec: Spec, io: IO, run: Run): string[] {
-  const files = trackedFiles(io, run)
+/** The languages of the files. */
+function languagesOf(spec: Spec, files: string[]): string[] {
   return Object.keys(spec.languages).filter(id => files.some(f => languageOf(spec, f) === id))
 }
 
@@ -80,7 +79,8 @@ function printLanguage(io: IO, lang: Language, row: (id: string, metrics: string
 /** Lists, for each language in the repo, the tools that are present and the tools that are missing. */
 function doctor(io: IO, run: Run): number {
   const spec = loadSpec()
-  const langs = languagesOf(spec, io, run)
+  const files = trackedFiles(io, run)
+  const langs = languagesOf(spec, files)
   if (!langs.length) {
     const names = Object.values(spec.languages).map(l => l.name)
     io.out(`No file of a language that skillsaw measures. Languages: ${names.join(', ')}.`)
@@ -95,7 +95,7 @@ function doctor(io: IO, run: Run): number {
       ? `Missing: ${missing.join(', ')}. A metric with no tool shows as "not measured". It is not a failure.`
       : 'All tools are present.',
   )
-  standardLines(spec, io.cwd, trackedFiles(io, run), run).forEach(io.out)
+  standardLines(spec, io.cwd, files, run).forEach(io.out)
   return 0
 }
 

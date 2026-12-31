@@ -56,6 +56,10 @@ export async function withSlot<T>(
   try {
     return await task()
   } finally {
-    rmdirSync(slot)
+    try {
+      rmdirSync(slot)
+    } catch {
+      // The slot is gone: a different process removed it because it was old.
+    }
   }
 }

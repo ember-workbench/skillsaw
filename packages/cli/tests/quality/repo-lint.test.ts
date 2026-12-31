@@ -1,6 +1,6 @@
 // The lint errors of the repo in the hook: the errors that the own config of the repo gives, on
 // the changed lines, from one run of each linter.
-import { mkdirSync, mkdtempSync, readdirSync, utimesSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmdirSync, utimesSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -55,6 +55,13 @@ describe('the lint errors of the repo in the hints', () => {
       'Fix each one, or the lint gate fails.',
     ])
     expect(calls.filter(c => c[0] === 'eslint')).toHaveLength(1)
+  })
+
+  it('gives an error with more than one line of text as one line', async () => {
+    const root = repoOf({ ...BINS, 'a.ts': OLD }, { 'a.ts': NEW })
+    const messages = [{ ...message(2, 'no-var', 2), message: 'first\n  second' }]
+    const { run } = runner({ eslint: [{ filePath: join(root, 'a.ts'), messages }] })
+    expect(await hints(root, ['a.ts'], run)).toContain('\na.ts:2 no-var first second\n')
   })
 
   it('gives ten errors of a file, and the count of the others', async () => {
@@ -124,10 +131,16 @@ describe('the lint errors of the repo in the hints', () => {
       message: 'm',
       location: { start_line: 2, last_line: 2 },
     })
-    const offenses = [offense('Lint/SuppressedException', 'warning')]
+    // A cop with the severity `info` does not fail the gate.
+    const offenses = [
+      offense('Lint/SuppressedException', 'warning'),
+      offense('Lint/UselessAssignment', 'info'),
+    ]
     const root = repoOf({ '.rubocop.yml': '', 'lib/a.rb': OLD }, { 'lib/a.rb': NEW })
     const { run, calls } = runner({ rubocop: { files: [{ path: 'lib/a.rb', offenses }] } })
-    expect(await hints(root, ['lib/a.rb'], run)).toContain('lib/a.rb:2 Lint/SuppressedException m')
+    const text = await hints(root, ['lib/a.rb'], run)
+    expect(text).toContain('lib/a.rb:2 Lint/SuppressedException m')
+    expect(text).not.toContain('UselessAssignment')
     expect(calls).toHaveLength(1)
     expect(calls[0]!.join(' ')).toContain('Metrics/AbcSize')
     expect(calls[0]!.join(' ')).toMatch(/,Lint,Security /)
@@ -188,6 +201,15 @@ describe('withSlot', () => {
     const old = new Date(Date.now() - 60_000)
     utimesSync(join(dir, '0'), old, old)
     expect(await go()).toBe('done')
+  })
+
+  it('gives the result of a task whose slot is gone at its end', async () => {
+    const dir = folder()
+    const task = async () => {
+      rmdirSync(join(dir, '0'))
+      return 'done'
+    }
+    expect(await withSlot(dir, task, { count: 1, wait: 50 })).toBe('done')
   })
 
   it('frees the slot when the task throws, and runs the task when it cannot write the folder', async () => {

@@ -116,8 +116,9 @@ function sortHits({ file }: Target, hits: Hit[], touched: Touched, l?: Linter): 
   for (const h of hits) {
     if (h.fatal || h.file !== file || !touched(h.line, h.end)) continue
     const id = l && metricOf(l, h.rule)
-    if (id) out.structure.push(`${file}:${h.line} ${id} ${h.rule} ${h.message}`)
-    else if (h.error) out.errors.push(`${file}:${h.line} ${h.rule} ${h.message}`)
+    const text = `${h.rule} ${h.message.replace(/\s+/g, ' ')}`
+    if (id) out.structure.push(`${file}:${h.line} ${id} ${text}`)
+    else if (h.error) out.errors.push(`${file}:${h.line} ${text}`)
   }
   return out
 }

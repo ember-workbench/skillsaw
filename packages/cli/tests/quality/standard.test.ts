@@ -10,11 +10,16 @@ import { loadSpec } from '../../src/quality/spec'
 import { repoOf } from './helpers'
 
 /** Runs `doctor` with the output of each tool that is present. */
-async function doctor(files: Record<string, string>, tools: Record<string, string>) {
+async function doctor(
+  files: Record<string, string>,
+  tools: Record<string, string>,
+  calls: string[][] = [],
+) {
   const root = repoOf(files, {})
   const run: Run = (cmd, args, opts) => {
     if (cmd === 'git') return realRun(cmd, args, opts)
     const name = cmd.split('/').at(-1)!
+    calls.push([name, ...args])
     return name in tools ? { code: 0, stdout: tools[name]! } : null
   }
   const out: string[] = []
@@ -56,12 +61,33 @@ describe('the standard linters of quality doctor', () => {
     )
   })
 
+  it('asks RuboCop for the state of each rule of the guide', async () => {
+    const calls: string[][] = []
+    await doctor({ 'a.rb': 'x\n' }, { rubocop: '' }, calls)
+    const { rules } = loadSpec().standard.find(s => s.tool === 'rubocop')!
+    expect(calls).toContainEqual(['rubocop', '--show-cops', rules.join(',')])
+  })
+
   it('asks for the linters of Rails only in a repo with Rails, and gives the license of Brakeman', async () => {
     const plain = await doctor({ 'a.rb': 'x\n', Gemfile: "gem 'rack'\n" }, {})
     expect(plain).toMatch(/rubocop +missing/)
     expect(plain).not.toContain('brakeman')
     const rails = await doctor({ 'a.rb': 'x\n', Gemfile: 'gem "rails", "~> 8"\n' }, {})
     expect(rails).toMatch(/^ {2}brakeman +missing .*gem install brakeman.*license/m)
+  })
+})
+
+describe('the arguments for a repo with its own config', () => {
+  it('have each metric rule of the plain arguments', () => {
+    const linters = Object.values(loadSpec().languages).flatMap(l => l.linters.filter(x => x.repo))
+    expect(linters.map(l => l.tool)).toEqual(['ruff', 'rubocop'])
+    for (const l of linters) {
+      const rules = l.args.find(a => a.includes(','))!
+      expect(
+        l.repo!.args.some(a => a === rules || a.startsWith(`${rules},`)),
+        l.tool,
+      ).toBe(true)
+    }
   })
 })
 

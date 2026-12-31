@@ -1,8 +1,9 @@
 #!/bin/sh
 # PostToolUse of an edit: the structure hints, the lint errors and the review guides of the file.
 # It starts the CLI only for a file that can have one of them, so most edits of a page or a
-# document do not wait. The CLI has the exact rules (`languageOf` and `isTest` in packages/cli/src/quality/spec.ts,
-# `guidesFor` in packages/cli/src/review-guide/match.ts), and a test compares them.
+# document do not wait. The CLI has the exact rules (`languageOf` and `isTest` in
+# packages/cli/src/quality/spec.ts, `guidesFor` in packages/cli/src/review-guide/match.ts), and
+# a test compares them.
 input=$(cat)
 # A quote in the text of the edit has a backslash, so only a key of the event can match.
 file=$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p' | head -n 1)

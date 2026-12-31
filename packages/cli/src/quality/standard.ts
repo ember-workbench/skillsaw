@@ -1,6 +1,7 @@
 // The standard linters of `quality doctor`: the linters that the languages of a repo need, and the
 // rules of the review guides that the config of the repo has off.
 import { join, relative } from 'node:path'
+import { cached } from './measure-lint'
 import { parseLintConfig } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
 import { foldersAbove } from './sources'
@@ -8,12 +9,14 @@ import { hasFile, isTest, type Spec, type Standard } from './spec'
 
 /** A file that shows that the repo needs the linter: not a test, and of its framework. */
 function sampleOf(files: string[], root: string, { ext, when }: Standard): string | undefined {
+  // Each folder one time: a repo can have thousands of files.
+  const uses = cached(dir => !when || hasFile(root, dir, [when]))
   return files.find(
     f =>
       ext.some(e => f.endsWith(e)) &&
       !f.startsWith('.') &&
       !isTest(f) &&
-      (!when || foldersAbove(f).some(dir => hasFile(root, dir, [when]))),
+      foldersAbove(f).some(dir => uses(dir)),
   )
 }
 
@@ -29,7 +32,9 @@ interface Place {
 function ruleState(s: Standard, { root, dir, bin, file }: Place, run: Run): string {
   if (!s.config) return ''
   // shortcut: one file stands for the repo. Read a file of each package when two configs differ.
-  const args = s.config.args.map(a => (a === '{file}' ? relative(dir, file) : a))
+  const args = s.config.args.map(a =>
+    a === '{file}' ? relative(dir, file) : a.replace('{rules}', s.rules.join(',')),
+  )
   const printed = run(bin, args, { cwd: join(root, dir), timeout: 60_000 })
   const enabled = printed && parseLintConfig(s.config.format, printed.stdout)
   if (!enabled) return 'the rules of its config are not readable'

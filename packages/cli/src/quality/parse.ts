@@ -156,7 +156,7 @@ const LINT: Record<string, (out: string) => RawHit[]> = {
         end: o.location.last_line,
         rule: o.cop_name,
         message: o.message,
-        error: true as const,
+        ...isError(o.severity !== 'info'),
       })),
     ),
   'staticcheck-jsonl': out =>

@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { payloadDir } from '../core/paths'
 import { reviewGuides } from '../polish/guides'
+import { cached } from '../quality/measure-lint'
 import { foldersAbove } from '../quality/sources'
 import type { GUIDE_LEVELS } from '../polish/record'
 
@@ -188,15 +189,24 @@ function nestedGuide(root: string, path: string): Guide {
   return { name, level: 'repo', path, file: join(root, path), paths: [`${dir}/**`] }
 }
 
-/** True when the nearest `package.json` of the file names the npm package. */
-function hasPackage(root: string, file: string, name: string): boolean {
-  const manifests = foldersAbove(file).map(dir => read(join(root, dir, 'package.json')))
-  const nearest = manifests.find(text => text !== null)
+/** The npm packages that the `package.json` of a folder names. null: the folder has no such file. */
+function packagesOf(dir: string): Set<string> | null {
+  const text = read(join(dir, 'package.json'))
+  if (text === null) return null
   try {
-    const { dependencies, devDependencies, peerDependencies } = JSON.parse(nearest ?? '{}')
-    return name in { ...dependencies, ...devDependencies, ...peerDependencies }
+    const { dependencies, devDependencies, peerDependencies } = JSON.parse(text)
+    return new Set(Object.keys({ ...dependencies, ...devDependencies, ...peerDependencies }))
   } catch {
-    return false
+    return new Set()
+  }
+}
+
+/** A test for `needs`: true when the nearest `package.json` of a file names the npm package. */
+function packageTest(root: string): (file: string, name: string) => boolean {
+  const packages = cached(dir => packagesOf(join(root, dir)))
+  return (file, name) => {
+    const nearest = foldersAbove(file).find(dir => packages(dir) !== null)
+    return nearest !== undefined && packages(nearest)!.has(name)
   }
 }
 
@@ -206,6 +216,7 @@ function hasPackage(root: string, file: string, name: string): boolean {
  */
 export function guidesFor(root: string, files: string[], homes: GuideHomes = {}): GuideMatch[] {
   const chain = listGuides(root, homes)
+  const hasPackage = packageTest(root)
   const taken = new Set(chain.map(g => g.name))
   const nested = reviewGuides(root, files)
     .filter(path => path.includes('/')) // the REVIEW.md of the root is not a review guide
@@ -217,7 +228,7 @@ export function guidesFor(root: string, files: string[], homes: GuideHomes = {})
       files: files.filter(
         f =>
           guide.paths.some(glob => globMatch(glob, f)) &&
-          (!guide.needs || hasPackage(root, f, guide.needs)),
+          (!guide.needs || hasPackage(f, guide.needs)),
       ),
     }))
     .filter(m => m.files.length > 0)
