@@ -1,5 +1,19 @@
 # @skillsaw/cli
 
+## 0.28.0
+
+### Minor Changes
+
+- 0a2d6d5: The plugin has five active review guides: `ember`, `ember-tests`, `python`, `ruby` and `go`. The area review and `hints` find them also in a shell with no `CLAUDE_PLUGIN_ROOT`, and in a repo with no plugin. A guide can name an npm package in `needs`: it then matches only the files of a package that has it. The `ember` starter is now the `ember` guide. To change or switch off a guide of the plugin, write a guide with the same `name` in the repo.
+
+  `quality doctor` lists the standard linters of the repo: ESLint and `ember-template-lint` for Ember, `ruff`, RuboCop, Brakeman for Rails, and `golangci-lint`. It names each linter that is missing and each rule of a guide that is off.
+
+  The hook after an edit also shows the lint errors of the repo config on the changed lines, from ESLint, `ember-template-lint`, `ruff` and RuboCop. It starts the linters of a file at the same time, and it limits the lint runs of the machine.
+
+- fddfb42: The `review-guide` skill has three new starters for a library that an app installs: `ember-addon`, `django-package` and `rails-engine`. When more than one manifest matches a starter, the skill writes its globs for each folder.
+- 8e2e95f: Lumberyard is a doc target that works. With `docs set --target lumberyard --place https://<host>/<team>`, `tracker url <page> --team` prints the Lumberyard link of the page. The new `publish check [<page>]` reads the index of the team, and says if Lumberyard has the repo and the page. Lumberyard reads the default branch of the repo, so skillsaw sends no file.
+- 5c9bc24: A team can give a template for each kind of page: idea, PRD, ADR, release one-pager and bug report. `docs set --template KIND=URL` records the link of a template in the doc target. The new `template` command prints the default template of a kind, saves a copy in `.skillsaw/templates/`, and shows its sections. In a template, an `<agent>` block holds the instructions for the interview as labelled lines, and a `[…]` spot holds example text.
+
 ## 0.27.0
 
 ### Minor Changes
