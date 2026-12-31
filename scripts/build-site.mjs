@@ -52,7 +52,7 @@ const GUIDE = [
       'remediate-comments',
     ],
   ],
-  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests']],
+  ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests', 'test-audit']],
   ['Rollout', ['one-pager', 'deploy', 'release-checklist']],
   ['More', ['rules', 'switchyard']],
 ]

@@ -124,7 +124,7 @@
     {
       "id": "CQ-COV",
       "name": "Tests for the changed behavior",
-      "threshold": "each change of behavior has a test",
+      "threshold": "each change of behavior has a test that fails without it",
       "measuredBy": "review of the diff",
       "description": "A change of behavior with no test that fails without it.",
       "fix": "Write the test that fails without the change."

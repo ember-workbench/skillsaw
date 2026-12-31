@@ -512,6 +512,7 @@ describe('build', () => {
       'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
+      'guide/test-audit.html',
       'guide/review-guide.html',
       'guide/polish-once.html',
       'guide/polish-loop.html',

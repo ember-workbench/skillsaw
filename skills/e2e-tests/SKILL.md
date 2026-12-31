@@ -99,6 +99,12 @@ Write one step file for each feature file, for example `e2e/steps/holds.steps.ts
 Run each scenario that is not planned, on local. It must pass. If it fails because the feature has a bug,
 tell the user; do not change the scenario to make it pass.
 
+Then see each scenario fail one time. When you did not see it fail before the feature was there,
+remove its `When` step and run it again. It must fail at its `Then`. If it passes, the `Then` was
+already true: assert the result of the action. Put the step back. When the scenario has no
+`When`, or its `Then` says that a thing is not there or does not change, use the proof of
+`../test-audit/SKILL.md`, step 5, in a temporary worktree.
+
 ### 6. Check each screen against its design
 
 Use Playwright with playwright-bdd for a screen when the repo can. Only Playwright compares a

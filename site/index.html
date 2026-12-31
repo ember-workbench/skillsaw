@@ -118,7 +118,7 @@
       <li>
         <h3>The proof that it works</h3>
         <p>Without it, "it works" is a sentence in a pull request.</p>
-        <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a>, <a href="guide/e2e-tests.html"><code>e2e-tests</code></a></p>
+        <p><a href="guide/walkthrough.html"><code>walkthrough</code></a>, <a href="guide/qa-steps.html"><code>qa-steps</code></a>, <a href="guide/e2e-tests.html"><code>e2e-tests</code></a>, <a href="guide/test-audit.html"><code>test-audit</code></a></p>
       </li>
       <li>
         <h3>A release that goes the same way each time</h3>
@@ -255,6 +255,7 @@
 <li><button type="button" class="lc-pick" data-skill="walkthrough"><b>walkthrough</b><span>A test script and a help guide from real screenshots, and a video.</span><span class="lc-count">26 steps · 7 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="qa-steps"><b>qa-steps</b><span>A check card for each requirement, with Pass, Fail and Blocked.</span><span class="lc-count">8 steps · 4 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="e2e-tests"><b>e2e-tests</b><span>A Gherkin scenario for each PRD criterion, on local, test, staging and production.</span><span class="lc-count">9 steps · 3 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="test-audit"><b>test-audit</b><span>The tests that stay green when the product is broken.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Skills of Rollout">
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
@@ -2833,6 +2834,48 @@
 <p class="lc-q">Do you want me to run the tests and put the results on the pages?<a class="section-link" href="#lc-e2e-tests-9" aria-label="Link to step 9 of e2e-tests">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, on local<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes, on a target that the user names</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
 <p class="lc-rule">Required. Removed when the repo has no test command that writes a report.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="test-audit" id="lc-test-audit" aria-label="Steps of test-audit">
+<header><h3>test-audit<a class="section-link" href="#lc-test-audit" aria-label="Link to the steps of test-audit">#</a></h3><span>4 steps · 2 always</span><a href="guide/test-audit.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-test-audit-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which tests do I audit?<a class="section-link" href="#lc-test-audit-1" aria-label="Link to step 1 of test-audit">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The tests of this branch<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>One folder</li><li><span class="lc-mark" aria-hidden="true"></span>All tests</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice lc-must" id="lc-test-audit-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What do I do with a test that proves nothing?<a class="section-link" href="#lc-test-audit-2" aria-label="Link to step 2 of test-audit">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Report only<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Ask for each test</li><li><span class="lc-mark" aria-hidden="true"></span>Correct them all</li></ul>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-test-audit-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Do I run the suspects of the end-to-end tests?<a class="section-link" href="#lc-test-audit-3" aria-label="Link to step 3 of test-audit">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, on local<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: The scope has no end-to-end test.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-test-audit-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The tests need a file with secrets in the temporary worktree. Do I copy it?<a class="section-link" href="#lc-test-audit-4" aria-label="Link to step 4 of test-audit">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Copy it<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: The tests run with no such file.</p>
 </div>
 </li>
 </ol>

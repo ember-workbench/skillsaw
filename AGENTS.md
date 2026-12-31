@@ -13,7 +13,7 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
 | `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
 | `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
-| `review-guides/*.md`          | The active review guides of the plugin, one for each language.                                             |
+| `review-guides/*.md`          | The active review guides of the plugin, for each language, and for tests.                                  |
 | `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
@@ -109,8 +109,9 @@ checks this, and that each cited section number and quoted heading is there.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
-  `REVIEW.md` and of the chain of its four folders. The plugin ships five
-  active guides in `review-guides/`: `ember`, `ember-tests`, `python`, `ruby` and `go`. The guides
+  `REVIEW.md` and of the chain of its four folders. The plugin ships six
+  active guides in `review-guides/`: `ember`, `ember-tests`, `python`, `ruby`, `go` and
+  `test-proof`. The guides
   of this repo are in `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
 - `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
@@ -124,7 +125,8 @@ checks this, and that each cited section number and quoted heading is there.
   the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
   `review-guides/` of the plugin: that folder makes a guide active in each repo. A guide goes
   there only when its rules are true for each repo of its language. When its globs also match
-  other code, such as `.ts` files, it names an npm package in `needs`.
+  other code, such as `.ts` files, it names an npm package in `needs`. `test-proof` has no `needs`: its
+  rules are true for the tests of each language, and its globs match only test files.
   `tests/review-guide/shipped.test.ts` checks the shipped guides.
 - An agent runs the CLI in a shell with no `CLAUDE_PLUGIN_ROOT`. So `pluginHome` in
   `src/review-guide/match.ts` then gives the guides of the package (`assets/payload/`). A repo
