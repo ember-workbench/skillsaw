@@ -43,7 +43,14 @@ export { addCellLink, linkErrors, type LinkEnd } from './prd/links'
 export { newPrd, type NewPage } from './prd/new'
 export { resolveBase } from './quality/git'
 export { hints } from './quality/hints'
-export { measure, type FileResult, type Measurement, type Violation } from './quality/measure'
+export {
+  measure,
+  type FileResult,
+  type Legend,
+  type Measurement,
+  type UsedTool,
+  type Violation,
+} from './quality/measure'
 export {
   checkReport,
   readFindings,

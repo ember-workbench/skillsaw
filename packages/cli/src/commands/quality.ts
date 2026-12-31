@@ -2,19 +2,19 @@ import { isAbsolute, join } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
+import { doctorOf, type Doctor, type DoctorLanguage, type DoctorTool } from '../quality/doctor'
 import { gate, gateLines } from '../quality/gate'
 import { measure } from '../quality/measure'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
-import { OWN } from '../quality/imports'
-import { findTool, installHint, realRun, type Run } from '../quality/run'
+import { realRun, type Run } from '../quality/run'
 import { standardLines } from '../quality/standard'
-import { languageOf, loadSpec, type Language, type Spec } from '../quality/spec'
+import { loadSpec, type Spec } from '../quality/spec'
 import { table } from '../quality/table'
 import { readRecord } from '../polish/record'
 
 const USAGE = `skillsaw quality <action>
 
-  doctor                                    List the measuring tools of each language in the repo: present or missing.
+  doctor [--json]                           List the measuring tools of each language in the repo: present or missing.
                                             Then list its standard linters, and the rules of the review guides that are off.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
@@ -26,7 +26,8 @@ const USAGE = `skillsaw quality <action>
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the
                    pull request, origin/main, origin/master, main, then master. A ref with no commit before HEAD is not used.
-  --json           Print the measurement, or the result of the gate, as JSON.
+  --json           Print the tools of doctor, the measurement or the result of the gate, as JSON.
+                   The measurement has the meaning of each metric ID, and each tool with its version.
   --findings FILE  The findings file of the review, as JSON.
   --accepted FILE  A JSON file with an "accepted" list: the findings that the team keeps, each with a reason.
   --record FILE    The round record of a polish round. The page gets a section with its findings, notes and gates.
@@ -40,62 +41,53 @@ const HINT =
 const trackedFiles = (io: IO, run: Run) =>
   (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0').filter(Boolean)
 
-/** The languages of the files. */
-function languagesOf(spec: Spec, files: string[]): string[] {
-  return Object.keys(spec.languages).filter(id => files.some(f => languageOf(spec, f) === id))
+/** The line of one tool of a language, or of metrics with no tool. */
+const doctorLine = (name: string, state: string, metrics: string[], more = '') =>
+  `  ${name.padEnd(12)} ${state}  ${metrics.join(', ')}${more}`
+
+function toolLine({ tool, present, metrics, install }: DoctorTool): string {
+  return present
+    ? doctorLine(tool, 'present', metrics)
+    : doctorLine(tool, 'missing', metrics, `  Install: ${install}`)
 }
 
-const NO_TOOL = `  ${'(no tool)'.padEnd(12)} not measured`
-
-/** The tools of one run of `doctor`. It looks for each tool one time. */
-function toolRows(spec: Spec, io: IO, run: Run) {
-  const state = new Map<string, boolean>()
-  const present = (id: string) => {
-    if (!state.has(id)) state.set(id, id === OWN || findTool(spec, id, io.cwd, run) !== undefined)
-    return state.get(id)!
-  }
-  const row = (id: string, metrics: string) => {
-    const name = id.padEnd(12)
-    if (present(id)) return `  ${name} present  ${metrics}`
-    return `  ${name} missing  ${metrics}  Install: ${installHint(spec.tools[id]!, run, io.cwd)}`
-  }
-  const missing = () => [...state].filter(([, there]) => !there).map(([id]) => id)
-  return { row, missing }
+/** The lines of one language: of the functions, of the linters and of the coupling. */
+function languageLines({ name, tools, notMeasured }: DoctorLanguage): string[] {
+  const rows = [
+    ...tools.map(t => ({ metrics: t.metrics, line: toolLine(t) })),
+    ...notMeasured.map(({ metrics, why }) => ({
+      metrics,
+      line: doctorLine('(no tool)', 'not measured', metrics, `. ${why}`),
+    })),
+  ]
+  const coupling = (r: { metrics: string[] }) => Number(r.metrics.includes('CQ-COUP'))
+  return [name, ...rows.sort((a, b) => coupling(a) - coupling(b)).map(r => r.line)]
 }
 
-/** Prints the tools of one language: of the functions, of the linters and of the coupling. */
-function printLanguage(io: IO, lang: Language, row: (id: string, metrics: string) => string) {
-  io.out(lang.name)
-  io.out(row('lizard', 'CQ-HEALTH, CQ-CC, CQ-FLOC, CQ-PARAM, CQ-NEST, CQ-LOC'))
-  for (const l of lang.linters) io.out(row(l.tool, Object.keys(l.rules).join(', ')))
-  if (lang.linterNote) io.out(`${NO_TOOL}  CQ-BRANCH, CQ-SIMP. ${lang.linterNote}.`)
-  io.out(
-    lang.coupling
-      ? row(lang.coupling.tool, 'CQ-COUP')
-      : `${NO_TOOL}  CQ-COUP. ${lang.couplingNote}`,
+function doctorLines(spec: Spec, { languages, standard }: Doctor): string[] {
+  if (!languages.length) {
+    const names = Object.values(spec.languages).map(l => l.name)
+    return [`No file of a language that skillsaw measures. Languages: ${names.join(', ')}.`]
+  }
+  const missing = new Set(
+    languages.flatMap(l => l.tools.filter(t => !t.present).map(({ tool }) => tool)),
   )
+  return [
+    ...languages.flatMap(languageLines),
+    '',
+    missing.size
+      ? `Missing: ${[...missing].join(', ')}. A metric with no tool shows as "not measured". It is not a failure.`
+      : 'All tools are present.',
+    ...standardLines(standard),
+  ]
 }
 
 /** Lists, for each language in the repo, the tools that are present and the tools that are missing. */
-function doctor(io: IO, run: Run): number {
+function doctor(args: Args, io: IO, run: Run): number {
   const spec = loadSpec()
-  const files = trackedFiles(io, run)
-  const langs = languagesOf(spec, files)
-  if (!langs.length) {
-    const names = Object.values(spec.languages).map(l => l.name)
-    io.out(`No file of a language that skillsaw measures. Languages: ${names.join(', ')}.`)
-    return 0
-  }
-  const tools = toolRows(spec, io, run)
-  for (const id of langs) printLanguage(io, spec.languages[id]!, tools.row)
-  const missing = tools.missing()
-  io.out('')
-  io.out(
-    missing.length
-      ? `Missing: ${missing.join(', ')}. A metric with no tool shows as "not measured". It is not a failure.`
-      : 'All tools are present.',
-  )
-  standardLines(spec, io.cwd, files, run).forEach(io.out)
+  const result = doctorOf(spec, io.cwd, trackedFiles(io, run), run)
+  if (args.flags.json) io.out(JSON.stringify(result, null, 2))
+  else doctorLines(spec, result).forEach(io.out)
   return 0
 }
 
@@ -156,7 +148,7 @@ export function qualityCommand(run: Run): Command {
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'no-save'] })
       const [action, file] = args.positionals
-      if (action === 'doctor') return doctor(io, run)
+      if (action === 'doctor') return doctor(args, io, run)
       if (action === 'measure') return printMeasure(args, io, run)
       if (action === 'report') return report(args, io, run)
       if (action === 'gate') return runGate(args, io, run)

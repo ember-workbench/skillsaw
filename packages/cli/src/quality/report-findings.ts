@@ -4,7 +4,6 @@ import { isAbsolute, normalize } from 'node:path'
 import { UsageError } from '../core/command'
 import { fileLines } from './git'
 import type { Measurement, Violation } from './measure'
-import type { Spec } from './spec'
 import { OWN_RULE } from './table'
 import {
   LEVELS,
@@ -149,14 +148,11 @@ type Joined = Finding & {
   by?: string
 }
 
-const TEMPLATE_FIX =
-  'Move a part of the template into a new component, or move a condition into a getter of the class.'
-
 /**
  * The broken limits that the review did not report, as findings. Only an Important or Nit finding
  * of the review replaces a measured limit: a Good finding never hides one.
  */
-function toolFindings(spec: Spec, m: Measurement, review: Finding[]): Joined[] {
+function toolFindings(m: Measurement, review: Finding[]): Joined[] {
   const covered = (id: string, file: string, line: number | null) =>
     review.some(
       f =>
@@ -165,17 +161,11 @@ function toolFindings(spec: Spec, m: Measurement, review: Finding[]): Joined[] {
         f.file === file &&
         (f.line === undefined || f.line === line),
     )
-  return m.violations.filter(v => !covered(v.id, v.file, v.line)).map(v => toolFinding(spec, v))
+  return m.violations.filter(v => !covered(v.id, v.file, v.line)).map(toolFinding)
 }
 
-/** How to fix a broken limit. */
-const fixOf = (spec: Spec, v: Violation) =>
-  v.template
-    ? TEMPLATE_FIX
-    : (spec.metrics.find(x => x.id === v.id)?.fix ?? 'Make the code simpler.')
-
 /** A broken limit as a finding. A rule that the repo did not select is advice, not a broken rule of the repo. */
-function toolFinding(spec: Spec, v: Violation): Joined {
+function toolFinding(v: Violation): Joined {
   const own = `${OWN_RULE[0]!.toUpperCase()}${OWN_RULE.slice(1)}.`
   return {
     id: v.id,
@@ -185,7 +175,7 @@ function toolFinding(spec: Spec, v: Violation): Joined {
     ...(v.name ? { name: v.name } : {}),
     evidence: v.skillsawRule ? `${v.detail} ${own}` : v.detail,
     measured: v.measured,
-    fix: fixOf(spec, v),
+    fix: v.fix,
     source: 'tool',
   }
 }
@@ -204,7 +194,6 @@ function withExcerpt(root: string, f: Joined) {
 
 /** What `joinFindings` joins: the measurement, the findings of the review and the accepted list. */
 export interface JoinInput {
-  spec: Spec
   m: Measurement
   review: Finding[]
   accepted: Accepted[]
@@ -214,9 +203,9 @@ export interface JoinInput {
  * The findings of the review, then each broken limit that the review did not report, in the
  * order of the levels. The accepted findings come last: they are not open.
  */
-export function joinFindings(root: string, { spec, m, review, accepted }: JoinInput) {
+export function joinFindings(root: string, { m, review, accepted }: JoinInput) {
   const rank = (f: Joined) => (f.status ? LEVELS.length : LEVELS.indexOf(f.level))
-  return [...review.map(f => ({ ...f, source: 'review' })), ...toolFindings(spec, m, review)]
+  return [...review.map(f => ({ ...f, source: 'review' })), ...toolFindings(m, review)]
     .map((f: Joined, i) => {
       const a = f.level === 'Good' ? undefined : accepted.find(x => matches(x, f))
       return { f: a ? { ...f, status: 'accepted' as const, reason: a.reason, by: a.by } : f, i }

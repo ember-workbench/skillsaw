@@ -1,6 +1,6 @@
 import { type Exemption } from './exempt'
 import { type Direction } from './health'
-import { type Thresholds } from './spec'
+import { type Language, type Metric, type Thresholds } from './spec'
 
 /** A value at the base and at the head. `null`: not measured, or not there on that side. */
 export interface Pair {
@@ -47,6 +47,30 @@ export interface Violation {
   detail: string
   /** True for a linter rule that skillsaw adds and that the config of the repo does not enable. */
   skillsawRule?: true
+  /** How to fix it. */
+  fix: string
+}
+
+/** A violation as a step finds it. The last step adds the fix. */
+export type Broken = Omit<Violation, 'fix'>
+
+/** The meaning of the IDs in a measurement. A reader then needs no copy of `metrics.json`. */
+export interface Legend {
+  /** The health that a file must have. */
+  healthy: number
+  /** Each metric, with its default limit as text. `thresholds` has the limits of this measurement. */
+  metrics: Pick<Metric, 'id' | 'name' | 'threshold' | 'measuredBy' | 'description' | 'fix'>[]
+  /** The languages of the measured files. A note tells why a language has no value for a metric. */
+  languages: Record<string, Pick<Language, 'name' | 'linterNote' | 'couplingNote'>>
+}
+
+/** A measuring tool that ran. */
+export interface UsedTool {
+  tool: string
+  /** The folder where it ran, from the repo root. */
+  dir: string
+  /** `null`: the version is not readable. */
+  version: string | null
 }
 
 export interface CouplingNode {
@@ -104,4 +128,6 @@ export interface Measurement {
     edges: { from: string; to: string; state: 'kept' | 'added' | 'removed' }[]
   } | null
   thresholds: Record<string, Thresholds>
+  legend: Legend
+  tools: UsedTool[]
 }

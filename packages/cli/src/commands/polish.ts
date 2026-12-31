@@ -15,7 +15,13 @@ import {
   type AppDeps,
 } from '../polish/app'
 import { diffLines } from '../polish/diff'
-import { guidesFor, pluginHome, type GuideHomes } from '../review-guide/match'
+import {
+  guideSections,
+  guidesFor,
+  pluginHome,
+  type GuideHomes,
+  type GuideMatch,
+} from '../review-guide/match'
 import { ladderAdd, ladderOpen, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
 import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
@@ -77,11 +83,12 @@ const USAGE = `skillsaw polish <action>
                        any case, in the root of the repo and in each folder above a changed file. The
                        changed files include the changes that are not committed and the new files.
 
-  guides (--pr NUMBER | --base REF) --areas [--repo OWNER/NAME]
+  guides (--pr NUMBER | --base REF) --areas [--json] [--repo OWNER/NAME]
                        Print each review guide that matches a changed file: a guide of the chain
                        (.claude/review-guides, .agents/review-guides, ~/.claude/review-guides, the
                        plugin) and each nested REVIEW.md. Each guide is one line, "Guide: <name>
                        (<level>) <path>", then its matched files. \`hints\` names the same guides.
+                       --json also gives the section headings of each guide.
 
   time <step>          Start the clock of one step of the round: simplify, quality, review, areas,
                        security, gates or verify. The step before it ends. simplify starts a round.
@@ -250,22 +257,37 @@ const checkPr = (pr: string | undefined) => {
 const git = (exec: Exec, cwd: string, args: string[]): string =>
   outputOf(exec('git', ['-C', cwd, '-c', 'core.quotePath=false', ...args])) ?? ''
 
-/** Prints each review guide that matches a file, with the files of its area. A deleted file has no review. */
-function areaGuides(io: IO, files: string[], homes: GuideHomes): number {
-  const here = [...new Set(files)].filter(f => existsSync(join(io.cwd, f))).sort()
-  const found = guidesFor(io.cwd, here, homes)
-  io.out(
-    found.length
-      ? found
-          .flatMap(m => [
-            `Guide: ${m.guide.name} (${m.guide.level}) ${m.guide.path}`,
-            ...m.files.map(f => `  ${f}`),
-          ])
-          .join('\n')
-      : 'No review guide matches the diff.',
-  )
-  return 0
+/** The review guides that match a file, each with the files of its area. A deleted file has no review. */
+function areasOf(cwd: string, files: string[], homes: GuideHomes): GuideMatch[] {
+  const here = [...new Set(files)].filter(f => existsSync(join(cwd, f))).sort()
+  return guidesFor(cwd, here, homes)
 }
+
+const areaLines = (found: GuideMatch[]) =>
+  found.length
+    ? found.flatMap(m => [
+        `Guide: ${m.guide.name} (${m.guide.level}) ${m.guide.path}`,
+        ...m.files.map(f => `  ${f}`),
+      ])
+    : ['No review guide matches the diff.']
+
+const areaJson = (found: GuideMatch[]) => ({
+  schema: 1,
+  guides: found.map(({ guide, files }) => ({
+    name: guide.name,
+    level: guide.level,
+    path: guide.path,
+    sections: guideSections(guide),
+    files,
+  })),
+})
+
+/** The files of the diff, of the changes that are not committed, and the new files. */
+const filesOf = (exec: Exec, of: Parameters<typeof diff>[1]): string[] => [
+  ...changedFiles(diff(exec, of)),
+  ...changedFiles(git(exec, of.cwd, ['diff', '--no-color', '--no-ext-diff', 'HEAD'])),
+  ...git(exec, of.cwd, ['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean),
+]
 
 /** Prints the review guides of the diff, of the changes that are not committed and of new files. */
 function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
@@ -273,16 +295,13 @@ function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   checkPr(pr)
   const base = flag(args, 'base')
   if (!pr && !base) throw new UsageError('polish guides needs --pr NUMBER or --base REF')
+  if (args.flags.json && !args.flags.areas) throw new UsageError('--json needs --areas')
   const repo = pr ? repoOf(exec, args, io.cwd) : undefined
-  const files = [
-    ...changedFiles(diff(exec, { cwd: io.cwd, pr, base, head: 'HEAD', repo })),
-    ...changedFiles(git(exec, io.cwd, ['diff', '--no-color', '--no-ext-diff', 'HEAD'])),
-    ...git(exec, io.cwd, ['ls-files', '--others', '--exclude-standard'])
-      .split('\n')
-      .filter(Boolean),
-  ]
+  const files = filesOf(exec, { cwd: io.cwd, pr, base, head: 'HEAD', repo })
   if (args.flags.areas) {
-    return areaGuides(io, files, { home: deps.home, plugin: pluginHome(deps.env) })
+    const found = areasOf(io.cwd, files, { home: deps.home, plugin: pluginHome(deps.env) })
+    io.out(args.flags.json ? JSON.stringify(areaJson(found), null, 2) : areaLines(found).join('\n'))
+    return 0
   }
   const found = reviewGuides(io.cwd, files)
   io.out(found.length ? found.join('\n') : 'No REVIEW.md applies to this diff.')

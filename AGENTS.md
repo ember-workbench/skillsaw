@@ -444,6 +444,10 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `.skillsaw/quality-history.json`. The last line of its summary is the page key of the folder
   (`Page key: quality/<folder>`). `--no-save` prints the summary only, and `--out` writes the
   page outside the repo, with no page key.
+- `legend` of the measurement has the meaning of each metric ID (`src/quality/legend.ts`), each
+  violation has its `fix`, and `tools` has each tool that ran, with its folder and its version
+  (`null`: not readable). The report reads the measurement only: it must not call `loadSpec()`, so
+  a newer analysis can add a metric.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
 - lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`

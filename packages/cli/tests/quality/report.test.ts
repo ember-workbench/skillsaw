@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { parse } from '../../src/core/html'
 import { proseErrors } from '../../src/prose/prose'
-import { measure } from '../../src/quality/measure'
+import { measure, type Measurement } from '../../src/quality/measure'
 import { checkReport, readFindings, writeReport } from '../../src/quality/report'
 import { pageFill } from '../../src/quality/report-page'
 import { loadSpec } from '../../src/quality/spec'
@@ -354,7 +354,6 @@ describe('the folds and the hover cards of the report page', () => {
   it('folds the list of what was not measured, and keeps a warning open: a warning is not optional', () => {
     const m = { ...r.m, warnings: ['The base has no commit.'], noTool: ['notes.xyz'] }
     const html = pageFill({
-      spec: loadSpec(),
       m,
       review: undefined,
       findings: [],
@@ -370,6 +369,35 @@ describe('the folds and the hover cards of the report page', () => {
     expect(list.text()).toContain('notes.xyz')
     expect(list.text()).not.toContain('The base has no commit.')
     expect(part.text()).toContain('The base has no commit.')
+  })
+
+  it('takes the text of a metric from the measurement: a newer analysis can have a new metric', () => {
+    const root = pyRepo()
+    const m = measure(root, { base: 'main', run: fakeRun(root) })
+    const metric = {
+      id: 'CQ-NEW',
+      name: 'A new metric',
+      threshold: '≤ 3',
+      measuredBy: 'newtool',
+      description: 'The text of the new metric.',
+    }
+    const legend = { ...m.legend, metrics: [...m.legend.metrics, metric] }
+    const violation = {
+      id: 'CQ-NEW',
+      file: 'sample.py',
+      line: 8,
+      measured: '4 > 3',
+      detail: 'It has 4.',
+      fix: 'The fix of the new metric.',
+    }
+    const { path } = writeReport(root, { ...m, legend, violations: [violation] }, undefined)
+    const page = readFileSync(path, 'utf8')
+    const card = parse(page).byId('tip-CQ-NEW')!.text()
+    for (const text of ['A new metric', '≤ 3', 'newtool', 'The text of the new metric.'])
+      expect(card).toContain(text)
+    expect(page).toContain('The fix of the new metric.')
+    // The legend is in the cards and in the glossary: the data of the page does not repeat it.
+    expect(page).not.toContain('"legend"')
   })
 
   it('has a hidden card for each metric, with its meaning, limit, tool and fix', () => {
@@ -388,5 +416,19 @@ describe('the folds and the hover cards of the report page', () => {
     expect(doc.byId('tip-functions')!.text()).toContain('functions')
     expect(proseErrors(doc.byId('tip-direction')!)).toEqual([])
     expect(proseErrors(doc.byId('tip-functions')!)).toEqual([])
+  })
+})
+
+describe('a measurement of an older CLI', () => {
+  it('gives a clear error, and writes no page and no history point', () => {
+    const root = pyRepo()
+    const { legend: _, ...old } = measure(root, { base: 'main', run: fakeRun(root) })
+    expect(() => writeReport(root, old as Measurement, undefined, { owner: 'Dev' })).toThrow(
+      new UsageError(
+        'The measurement has no "legend". Measure again with this version of skillsaw.',
+      ),
+    )
+    expect(existsSync(join(root, 'docs/quality'))).toBe(false)
+    expect(existsSync(join(root, '.skillsaw/quality-history.json'))).toBe(false)
   })
 })

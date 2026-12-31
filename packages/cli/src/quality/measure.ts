@@ -7,7 +7,7 @@ import { DEFAULT_EXEMPT, exemptConfig, tune, type ExemptConfig, type Exemption }
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
 import { graphs, nodeOf, type Graphs } from './graphs'
-import { realRun, type Run } from './run'
+import { realRun, toolVersion, type Run } from './run'
 import {
   hasNoTool,
   isTest,
@@ -17,7 +17,8 @@ import {
   type Spec,
   type Thresholds,
 } from './spec'
-import type { FileResult, FileSide, Measurement, Violation } from './measure-types'
+import type { Broken, FileResult, FileSide, Measurement } from './measure-types'
+import { fixOf, legendOf } from './legend'
 import {
   KEY_ID,
   KEY_LABEL,
@@ -51,10 +52,10 @@ interface Body {
   /** Each function of the changed product files, on each side: the two populations of the score. */
   scored: { base: ScoredFns; head: ScoredFns }
   deductions: Measurement['deductions']
-  violations: Violation[]
+  violations: Broken[]
 }
 
-function growthViolations(path: string, fn: Fn, baseFns: Fn[], all: Thresholds): Violation[] {
+function growthViolations(path: string, fn: Fn, baseFns: Fn[], all: Thresholds): Broken[] {
   const t = limitsOf(fn, all)
   return FN_KEYS.flatMap(key => {
     const was = max(baseFns.filter(b => b.name === fn.name).map(b => b[key]))
@@ -78,7 +79,7 @@ function locViolations(
   before: FileSide | null,
   after: FileSide,
   t: Thresholds,
-): Violation[] {
+): Broken[] {
   if (after.loc === null || after.loc <= t.loc || (before?.loc ?? 0) > t.loc) return []
   return [
     {
@@ -92,7 +93,7 @@ function locViolations(
 }
 
 /** The check of one module. In Go a module is a folder: its changed files give one violation. */
-function couplingViolations(b: Body, path: string, t: Thresholds): Violation[] {
+function couplingViolations(b: Body, path: string, t: Thresholds): Broken[] {
   const node = nodeOf(b.env, b.g, path)
   if (b.checked.has(node)) return []
   b.checked.add(node)
@@ -139,7 +140,7 @@ function checkFile(
   path: string,
   t: Thresholds,
   sides: { before: FileSide | null; after: FileSide },
-): Violation[] {
+): Broken[] {
   const r = b.st.ranges.get(path)!
   const headFns = b.head?.fns[path] ?? []
   const baseFns = b.old?.fns[path] ?? []
@@ -217,6 +218,7 @@ function bothSides(env: Env, { files, baseDir, exempt }: Input, inBase: Body['in
   const cfg = exempt ?? DEFAULT_EXEMPT
   const exemptions: Exemption[] = []
   if (!bin) return { bin, exemptions, head: undefined, old: undefined }
+  if (files.length) env.use('lizard', '.', bin)
   const head = files.length
     ? lizard(env.run, bin, env.root, files, tuner(env, cfg, exemptions))
     : undefined
@@ -306,6 +308,8 @@ export type {
   Violation,
   CouplingNode,
   Measurement,
+  Legend,
+  UsedTool,
 } from './measure-types'
 
 /** What the last step of a measurement joins: the repo, the base, the files and the measured body. */
@@ -366,7 +370,7 @@ function assemble(j: Joined): Measurement {
     score,
     files,
     overall: overallOf(files),
-    violations: body.violations.filter(v => here(v.file)),
+    violations: body.violations.filter(v => here(v.file)).map(v => ({ ...v, fix: fixOf(spec, v) })),
     deductions: body.deductions.sort((a, b) => a.health - b.health).slice(0, 5),
     exemptions: j.exemptions.filter(x => here(x.file)),
     notMeasured: env.notMeasured,
@@ -375,5 +379,11 @@ function assemble(j: Joined): Measurement {
     noTool: all.filter(f => hasNoTool(spec, f)),
     coupling: head ? couplingOf(head, base, shown) : null,
     thresholds,
+    legend: legendOf(spec, Object.keys(thresholds)),
+    tools: env.used.map(({ tool, dir, bin }) => ({
+      tool,
+      dir,
+      version: toolVersion(spec, tool, bin, { cwd: join(root, dir), run: env.run }),
+    })),
   }
 }

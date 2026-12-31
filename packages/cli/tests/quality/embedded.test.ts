@@ -119,7 +119,7 @@ describe('a template over a limit', () => {
 
   it('gives a fix for a template in the report', () => {
     const m = measure(root, { base: 'main', run: withLizard })
-    const finding = joinFindings(root, { spec: loadSpec(), m, review: [], accepted: [] }).find(
+    const finding = joinFindings(root, { m, review: [], accepted: [] }).find(
       f => f.file === 'app/busy.gts',
     )!
     expect(finding.id).toBe('CQ-CC')

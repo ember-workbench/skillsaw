@@ -2,7 +2,6 @@
 import { escapeHtml, fold } from '../core/html'
 import { inlineJson } from '../core/runtime'
 import type { Measurement } from './measure'
-import { metricText, type Spec } from './spec'
 import type { Findings, HistoryRun } from './report-types'
 
 const e = escapeHtml
@@ -19,14 +18,13 @@ const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
  * The hidden cards that the hover card of base.js shows: one for each metric, and one each for
  * the two rows of the matrix that have no metric ID.
  */
-export function tips(spec: Spec): string {
-  const values = { ...spec.defaults, healthy: spec.healthy }
+export function tips({ legend }: Measurement): string {
   const fact = (label: string, value: string | undefined) =>
     value ? `<dt>${label}</dt><dd>${rich(value)}</dd>` : ''
-  const cards = spec.metrics.map(
+  const cards = legend.metrics.map(
     x =>
       `<div id="tip-${e(x.id)}"><h4><span class="id">${e(x.id)}</span> ${e(x.name)}</h4><p>${rich(x.description)}</p>` +
-      `<dl>${fact('Limit', metricText(x.threshold, values))}${fact('Tool', x.measuredBy)}${fact('Fix', x.fix)}</dl></div>`,
+      `<dl>${fact('Limit', x.threshold)}${fact('Tool', x.measuredBy)}${fact('Fix', x.fix)}</dl></div>`,
   )
   return (
     `<div hidden id="sk-tips">\n${cards.join('\n')}\n` +
@@ -35,14 +33,14 @@ export function tips(spec: Spec): string {
   )
 }
 
-export function glossary(spec: Spec, m: Measurement): string {
-  const values = { ...spec.defaults, healthy: spec.healthy }
+export function glossary(m: Measurement): string {
+  const { legend } = m
   const metrics = tableHtml(
     ['ID', 'Metric', 'Threshold', 'Measured by', 'Meaning'],
-    spec.metrics.map(x => [
+    legend.metrics.map(x => [
       `<span class="id" id="g-${e(x.id)}">${e(x.id)}</span>`,
       e(x.name),
-      e(metricText(x.threshold, values)),
+      e(x.threshold),
       e(x.measuredBy),
       rich(x.description),
     ]),
@@ -53,7 +51,7 @@ export function glossary(spec: Spec, m: Measurement): string {
       tableHtml(
         ['Language', 'CQ-CC', 'CQ-FLOC', 'CQ-PARAM', 'CQ-NEST', 'CQ-LOC'],
         langs.map(([id, t]) => [
-          e(spec.languages[id]?.name ?? id),
+          e(legend.languages[id]?.name ?? id),
           ...[t.cc, t.floc, t.param, t.nest, t.loc].map(n => String(n)),
         ]),
       )
@@ -88,9 +86,10 @@ const EXEMPT_BY = {
   config: 'The config of the repo',
 }
 
-function notMeasured(spec: Spec, m: Measurement): string {
+function notMeasured(m: Measurement): string {
+  const { languages } = m.legend
   const notes = [...new Set(m.files.map(f => f.language))].flatMap(id => {
-    const lang = spec.languages[id]!
+    const lang = languages[id]!
     const note = (ids: string, text: string) =>
       `<li><strong>${e(lang.name)}:</strong> ${ids}. ${e(text)}</li>`
     return [
@@ -100,7 +99,7 @@ function notMeasured(spec: Spec, m: Measurement): string {
   })
   const rows = m.notMeasured.map(
     n =>
-      `<li><strong>${e(spec.languages[n.language]?.name ?? n.language)}:</strong> ${e(n.metrics.join(', '))}. ${n.why ? `${e(n.why)}.` : `${e(n.tool)} is absent. Install: <code>${e(n.install ?? '')}</code>`}</li>`,
+      `<li><strong>${e(languages[n.language]?.name ?? n.language)}:</strong> ${e(n.metrics.join(', '))}. ${n.why ? `${e(n.why)}.` : `${e(n.tool)} is absent. Install: <code>${e(n.install ?? '')}</code>`}</li>`,
   )
   const noTool = m.noTool.length
     ? [
@@ -153,7 +152,6 @@ const changelogHtml = (runs: HistoryRun[]) =>
 
 /** What the template tokens of a report page become. */
 export interface PageData {
-  spec: Spec
   m: Measurement
   review: Findings | undefined
   findings: unknown[]
@@ -202,11 +200,21 @@ const couplingLine = (coupling: Measurement['coupling']) =>
     : 'The coupling was not measured for this change.'
 
 export function pageFill(d: PageData): Record<string, string> {
-  const { m, review, spec } = d
+  const { m, review } = d
+  // The cards and the glossary have the legend, and each finding has its fix: the data does not
+  // repeat them.
+  const { legend, ...rest } = m
+  const shown = { ...rest, violations: m.violations.map(({ fix: _, ...v }) => v) }
   const { after, direction } = m.score
   const { state, word } = DIRECTIONS[direction]
   const lead = `${d.health.replace(':', '')}. ${d.counts} findings. Measured against ${m.base} at ${m.baseSha}.`
-  const data = { schema: 1, m, findings: d.findings, history: d.runs, healthy: spec.healthy }
+  const data = {
+    schema: 1,
+    m: shown,
+    findings: d.findings,
+    history: d.runs,
+    healthy: legend.healthy,
+  }
   return {
     TITLE: e(`Code quality: ${m.branch}`),
     LEAD: e(lead),
@@ -216,12 +224,12 @@ export function pageFill(d: PageData): Record<string, string> {
     BRANCH: e(m.branch),
     BASE: e(`${m.base} (${m.baseSha})`),
     DATE: d.date,
-    NOT_MEASURED: notMeasured(spec, m) + exemptSection(m),
+    NOT_MEASURED: notMeasured(m) + exemptSection(m),
     COMMANDS: commandsHtml(review),
     TREND_LINE: e(trendLine(d.runs, after)),
     COUPLING_LINE: e(couplingLine(m.coupling)),
-    GLOSSARY: glossary(spec, m),
-    TIPS: tips(spec),
+    GLOSSARY: glossary(m),
+    TIPS: tips(m),
     INTERVIEW: interviewHtml(review?.interview ?? []),
     CHANGELOG: changelogHtml(d.runs),
     DATA: inlineJson(data),
