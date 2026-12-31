@@ -1,6 +1,13 @@
 // Each skill and each hook starts the CLI many times, so the start must stay small.
 import { execFileSync, spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -8,9 +15,18 @@ import { beforeAll, describe, expect, it } from 'vitest'
 const PKG = resolve(import.meta.dirname, '../..')
 const bin = join(PKG, JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8')).bin.skillsaw)
 
+/** True when a source file is newer than the built entry, or when the entry is not there. */
+function isStale(): boolean {
+  if (!existsSync(bin)) return true
+  const built = statSync(bin).mtimeMs
+  return readdirSync(join(PKG, 'src'), { recursive: true, encoding: 'utf8' }).some(
+    file => statSync(join(PKG, 'src', file)).mtimeMs > built,
+  )
+}
+
 beforeAll(() => {
-  // A run of the tests with no build before it: the entry is a built file.
-  if (!existsSync(bin)) execFileSync('npx', ['tsup'], { cwd: PKG, stdio: 'ignore' })
+  // The entry is a built file. With an old build, these tests would check the code of that build.
+  if (isStale()) execFileSync('npx', ['tsup'], { cwd: PKG, stdio: 'ignore' })
 }, 60_000)
 
 const start = (args: string[], env: Record<string, string> = {}) =>

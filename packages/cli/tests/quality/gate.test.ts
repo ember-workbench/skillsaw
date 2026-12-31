@@ -8,8 +8,14 @@ import { UsageError } from '../../src/core/command'
 import { realRun, type Run } from '../../src/quality/run'
 import { write } from './helpers'
 
-/** The functions of a file, as lizard measures them: `[name, code lines, complexity]`. */
-type Fns = Record<string, [name: string, floc: number, cc: number][]>
+/**
+ * The functions of a file, as lizard measures them: `[name, code lines, complexity]`, then the
+ * parameters (1) and the first line (100 lines for each function).
+ */
+type Fns = Record<
+  string,
+  [name: string, floc: number, cc: number, param?: number, first?: number][]
+>
 
 /** lizard gives the rows of the files that it gets, and git is real. */
 const lizardOf =
@@ -20,9 +26,9 @@ const lizardOf =
     if (args.includes('--version')) return { code: 0, stdout: '1.0' }
     const files = args.filter(a => Object.hasOwn(fns, a))
     const rows = files.flatMap(f =>
-      fns[f]!.map(([name, floc, cc], i) => {
-        const at = i * 100 + 1
-        return `  ${floc}  ${cc}  10  1  ${floc}  0 ${name}@${at}-${at + floc - 1}@${f}\n`
+      fns[f]!.map(([name, floc, cc, param = 1, first], i) => {
+        const at = first ?? i * 100 + 1
+        return `  ${floc}  ${cc}  10  ${param}  ${floc}  0 ${name}@${at}-${at + floc - 1}@${f}\n`
       }),
     )
     const loc = files.map(f => `  ${fns[f]!.reduce((n, [, l]) => n + l, 0)} 1.0 1.0 1.0 1 ${f}\n`)
@@ -44,7 +50,8 @@ const FNS: Fns = {
   'scripts/build.ts': [['tool', 10, 40]],
 }
 
-function repo(gate?: unknown, files: string[] = Object.keys(FNS)): string {
+/** A repo with the packages `good` and `bad`. `quality`: the other keys of the `quality` section. */
+function repo(gate?: unknown, files: string[] = Object.keys(FNS), quality: object = {}): string {
   const root = mkdtempSync(join(tmpdir(), 'skillsaw-gate-'))
   execFileSync('git', ['-C', root, 'init', '-q', '-b', 'main'])
   for (const f of files) write(root, f, 'export {}\n')
@@ -52,7 +59,7 @@ function repo(gate?: unknown, files: string[] = Object.keys(FNS)): string {
   write(root, 'packages/good/package.json', '{}')
   write(root, 'packages/bad/package.json', '{}')
   if (gate !== undefined)
-    write(root, '.skillsaw/config.json', JSON.stringify({ quality: { gate } }))
+    write(root, '.skillsaw/config.json', JSON.stringify({ quality: { ...quality, gate } }))
   execFileSync('git', ['-C', root, 'add', '-A'])
   return root
 }
@@ -96,6 +103,65 @@ describe('quality gate', () => {
     const r = await gate(repo({ min: 95, packages: { 'packages/bad': 70 } }))
     expect(r.code).toBe(0)
     expect(r.out).toMatch(/packages\/bad +75 +70 +ok/)
+  })
+
+  // The gate and `measure` must use the same limits, or CI refuses code that the report accepts.
+  describe('the limits of the team in quality.thresholds', () => {
+    const withLimits = (thresholds: object) =>
+      gate(repo({ min: 80 }, Object.keys(FNS), { thresholds }))
+
+    it('raise and lower the health of a package', async () => {
+      const usual = await withLimits({})
+      expect(usual.out).toMatch(/packages\/bad +75 +80 +BELOW/)
+      expect(usual.code).toBe(1)
+      // 10 is half of the limit of 20, so the function has the full score.
+      const loose = await withLimits({ cc: 20 })
+      expect(loose.out).toMatch(/packages\/bad +100 +80 +ok/)
+      expect(loose.code).toBe(0)
+      const strict = await withLimits({ cc: 5 })
+      expect(strict.out).toMatch(/packages\/bad +50 +80 +BELOW/)
+      expect(strict.out).toContain('b.ts:101 knot: complexity 10, limit 5 (score 0)')
+      expect(strict.code).toBe(1)
+    })
+
+    it('can be for one language only', async () => {
+      expect((await withLimits({ typescript: { cc: 20 } })).code).toBe(0)
+      expect((await withLimits({ python: { cc: 20 } })).code).toBe(1)
+    })
+
+    it('stop the gate when one is not a threshold', async () => {
+      await expect(withLimits({ ccc: 20 })).rejects.toThrow(/quality\.thresholds\.ccc/)
+    })
+  })
+
+  describe('an exempt metric', () => {
+    // 8 parameters are two times the limit of 4, so the function has the score 0.
+    const file = 'packages/bad/src/b.ts'
+    const fns: Fns = {
+      'packages/good/src/a.ts': [['clean', 10, 2]],
+      [file]: [['wide', 10, 2, 8, 2]],
+    }
+    const COMMENT = '// skillsaw-exempt CQ-PARAM: The SDK sets this list'
+    const run = async (comment: string, exempt?: object) => {
+      const root = repo({ min: 95 }, Object.keys(fns), exempt ? { exempt } : {})
+      write(root, file, `${comment}\nexport function wide(a, b, c, d, e, f, g, h) {}\n`)
+      return gate(root, [], lizardOf(fns))
+    }
+
+    it('costs no health when a comment gives the reason', async () => {
+      const counted = await run('// An ordinary comment')
+      expect(counted.out).toContain(`${file}:2 wide: parameters 8, limit 4 (score 0)`)
+      expect(counted.code).toBe(1)
+      const exempt = await run(COMMENT)
+      expect(exempt.out).toMatch(/packages\/bad +100 +95 +ok/)
+      expect(exempt.code).toBe(0)
+    })
+
+    it('counts again when quality.exempt of the config does not permit the metric', async () => {
+      const r = await run(COMMENT, { metrics: [] })
+      expect(r.out).toMatch(/packages\/bad +0 +95 +BELOW/)
+      expect(r.code).toBe(1)
+    })
   })
 
   it('has the minimum 95 and the margin 0 with no config', async () => {
