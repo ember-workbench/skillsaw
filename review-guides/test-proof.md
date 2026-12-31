@@ -4,15 +4,23 @@ paths:
   - '**/*.test.ts'
   - '**/*.test.tsx'
   - '**/*.test.mts'
+  - '**/*.test.cts'
   - '**/*.test.js'
   - '**/*.test.jsx'
   - '**/*.test.mjs'
+  - '**/*.test.cjs'
   - '**/*.spec.ts'
   - '**/*.spec.tsx'
   - '**/*.spec.mts'
+  - '**/*.spec.cts'
   - '**/*.spec.js'
   - '**/*.spec.jsx'
   - '**/*.spec.mjs'
+  - '**/*.spec.cjs'
+  - '**/__tests__/**/*.ts'
+  - '**/__tests__/**/*.tsx'
+  - '**/__tests__/**/*.js'
+  - '**/__tests__/**/*.jsx'
   - '**/*.cy.ts'
   - '**/*.cy.tsx'
   - '**/*.cy.js'
@@ -20,20 +28,34 @@ paths:
   - '**/cypress/e2e/**/*.ts'
   - '**/cypress/e2e/**/*.js'
   - '**/*-test.ts'
+  - '**/*-test.tsx'
   - '**/*-test.js'
+  - '**/*-test.jsx'
   - '**/*-test.gts'
   - '**/*-test.gjs'
+  - '**/*_test.ts'
+  - '**/*_test.js'
+  - '**/*_test.py'
+  - '**/*_test.go'
+  - '**/*_test.rb'
+  - '**/*_test.exs'
+  - '**/*_test.dart'
   - '**/*.steps.ts'
   - '**/*.steps.js'
   - '**/*.feature'
   - '**/test_*.py'
-  - '**/*_test.py'
-  - '**/*_test.go'
-  - '**/*_test.rb'
+  - '**/tests.py'
   - '**/*_spec.rb'
   - '**/*Test.java'
   - '**/*Test.kt'
+  - '**/*Test.cs'
+  - '**/*Test.php'
+  - '**/*Test.swift'
+  - '**/*Tests.java'
+  - '**/*Tests.kt'
   - '**/*Tests.cs'
+  - '**/*Tests.php'
+  - '**/*Tests.swift'
 ---
 # Review guide: Tests that prove something
 
@@ -49,13 +71,15 @@ The `test-audit` skill proves a suspect of this guide: it breaks the product and
 The two sides of the assertion have the same source, so they are always equal.
 
 Flag:
-- An expected value that the test gets from the function, the constant or the query that it tests.
+- An expected value that comes from the same call, constant or query as the actual value.
 - An expected value that the test calculates with a copy of the formula of the product.
 - A snapshot that the change writes again, with no reason for the new content.
 
 Do not flag:
-- An enum member or a shared constant as the expected value, when the test proves which one the
-  code selects.
+- An enum member, a shared constant or a shared formatter as the expected value, when the test
+  proves which one the code selects or shows.
+- A comparison of two different inputs or paths, such as `slug('A')` with `slug('a')`, that proves
+  a property.
 - A round trip, such as encode then decode, when a different test has a literal value.
 
 ## An assertion that does not run (Important)
@@ -70,7 +94,13 @@ Flag:
 - An assertion that is true for each value, such as "is defined" on an object that the test made.
 
 Do not flag:
-- A `cy.get(…).should(…)` chain of Cypress. Cypress puts it in a queue and waits for it.
+- A command chain of Cypress, such as `cy.get(…).should(…)`, or an assertion in its `.then`.
+  Cypress puts it in a queue and waits for it.
+- A query or a command that fails by itself when the thing is not there, such as `cy.contains` or
+  `getByRole`.
+- A branch that compares the result and calls the failure, such as `if got != want { t.Errorf(…) }`.
+- A loop over a literal table that is not empty.
+- An assertion in a helper, or a mock that the runner checks at the end of the test.
 - A promise assertion with no `await`, when the runner itself fails such a test.
 - A test that passes when the code raises no error, when its name says so.
 - A type test, which the compiler checks.
@@ -83,12 +113,14 @@ that the test can see.
 Flag:
 - A mock or a stub of the unit that the test names.
 - An assertion on the return value of a mock, when the product does not change that value.
-- An assertion on a field that the factory or the fixture set, and that the action does not change.
+- An assertion on a field that the test reads from the object of the factory or the fixture, when
+  the action does not change that field.
 - A stub of a response, then an assertion only that the response arrived.
 
 Do not flag:
 - A stub of a different system, when the test asserts what the product does with the response.
 - An assertion on the arguments of a call to a different system.
+- A value of the factory that comes back through the product, such as in a response or on a screen.
 
 ## A result that is there before the action (Important)
 

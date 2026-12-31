@@ -81,6 +81,18 @@ describe('the shipped review guides', () => {
       'svc/a_test.go',
       'spec/models/a_spec.rb',
       'test/models/a_test.rb',
+      'src/__tests__/a.js',
+      'shop/tests.py',
+      'web/tests/a-test.tsx',
+      'src/a_test.ts',
+      'src/a.test.cjs',
+      'src/ATests.java',
+      'src/ATests.kt',
+      'src/ATest.cs',
+      'tests/ATest.php',
+      'test/a_test.exs',
+      'test/a_test.dart',
+      'Tests/ATests.swift',
     ]
     const others = [
       'tests/fixtures/a.json',

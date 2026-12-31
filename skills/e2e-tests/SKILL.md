@@ -101,8 +101,9 @@ tell the user; do not change the scenario to make it pass.
 
 Then see each scenario fail one time. When you did not see it fail before the feature was there,
 remove its `When` step and run it again. It must fail at its `Then`. If it passes, the `Then` was
-already true: assert the result of the action. Put the step back. For a scenario that says
-"nothing changes", break the product code on local instead.
+already true: assert the result of the action. Put the step back. When the scenario has no
+`When`, or its `Then` says that a thing is not there or does not change, use the proof of
+`../test-audit/SKILL.md`, step 5, in a temporary worktree.
 
 ### 6. Check each screen against its design
 

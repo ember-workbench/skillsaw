@@ -13,7 +13,7 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
 | `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
 | `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
-| `review-guides/*.md`          | The active review guides of the plugin, one for each language.                                             |
+| `review-guides/*.md`          | The active review guides of the plugin, for each language, and for tests.                                  |
 | `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |

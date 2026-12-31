@@ -127,7 +127,7 @@
 <main id="main" class="guide-main">
 <div class="guide-prose">
 <h1><code>test-audit</code></h1>
-<p class="lead">Find the tests that stay green when the product is broken. Each verdict comes from a test run.</p>
+<p class="lead">Find the tests that stay green when the product is broken. A test run gives the proof.</p>
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#when">When and how</a></li>
@@ -168,7 +168,9 @@
       <tr><td>The result is there before the action, or an end-to-end assertion has no <code>await</code></td><td>Remove the action.</td></tr>
       <tr><td>A stub, then an assertion on the stub</td><td>Break the product code that uses the response.</td></tr>
       <tr><td>A test that nothing changes</td><td>Break the product so that the thing changes.</td></tr>
-      <tr><td>The expected value is a copy of the formula</td><td>None. The skill reports it from reading, and says so.</td></tr>
+      <tr><td>A test that a thing is not there</td><td>Show the thing. Then stop the load of the page.</td></tr>
+      <tr><td>The expected value comes from the product</td><td>Change the shared value. Then break the code that uses it.</td></tr>
+      <tr><td>The expected value is a copy of the formula</td><td>None. The verdict is From reading.</td></tr>
     </tbody>
   </table>
 </div>
@@ -176,7 +178,8 @@
 <h2 id="verdicts"><a class="anchor" href="#verdicts">The verdicts</a></h2>
 <ul>
   <li><strong>Proves nothing.</strong> The product is broken, and the test passes.</li>
-  <li><strong>Sound.</strong> The test fails at its assertion.</li>
+  <li><strong>From reading.</strong> The test has a copy of the formula, so no run can prove it.</li>
+  <li><strong>Sound.</strong> The test fails for the break.</li>
   <li><strong>Not proven.</strong> The test did not run, or a control failed. The result gives the reason.</li>
 </ul>
 
