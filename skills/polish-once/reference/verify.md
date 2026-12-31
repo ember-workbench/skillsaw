@@ -17,6 +17,9 @@ For each finding the reviewer gives one result:
 | The reason of `accepted` or `not-fixed` | Sound or not sound |
 | Each sentence of the remediation | True or false |
 
+A corrected test is CONFIRMED only when its remediation names the break that made it fail
+(`../../../procedures/corrected-tests.md`). If not, it is PARTIAL.
+
 1. Send a PARTIAL or NOT FIXED finding back to its pass. Fix it, then verify it again.
 2. Correct a false sentence in the record.
 3. Change a reason that is not sound: fix the finding, or give a reason that a reviewer can

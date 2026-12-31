@@ -69,7 +69,7 @@ Run each command from the root of the repo.
 7. **Control 2.** For each runner, break the product under one test that you trust. That test must
    fail. If it passes, the runner does not read the worktree: a container mount, a server of a
    different folder or an old build. Correct it. If you cannot, each verdict of that runner is
-   Not proven.
+   Not proven. With no trusted test, a suspect that fails for its break is this control.
 
 ### 5. Prove each suspect
 

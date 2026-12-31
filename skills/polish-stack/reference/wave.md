@@ -75,7 +75,8 @@ for each branch with an approved message, one branch at a time:
    because it needs the tools of the repo.
 3. Fix each finding that the level includes: the findings of the loop on its own code, and
    each approved message for this branch. A fix that changes behaviour gets a test first, in
-   this branch.
+   this branch. When a test proves nothing, do `../../../procedures/corrected-tests.md` with
+   `../../test-audit/SKILL.md`.
 4. Do not change code that a different pull request owns. When an approved contract change
    breaks a caller that you know, fix that caller later in this phase, in its owner branch.
 5. Run the gates ("Gates" of `polish-once`). Then measure again for `score.after`.

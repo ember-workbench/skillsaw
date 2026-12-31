@@ -121,7 +121,8 @@ The command is `/security-review`. Fix each actionable finding that the level in
 With `reviewer` not `self`, do steps 5 and 6 as `../../procedures/cross-lab-review.md` says.
 
 For steps 3 to 6: a fix that changes behaviour gets a test first, and the test must fail
-before the fix. A refactor needs no new test; the current tests must pass.
+before the fix. A refactor needs no new test; the current tests must pass. For a test that proves
+nothing, do `../../procedures/corrected-tests.md` with `../test-audit/SKILL.md`.
 
 ### 7. Gates
 

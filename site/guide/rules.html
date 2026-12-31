@@ -295,6 +295,17 @@
   consumers of each item by the name that they use, and reads them.
 </p>
 
+<h2 id="corrected-tests"><a class="anchor" href="#corrected-tests">Corrected tests</a></h2>
+<p><code>corrected-tests.md</code></p>
+<p>
+  A review can say that a test proves nothing. A good test can look bad, and a corrected test can
+  also prove nothing. So <a href="polish-once.html">polish-once</a> and
+  <a href="polish-stack.html">polish-stack</a> use the steps of
+  <a href="test-audit.html">test-audit</a>: they break the product in a temporary worktree before
+  the correction, and again after it. A test that fails for the break before the correction stays
+  as it is. With no proof, the round does not change the test, and its record says Not proven.
+</p>
+
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
 <p><code>cross-lab-review.md</code></p>
 <p>
