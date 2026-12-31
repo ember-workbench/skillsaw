@@ -131,6 +131,11 @@ describe('lumberyardStatus', () => {
     expect((await ask(404)).message).toContain('no team acme')
   })
 
+  it('gives the status of an answer that is an error, and does not say that the repo is absent', async () => {
+    for (const status of [500, 503])
+      expect(await ask(status)).toEqual({ ok: false, message: `Lumberyard answered ${status}` })
+  })
+
   it('says that a page is not on the default branch when the index does not have it', async () => {
     const r = await ask(index('', ['shop/idea/a']), 'prd/b')
     expect(r.ok).toBe(false)
