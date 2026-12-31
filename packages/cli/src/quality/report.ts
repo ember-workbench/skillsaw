@@ -12,7 +12,6 @@ import { reportFrame, type ReportFrame } from '../tree/tree'
 import { git } from './git'
 import type { Measurement } from './measure'
 import { realRun, type Run } from './run'
-import { loadSpec } from './spec'
 import { healthLine } from './table'
 import { joinFindings } from './report-findings'
 import { pageFill } from './report-page'
@@ -235,11 +234,14 @@ export function writeReport(
   review: Findings | undefined,
   opts: ReportOptions = {},
 ): { path: string; summary: string[] } {
-  const spec = loadSpec()
+  if (!m.legend)
+    throw new UsageError(
+      'The measurement has no "legend". Measure again with this version of skillsaw.',
+    )
   const session = sessionOf(root, review, opts)
   const { date, owner } = session
   const accepted = [...(review?.accepted ?? []), ...(opts.accepted ?? [])]
-  const findings = joinFindings(root, { spec, m, review: review?.findings ?? [], accepted })
+  const findings = joinFindings(root, { m, review: review?.findings ?? [], accepted })
   if (opts.save === false)
     return { path: '', summary: summaryLines(m, findings, 'not saved (--no-save)') }
 
@@ -252,7 +254,7 @@ export function writeReport(
   const health = healthLine(m.score)
   const frame = frameOf(root, m, opts)
   const fill = {
-    ...pageFill({ spec, m, review, findings, runs, owner, date, counts, health }),
+    ...pageFill({ m, review, findings, runs, owner, date, counts, health }),
     ROUND: roundSection(opts.round),
     ...frameFill(frame),
   }

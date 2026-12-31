@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { hintsCommand } from '../../src/commands/hints'
 import { qualityCommand } from '../../src/commands/quality'
-import { fakeRun, pyRepo, write } from './helpers'
+import { loadSpec, type Metric } from '../../src/quality/spec'
+import { fakeRun, pyRepo, repoOf, write } from './helpers'
 
 async function run(argv: string[], root = pyRepo(), present?: string[]) {
   const out: string[] = []
@@ -32,6 +33,53 @@ describe('quality doctor', () => {
     expect(await hint(['python3'])).toBe('python3 -m venv .venv && .venv/bin/pip install ruff')
     expect(await hint([])).toMatch(/^no Python installer is present \(pipx, uv or python3\)/)
   })
+  it('gives the tools and the standard linters as JSON with --json', async () => {
+    const r = await run(['doctor', '--json'], undefined, ['lizard', 'uv'])
+    expect(r.code).toBe(0)
+    expect(JSON.parse(r.out)).toEqual({
+      schema: 1,
+      languages: [
+        {
+          id: 'python',
+          name: 'Python',
+          tools: [
+            {
+              tool: 'lizard',
+              present: true,
+              metrics: ['CQ-HEALTH', 'CQ-CC', 'CQ-FLOC', 'CQ-PARAM', 'CQ-NEST', 'CQ-LOC'],
+            },
+            {
+              tool: 'ruff',
+              present: false,
+              metrics: ['CQ-BRANCH', 'CQ-SIMP'],
+              install: 'uv tool install ruff',
+            },
+            {
+              tool: 'ruff',
+              present: false,
+              metrics: ['CQ-COUP'],
+              install: 'uv tool install ruff',
+            },
+          ],
+          notMeasured: [],
+        },
+      ],
+      standard: [
+        {
+          tool: 'ruff',
+          guide: 'python',
+          file: 'helper.py',
+          present: false,
+          install: 'uv tool install ruff',
+          rules: ['E722', 'S110', 'B006', 'S113', 'S602', 'ASYNC251'],
+        },
+      ],
+    })
+  })
+  it('gives empty lists as JSON in a repo with no language that skillsaw measures', async () => {
+    const r = await run(['doctor', '--json'], repoOf({ 'a.txt': 'x\n' }, {}))
+    expect(JSON.parse(r.out)).toEqual({ schema: 1, languages: [], standard: [] })
+  })
 })
 
 describe('quality measure', () => {
@@ -43,6 +91,35 @@ describe('quality measure', () => {
   it('prints the normalised JSON with --json', async () => {
     const r = await run(['measure', '--base', 'main', '--json'])
     expect(JSON.parse(r.out)).toMatchObject({ schema: 1, score: { after: 46, direction: 'DOWN' } })
+  })
+  it('explains each metric ID in the JSON, so that a reader needs no copy of metrics.json', async () => {
+    const m = JSON.parse((await run(['measure', '--base', 'main', '--json'])).out)
+    const spec = loadSpec()
+    expect(m.legend.healthy).toBe(spec.healthy)
+    expect(m.legend.languages).toEqual({ python: { name: 'Python' } })
+    expect(m.legend.metrics.map((x: Metric) => x.id)).toEqual(spec.metrics.map(x => x.id))
+    const cc = spec.metrics.find(x => x.id === 'CQ-CC')!
+    expect(m.legend.metrics.find((x: Metric) => x.id === 'CQ-CC')).toEqual({
+      id: 'CQ-CC',
+      name: cc.name,
+      threshold: '≤ 10',
+      measuredBy: cc.measuredBy,
+      description: cc.description,
+      fix: cc.fix,
+    })
+    expect(JSON.stringify(m.legend)).not.toMatch(/\{\w+\}/)
+    expect(m.violations.length).toBeGreaterThan(0)
+    for (const v of m.violations) expect(v.fix, v.id).toBeTruthy()
+  })
+  it('gives the version of each tool that ran', async () => {
+    const json = async (present?: string[]) =>
+      JSON.parse((await run(['measure', '--base', 'main', '--json'], undefined, present)).out)
+    expect((await json()).tools).toEqual([
+      { tool: 'lizard', dir: '.', version: '1.0' },
+      { tool: 'ruff', dir: '.', version: '1.0' },
+    ])
+    expect((await json(['lizard'])).tools).toEqual([{ tool: 'lizard', dir: '.', version: '1.0' }])
+    expect((await json([])).tools).toEqual([])
   })
 })
 

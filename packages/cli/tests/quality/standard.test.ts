@@ -14,6 +14,7 @@ async function doctor(
   files: Record<string, string>,
   tools: Record<string, string>,
   calls: string[][] = [],
+  flags: string[] = [],
 ) {
   const root = repoOf(files, {})
   const run: Run = (cmd, args, opts) => {
@@ -24,7 +25,7 @@ async function doctor(
   }
   const out: string[] = []
   const io = { cwd: root, out: (s: string) => out.push(s), err: () => {} }
-  expect(await qualityCommand(run).run(['doctor'], io as never)).toBe(0)
+  expect(await qualityCommand(run).run(['doctor', ...flags], io as never)).toBe(0)
   return out.join('\n')
 }
 
@@ -74,6 +75,38 @@ describe('the standard linters of quality doctor', () => {
     expect(plain).not.toContain('brakeman')
     const rails = await doctor({ 'a.rb': 'x\n', Gemfile: 'gem "rails", "~> 8"\n' }, {})
     expect(rails).toMatch(/^ {2}brakeman +missing .*gem install brakeman.*license/m)
+  })
+})
+
+describe('quality doctor --json', () => {
+  const json = async (files: Record<string, string>, tools: Record<string, string>) =>
+    JSON.parse(await doctor(files, tools, [], ['--json']))
+  const rails = { 'a.rb': 'x\n', Gemfile: "gem 'rails'\n" }
+
+  it('gives the metrics with no tool, with the reason', async () => {
+    const [ruby] = (await json(rails, {})).languages
+    expect(ruby.notMeasured).toEqual([
+      { metrics: ['CQ-COUP'], why: loadSpec().languages.ruby!.couplingNote },
+    ])
+    const [solidity] = (await json({ 'a.sol': 'x\n' }, {})).languages
+    expect(solidity.notMeasured[0].metrics).toEqual(['CQ-BRANCH', 'CQ-SIMP'])
+  })
+
+  it('gives the guide rules that are off, or null when the config is not readable', async () => {
+    const on = 'Rails/Date:\n  Enabled: true\n'
+    const { standard } = await json(rails, { rubocop: on })
+    expect(standard[1]).toEqual({
+      tool: 'rubocop',
+      guide: 'ruby',
+      file: 'a.rb',
+      present: true,
+      rules: ['Rails/UniqueValidationWithoutIndex', 'Rails/TimeZone', 'Rails/Date'],
+      off: ['Rails/UniqueValidationWithoutIndex', 'Rails/TimeZone'],
+      plugin: 'gem install rubocop-rails',
+    })
+    expect(standard[2]).toMatchObject({ tool: 'brakeman', present: false, rules: [] })
+    expect(standard[2].note).toContain('license')
+    expect((await json(rails, { rubocop: 'Oops' })).standard[1].off).toBeNull()
   })
 })
 

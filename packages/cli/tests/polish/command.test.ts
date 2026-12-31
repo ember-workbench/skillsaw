@@ -490,6 +490,30 @@ describe('polish guides --areas', () => {
     ])
   })
 
+  it('gives the guides with their sections and files as JSON with --json', async () => {
+    const root = areaRepo()
+    const text = `${GUIDE('jobs', 'src/jobs/**')}# Jobs\n\n## Retries (Important)\n\nx\n`
+    writeFileSync(join(root, '.claude/review-guides/jobs.md'), text)
+    const json = async (r: ReturnType<typeof run>) => JSON.parse((await r).out)
+    const argv = ['guides', '--base', 'main', '--areas', '--json']
+    const deps = noApp({ env: { CLAUDE_PLUGIN_ROOT: '/none' } })
+    expect(await json(run(argv, withNew().exec, root, deps))).toEqual({
+      schema: 1,
+      guides: [
+        {
+          name: 'jobs',
+          level: 'repo',
+          path: '.claude/review-guides/jobs.md',
+          sections: ['Retries (Important)'],
+          files: ['src/jobs/retry.ts'],
+        },
+        { name: 'lib', level: 'repo', path: 'lib/REVIEW.md', sections: [], files: ['lib/new.ts'] },
+      ],
+    })
+    const none = ['guides', '--pr', '7', '--areas', '--json']
+    expect(await json(run(none, remote().exec))).toEqual({ schema: 1, guides: [] })
+  })
+
   it('finds the guides that ship with the CLI when the shell has no CLAUDE_PLUGIN_ROOT', async () => {
     const root = areaRepo()
     writeFileSync(join(root, 'lib/job.py'), 'x = 1\n')
@@ -497,6 +521,12 @@ describe('polish guides --areas', () => {
     const r = await run(['guides', '--base', 'main', '--areas'], g.exec, root, noApp({ env: {} }))
     expect(r.out).toMatch(
       /^Guide: python \(plugin\) \S+\/review-guides\/python\.md\n  lib\/job\.py$/m,
+    )
+  })
+
+  it('refuses --json with no --areas: that list is text only', async () => {
+    await expect(run(['guides', '--pr', '7', '--json'], remote().exec)).rejects.toThrow(
+      new UsageError('--json needs --areas'),
     )
   })
 

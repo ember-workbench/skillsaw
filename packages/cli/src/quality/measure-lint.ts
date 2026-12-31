@@ -6,7 +6,7 @@ import { parseLint, parseLintConfig, type Hit } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
 import { foldersAbove } from './sources'
 import { isTest, languageOf, type Linter, type Spec } from './spec'
-import type { Measurement, Violation } from './measure-types'
+import type { Broken, Measurement } from './measure-types'
 import { touches } from './measure-stats'
 
 export type Ranges = Map<string, { base: Range[]; head: Range[] | null }>
@@ -23,6 +23,10 @@ export interface Env {
   unreadable: (language: string, id: string, metrics: string[]) => void
   notMeasured: Measurement['notMeasured']
   warnings: string[]
+  /** Records a tool that is present and that runs. */
+  use: (id: string, dir: string, bin: string) => void
+  /** The recorded tools, one time for each folder where they run, in the order of their runs. */
+  used: { tool: string; dir: string; bin: string }[]
 }
 
 /** A function that gives the value of `make` for a key, and makes it one time only. */
@@ -56,7 +60,11 @@ export function makeEnv(spec: Spec, root: string, run: Run): Env {
       `The output of ${id} was not readable: ${metrics.join(', ')} are not measured (${language}).`,
     )
   }
-  return { spec, root, run, tool, miss, unreadable, notMeasured, warnings }
+  const used: Env['used'] = []
+  const use: Env['use'] = (id, dir, bin) => {
+    if (!used.some(u => u.tool === id && u.dir === dir)) used.push({ tool: id, dir, bin })
+  }
+  return { spec, root, run, tool, miss, unreadable, notMeasured, warnings, use, used }
 }
 
 /**
@@ -103,7 +111,7 @@ export function toolGroups(env: Env, id: string, files: string[]): ToolGroup[] {
 /** The linter findings that the linters of all languages gave, with the count for each file. */
 export interface LintState {
   lint: Map<string, Record<string, number>>
-  violations: Violation[]
+  violations: Broken[]
   ranges: Ranges
 }
 
@@ -227,6 +235,7 @@ function lintGroup(env: Env, job: Job, g: ToolGroup, st: LintState): void {
   const ids = Object.keys(l.rules)
   const { bin } = g
   if (!bin) return env.miss(lang, l.tool, ids)
+  env.use(l.tool, g.dir, bin)
   // On a machine with a high load, a linter can fail one time. A second try costs little.
   const hits = runLinter(env, l, bin, g) ?? runLinter(env, l, bin, g)
   if (!hits) return env.unreadable(lang, l.tool, ids)

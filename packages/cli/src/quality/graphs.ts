@@ -55,6 +55,7 @@ function sidesOf(env: Env, lang: string, c: Coupling, input: GraphInput): Sides[
       env.miss(lang, c.tool, ['CQ-COUP'])
       return {}
     }
+    env.use(c.tool, dir, bin)
     const graph = (side: string | undefined) => {
       const cwd = side && join(side, dir)
       const r = cwd && existsSync(cwd) && env.run(bin, c.args, { cwd })

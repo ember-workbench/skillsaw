@@ -53,6 +53,19 @@ export function findTool(spec: Spec, id: string, root: string, run: Run): string
   return undefined
 }
 
+/** The version that a tool prints, or `null` when it prints none. */
+export function toolVersion(
+  spec: Spec,
+  id: string,
+  bin: string,
+  { cwd, run }: { cwd: string; run: Run },
+): string | null {
+  const { check, checkCode = 0 } = spec.tools[id]!
+  const printed = run(bin, check, { cwd, timeout: 20_000 })
+  const text = printed?.code === checkCode ? printed.stdout : ''
+  return /\d+\.\d+[\w.+-]*/.exec(text)?.[0] ?? null
+}
+
 /**
  * The nearest folder, at or above `file`, that has its own copy of a tool, with the command.
  * An app in a subfolder of the repo has its own `node_modules`, with its linter and the plugins.
