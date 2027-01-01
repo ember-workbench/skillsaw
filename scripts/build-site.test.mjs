@@ -509,6 +509,7 @@ describe('build', () => {
       'guide/build-component.html',
       'guide/build-backend.html',
       'guide/build-integration.html',
+      'guide/land.html',
       'guide/deploy.html',
       'guide/tickets.html',
       'guide/walkthrough.html',
@@ -571,13 +572,14 @@ describe('build', () => {
     assert.match(home, /<code>remediate threads<\/code>, <code>reply<\/code>/)
   })
 
-  it('puts one-pager, deploy and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
+  it('puts one-pager, land, deploy and release-checklist in a Rollout group after Prove, in the sitemap and in llms.txt', () => {
     const page = first.get('guide/index.html')
     assert.match(
       page,
-      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="deploy\.html">deploy<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
+      /<li><p>Prove<\/p><ul>[\s\S]*?<\/ul><\/li>\n<li><p>Rollout<\/p><ul>\n<li><a href="one-pager\.html">one-pager<\/a><\/li>\n<li><a href="land\.html">land<\/a><\/li>\n<li><a href="deploy\.html">deploy<\/a><\/li>\n<li><a href="release-checklist\.html">release-checklist<\/a><\/li>\n<\/ul><\/li>/,
     )
     assert.equal(groupOf('deploy'), 'Rollout')
+    assert.equal(groupOf('land'), 'Rollout')
     assert.doesNotMatch(/<li><p>Plan<\/p><ul>[\s\S]*?<\/ul><\/li>/.exec(page)[0], /one-pager/)
     assert.equal(groupOf('one-pager'), 'Rollout')
     assert.equal(groupOf('release-checklist'), 'Rollout')

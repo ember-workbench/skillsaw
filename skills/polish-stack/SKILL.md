@@ -143,7 +143,7 @@ the same files in each branch, and that makes a conflict in each restack.
    stack marker for review apps.
 3. Run `npx @skillsaw/cli polish stack status`, and give the user its `Push:` command. It
    pushes all the branches in one command, with `--force-with-lease` only for a rebased branch.
-   Do not run it.
+   Do not run it. After the push, `land` merges the stack.
 4. When the user tells you that the push is done, and `gh` works, post from the bottom up:
    `npx @skillsaw/cli polish review --record <file> --pr <number> --post` for each record,
    then `npx @skillsaw/cli polish stack summary --post`. The CLI refuses a post when the pull

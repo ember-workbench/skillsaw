@@ -113,6 +113,7 @@
 </ul></li>
 <li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="land.html">land</a></li>
 <li><a href="deploy.html">deploy</a></li>
 <li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
@@ -265,7 +266,7 @@
 <tr><td><code>build.parallel</code></td><td>3</td><td>The largest number of tickets of a PRD that build at the same time, from 1 to 8. With 1, the tickets build one at a time.</td><td>CLI: <code>src/build/settings.ts</code>, for <code>next</code>. Agent: <code>implement</code>. Write with <code>agents set --parallel</code>.</td></tr>
 <tr><td><code>models.build</code></td><td>The model of the session</td><td>The model of each agent that builds a ticket of a wave. An agent that cannot select a model ignores it.</td><td>CLI, for <code>next</code>. Agent: <code>implement</code>. <code>agents set --build</code>.</td></tr>
 <tr><td><code>models.review</code></td><td>The model of the session</td><td>The model of each agent that reviews an area or a layer of a stack. <code>polish.reviewer</code> wins when it is not <code>self</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>. <code>agents set --review</code>.</td></tr>
-<tr><td><code>models.verify</code></td><td>The model of the session</td><td>The model of the agent that checks the claims of a polish round.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>. <code>agents set --verify</code>.</td></tr>
+<tr><td><code>models.verify</code></td><td>The model of the session</td><td>The model of the agent that checks the claims of a polish round, or that runs a change before its merge.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>land</code>. <code>agents set --verify</code>.</td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list. <code>gates run</code> does not run a gate again that passed on the same code.</td><td>CLI: <code>src/commands/gates.ts</code>. Agent: <code>implement</code>, <code>polish-once</code>, <code>remediate-comments</code></td></tr>
 <tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
 <tr><td><code>tests.visual.threshold</code></td><td><code>0.01</code></td><td>The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--threshold</code>.</td></tr>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/skillsaw' + location.pathname.slice(9) + location.search + location.hash)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>land · skillsaw guide</title>
+<meta name="description" content="The land skill merges a pull request or a stack of pull requests, one at a time from the bottom up. A verifier that did not write the code runs each change as a user does. A pull request merges only with a pass verdict and green checks on the same head.">
+<link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/land.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="skillsaw">
+<meta property="og:title" content="land · skillsaw guide">
+<meta property="og:description" content="The land skill merges a pull request or a stack of pull requests, one at a time from the bottom up. A verifier that did not write the code runs each change as a user does. A pull request merges only with a pass verdict and green checks on the same head.">
+<meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/land.html">
+<meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Skillsaw: Skills that make your agent ask before it writes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1b1c1e">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="text/plain" href="../llms.txt" title="llms.txt">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&amp;family=Mona+Sans:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../workbench-guide.css">
+<link rel="stylesheet" href="../workbench-footer.css">
+<script src="../site.js"></script>
+<link rel="stylesheet" href="../vendor/scribe-palette/palette.css">
+<script type="module" src="../vendor/scribe-palette/palette.js"></script>
+</head>
+<body class="guide">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="wb-header">
+<div class="wb-bar">
+<a class="wb-home" href="https://ember-workbench.dev/" aria-label="Ember Workbench"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="26" height="26"><span>Ember Workbench</span></a>
+<a class="wb-tool" href="../index.html"><img src="../skillsaw.svg" alt="" width="26" height="26">Skillsaw</a>
+<nav class="wb-nav" aria-label="Site">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+</ul>
+</nav>
+<a class="wb-search" data-workbench-search="header" href="https://ember-workbench.dev/?q=" aria-label="Search this site and the Workbench"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
+<details class="wb-menu">
+<summary>Menu</summary>
+<nav aria-label="Site menu">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+</ul>
+</nav>
+</details>
+</div>
+</header>
+<div hidden data-scribe-palette data-index="../search-index.json" data-label="Search the guide"></div>
+<div class="guide-layout">
+<div class="guide-sidebar">
+<details class="guide-menu" open>
+<summary>All guide pages</summary>
+<nav aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="index.html">Start here</a></li>
+<li><a href="configure.html">configure</a></li>
+<li><a href="feature.html">feature</a></li>
+<li><a href="quick-win.html">quick-win</a></li>
+<li><a href="bug.html">bug</a></li>
+<li><a href="next.html">next</a></li>
+<li><a href="tree.html">tree</a></li>
+<li><a href="publish.html">publish</a></li>
+<li><a href="templates.html">Templates</a></li>
+</ul></li>
+<li><p>Plan</p><ul>
+<li><a href="idea.html">idea</a></li>
+<li><a href="tech-tree.html">tech-tree</a></li>
+<li><a href="prd.html">prd</a></li>
+<li><a href="adr.html">adr</a></li>
+<li><a href="design-review.html">design-review</a></li>
+</ul></li>
+<li><p>Track</p><ul>
+<li><a href="bug-report.html">bug-report</a></li>
+<li><a href="ticket.html">ticket</a></li>
+<li><a href="tickets.html">tickets</a></li>
+<li><a href="triage.html">triage</a></li>
+</ul></li>
+<li><p>Build</p><ul>
+<li><a href="quick.html">quick</a></li>
+<li><a href="repro.html">repro</a></li>
+<li><a href="implement.html">implement</a></li>
+<li><a href="build-component.html">build-component</a></li>
+<li><a href="build-backend.html">build-backend</a></li>
+<li><a href="build-integration.html">build-integration</a></li>
+</ul></li>
+<li><p>Review</p><ul>
+<li><a href="code-quality.html">code-quality</a></li>
+<li><a href="review-guide.html">review-guide</a></li>
+<li><a href="polish-once.html">polish-once</a></li>
+<li><a href="polish-loop.html">polish-loop</a></li>
+<li><a href="polish-stack.html">polish-stack</a></li>
+<li><a href="pr.html">pr</a></li>
+<li><a href="remediate-comments.html">remediate-comments</a></li>
+</ul></li>
+<li><p>Prove</p><ul>
+<li><a href="walkthrough.html">walkthrough</a></li>
+<li><a href="qa-steps.html">qa-steps</a></li>
+<li><a href="e2e-tests.html">e2e-tests</a></li>
+<li><a href="test-audit.html">test-audit</a></li>
+</ul></li>
+<li><p>Rollout</p><ul>
+<li><a href="one-pager.html">one-pager</a></li>
+<li><a href="land.html" class="active" aria-current="page">land</a></li>
+<li><a href="deploy.html">deploy</a></li>
+<li><a href="release-checklist.html">release-checklist</a></li>
+</ul></li>
+<li><p>More</p><ul>
+<li><a href="rules.html">The rules</a></li>
+<li><a href="switchyard.html">Switchyard skills</a></li>
+</ul></li>
+</ul>
+</nav>
+</details>
+</div>
+<main id="main" class="guide-main">
+<div class="guide-prose">
+<h1><code>land</code></h1>
+<p class="lead">Each change runs on a fresh verifier, then the stack merges from the bottom up.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#verify">The verifier</a></li>
+  <li><a href="#actions">The next action</a></li>
+  <li><a href="#limits">What it does not do</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why"><a class="anchor" href="#why">Why this skill exists</a></h2>
+<p>
+  A green CI shows that the tests pass. It does not show that the feature works, and the author of the
+  code checks what the author meant. After a squash merge, the next branch of a stack
+  still has the commits of the merged one. A person must then move each branch by hand. This skill
+  gets a verdict from a verifier that did not write the code. Then it merges one pull request at a
+  time, and moves the next branch.
+</p>
+
+<h2 id="when"><a class="anchor" href="#when">When to use it</a></h2>
+<p>
+  Use it after the polish, when no review comment is open. For example, run
+  <code>/skillsaw:land pr=42</code>. It works for one pull request and for a stack.
+</p>
+<ol>
+  <li><strong>Interview.</strong> The agent asks one time what it can do. It can merge each pull request when it is ready, ask before each merge, or stop before the merge. It names the trunk, and it says when a merge starts a deploy.</li>
+  <li><strong>Verify.</strong> Each pull request gets a verifier, all at the same time when the agent can start subagents.</li>
+  <li><strong>Land.</strong> The agent does the one action that <code>land status</code> gives, then asks for the next one.</li>
+  <li><strong>Fix.</strong> A check that fails because of the change gets a fix in its branch, and the fix gets a new verdict. A check that fails for a different reason runs again one time.</li>
+  <li><strong>Report.</strong> Each pull request, each verdict with what the verifier ran and saw, and what waits for a person.</li>
+</ol>
+
+<h2 id="verify"><a class="anchor" href="#verify">The verifier</a></h2>
+<p>
+  A verifier starts the real product and does what a user does. That is a page in a browser, a
+  command in a shell or a request to a server. It does the same on the code below the change, and the result must be
+  different. Then it tries an empty or wrong input. It reads the tests last, and a test that passes is not
+  a run of the product.
+</p>
+<p>
+  The verdict is for the change of the pull request. After a move with no conflict, the change is the
+  same, and the verdict stays. After a fix, it does not. When only the author of the code can verify it,
+  the verdict needs the name of a person who accepts it.
+</p>
+
+<h2 id="actions"><a class="anchor" href="#actions">The next action</a></h2>
+<pre><code><span class="tok-cmd">$</span> npx @skillsaw/cli land status
+<span class="tok-cmd">1.</span> <span class="tok-com">#41 export-model  merged</span>
+<span class="tok-cmd">2.</span> <span class="tok-com">#42 export-api    ready</span>
+<span class="tok-cmd">3.</span> <span class="tok-com">#43 export-page   waiting: checks that run: e2e</span>
+<span class="tok-cmd">Next:</span> merge <span class="tok-com">#42</span>
+<span class="tok-cmd">Run:</span> gh pr merge 42 <span class="tok-flag">--squash</span> <span class="tok-flag">--match-head-commit</span> 3f9c2ab0e1d2c3b4a5968778695a4b3c2d1e0f9a</code></pre>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The actions of land status">
+  <table>
+    <thead><tr><th>Action</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Merge</td><td>The lowest open pull request has green checks and a pass verdict for its change.</td></tr>
+      <tr><td>Move</td><td>The pull request below it merged, so its branch goes on the trunk. The commands do not change your local branch.</td></tr>
+      <tr><td>Verify</td><td>The change has no verdict, or it is different from the one that has it.</td></tr>
+      <tr><td>Wait</td><td>A check runs, or GitHub has not computed the merge yet.</td></tr>
+      <tr><td>Stop</td><td>A person or a fix is necessary: a failed check, a fail verdict, a draft, a request for changes, or a rule of the branch.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="limits"><a class="anchor" href="#limits">What it does not do</a></h2>
+<ul>
+  <li>The CLI never merges and never pushes. It prints the command, and the agent runs it with the permission that you gave.</li>
+  <li>The merge command names the head that was verified, so GitHub refuses a later one.</li>
+  <li>The agent does not approve a pull request, and does not go around a rule of the branch.</li>
+  <li>A merge is not a deploy. The <a href="deploy.html"><code>deploy</code></a> skill does that.</li>
+</ul>
+
+<h2 id="commands"><a class="anchor" href="#commands">The commands</a></h2>
+<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli land start <span class="tok-flag">--pr</span> 43
+<span class="tok-cmd">npx</span> @skillsaw/cli land verdict <span class="tok-flag">--record</span> verdict.json
+<span class="tok-cmd">npx</span> @skillsaw/cli land status</code></pre>
+<p>The landing is one file in the git folder of your machine, so it is never in a commit.</p>
+
+<h2 id="config"><a class="anchor" href="#config">Config keys</a></h2>
+<p>All keys are optional. They are in <code>.skillsaw/config.json</code>.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
+<thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
+<tbody>
+<tr><td><code>models.verify</code></td><td>The model of the session</td><td>The model of the agent that checks the claims of a polish round, or that runs a change before its merge.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>land</code>. <code>agents set --verify</code>.</td></tr>
+<tr><td><code>land.method</code></td><td><code>squash</code></td><td>How <code>land</code> merges a pull request: <code>squash</code>, <code>merge</code> or <code>rebase</code>.</td><td>CLI: <code>src/land/land.ts</code>.</td></tr>
+</tbody>
+</table></div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="one-pager.html" rel="prev"><span>Before</span>one-pager</a>
+<a class="pager-next" href="deploy.html" rel="next"><span>Next</span>deploy</a>
+</nav>
+</div>
+</main>
+</div>
+<footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<a class="wb-name" href="../index.html"><img src="../skillsaw.svg" alt="" width="30" height="30">Skillsaw</a>
+<ul class="wb-links">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../guide/index.html">Guide</a></li>
+<li><a href="https://github.com/ember-workbench/skillsaw">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/@skillsaw/cli">npm</a></li>
+<li><a href="../llms.txt">llms.txt</a></li>
+</ul>
+<a class="wb-search" data-workbench-search="footer" href="https://ember-workbench.dev/?q=" aria-label="Search all the tools"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
+</div>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ledger/"><img src="https://ember-workbench.dev/images/logos/ledger.svg" alt="" width="16" height="16">Ledger</a></li>
+<li><a href="https://ember-workbench.dev/inlay/"><img src="https://ember-workbench.dev/images/logos/inlay.svg" alt="" width="16" height="16">Inlay</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/foreman/"><img src="https://ember-workbench.dev/images/logos/foreman.svg" alt="" width="16" height="16">Foreman</a></li>
+<li><a href="https://ember-workbench.dev/biscuit/"><img src="https://ember-workbench.dev/images/logos/biscuit.svg" alt="" width="16" height="16">Biscuit</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/till/"><img src="https://ember-workbench.dev/images/logos/till.svg" alt="" width="16" height="16">Till</a></li>
+<li><a href="https://ember-workbench.dev/railyard/"><img src="https://ember-workbench.dev/images/logos/railyard.svg" alt="" width="16" height="16">Railyard</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+<div class="wb-end">
+<p class="wb-brand">MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></p>
+<p class="wb-family"><a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a></p>
+<ul class="wb-links">
+<li><a href="https://ember-workbench.dev/status/">Status</a></li>
+<li><a href="https://ember-workbench.dev/knowledge-base/">Knowledge base</a></li>
+</ul>
+</div>
+</div>
+</footer>
+</body>
+</html>

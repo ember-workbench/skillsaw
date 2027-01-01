@@ -1,0 +1,89 @@
+<!--
+title: land
+nav: land
+description: The land skill merges a pull request or a stack of pull requests, one at a time from the bottom up. A verifier that did not write the code runs each change as a user does. A pull request merges only with a pass verdict and green checks on the same head.
+-->
+<h1><code>land</code></h1>
+<p class="lead">Each change runs on a fresh verifier, then the stack merges from the bottom up.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#verify">The verifier</a></li>
+  <li><a href="#actions">The next action</a></li>
+  <li><a href="#limits">What it does not do</a></li>
+  <li><a href="#commands">The commands</a></li>
+  <li><a href="#config">Config keys</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A green CI shows that the tests pass. It does not show that the feature works, and the author of the
+  code checks what the author meant. After a squash merge, the next branch of a stack
+  still has the commits of the merged one. A person must then move each branch by hand. This skill
+  gets a verdict from a verifier that did not write the code. Then it merges one pull request at a
+  time, and moves the next branch.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it after the polish, when no review comment is open. For example, run
+  <code>/skillsaw:land pr=42</code>. It works for one pull request and for a stack.
+</p>
+<ol>
+  <li><strong>Interview.</strong> The agent asks one time what it can do. It can merge each pull request when it is ready, ask before each merge, or stop before the merge. It names the trunk, and it says when a merge starts a deploy.</li>
+  <li><strong>Verify.</strong> Each pull request gets a verifier, all at the same time when the agent can start subagents.</li>
+  <li><strong>Land.</strong> The agent does the one action that <code>land status</code> gives, then asks for the next one.</li>
+  <li><strong>Fix.</strong> A check that fails because of the change gets a fix in its branch, and the fix gets a new verdict. A check that fails for a different reason runs again one time.</li>
+  <li><strong>Report.</strong> Each pull request, each verdict with what the verifier ran and saw, and what waits for a person.</li>
+</ol>
+
+<h2 id="verify">The verifier</h2>
+<p>
+  A verifier starts the real product and does what a user does. That is a page in a browser, a
+  command in a shell or a request to a server. It does the same on the code below the change, and the result must be
+  different. Then it tries an empty or wrong input. It reads the tests last, and a test that passes is not
+  a run of the product.
+</p>
+<p>
+  The verdict is for the change of the pull request. After a move with no conflict, the change is the
+  same, and the verdict stays. After a fix, it does not. When only the author of the code can verify it,
+  the verdict needs the name of a person who accepts it.
+</p>
+
+<h2 id="actions">The next action</h2>
+<pre><code>$ npx @skillsaw/cli land status
+1. #41 export-model  merged
+2. #42 export-api    ready
+3. #43 export-page   waiting: checks that run: e2e
+Next: merge #42
+Run: gh pr merge 42 --squash --match-head-commit 3f9c2ab0e1d2c3b4a5968778695a4b3c2d1e0f9a</code></pre>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The actions of land status">
+  <table>
+    <thead><tr><th>Action</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Merge</td><td>The lowest open pull request has green checks and a pass verdict for its change.</td></tr>
+      <tr><td>Move</td><td>The pull request below it merged, so its branch goes on the trunk. The commands do not change your local branch.</td></tr>
+      <tr><td>Verify</td><td>The change has no verdict, or it is different from the one that has it.</td></tr>
+      <tr><td>Wait</td><td>A check runs, or GitHub has not computed the merge yet.</td></tr>
+      <tr><td>Stop</td><td>A person or a fix is necessary: a failed check, a fail verdict, a draft, a request for changes, or a rule of the branch.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="limits">What it does not do</h2>
+<ul>
+  <li>The CLI never merges and never pushes. It prints the command, and the agent runs it with the permission that you gave.</li>
+  <li>The merge command names the head that was verified, so GitHub refuses a later one.</li>
+  <li>The agent does not approve a pull request, and does not go around a rule of the branch.</li>
+  <li>A merge is not a deploy. The <a href="deploy.html"><code>deploy</code></a> skill does that.</li>
+</ul>
+
+<h2 id="commands">The commands</h2>
+<pre><code>npx @skillsaw/cli land start --pr 43
+npx @skillsaw/cli land verdict --record verdict.json
+npx @skillsaw/cli land status</code></pre>
+<p>The landing is one file in the git folder of your machine, so it is never in a commit.</p>
+
+<h2 id="config">Config keys</h2>
+<p>All keys are optional. They are in <code>.skillsaw/config.json</code>.</p>
+<!--@config land. models.verify-->

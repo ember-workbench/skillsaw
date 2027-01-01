@@ -75,7 +75,7 @@ export const PHASES = [
     'rollout',
     'Rollout',
     'Plan the release, check before and after the deploy, then give the feature to users in steps.',
-    ['one-pager', 'deploy:check', 'deploy:run', 'release-checklist', 'feature-flags'],
+    ['one-pager', 'land', 'deploy:check', 'deploy:run', 'release-checklist', 'feature-flags'],
   ],
   [
     'measure',
@@ -106,6 +106,10 @@ const SKILLS = {
   'one-pager': [
     'one-pager',
     'The release plan in your words: the flag, the steps, the rollback, the risks.',
+  ],
+  land: [
+    'land',
+    'A verifier that did not write the code runs each change. Then the stack merges from the bottom up.',
   ],
   'deploy:check': [
     'deploy',
@@ -457,7 +461,7 @@ const FLOWS = [
     'feature',
     'A new feature',
     'Feature',
-    'The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.',
+    'The full chain: the plan, the tickets, the code, the reviews and the proof. Then the six steps of the rollout.',
     [
       ['feature', 'One command starts the feature. It looks for open work first.'],
       ['idea', 'The idea in your words. The change is too large for the ladder.'],
@@ -481,6 +485,10 @@ const FLOWS = [
       ],
       ['qa-steps', 'A check card for each requirement, for the tester.'],
       ['one-pager', 'The flag, the release steps and the rollback, in your words.'],
+      [
+        'land',
+        'Each layer runs on a fresh verifier, then merges: the bottom one first, with green checks.',
+      ],
       ['deploy:check', 'The flag is there and off. Each database item blocks.'],
       ['deploy:run', 'The migrations first, then the code.'],
       ['release-checklist', 'The health checks, an hour of low errors, and the Q/A steps.'],
@@ -500,6 +508,7 @@ const FLOWS = [
       ['quick', 'The ladder says Win: 120 lines in 4 files, and no rule moves it up.'],
       ['pr', 'The pull request, with the label rung:win.'],
       ['polish-once', 'One round at medium.'],
+      ['land', 'One verifier, green checks, then the merge.'],
       ['deploy:check', 'CI passed. No migration, so the database items skip.'],
       ['deploy:run', 'The steps of the target, after your yes.'],
       ['release-checklist', 'The health checks, and an hour of low errors.'],
@@ -520,6 +529,7 @@ const FLOWS = [
       ['quick', 'The ladder says Fix. A migration or auth moves it to Win.'],
       ['pr', 'The pull request, with the label rung:fix.'],
       ['polish-once', 'One round at medium.'],
+      ['land', 'A verifier does the steps of the report again. Then the merge.'],
       ['deploy:check', 'CI passed. The items of the rung Fix run.'],
       ['deploy:run', 'The steps of the target, after your yes.'],
       ['release-checklist', 'A smoke test on the deploy. Then the bug page says Released.'],

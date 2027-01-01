@@ -123,7 +123,7 @@
       <li>
         <h3>A release that goes the same way each time</h3>
         <p>Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
-        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
+        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/land.html"><code>land</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
       </li>
       <li>
         <h3>Code with a test for each criterion</h3>
@@ -259,6 +259,7 @@
 </ol>
 <ol data-phase="rollout" aria-label="Skills of Rollout">
 <li><button type="button" class="lc-pick" data-skill="one-pager"><b>one-pager</b><span>The release plan in your words: the flag, the steps, the rollback, the risks.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="land"><b>land</b><span>A verifier that did not write the code runs each change. Then the stack merges from the bottom up.</span><span class="lc-count">4 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="deploy:check"><b>deploy checklist</b><span>Before the code goes out: the database, the settings, CI and the flag.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="deploy:run"><b>deploy code</b><span>The steps of the target, in order, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="release-checklist"><b>release-checklist</b><span>After the deploy: the health checks, the errors and the Q/A steps. It must pass before the flag.</span><span class="lc-count">12 steps · 8 always</span></button></li>
@@ -3056,6 +3057,48 @@
 </li>
 </ol>
 </section>
+<section data-skill="land" id="lc-land" aria-label="Steps of land">
+<header><h3>land<a class="section-link" href="#lc-land" aria-label="Link to the steps of land">#</a></h3><span>4 steps · 1 always</span><a href="guide/land.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-land-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What may I do with these pull requests?<a class="section-link" href="#lc-land-1" aria-label="Link to step 1 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Merge each one when it is ready<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Ask before each merge</li><li><span class="lc-mark" aria-hidden="true"></span>Get them ready, and stop</li></ul>
+<p class="lc-rule">Required. Removed when the user gave <code>merge</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-land-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How do they merge?<a class="section-link" href="#lc-land-2" aria-label="Link to step 2 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The method of the last commits of the trunk<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: <code>land.method</code> or the argument is set, or the repo permits only one method.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-land-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Nothing but the author can verify this change. Do you accept a verdict from me?<a class="section-link" href="#lc-land-3" aria-label="Link to step 3 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: The agent can start a subagent, or the CLI of a different lab is installed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-land-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which parts must the verifier run as a user?<a class="section-link" href="#lc-land-4" aria-label="Link to step 4 of land">#</a></p>
+<p class="lc-note">The flows that you found, one for each pull request, from its criteria and its Q/A steps.</p>
+<p class="lc-rule">Skipped when: The pull request has acceptance criteria.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="deploy:check" id="lc-deploy:check" aria-label="Steps of deploy checklist">
 <header><h3>deploy checklist<a class="section-link" href="#lc-deploy:check" aria-label="Link to the steps of deploy checklist">#</a></h3><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -3300,8 +3343,8 @@
 <div role="tabpanel" id="work-feature-panel" aria-labelledby="work-feature" hidden>
 <div class="lc-flow" id="workflow-feature">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 17 stops</span></div>
-<p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the five steps of the rollout.</p>
+<div class="lc-flow-title"><h3 id="workflow-feature-title">A new feature</h3><em class="lc-tag">Rung: Feature</em><span class="lc-count">7 phases · 18 stops</span></div>
+<p>The full chain: the plan, the tickets, the code, the reviews and the proof. Then the six steps of the rollout.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
 <ol class="lc-rung lc-phases" aria-label="Phases of A new feature">
@@ -3340,6 +3383,7 @@
 </ol>
 <ol data-phase="rollout" aria-label="Stops of Rollout">
 <li><button type="button" class="lc-pick" data-skill="feature/one-pager"><b>one-pager</b><span>The flag, the release steps and the rollback, in your words.</span><span class="lc-count">17 steps · 12 always · 8 free text</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="feature/land"><b>land</b><span>Each layer runs on a fresh verifier, then merges: the bottom one first, with green checks.</span><span class="lc-count">4 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/deploy:check"><b>deploy checklist</b><span>The flag is there and off. Each database item blocks.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/deploy:run"><b>deploy code</b><span>The migrations first, then the code.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature/release-checklist"><b>release-checklist</b><span>The health checks, an hour of low errors, and the Q/A steps.</span><span class="lc-count">12 steps · 8 always</span></button></li>
@@ -4452,6 +4496,48 @@
 </li>
 </ol>
 </section>
+<section data-skill="feature/land" id="lc-feature-land" aria-label="Steps of land">
+<header><h4>land<a class="section-link" href="#lc-feature-land" aria-label="Link to the steps of land">#</a></h4><span>4 steps · 1 always</span><a href="guide/land.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-feature-land-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What may I do with these pull requests?<a class="section-link" href="#lc-feature-land-1" aria-label="Link to step 1 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Merge each one when it is ready<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Ask before each merge</li><li><span class="lc-mark" aria-hidden="true"></span>Get them ready, and stop</li></ul>
+<p class="lc-rule">Required. Removed when the user gave <code>merge</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-land-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How do they merge?<a class="section-link" href="#lc-feature-land-2" aria-label="Link to step 2 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The method of the last commits of the trunk<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: <code>land.method</code> or the argument is set, or the repo permits only one method.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-land-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Nothing but the author can verify this change. Do you accept a verdict from me?<a class="section-link" href="#lc-feature-land-3" aria-label="Link to step 3 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: The agent can start a subagent, or the CLI of a different lab is installed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-feature-land-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which parts must the verifier run as a user?<a class="section-link" href="#lc-feature-land-4" aria-label="Link to step 4 of land">#</a></p>
+<p class="lc-note">The flows that you found, one for each pull request, from its criteria and its Q/A steps.</p>
+<p class="lc-rule">Skipped when: The pull request has acceptance criteria.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="feature/deploy:check" id="lc-feature-deploy:check" aria-label="Steps of deploy checklist">
 <header><h4>deploy checklist<a class="section-link" href="#lc-feature-deploy:check" aria-label="Link to the steps of deploy checklist">#</a></h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -4691,7 +4777,7 @@
 <div role="tabpanel" id="work-quick-win-panel" aria-labelledby="work-quick-win" hidden>
 <div class="lc-flow" id="workflow-quick-win">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">4 phases · 7 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-quick-win-title">A quick win</h3><em class="lc-tag">Rung: Win</em><span class="lc-count">4 phases · 8 stops</span></div>
 <p>A small new behavior. The test first, one polish, a changeset, then the deploy with its two checklists.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -4713,6 +4799,7 @@
 <li><button type="button" class="lc-pick" data-skill="quick-win/polish-once"><b>polish-once</b><span>One round at medium.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Stops of Rollout">
+<li><button type="button" class="lc-pick" data-skill="quick-win/land"><b>land</b><span>One verifier, green checks, then the merge.</span><span class="lc-count">4 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="quick-win/deploy:check"><b>deploy checklist</b><span>CI passed. No migration, so the database items skip.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="quick-win/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="quick-win/release-checklist"><b>release-checklist</b><span>The health checks, and an hour of low errors.</span><span class="lc-count">12 steps · 8 always</span></button></li>
@@ -4950,6 +5037,48 @@
 </li>
 </ol>
 </section>
+<section data-skill="quick-win/land" id="lc-quick-win-land" aria-label="Steps of land">
+<header><h4>land<a class="section-link" href="#lc-quick-win-land" aria-label="Link to the steps of land">#</a></h4><span>4 steps · 1 always</span><a href="guide/land.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-quick-win-land-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What may I do with these pull requests?<a class="section-link" href="#lc-quick-win-land-1" aria-label="Link to step 1 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Merge each one when it is ready<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Ask before each merge</li><li><span class="lc-mark" aria-hidden="true"></span>Get them ready, and stop</li></ul>
+<p class="lc-rule">Required. Removed when the user gave <code>merge</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-quick-win-land-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How do they merge?<a class="section-link" href="#lc-quick-win-land-2" aria-label="Link to step 2 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The method of the last commits of the trunk<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: <code>land.method</code> or the argument is set, or the repo permits only one method.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-quick-win-land-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Nothing but the author can verify this change. Do you accept a verdict from me?<a class="section-link" href="#lc-quick-win-land-3" aria-label="Link to step 3 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: The agent can start a subagent, or the CLI of a different lab is installed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-quick-win-land-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which parts must the verifier run as a user?<a class="section-link" href="#lc-quick-win-land-4" aria-label="Link to step 4 of land">#</a></p>
+<p class="lc-note">The flows that you found, one for each pull request, from its criteria and its Q/A steps.</p>
+<p class="lc-rule">Skipped when: The pull request has acceptance criteria.</p>
+</div>
+</li>
+</ol>
+</section>
 <section data-skill="quick-win/deploy:check" id="lc-quick-win-deploy:check" aria-label="Steps of deploy checklist">
 <header><h4>deploy checklist<a class="section-link" href="#lc-quick-win-deploy:check" aria-label="Link to the steps of deploy checklist">#</a></h4><span>4 steps · 2 always</span><a href="guide/deploy.html">The guide →</a></header>
 <ol class="lc-steps">
@@ -5147,7 +5276,7 @@
 <div role="tabpanel" id="work-bug-panel" aria-labelledby="work-bug" hidden>
 <div class="lc-flow" id="workflow-bug">
 <div class="lc-flow-head">
-<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">5 phases · 9 stops</span></div>
+<div class="lc-flow-title"><h3 id="workflow-bug-title">A bug report</h3><em class="lc-tag">Rung: Fix</em><span class="lc-count">5 phases · 10 stops</span></div>
 <p>From the words and the files of the reporter to a test that fails, the fix and the deploy.</p>
 </div>
 <div class="lc-ladder lc-flows" data-lifecycle="ladder">
@@ -5174,6 +5303,7 @@
 <li><button type="button" class="lc-pick" data-skill="bug/polish-once"><b>polish-once</b><span>One round at medium.</span><span class="lc-count">4 steps · 4 always</span></button></li>
 </ol>
 <ol data-phase="rollout" aria-label="Stops of Rollout">
+<li><button type="button" class="lc-pick" data-skill="bug/land"><b>land</b><span>A verifier does the steps of the report again. Then the merge.</span><span class="lc-count">4 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="bug/deploy:check"><b>deploy checklist</b><span>CI passed. The items of the rung Fix run.</span><span class="lc-count">4 steps · 2 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="bug/deploy:run"><b>deploy code</b><span>The steps of the target, after your yes.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="bug/release-checklist"><b>release-checklist</b><span>A smoke test on the deploy. Then the bug page says Released.</span><span class="lc-count">12 steps · 8 always</span></button></li>
@@ -5621,6 +5751,48 @@
 <p class="lc-q">Which base do you want for the diff?<a class="section-link" href="#lc-bug-polish-once-4" aria-label="Link to step 4 of polish-once">#</a></p>
 <p class="lc-note">The base that you found, with the reason. One or two other branches that are possible.</p>
 <p class="lc-rule">Required. Removed when a caller gives it, or only one base is possible.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="bug/land" id="lc-bug-land" aria-label="Steps of land">
+<header><h4>land<a class="section-link" href="#lc-bug-land" aria-label="Link to the steps of land">#</a></h4><span>4 steps · 1 always</span><a href="guide/land.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-choice lc-must" id="lc-bug-land-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">What may I do with these pull requests?<a class="section-link" href="#lc-bug-land-1" aria-label="Link to step 1 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Merge each one when it is ready<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Ask before each merge</li><li><span class="lc-mark" aria-hidden="true"></span>Get them ready, and stop</li></ul>
+<p class="lc-rule">Required. Removed when the user gave <code>merge</code>.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-land-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">How do they merge?<a class="section-link" href="#lc-bug-land-2" aria-label="Link to step 2 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The method of the last commits of the trunk<em>found in the repo</em></li></ul>
+<p class="lc-rule">Skipped when: <code>land.method</code> or the argument is set, or the repo permits only one method.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-land-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Nothing but the author can verify this change. Do you accept a verdict from me?<a class="section-link" href="#lc-bug-land-3" aria-label="Link to step 3 of land">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>No<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes</li></ul>
+<p class="lc-rule">Skipped when: The agent can start a subagent, or the CLI of a different lab is installed.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-bug-land-4">
+<span class="lc-num" aria-hidden="true">4</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Which parts must the verifier run as a user?<a class="section-link" href="#lc-bug-land-4" aria-label="Link to step 4 of land">#</a></p>
+<p class="lc-note">The flows that you found, one for each pull request, from its criteria and its Q/A steps.</p>
+<p class="lc-rule">Skipped when: The pull request has acceptance criteria.</p>
 </div>
 </li>
 </ol>
@@ -7027,6 +7199,7 @@ The tests run these lines, and no test failed:
           <tr><td><code>gates run</code></td><td>Run the gate commands of the repo. A gate that passed on the same code does not run again.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
+          <tr><td><code>land start</code>, <code>status</code>, <code>verdict</code></td><td>Give the next action to merge a stack from the bottom up: verify, merge, move the next branch, wait or stop.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>

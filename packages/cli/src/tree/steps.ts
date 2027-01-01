@@ -46,7 +46,7 @@ function stackOf(items: { id: string; prd: string }[], ladders: Ladder[], shippe
     /** The stack is polished and waits for its merge. */
     mergeNote:
       each(polished) && !each(merged)
-        ? `${merged} of ${total} work items are merged: merge the stack from the bottom up`
+        ? `${merged} of ${total} work items are merged: land the stack from the bottom up`
         : undefined,
   }
 }
@@ -161,7 +161,7 @@ function rolloutStep({ shipped, stack, onePager }: Feature): Draft {
   return {
     id: 'rollout',
     title: 'Rollout',
-    skill: onePager ? 'deploy' : 'one-pager',
+    skill: !onePager ? 'one-pager' : stack.mergeNote ? 'land' : 'deploy',
     key: onePager?.key,
     done: shipped,
     note: shipped ? 'Shipped' : (stack.mergeNote ?? page),
