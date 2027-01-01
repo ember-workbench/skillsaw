@@ -14,6 +14,7 @@ For each finding the reviewer gives one result:
 | Claim | Results |
 |-------|---------|
 | `fixed` | CONFIRMED, PARTIAL or NOT FIXED |
+| `proof` | The command, run again, does not show the failure. `unproven`: the reason is sound or not sound |
 | The reason of `accepted` or `not-fixed` | Sound or not sound |
 | Each sentence of the remediation | True or false |
 

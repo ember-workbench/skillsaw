@@ -666,6 +666,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 27 · round 1 · level medium</p>
 <p>When <code>design.ts</code> threw as it loaded, <code>switchyard design check</code> gave a stack trace from a cache file. The other commands print one message.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -677,6 +678,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 27 · round 1 · level medium</p>
 <p><code>toDrizzle</code> with the option <code>table: '2024_orders'</code> wrote source with a constant name that starts with a digit. That source does not compile.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -698,6 +700,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🛡️ Security review · finding 11 of 27 · round 1 · level medium</p>
 <p><code>isSafeLink</code> accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -976,6 +979,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 24 · round 2 · level medium</p>
 <p>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>
@@ -987,6 +991,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 24 · round 2 · level medium</p>
 <p>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>

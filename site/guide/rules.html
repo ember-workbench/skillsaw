@@ -306,6 +306,16 @@
   as it is. With no proof, the round does not change the test, and its record says Not proven.
 </p>
 
+<h2 id="finding-proof"><a class="anchor" href="#finding-proof">The proof of a finding</a></h2>
+<p><code>finding-proof.md</code></p>
+<p>
+  A finding can sound correct and be false. So each Critical or Important finding of a review has a
+  proof. The proof is a command that shows the failure, and the part of its output that shows it. The agent runs it before the fix, and again after it. When no run is
+  possible, the finding has the reason, and the review shows the word Unproven. A finding that the run
+  shows to be false does not go in the record. <code>polish review</code> refuses a record with a
+  serious finding and no proof.
+</p>
+
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>
 <p><code>cross-lab-review.md</code></p>
 <p>

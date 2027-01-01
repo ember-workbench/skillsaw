@@ -128,13 +128,13 @@
         "path": "packages/cli/src/design/analyze.ts",
         "line": 705,
         "side": "RIGHT",
-        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 27 · round 1 · level medium\n\nWhen `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message."
+        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 27 · round 1 · level medium\n\nWhen `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message.\n\n**Unproven** This round is older than the proof of a finding."
       },
       {
         "path": "packages/interop/src/orm.ts",
         "line": 171,
         "side": "RIGHT",
-        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 27 · round 1 · level medium\n\n`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile."
+        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 27 · round 1 · level medium\n\n`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile.\n\n**Unproven** This round is older than the proof of a finding."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",
@@ -146,7 +146,7 @@
         "path": "packages/cli/src/design/analyze.ts",
         "line": 314,
         "side": "RIGHT",
-        "body": "🟠 **Important** · 🛡️ Security review · finding 11 of 27 · round 1 · level medium\n\n`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical."
+        "body": "🟠 **Important** · 🛡️ Security review · finding 11 of 27 · round 1 · level medium\n\n`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.\n\n**Unproven** This round is older than the proof of a finding."
       },
       {
         "path": "packages/cli/src/design/analyze.ts",

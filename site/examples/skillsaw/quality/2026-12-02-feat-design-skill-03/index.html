@@ -623,6 +623,8 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 
   <section id="round">
 <h2>Polish round 2 of 2 · level medium</h2>
+<p>24 findings in the round.</p>
+<details class="more"><summary>Show the round</summary><div class="more-body">
 <h3>Passes</h3>
 <ul><li>Simplify: 4 findings (1 ✅, 3 ⏸️).</li><li>Code quality: 15 findings (7 ✅, 8 ⏸️).</li><li>Code review: 4 findings (2 ✅, 2 ⏸️).</li><li>Security review: 1 finding (1 ⏸️).</li></ul>
 <h3>Findings of the round</h3>
@@ -635,8 +637,8 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 <tr><td>6</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/docs.ts:114</code></td><td>The search for the document of a state path was a ternary with two levels.</td><td><code>only()</code> gives the one item of a list, or nothing.</td><td>Fixed in 38a5b0f</td></tr>
 <tr><td>7</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/index.ts:215</code></td><td><code>run</code> was at complexity 17 and 54 lines, above the base (15 and 46).</td><td>The option table is the constant <code>OPTIONS</code>, and <code>formatOf</code> selects the format. <code>run</code> now breaks no limit that the measurement reports.</td><td>Fixed in 38a5b0f</td></tr>
 <tr><td>8</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/commands.ts:29</code></td><td><code>newDesign</code> had complexity 12.</td><td><code>checkWords</code> has the check of the title and the owner. The function is in the limit.</td><td>Fixed in 38a5b0f</td></tr>
-<tr><td>9</td><td>Code review</td><td>Important</td><td><code>docs-app/package.json:14</code></td><td>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</td><td>The script calls <code>node ../packages/cli/dist/cli.js</code>. The script failed in this clone before the change, and it builds the two pages now.</td><td>Fixed in 38a5b0f</td></tr>
-<tr><td>10</td><td>Code review</td><td>Important</td><td><code>.prettierignore:21</code></td><td>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</td><td><code>.skillsaw/polish/</code> is in <code>.prettierignore</code>.</td><td>Fixed in 38a5b0f</td></tr>
+<tr><td>9</td><td>Code review</td><td>Important</td><td><code>docs-app/package.json:14</code></td><td>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.<br>Unproven: This round is older than the proof of a finding.</td><td>The script calls <code>node ../packages/cli/dist/cli.js</code>. The script failed in this clone before the change, and it builds the two pages now.</td><td>Fixed in 38a5b0f</td></tr>
+<tr><td>10</td><td>Code review</td><td>Important</td><td><code>.prettierignore:21</code></td><td>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.<br>Unproven: This round is older than the proof of a finding.</td><td><code>.skillsaw/polish/</code> is in <code>.prettierignore</code>.</td><td>Fixed in 38a5b0f</td></tr>
 <tr><td>11</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:376</code></td><td><code>analyzeDesign</code> has complexity 13 and 66 code lines. Round 2 added the <code>Model</code> object, which made it 9 lines longer.</td><td></td><td>Not fixed: The body is the list of calls and the result object; a split of the result object gives no clearer code.</td></tr>
 <tr><td>12</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/analyze.ts:128</code></td><td>Six check functions are 1 to 6 steps above the complexity limit: <code>readNotes</code> (16), <code>readReasons</code> (11), <code>checkEvents</code> (13), <code>checkActions</code> (12, and 7 nested levels), <code>checkUi</code> (13) and <code>checkHeader</code> (13). In <code>tours.ts</code>, the step function of a tour is at 11.</td><td></td><td>Not fixed: Each one is a list of checks with one branch for each rule, and the round limit is 2.</td></tr>
 <tr><td>13</td><td>Code quality</td><td>Important</td><td><code>packages/cli/src/design/player.ts:148</code></td><td>Four functions of the page script are above the complexity limit, and the file has 635 code lines.</td><td></td><td>Not fixed: No test runs the page script, so a refactor has no check.</td></tr>
@@ -656,6 +658,7 @@ svg text{font:500 11px/1 var(--font-sans);fill:var(--muted)}
 <ul><li>The findings and the fixes are from the real round of 2026-12-02. The current CLI wrote this review from them.</li></ul>
 <h3>Gates</h3>
 <ul><li><code>pnpm format:check</code>: passed</li><li><code>pnpm lint</code>: passed</li><li><code>pnpm build</code>: passed</li><li><code>pnpm typecheck</code>: passed</li></ul>
+</div></details>
 </section>
 
   <section id="trend">

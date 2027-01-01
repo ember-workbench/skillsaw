@@ -50,7 +50,7 @@ Ledger: {ledger}
 
 Then, for each loop:
 
-1. Make sure that each finding is real ("A finding" in `polish-once/reference/passes.md`).
+1. Prove each finding ("A finding" in `polish-once/reference/passes.md`) in its folder.
 2. Run `npx @skillsaw/cli polish guides --base <below>` in its folder. Keep the paths for
    `guides` of the round record.
 3. Remove its folder: `git worktree remove <folder>`.

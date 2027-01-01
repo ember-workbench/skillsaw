@@ -208,6 +208,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
   (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
   files.
+- A Critical or Important finding of a review has a `proof` in the round record
+  (`src/polish/proof.ts`): a command and the output that shows the failure, or `unproven` with the
+  reason. `readRecord` accepts a record with no proof, because old records have none.
+  `polish review` refuses it. `procedures/finding-proof.md` is the one definition of the method.
 - `polish-stack` polishes a stack of pull requests as one change. Its state is the ledger,
   `.skillsaw/polish/stack-<top>/ledger.json` (`src/polish/ledger.ts`): the stack, the saved
   heads of each round, the contract map, the messages and the decisions. The agent writes the

@@ -57,6 +57,7 @@ sentence that says what to do. Before you record a finding, make sure that it is
 
 - Read the code around it. Do not record a finding from the diff lines only.
 - Name the input, the state or the caller that shows the problem. If you cannot, do not record it.
+- For a Critical or Important finding, do `../../../procedures/finding-proof.md` before the fix.
 - Do not record a problem in code that the diff does not change, unless the change causes it
   or makes it worse (`../../../procedures/changed-behaviour.md`).
 
