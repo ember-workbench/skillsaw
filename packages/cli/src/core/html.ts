@@ -16,7 +16,10 @@ const VOID = new Set([
   'track',
   'wbr',
 ])
-const RAW = new Set(['script', 'style'])
+const RAW_CLOSE = new Map([
+  ['script', /<\/script(?=[\t\n\f\r />])/gi],
+  ['style', /<\/style(?=[\t\n\f\r />])/gi],
+])
 const ENTITIES = new Map(
   Object.entries({
     amp: '&',
@@ -187,15 +190,15 @@ function readOpen(c: Cursor, lt: number): void {
   const node = new Node(tag, readAttrs(attrs.replace(/\/\s*$/, '')), c.cur)
   c.cur.children.push(node)
   c.i = end + 1
-  if (RAW.has(tag)) readRawBody(c, node, tag)
+  const close = RAW_CLOSE.get(tag)
+  if (close) readRawBody(c, node, close)
   else if (!VOID.has(tag) && !/\/\s*$/.test(attrs)) c.cur = node
 }
 
 /** Reads the body of a raw text element, such as `script`, up to its closing tag. */
-function readRawBody(c: Cursor, node: Node, tag: string): void {
+function readRawBody(c: Cursor, node: Node, close: RegExp): void {
   const { text, i } = c
   // A search from `i`: a lower-case copy of a page with a large inline script is slow.
-  const close = new RegExp(`</${tag}`, 'gi')
   close.lastIndex = i
   const end = close.exec(text)?.index ?? -1
   const stop = end === -1 ? text.length : end
