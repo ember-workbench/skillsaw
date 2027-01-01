@@ -38,7 +38,7 @@ Step 3. The command, its usage line and `--clean` are in `@switchyard-ts/cli`. T
 
 - **Covers:** [`FR-4`](#FR-4) [`FR-5`](#FR-5) [`FR-6`](#FR-6) [`FR-7`](#FR-7) [`FR-9`](#FR-9)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -50,7 +50,7 @@ Step 1. `coverage(Class).toJSON()` and the type `CoverageData` are in `packages/
 
 - **Covers:** [`FR-1`](#FR-1)
 - **Depends on:** None
-- **Estimate:** 2 pts
+- **Estimate:** 2 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

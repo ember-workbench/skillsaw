@@ -875,7 +875,7 @@ Each step has a way back. A version that is on npm stays there. After the releas
 
 Proposed issues for the tracker. One item or more covers each requirement. The chart below comes from the cards. Click an item for its scope. The repo has one team, the maintainer. The estimates are points.
 
-**Diagram: Work item dependencies · 5 items · 20 pts · bar length is points**
+**Diagram: Work item dependencies · 5 items · 20 days · bar length is days**
 
 ```mermaid
 ---
@@ -908,7 +908,7 @@ Step 1. `coverage(Class).toJSON()` and the type `CoverageData` are in `packages/
 
 - **Covers:** [`FR-1`](#FR-1)
 - **Depends on:** None
-- **Estimate:** 2 pts
+- **Estimate:** 2 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -918,7 +918,7 @@ Step 1. `writeCoverage` writes one file for each coverage object, with the folde
 
 - **Covers:** [`FR-2`](#FR-2) [`NFR-1`](#NFR-1) [`NFR-2`](#NFR-2) [`NFR-4`](#NFR-4)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 3 pts
+- **Estimate:** 3 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -928,7 +928,7 @@ Step 2. The `send` option, the testem hand-off and the entry `@switchyard-ts/tes
 
 - **Covers:** [`FR-3`](#FR-3) [`NFR-4`](#NFR-4)
 - **Depends on:** [`WI-2`](#WI-2)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -938,7 +938,7 @@ Step 3. The command, its usage line and `--clean` are in `@switchyard-ts/cli`. T
 
 - **Covers:** [`FR-4`](#FR-4) [`FR-5`](#FR-5) [`FR-6`](#FR-6) [`FR-7`](#FR-7) [`FR-9`](#FR-9)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -948,7 +948,7 @@ Step 4. The template is in `packages/cli/assets/coverage/`. A test with jsdom bu
 
 - **Covers:** [`FR-8`](#FR-8) [`NFR-3`](#NFR-3)
 - **Depends on:** [`WI-4`](#WI-4)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

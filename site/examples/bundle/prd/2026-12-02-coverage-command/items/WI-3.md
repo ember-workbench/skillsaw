@@ -38,7 +38,7 @@ Step 2. The `send` option, the testem hand-off and the entry `@switchyard-ts/tes
 
 - **Covers:** [`FR-3`](#FR-3) [`NFR-4`](#NFR-4)
 - **Depends on:** [`WI-2`](#WI-2)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -50,7 +50,7 @@ Step 1. `writeCoverage` writes one file for each coverage object, with the folde
 
 - **Covers:** [`FR-2`](#FR-2) [`NFR-1`](#NFR-1) [`NFR-2`](#NFR-2) [`NFR-4`](#NFR-4)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 3 pts
+- **Estimate:** 3 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

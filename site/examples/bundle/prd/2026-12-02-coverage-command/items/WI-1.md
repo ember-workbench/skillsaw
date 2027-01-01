@@ -38,7 +38,7 @@ Step 1. `coverage(Class).toJSON()` and the type `CoverageData` are in `packages/
 
 - **Covers:** [`FR-1`](#FR-1)
 - **Depends on:** None
-- **Estimate:** 2 pts
+- **Estimate:** 2 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

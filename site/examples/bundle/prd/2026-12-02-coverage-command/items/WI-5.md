@@ -38,7 +38,7 @@ Step 4. The template is in `packages/cli/assets/coverage/`. A test with jsdom bu
 
 - **Covers:** [`FR-8`](#FR-8) [`NFR-3`](#NFR-3)
 - **Depends on:** [`WI-4`](#WI-4)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -50,7 +50,7 @@ Step 3. The command, its usage line and `--clean` are in `@switchyard-ts/cli`. T
 
 - **Covers:** [`FR-4`](#FR-4) [`FR-5`](#FR-5) [`FR-6`](#FR-6) [`FR-7`](#FR-7) [`FR-9`](#FR-9)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 5 pts
+- **Estimate:** 5 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

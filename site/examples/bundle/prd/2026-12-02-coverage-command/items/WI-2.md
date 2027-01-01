@@ -38,7 +38,7 @@ Step 1. `writeCoverage` writes one file for each coverage object, with the folde
 
 - **Covers:** [`FR-2`](#FR-2) [`NFR-1`](#NFR-1) [`NFR-2`](#NFR-2) [`NFR-4`](#NFR-4)
 - **Depends on:** [`WI-1`](#WI-1)
-- **Estimate:** 3 pts
+- **Estimate:** 3 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 
@@ -50,7 +50,7 @@ Step 1. `coverage(Class).toJSON()` and the type `CoverageData` are in `packages/
 
 - **Covers:** [`FR-1`](#FR-1)
 - **Depends on:** None
-- **Estimate:** 2 pts
+- **Estimate:** 2 days
 - **Team:** Maintainer
 - **Issue:** No issue yet
 

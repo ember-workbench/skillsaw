@@ -6,7 +6,7 @@
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
   },
-  "cli": "0.19.0",
+  "cli": "0.31.0",
   "mode": "files",
   "overview": "overview.html",
   "groups": [

@@ -264,6 +264,17 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Fernbook\u003c/span>",
 (() => {
   const root = document.documentElement;
   const data = window.SKILLSAW || {};
+  data.linkHref = (href) => {
+    if (typeof href !== 'string' || !href) return;
+    try {
+      const p = new URL(href, document.baseURI).protocol;
+      if (/^https?:$/.test(p) || (p === 'file:' && location.protocol === p)) return href.replace(/[<>"`]/g, encodeURIComponent);
+    } catch {}
+  };
+  const setLink = (el, value) => {
+    const href = data.linkHref(value);
+    if (href) el.href = href;
+  };
 
   // ---------- theme ----------
   const KEY = 'skillsaw-theme';
@@ -314,7 +325,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Fernbook\u003c/span>",
     const mark = brand.content.querySelector('.brand-mark');
     const home = (cls) => {
       const el = make(navData ? 'a' : 'span', cls);
-      if (navData) el.href = navData.kb;
+      if (navData) setLink(el, navData.kb);
       return el;
     };
     if (mark) {
@@ -372,14 +383,14 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Fernbook\u003c/span>",
       for (const p of g.projects) {
         const pi = make('li', 'sk-project');
         const pa = make('a', 'sk-project-link', p.title);
-        pa.href = p.href;
+        setLink(pa, p.href);
         pi.dataset.text = p.title.toLowerCase();
         const docs = make('ul');
         for (const d of p.docs) {
           const di = make('li', 'sk-doc');
           di.dataset.text = (d.label + ' ' + d.title).toLowerCase();
           const da = make('a');
-          da.href = d.href;
+          setLink(da, d.href);
           da.append(make('b', '', d.label), document.createTextNode(d.title));
           di.append(da);
           if (d.key === navData.here) {
@@ -400,7 +411,7 @@ window.SKILLSAW={"brand":"\u003cspan class=\"brand-name\">Fernbook\u003c/span>",
     }
     const more = make('li', 'sk-group');
     const feed = make('a', 'sk-project-link', "What's new");
-    feed.href = (onKb ? '' : navData.kb) + '#whats-new';
+    setLink(feed, (onKb ? '' : navData.kb) + '#whats-new');
     more.append(feed);
     list.append(more);
     nav.append(list);

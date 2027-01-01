@@ -45,3 +45,17 @@
 .kb-row[data-kind="qa-steps"]>h3::before{content:"\2705"}.kb-row[data-kind="note"]>h3::before{content:"\1F5D2\FE0F"}
 .kb-row[data-kind="design-review"]>h3::before{content:"\1F5F3\FE0F"}.kb-row[data-kind="quality"]>h3::before{content:"\1F9EA"}
 .kb-row[data-kind="triage"]>h3::before{content:"\1F9F9"}
+
+/* The tech tree: the ideas in tiers. A locked idea has a dashed border. */
+.kb-tt{overflow-x:auto;padding:var(--space-2) 0}
+.kb-tt svg{display:block;max-width:none}
+.kb-tt-edge{fill:none;stroke:var(--line-strong);stroke-width:2}
+.kb-tt-node rect{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5}
+.kb-tt-node text{fill:var(--ink);font-size:14px;font-weight:600}
+.kb-tt-node text.kb-tt-status{fill:var(--muted);font-size:12px;font-weight:400}
+.kb-tt-node[data-state="accepted"] rect{stroke:var(--accent);fill:var(--accent-soft)}
+.kb-tt-node[data-locked] rect{stroke-dasharray:5 4}
+.kb-tt-node[data-locked] text{fill:var(--muted)}
+.kb-tt-node:hover rect,.kb-tt-node:focus-visible rect{stroke:var(--accent);stroke-width:2.5}
+.kb-tt-node:focus-visible{outline:none}
+.kb-tt-list{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
