@@ -262,7 +262,7 @@ function measureBody(env: Env, input: Input) {
 }
 
 /** `quality.base` of the config, when it is a text. */
-const configBase = (quality: { base?: unknown } | undefined) =>
+export const configBase = (quality: { base?: unknown } | undefined) =>
   typeof quality?.base === 'string' ? quality.base : undefined
 
 /**

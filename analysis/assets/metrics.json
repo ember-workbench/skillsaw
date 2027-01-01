@@ -213,6 +213,12 @@
       "pip": "zizmor",
       "url": "https://docs.zizmor.sh"
     },
+    "stryker": {
+      "bin": ["node_modules/.bin/stryker"],
+      "check": ["--version"],
+      "install": "npm install --save-dev @stryker-mutator/core",
+      "url": "https://stryker-mutator.io"
+    },
     "clippy": {
       "bin": ["cargo"],
       "check": ["clippy", "--version"],

@@ -190,29 +190,29 @@ One accent colour is sufficient. The pages make each tint from it, for light and
 npx @skillsaw/cli help
 ```
 
-| Command                                                | Use                                                                                                                                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `install`                                              | Copy the skills, rules and procedures into a repo. `--local`: for you only (see _Only for you_).                                                         |
-| `vendor <skill...>`                                    | Copy only the named skills, with what they need, and record them. No name: update the set.                                                               |
-| `local`                                                | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
-| `livery show`, `livery set`                            | Show or set the livery.                                                                                                                                  |
-| `docs show`, `docs set`                                | Show or set the folder of each artifact type.                                                                                                            |
-| `tracker show`, `tracker set`, `tracker url`           | Show or set the issue tracker, and print the URL that opens a page from a ticket.                                                                        |
-| `adr`, `prd`, `one-pager`, `walkthrough`               | `new`, `build` and `check` a page of that type. `walkthrough capture` makes the screenshots.                                                             |
-| `review`                                               | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
-| `tree`                                                 | `build`, `show`, `check`, `stale` and `publish-record` of the knowledge base.                                                                            |
-| `triage`                                               | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
-| `qa-steps`                                             | `new`, `build` and `check` a Q/A steps page.                                                                                                             |
-| `note`                                                 | `new`, `build` and `check` a note: a page that a person writes, with any sections.                                                                       |
-| `tests check`                                          | Check the targets of the config, and the `@smoke` and `@local-only` tags of each feature file.                                                           |
-| `ladder check`, `init`, `show`                         | Find the rung of a change on the change ladder: patch, fix, win or feature.                                                                              |
-| `deploy show`, `check`, `run`, `release`, `init`       | The rollout of a deploy target: the deploy checklist, the steps, the release checklist, then the record of the deploy.                                   |
-| `quality doctor`, `measure`, `report`, `scan`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
-| `quality gate`                                         | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
-| `gates run`                                            | Run the gate commands of the repo (`polish.gates`). A gate that passed on the same code does not run again.                                              |
-| `hints`                                                | Structure hints and lint errors of the repo on the lines that an agent changed, and the review guides that match each file. It never blocks.             |
-| `prose check`, `prose hook`                            | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
-| `index`                                                | Write the index page of an artifact type.                                                                                                                |
+| Command                                                          | Use                                                                                                                                                      |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `install`                                                        | Copy the skills, rules and procedures into a repo. `--local`: for you only (see _Only for you_).                                                         |
+| `vendor <skill...>`                                              | Copy only the named skills, with what they need, and record them. No name: update the set.                                                               |
+| `local`                                                          | Hide the skillsaw files of a repo from git, for you only. `--off` undoes it.                                                                             |
+| `livery show`, `livery set`                                      | Show or set the livery.                                                                                                                                  |
+| `docs show`, `docs set`                                          | Show or set the folder of each artifact type.                                                                                                            |
+| `tracker show`, `tracker set`, `tracker url`                     | Show or set the issue tracker, and print the URL that opens a page from a ticket.                                                                        |
+| `adr`, `prd`, `one-pager`, `walkthrough`                         | `new`, `build` and `check` a page of that type. `walkthrough capture` makes the screenshots.                                                             |
+| `review`                                                         | `new` (from PRD decision cards and one-pager screens), `build`, `check`, `status`, `close`, `round`, `merge`, `summary` and `invite` of a design review. |
+| `tree`                                                           | `build`, `show`, `check`, `stale` and `publish-record` of the knowledge base.                                                                            |
+| `triage`                                                         | `new`, `add`, `next`, `build`, `check`, `status` and `publish-record` of a triage run.                                                                   |
+| `qa-steps`                                                       | `new`, `build` and `check` a Q/A steps page.                                                                                                             |
+| `note`                                                           | `new`, `build` and `check` a note: a page that a person writes, with any sections.                                                                       |
+| `tests check`                                                    | Check the targets of the config, and the `@smoke` and `@local-only` tags of each feature file.                                                           |
+| `ladder check`, `init`, `show`                                   | Find the rung of a change on the change ladder: patch, fix, win or feature.                                                                              |
+| `deploy show`, `check`, `run`, `release`, `init`                 | The rollout of a deploy target: the deploy checklist, the steps, the release checklist, then the record of the deploy.                                   |
+| `quality doctor`, `measure`, `report`, `scan`, `mutate`, `check` | Find the measuring tools, measure a change, and write the report.                                                                                        |
+| `quality gate`                                                   | Compare the health of each package with its minimum (`quality.gate`). For CI: exit code 1 when a package is below.                                       |
+| `gates run`                                                      | Run the gate commands of the repo (`polish.gates`). A gate that passed on the same code does not run again.                                              |
+| `hints`                                                          | Structure hints and lint errors of the repo on the lines that an agent changed, and the review guides that match each file. It never blocks.             |
+| `prose check`, `prose hook`                                      | Find text that is not ASD-STE100. The `check` of each page kind also runs it.                                                                            |
+| `index`                                                          | Write the index page of an artifact type.                                                                                                                |
 
 The skills call these commands. You do not usually run them by hand.
 

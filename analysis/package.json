@@ -1,6 +1,6 @@
 {
   "name": "@skillsaw/analysis",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "The static analysis of skillsaw: the metrics and their limits, the readers of the open tools, the health score, the edit hints and the review guides.",
   "keywords": [
     "static-analysis",
@@ -43,5 +43,9 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.3.0",
+    "@stryker-mutator/vitest-runner": "10.3.0"
   }
 }
