@@ -2921,6 +2921,10 @@ body {
   align-items: start;
 }
 
+.wb-page .installs-box p + p:not(.review-actions) {
+  margin-top: 16px;
+}
+
 .wb-page .rel img {
   flex: none;
   width: 40px;

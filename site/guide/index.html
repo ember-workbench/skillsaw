@@ -170,6 +170,35 @@
   skill. It sets the livery, the folders and the issue tracker of the repo in one interview. The
   install itself asks no question, because an agent can run it.
 </p>
+<h3 id="vendor"><a class="anchor" href="#vendor">Only some skills, with npm</a></h3>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli vendor adr prd</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the vendor command">Copy</button>
+</div>
+<p>
+  <code>install</code> copies all the skills. <code>vendor</code> copies only the skills that you
+  name, with the rules, the procedures and the agents that they need. The files go into the same
+  folders of <code>.claude</code> and <code>.agents</code>.
+</p>
+<ul>
+  <li><code>npx @skillsaw/cli vendor adr prd</code> adds the two skills to the set of the repo, and updates the full set.</li>
+  <li><code>npx @skillsaw/cli vendor</code>, with no name, updates the set to the version of the CLI that you run.</li>
+  <li><code>npx @skillsaw/cli vendor --dry-run</code> prints the paths and writes nothing.</li>
+</ul>
+<p>
+  The file <code>.skillsaw/vendor.json</code> records the skills, the version of the CLI and the
+  hash of each file. A team commits it with the skills. To remove a skill, remove its name from
+  <code>skills</code> in that file, then run the command with no name.
+</p>
+<p>
+  A run replaces a copied file that you changed, and prints its path. Use <code>--dry-run</code>
+  to see these paths first. When a skill reads a file of a skill that is not in the set, the
+  command prints the name of the missing skill.
+</p>
+<p class="callout">
+  <code>vendor</code> does not change <code>AGENTS.md</code>. If your agent does not find
+  <code>.agents/skills</code> by itself, add a line about that folder to <code>AGENTS.md</code>.
+</p>
 
 <h2 id="local"><a class="anchor" href="#local">Only for you: no change for your team</a></h2>
 <p>
