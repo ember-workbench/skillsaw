@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { hasRuntime, SCRIPT_BLOCK, STYLE_BLOCK } from './comment-block'
 import { UsageError } from './command'
 import { loadConfig, type Livery } from './config'
 import { faviconUri, liveryCss, logoMarkup } from './livery'
 import { assetDir } from './paths'
-
-const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
-const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 
 /**
  * Makes JS safe inside `<script>`. Each hit is in a string or regex literal, where `\x3C` is `<`.
@@ -79,11 +77,11 @@ function scriptBlock(livery: Livery, options: BuildOptions): string {
  * The page keeps its own content, so a second build gives the same text.
  */
 export function buildText(text: string, options: BuildOptions): string {
-  if (!STYLE.test(text) || !SCRIPT.test(text)) {
+  if (!hasRuntime(text)) {
     throw new UsageError('missing <!-- skillsaw:style --> or <!-- skillsaw:script --> markers')
   }
   const { livery } = loadConfig(options.root)
   const style = styleBlock(livery, options)
   const script = scriptBlock(livery, options)
-  return text.replace(STYLE, () => style).replace(SCRIPT, () => script)
+  return SCRIPT_BLOCK.replace(STYLE_BLOCK.replace(text, style), script)
 }

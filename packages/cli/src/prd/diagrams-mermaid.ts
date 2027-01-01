@@ -112,7 +112,9 @@ export function flowchartElements(lines: string[]): Set<string> {
   return new Set(all.flatMap(flowchartIds))
 }
 
-export const SEQ_ARROW = '(?:<<)?--?(?:>>|>|x|\\))[+-]?'
+const SEQ_STROKE = '-{1,2}'
+const SEQ_HEAD = '(?:>>?|x|\\))'
+export const SEQ_ARROW = `(?:<<)?${SEQ_STROKE}${SEQ_HEAD}[+-]?`
 export const SEQ_MESSAGE = new RegExp(`^\\s*([^\\s:]+?)\\s*${SEQ_ARROW}\\s*([^\\s:]+)\\s*:`)
 
 /** Participant or actor id to its label, for `participant API as UploadService`. */

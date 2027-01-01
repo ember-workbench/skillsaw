@@ -9,8 +9,6 @@ import { buildText, inlineJs } from '../core/runtime'
 /** The page types that use the diagram runtime. An ADR page uses the PRD styles and script too. */
 export type PageKind = 'prd' | 'adr'
 
-export const STYLE_BLOCK = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
-export const SCRIPT_BLOCK = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 export const EMPTY_SCRIPT = '<!-- skillsaw:script --><!-- /skillsaw:script -->'
 
 const HOW =

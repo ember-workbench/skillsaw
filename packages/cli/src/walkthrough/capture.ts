@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { UsageError } from '../core/command'
 import { shotPath, type Action, type Step, type StepsFile, type Target } from './steps'
 
@@ -178,10 +178,8 @@ async function runAction(s: Session, step: Step, i: number, action: Action): Pro
     }
   } catch (e) {
     const error = (e as Error).message.trim()
-    const failed = join(
-      s.opts.dir,
-      shotPath(i, step.id, s.opts.sub).replace(/([^/]+)$/, 'failed-$1'),
-    )
+    const path = shotPath(i, step.id, s.opts.sub)
+    const failed = join(s.opts.dir, dirname(path), `failed-${basename(path)}`)
     mkdirSync(dirname(failed), { recursive: true })
     const shot = await s.driver.shot(failed).then(
       () => `screenshot of the failure: ${failed}`,

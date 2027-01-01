@@ -84,6 +84,11 @@ describe('buildText', () => {
   it('throws when a marker is missing', () => {
     expect(() => buildText('<h1>T</h1>', { root })).toThrow(/skillsaw:style/)
   })
+
+  it('reports a missing closing marker', () => {
+    const incomplete = page().replace('<!-- /skillsaw:script -->', '')
+    expect(() => buildText(incomplete, { root })).toThrow(/markers/)
+  })
 })
 
 describe('inlineJs', () => {

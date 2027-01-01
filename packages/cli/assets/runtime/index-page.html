@@ -36,7 +36,8 @@
       const li = el('li', 'idx-row');
       const head = el('div', 'idx-head');
       const a = el('a', null, r.title || r.id);
-      a.href = r.href;
+      const href = window.SKILLSAW.linkHref(r.href);
+      if (href) a.href = href;
       const st = el('span'); st.dataset.status = String(r.state || '').replace(/[^a-z-]/g, ''); st.append(el('span', 'tag', r.status || 'Unknown'));
       head.append(a, st);
       li.append(head);

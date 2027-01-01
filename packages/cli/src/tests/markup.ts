@@ -1,11 +1,12 @@
 // The markup that the tests put on a page, and the reads of the authored markup that they need.
+import { commentBlock } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { decodeEntities } from '../core/html'
 
 /** The block that the build writes for the test of one item. */
-export const GENERATED = /<!-- sk-test -->[\s\S]*?<!-- \/sk-test -->/g
+export const GENERATED = commentBlock('sk-test')
 /** The summary of the Tests section. */
-export const SUMMARY = /<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/
+export const SUMMARY = commentBlock('sk-tests')
 /** The code of a suggested test, in the item. */
 export const SUGGESTED = /<script type="text\/x-suggested-test">([\s\S]*?)<\/script>/
 
@@ -32,7 +33,7 @@ export function attrOf(tag: string, name: string): string | undefined {
 export const wrap = (html: string) => (html ? `<!-- sk-test -->${html}<!-- /sk-test -->` : '')
 
 /** The page with no block that the build writes for the tests: the checks read only what an author wrote. */
-export const withoutTests = (text: string) => text.replace(GENERATED, '').replace(SUMMARY, '')
+export const withoutTests = (text: string) => SUMMARY.replace(GENERATED.removeAll(text), '')
 
 /** A ref that is still a placeholder of a template: the placeholder check reports it. */
 export const isPlaceholder = (ref: string) => ref.includes('{{')

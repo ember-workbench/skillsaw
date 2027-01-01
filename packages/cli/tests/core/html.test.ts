@@ -32,6 +32,12 @@ describe('parse', () => {
     expect(doc.findAll('a')[0]!.attrs.href).toBe('x?a=1&b=2')
   })
 
+  it('recovers at the next tag after an incomplete open tag', () => {
+    const doc = parse('<draft <p title="a > b">Kept</p>')
+    expect(doc.findAll('p')[0]?.attrs.title).toBe('a > b')
+    expect(doc.findAll('p')[0]?.text()).toBe('Kept')
+  })
+
   it('closes an open element when an ancestor closes', () => {
     const doc = parse('<ul><li>a<li>b</ul><p>c</p>')
     expect(doc.findAll('p')[0]!.parent!.tag).toBe('#root')

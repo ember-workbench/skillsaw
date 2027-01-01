@@ -42,7 +42,7 @@ export const ladderKey = (branch: string) =>
     branch
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'head'
+      .replace(/^-|-$/g, '') || 'head'
   }`
 
 /** The most characters of the finding text in a rung (NFR-4). */

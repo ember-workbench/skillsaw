@@ -2,6 +2,7 @@
 // its links to pages that stay out changed, and with its Markdown beside it.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
+import { SCRIPT_BLOCK, STYLE_BLOCK } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { stripCrumbs } from '../core/crumbs'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -15,8 +16,6 @@ import { CDN, integrity, vendorVersion, type Assets } from './assets'
 
 export const OVERVIEW = 'overview.html'
 
-const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
-const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 const RECORDS = /(<script type="application\/json" id="records">)([\s\S]*?)(<\/script>)/
 
 /** Where the full PRD is, for the last line of an item file. */
@@ -71,7 +70,7 @@ function sectionsOf(doc: Node): { id: string; text: string }[] {
 
 /** True when the runtime blocks of the page are filled. */
 const built = (html: string) =>
-  STYLE.test(html) && (SCRIPT.exec(html)?.[0] ?? '').includes('<script')
+  STYLE_BLOCK.has(html) && (SCRIPT_BLOCK.read(html) ?? '').includes('<script')
 
 /** The text of a page of the repo. Throws when the page is not built. */
 export function readSource(root: string, key: string, from: string): string {
@@ -231,22 +230,21 @@ export function externalize(site: Site, html: string, as: string, pageDir: strin
     block.replace(/<script>\n([\s\S]*?)<\/script>/g, (_all, js: string) =>
       assets.script(js, place.up),
     )
-  return html
-    .replace(STYLE, block =>
-      scripts(block).replace(/<style>\n([\s\S]*?)<\/style>/g, (_all, css: string) =>
-        assets.style(css, place.up),
+  const styled = STYLE_BLOCK.replace(html, block =>
+    scripts(block).replace(/<style>\n([\s\S]*?)<\/style>/g, (_all, css: string) =>
+      assets.style(css, place.up),
+    ),
+  )
+  return SCRIPT_BLOCK.replace(styled, block =>
+    scripts(block)
+      .replace(/<script src="\.\.\/_assets\/([\w.-]+)"><\/script>/g, (all, name: string) =>
+        vendorTag(site, place, all, name),
+      )
+      .replace(
+        /\.\.\/_assets\/([\w.-]+)/g,
+        (all, name: string) => vendorLink(site, place, name) ?? all,
       ),
-    )
-    .replace(SCRIPT, block =>
-      scripts(block)
-        .replace(/<script src="\.\.\/_assets\/([\w.-]+)"><\/script>/g, (all, name: string) =>
-          vendorTag(site, place, all, name),
-        )
-        .replace(
-          /\.\.\/_assets\/([\w.-]+)/g,
-          (all, name: string) => vendorLink(site, place, name) ?? all,
-        ),
-    )
+  )
 }
 
 /** The ids of the work items of a page. */

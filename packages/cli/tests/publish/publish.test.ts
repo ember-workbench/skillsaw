@@ -7,6 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
+import { SCRIPT_BLOCK } from '../../src/core/comment-block'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,7 +17,7 @@ import type { IO } from '../../src/core/command'
 import { updateIndex } from '../../src/core/index-page'
 import { buildReview } from '../../src/design-review/build'
 import { itemMarkdown, pageMarkdown } from '../../src/markdown/page'
-import { buildPage, EMPTY_SCRIPT, SCRIPT_BLOCK, syncVendor } from '../../src/prd/build'
+import { buildPage, EMPTY_SCRIPT, syncVendor } from '../../src/prd/build'
 import { publishFolder } from '../../src/publish/publish'
 import { publishRecord } from '../../src/tree/tree'
 import { makeRepo as reviewRepo, writeSample } from '../design-review/helpers'
@@ -146,7 +147,7 @@ function addAdr(root: string, rel: string): void {
   const text = readFileSync(join(SKILLS, 'adr/reference/example.html'), 'utf8')
   writeFileSync(path, text)
   syncVendor(path)
-  writeFileSync(path, buildPage(text.replace(SCRIPT_BLOCK, EMPTY_SCRIPT), root, 'adr'))
+  writeFileSync(path, buildPage(SCRIPT_BLOCK.replace(text, EMPTY_SCRIPT), root, 'adr'))
 }
 
 const SKILLS = join(dirname(fileURLToPath(import.meta.url)), '../../../../skills')
@@ -386,7 +387,7 @@ describe('the links and the files of a page', () => {
   it('refuses a page that is not built, and a path that is not a page', () => {
     const { root } = example('prd', `${PRD}/index.html`)
     const path = join(root, PRD, 'index.html')
-    writeFileSync(path, readFileSync(path, 'utf8').replace(SCRIPT_BLOCK, EMPTY_SCRIPT))
+    writeFileSync(path, SCRIPT_BLOCK.replace(readFileSync(path, 'utf8'), EMPTY_SCRIPT))
     expect(() => publishFolder(root, PRD)).toThrow(/is not built: run `skillsaw prd build/)
     expect(() => publishFolder(root, 'tree')).toThrow(/run `publish tree`/)
     expect(() => publishFolder(root, 'docs/nothing')).toThrow(/is not a page of the tree/)

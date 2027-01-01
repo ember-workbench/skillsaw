@@ -32,7 +32,7 @@ import {
   type TestCache,
   type TestView,
 } from '../tests/render'
-import { onlyUsage, withoutTests, wrap } from '../tests/markup'
+import { onlyUsage, SUMMARY, withoutTests, wrap } from '../tests/markup'
 import type { RunItem } from '../tests/run'
 
 export const STATUSES = ['draft', 'in-review', 'approved', 'superseded']
@@ -411,8 +411,6 @@ export function renderSteps(
     .join('\n')
 }
 
-const SUMMARY = /<!-- sk-tests -->[\s\S]*?<!-- \/sk-tests -->/
-
 /** The body of the Tests section, or '' when no step has a test. */
 function testSummary(file: StepsFile, dir: string, root: string): string {
   const views = [...testViews(file, dir, root).values()]
@@ -478,7 +476,7 @@ export function buildPage(root: string, dir: string, inline = false): string {
   const css = [readFileSync(assetDir('walkthrough', 'walkthrough.css'), 'utf8')]
   const js = [readFileSync(assetDir('walkthrough', 'walkthrough.js'), 'utf8')]
   const summary = testSummary(file, dir, root) || '<!-- sk-tests --><!-- /sk-tests -->'
-  const page = text.replace(SUMMARY, () => summary)
+  const page = SUMMARY.replace(text, summary)
   const write = (name: string, withShots: boolean) => {
     const { baseUrl } = loadProfile(root)
     const block = renderSteps(file, { dir, inline: withShots, baseUrl, root })

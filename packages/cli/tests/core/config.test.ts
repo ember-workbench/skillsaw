@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LIVERY, docsDir, loadConfig, saveConfig } from '../../src/core/config'
+import { parse } from '../../src/core/html'
 import { faviconUri, liveryCss, logoMarkup, safeSvg } from '../../src/core/livery'
 
 function repo(config?: unknown): string {
@@ -83,16 +84,17 @@ describe('livery', () => {
     )
   })
 
-  it('inlines an SVG logo and removes scripts from it', () => {
+  it('adds the missing namespace to a legacy SVG logo', () => {
     const dir = repo()
     writeFileSync(
       join(dir, 'logo.svg'),
       '<?xml version="1.0"?><svg onload="x()"><script>x</script><g/></svg>',
     )
     const html = logoMarkup({ ...DEFAULT_LIVERY, name: 'Acme', logo: 'logo.svg' }, dir)
-    expect(html).toContain('<svg')
-    expect(html).not.toContain('script')
-    expect(html).not.toContain('onload')
+    const encoded = /data:image\/svg\+xml;base64,([^"]+)/.exec(html)?.[1]
+    const svg = Buffer.from(encoded!, 'base64').toString()
+    expect(parse(svg).findAll('svg')[0]?.attrs.xmlns).toBe('http://www.w3.org/2000/svg')
+    expect(svg).not.toMatch(/<script|onload/)
     expect(html).toContain('Acme')
   })
 })
@@ -138,6 +140,28 @@ describe('the logo', () => {
     return { l: { ...DEFAULT_LIVERY, name: 'Acme', logo: name }, root }
   }
 
+  it('uses an isolated SVG image with its own styles and fragment references', () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<style>.mark{fill:currentColor}</style><defs><path id="mark" d="M0 0h64v64z"/></defs>' +
+      '<use class="mark" href="#mark"/></svg>'
+    const brand = logo('mark.svg', svg)
+    const html = logoMarkup(brand.l, brand.root)
+    expect(html).toContain('<img alt="" src="data:image/svg+xml;base64,')
+    expect(html).not.toContain('<svg')
+    const bytes = /base64,([^"]+)/.exec(html)?.[1]
+    expect(Buffer.from(bytes!, 'base64').toString()).toBe(svg)
+  })
+
+  it('keeps local references and rejects external SVG references for inline use', () => {
+    const svg =
+      '<svg><use href="#mark"/><use href="https://example.org/mark.svg#mark"/>' +
+      '<rect fill="url(https://example.org/paint.svg#gradient)"/><style>.mark{color:red}</style></svg>'
+    const cleaned = safeSvg(svg)
+    expect(cleaned).toContain('href="#mark"')
+    expect(cleaned).not.toMatch(/example\.org|<style/)
+  })
+
   it('goes into the page and the favicon as data, or not at all for an unknown type', () => {
     const png = logo('a.PNG', 'x')
     expect(logoMarkup(png.l, png.root)).toBe(
@@ -145,9 +169,10 @@ describe('the logo', () => {
     )
     expect(faviconUri(png.l, png.root)).toBe('data:image/png;base64,eA==')
     const svg = logo('a.svg', '<?xml version="1.0"?><svg onload="x()"><path/></svg>\n')
-    expect(faviconUri(svg.l, svg.root)).toBe(
-      `data:image/svg+xml;base64,${Buffer.from('<svg><path/></svg>').toString('base64')}`,
-    )
+    const icon = faviconUri(svg.l, svg.root)
+    expect(icon).toMatch(/^data:image\/svg\+xml;base64,/)
+    const xml = Buffer.from(icon.split(',')[1]!, 'base64').toString()
+    expect(parse(xml).findAll('path')).toHaveLength(1)
     const txt = logo('a.txt', 'x')
     expect(logoMarkup(txt.l, txt.root)).toBe('<span class="brand-name">Acme</span>')
     const none = faviconUri(DEFAULT_LIVERY, txt.root)
@@ -156,15 +181,18 @@ describe('the logo', () => {
   })
 
   it('removes the full value of an event', () => {
-    expect(safeSvg('<svg><path d="M0"onclick="if (a < b) x()"/></svg>')).toBe(
-      '<svg><path d="M0"/></svg>',
-    )
+    const svg = safeSvg('<svg><path d="M0"onclick="if (a < b) x()"/></svg>')
+    expect(parse(svg).findAll('path')[0]?.attrs).toEqual({ d: 'M0' })
   })
 
   it('keeps an SVG with no code as it is', () => {
     const plain =
       '<svg viewBox="0 0 1 1"><a href="#x" data-on="a"><text>on x</text></a><use xlink:href=\'#y\'/></svg>'
-    expect(safeSvg(` ${plain}\n`)).toBe(plain)
+    const svg = safeSvg(` ${plain}\n`)
+    expect(svg).toContain('viewBox="0 0 1 1"')
+    const doc = parse(svg)
+    expect(doc.findAll('a')[0]?.attrs).toEqual({ href: '#x', 'data-on': 'a' })
+    expect(doc.findAll('use')[0]?.attrs).toEqual({ 'xlink:href': '#y' })
   })
 
   it.each([

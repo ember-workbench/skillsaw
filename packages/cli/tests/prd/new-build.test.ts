@@ -1,18 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { SCRIPT_BLOCK, STYLE_BLOCK } from '../../src/core/comment-block'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { command } from '../../src/commands/prd'
 import { UsageError } from '../../src/core/command'
-import {
-  buildPage,
-  EMPTY_SCRIPT,
-  SCRIPT_BLOCK,
-  STYLE_BLOCK,
-  syncVendor,
-  vendor,
-  vendorErrors,
-} from '../../src/prd/build'
+import { buildPage, EMPTY_SCRIPT, syncVendor, vendor, vendorErrors } from '../../src/prd/build'
 import { newOnePager } from '../../src/one-pager/one-pager'
 import { newPrd } from '../../src/prd/new'
 import { fill, io, makeRepo } from './helpers'
@@ -73,7 +66,7 @@ describe('prd new', () => {
     )
     const text = readFileSync(join(root, 'docs/prd/2026-10-23-esc/index.html'), 'utf8')
     expect(text).toContain('<title>A &lt;b&gt; &amp; B</title>')
-    expect(text.replace(SCRIPT_BLOCK, '')).not.toContain('<i>')
+    expect(SCRIPT_BLOCK.replace(text, '')).not.toContain('<i>')
   })
 
   it('adds the PRD to the index', () => {
@@ -137,7 +130,7 @@ describe('prd new', () => {
     expect(text).toContain('<meta name="prd:kind" content="greenfield">')
     expect(text).toContain('<section id="landscape">')
     expect(text).not.toContain('<section id="current-state">')
-    expect(text.replace(SCRIPT_BLOCK, '').replace(STYLE_BLOCK, '')).not.toContain(
+    expect(STYLE_BLOCK.replace(SCRIPT_BLOCK.replace(text, ''), '')).not.toContain(
       'data-state="current"',
     )
   })
@@ -193,7 +186,7 @@ describe('prd build', () => {
     const once = readFileSync(path, 'utf8')
     expect(once).toContain('class Diagram')
     expect(once).toContain('--accent:')
-    const block = SCRIPT_BLOCK.exec(once)![0]
+    const block = SCRIPT_BLOCK.read(once)!
     // The Mermaid file, the page data, base.js, markdown.js, prd.js and share.js: no script closes
     // before its end.
     expect(block.match(/<\/script/gi)).toHaveLength(6)
@@ -245,7 +238,7 @@ describe('prd build', () => {
       `built ${PAGE}`,
       'built docs/prd/2026-10-23-sample/index.inline.html',
     ])
-    const block = SCRIPT_BLOCK.exec(readFileSync(inline, 'utf8'))![0]
+    const block = SCRIPT_BLOCK.read(readFileSync(inline, 'utf8'))!
     expect(block.length).toBeGreaterThan(1_000_000)
     expect(block).not.toContain('_assets')
     expect(block).toContain('Copyright (c) 2014 - 2022 Knut Sveidqvist')

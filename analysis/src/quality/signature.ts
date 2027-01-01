@@ -18,7 +18,7 @@ const MODIFIERS = /^(?:(?:public|private|protected|readonly|override|final|val|v
 /** The text after the first `(` that follows the name of the function, or after the first `(`. */
 function listStart(line: string, name: string): string | undefined {
   const named = /^[\w$]+$/.test(name)
-    ? new RegExp(`(?<![\\w$])${name.replace(/\$/g, '\\$')}(?![\\w$])`).exec(line)
+    ? new RegExp(`(?<![\\w$])${name.replace(/[\\$]/g, '\\$&')}(?![\\w$])`).exec(line)
     : null
   const from = named ? named.index + name.length : 0
   const open = line.indexOf('(', from)

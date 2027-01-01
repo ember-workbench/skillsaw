@@ -108,7 +108,6 @@ describe('a bad call of the video commands', () => {
     ['voice say Lumen', 'walkthrough voice say needs a word and how to say it'],
     ['voice phonemes', 'walkthrough voice phonemes needs a text'],
     ['voice phonemes hi --engine openai', 'the openai engine cannot print phonemes'],
-    ['voice phonemes hi', 'the system engine cannot print phonemes'],
     ['video', 'use walkthrough video set'],
     ['video set', 'walkthrough video set needs --aids, --cards, --no-cards or --pause'],
     ['video set --aids x,bar,y', '--aids takes pointer, highlight, zoom, bar; not known: x, y'],
@@ -118,6 +117,15 @@ describe('a bad call of the video commands', () => {
     vi.stubEnv('ELEVENLABS_API_KEY', '')
     const r = await run(repo(), ...line.split(' '))
     expect(r.err).toContain(message)
+    expect(r.code).toBe(2)
+  })
+
+  it('reports that the system engine cannot print phonemes', async () => {
+    const root = repo()
+    write(root, 'bin/say', '#!/bin/sh\nprintf "Alex en_US # A voice.\\n"\n')
+    chmodSync(join(root, 'bin/say'), 0o755)
+    const r = await run(root, 'voice', 'phonemes', 'hi')
+    expect(r.err).toContain('the system engine cannot print phonemes')
     expect(r.code).toBe(2)
   })
 })

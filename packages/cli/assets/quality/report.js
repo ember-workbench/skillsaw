@@ -10,17 +10,17 @@
 
   const isSet = (v) => v !== undefined && v !== null;
   function put(node, key, value) {
-    if (key === 'svg' || !isSet(value)) return;
+    if (!isSet(value)) return;
     if (key === 'text') node.textContent = value;
     else node.setAttribute(key, value);
   }
-  function el(tag, attrs = {}, ...kids) {
-    const node = attrs.svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+  function fill(node, attrs, kids) {
     for (const [k, v] of Object.entries(attrs)) put(node, k, v);
     node.append(...kids.filter(isSet));
     return node;
   }
-  const s = (tag, attrs, ...kids) => el(tag, { ...attrs, svg: true }, ...kids);
+  const el = (tag, attrs = {}, ...kids) => fill(document.createElement(tag), attrs, kids);
+  const s = (tag, attrs, ...kids) => fill(document.createElementNS(SVG, tag), attrs, kids);
   const $ = (id) => document.getElementById(id);
   const CLS = { UP: 'q-up', DOWN: 'q-down', SAME: 'q-same', NEW: 'q-new' };
   const WORD = { UP: '▲ UP', DOWN: '▼ DOWN', SAME: '■ No change', NEW: '● NEW' };
@@ -42,7 +42,12 @@
   };
   const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}`;
   // Text with a code element for each part in backticks.
-  const rich = (text) => String(text).split('`').map((part, i) => (i % 2 ? el('code', { text: part }) : part));
+  const rich = (text) => String(text).split('`').map((part, i) => {
+    if (i % 2 === 0) return document.createTextNode(part);
+    const code = document.createElement('code');
+    code.textContent = part;
+    return code;
+  });
   const when = (r) => new Date(r.time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   // The commit date of the measured head. A run of an earlier version has only the time of the build.
   const commitOf = (r) => new Date(r.commitTime || r.time);

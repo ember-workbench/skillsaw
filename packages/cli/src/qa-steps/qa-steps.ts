@@ -4,6 +4,7 @@
 // assets, so a page that `note new` made in the folder builds the same way.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
+import { hasRuntime, withoutRuntime } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -11,7 +12,6 @@ import { updateIndex } from '../core/index-page'
 import { assetDir } from '../core/paths'
 import { buildQaText, changelogErrors, headerErrors, pageKind } from '../note/note'
 import { proseErrors } from '../prose/prose'
-import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { checkInterview, duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { linkedFile } from '../prd/links'
 import { checkNames, pageLink, type NewPage } from '../prd/new'
@@ -108,7 +108,7 @@ export function newQaSteps(root: string, opts: NewQaSteps): string {
 }
 
 function runtimeErrors(text: string, root: string): string[] {
-  if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text))
+  if (!hasRuntime(text))
     return ['missing runtime markers; start from the template of `skillsaw qa-steps new`']
   return buildQaText(text, root) !== text
     ? ['runtime is missing or not current; run `skillsaw qa-steps build` on this file']
@@ -283,7 +283,7 @@ function interviewErrors(doc: Node, main: Node): string[] {
  */
 export function checkQaSteps(text: string, root: string, path: string): string[] {
   const errors = runtimeErrors(text, root)
-  const authored = withoutTests(text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, ''))
+  const authored = withoutTests(withoutRuntime(text))
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   errors.push(...duplicateIdErrors(doc), ...headerErrors(doc, path, root))

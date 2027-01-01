@@ -63,7 +63,13 @@ function targets(spec: string, file: string, aliases: Aliases | undefined): stri
     const [prefix, star] = pattern.split('*')
     if (star === undefined) return pattern === spec ? to.map(t => join(aliases!.base, t)) : []
     if (!spec.startsWith(prefix!)) return []
-    return to.map(t => join(aliases!.base, t.replace('*', spec.slice(prefix!.length))))
+    const tail = spec.slice(prefix!.length)
+    return to.map(target => {
+      const wildcard = target.indexOf('*')
+      const path =
+        wildcard === -1 ? target : target.slice(0, wildcard) + tail + target.slice(wildcard + 1)
+      return join(aliases!.base, path)
+    })
   })
 }
 

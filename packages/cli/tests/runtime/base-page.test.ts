@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { DEFAULT_LIVERY } from '../../src/core/config'
+import { logoMarkup } from '../../src/core/livery'
 import { assetDir } from '../../src/core/paths'
 import { inlineJs, inlineJson } from '../../src/core/runtime'
 
@@ -53,6 +55,33 @@ describe('base.js in a page', { timeout: 60_000 }, () => {
   const sheet = (inner: string) => `<main class="sheet">${inner}</main>`
 
   describe('the top bar', () => {
+    it('renders the SVG logo with its own styles and fragment references', async () => {
+      const root = mkdtempSync(join(tmpdir(), 'skillsaw-logo-'))
+      writeFileSync(
+        join(root, 'logo.svg'),
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+          '<style>.mark{color:#0f8} #shape{fill:currentColor}</style>' +
+          '<defs><path id="shape" d="M0 0h16v16H0z"/></defs><use class="mark" href="#shape"/></svg>',
+      )
+      const brand = logoMarkup({ ...DEFAULT_LIVERY, logo: 'logo.svg' }, root)
+      const page = await open({
+        body: '<main class="sheet" style="color:red"><p class="mark">Text</p></main>',
+        data: { brand },
+      })
+      const rgba = await page.evaluate<number[]>(`(async () => {
+        const logo = document.querySelector('.brand-mark img')
+        await logo.decode()
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(logo, 0, 0, 16, 16)
+        return Array.from(ctx.getImageData(8, 8, 1, 1).data)
+      })()`)
+      expect(rgba).toEqual([0, 255, 136, 255])
+      expect(
+        await page.evaluate(`getComputedStyle(document.querySelector('main .mark')).color`),
+      ).toBe('rgb(255, 0, 0)')
+    })
+
     it('has the logo, the name and the crumbs, and links them in a knowledge base', async () => {
       const data = { brand: '<span class="brand-mark">M</span>', name: 'Acme' }
       const crumbs = '<nav class="sk-crumbs"><ol><li>Up</li></ol></nav>'

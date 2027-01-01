@@ -65,6 +65,12 @@ describe('toMarkdown', () => {
     )
   })
 
+  it('preserves backslashes and brackets in image descriptions', () => {
+    expect(md(String.raw`<img alt="Shelf \[north]" src="shelf.png">`)).toBe(
+      String.raw`![Shelf \\\[north\]](shelf.png)` + '\n',
+    )
+  })
+
   it('writes each Mermaid source of a diagram, its title and the explanation of its elements', () => {
     const text =
       md(`<figure class="uml" id="fig-flow" data-title="Hold flow" data-default="proposed">

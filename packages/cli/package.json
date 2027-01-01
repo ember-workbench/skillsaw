@@ -48,6 +48,7 @@
   },
   "dependencies": {
     "mermaid": "11.17.2",
+    "sanitize-html": "2.19.0",
     "shiki": "3.23.0"
   },
   "publishConfig": {
@@ -66,6 +67,7 @@
   },
   "devDependencies": {
     "@skillsaw/analysis": "workspace:*",
+    "@types/sanitize-html": "2.16.2",
     "axe-core": "4.14.1",
     "playwright": "^1.65.1"
   }

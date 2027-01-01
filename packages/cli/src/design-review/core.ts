@@ -497,7 +497,7 @@ const STAGE_MARKDOWN = new Map<string, (stage: Stage) => string>([
   ['mermaid', s => mdFence('mermaid', s.text ?? '')],
   ['code', s => mdFence('', s.text ?? '')],
   ['text', s => (s.text ?? '').trim()],
-  ['image', s => `!${mdLink((s.alt ?? '').replace(/[[\]]/g, '\\$&'), s)}`],
+  ['image', s => `!${mdLink((s.alt ?? '').replace(/[\\[\]]/g, '\\$&'), s)}`],
   ['mockup', s => mdLink(`Mock-up: ${s.src ?? ''}`, s)],
   ['url', s => mdLink(`Page: ${s.src ?? ''}`, s)],
 ])

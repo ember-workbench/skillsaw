@@ -70,7 +70,7 @@ const branchSlug = (m: Measurement) =>
   (m.branch === DETACHED ? m.head.slice(0, 7) : m.branch)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'head'
+    .replace(/^-|-$/g, '') || 'head'
 
 /**
  * The folder name of a new report: `<date>-<branch-slug>`, then `-02`, `-03` for the next
