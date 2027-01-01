@@ -1,4 +1,4 @@
-plugins { id 'java'; id 'info.solidsoft.pitest' version '1.15.0' }
+plugins { id 'java'; id 'info.solidsoft.pitest' version '1.19.0' }
 repositories { mavenCentral() }
 dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testRuntimeOnly 'org.junit.platform:junit-platform-launcher' }
 test { useJUnitPlatform() }

@@ -1,4 +1,4 @@
-require_relative '../lib/age'
+require 'spec_helper'
 RSpec.describe Age do
   it 'knows an adult' do
     expect(Age.new.adult?(30)).to be(true)

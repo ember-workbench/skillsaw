@@ -14,7 +14,7 @@ jobs:
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
         with: { ruby-version: '3.4' }
       - run: |
-          for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; bundle exec henitai run; echo "exit $?"; find reports -type f | head -20; cat reports/mutation-report.json; echo; cat .henitai.yml; bundle exec henitai run 'Age#double'; echo "exit $?"; cat reports/mutation-report.json; echo; cd ../..; done
+          for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; rm -rf /tmp/$d; mkdir /tmp/$d; (cat .henitai.yml; printf '\nincludes: ["lib/age.rb"]\nreporters: [json]\nreports_dir: /tmp/%s\n' $d) > /tmp/$d/h.yml; bundle exec henitai run --config /tmp/$d/h.yml; echo "exit $?"; cat /tmp/$d/mutation-report.json; echo; git status --short .; bundle exec henitai version; echo "no config:"; rm .henitai.yml; bundle exec henitai run | tail -3; echo "exit $?"; git checkout .henitai.yml; cd ../..; done
         shell: bash {0}
   go:
     runs-on: ubuntu-latest
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with: { go-version: stable, cache: false }
       - run: |
-          go install github.com/go-gremlins/gremlins/cmd/gremlins@latest; gremlins --version; gremlins unleash --help; cd trial/go; gremlins unleash -o elements=/tmp/r.json; echo "exit $?"; cat /tmp/r.json; echo; gremlins unleash -o /tmp/r2.json; echo "exit $?"; cat /tmp/r2.json; git status --short
+          go install github.com/go-gremlins/gremlins/cmd/gremlins@latest; cd trial/go; printf '\nfunc Half(n int) int {\n\treturn n / 2\n}\n' >> age.go; gremlins unleash --diff HEAD -o /tmp/r.json > /dev/null; echo "exit $?"; cat /tmp/r.json | cut -c1-900; echo; sed -i 's/IsAdult(3)/!IsAdult(3)/' age_test.go; rm /tmp/r.json; gremlins unleash --diff HEAD -o /tmp/r.json | tail -5; echo "red tests exit $?"; cat /tmp/r.json | cut -c1-600
         shell: bash {0}
   java:
     runs-on: ubuntu-latest
@@ -36,11 +36,8 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
         with: { distribution: temurin, java-version: '21' }
       - run: |
-          cd trial/java; mvn -q -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML -DtimestampedReports=false -DreportsDirectory=/tmp/pit-mvn '-DtargetClasses=app.Age*' ; echo "exit $?"; find /tmp/pit-mvn; cat /tmp/pit-mvn/mutations.xml; cd ../..
-          cat > /tmp/init.gradle <<'G'
-          allprojects { p -> p.plugins.withId('info.solidsoft.pitest') { p.tasks.withType(org.gradle.api.tasks.JavaExec).matching { it.name == 'pitest' }.configureEach { t -> println "fields " + t.metaClass.properties*.name.sort() } } }
-          G
-          for d in gradle kt; do cd trial/$d; echo "===== $d"; gradle -q --no-daemon -I /tmp/init.gradle pitest 2>&1 | tail -60; find build/reports/pitest | head -20; gradle -q help --task pitest; cd ../..; done
+          for d in gradle kt; do cd trial/$d; echo "===== $d"; gradle --version | grep Gradle; gradle -q --no-daemon -I ../../init.gradle pitest 2>&1 | tail -30; echo "exit ${PIPESTATUS[0]}"; cat /tmp/pit-gradle-$d/mutations.xml; git status --short .; cd ../..; done
+          cd trial/java; sed -i 's/isAdult(3)/isAdult(33)/' src/test/java/app/AgeTest.java; mvn -q -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML -DtimestampedReports=false -DreportsDirectory=/tmp/pit-red '-DtargetClasses=app.Age*' | tail -4; echo "red exit ${PIPESTATUS[0]}"; ls /tmp/pit-red; git checkout -q .; mvn -q -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML -DtimestampedReports=false -DreportsDirectory=/tmp/pit-none '-DtargetClasses=app.Nothing*' | tail -4; echo "none exit ${PIPESTATUS[0]}"; ls /tmp/pit-none
         shell: bash {0}
   csharp:
     runs-on: ubuntu-latest
@@ -51,12 +48,12 @@ jobs:
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with: { dotnet-version: '8.0.x' }
       - run: |
-          dotnet tool install -g dotnet-stryker; export PATH=$PATH:$HOME/.dotnet/tools; dotnet stryker --version; cd trial/cs/App.Tests; dotnet stryker -m '**/Age.cs' -r json -O /tmp/cs --skip-version-check; echo "exit $?"; find /tmp/cs -type f; cat $(find /tmp/cs -name '*.json'); echo; cd ../App; dotnet stryker -m '**/Age.cs' -r json -O /tmp/cs2; echo "exit $? from the project folder"; cd /home/runner/work/skillsaw/skillsaw; git status --short
+          dotnet tool install -g dotnet-stryker; export PATH=$PATH:$HOME/.dotnet/tools; cd trial/cs; dotnet new sln -n App; dotnet sln add App/App.csproj App.Tests/App.Tests.csproj; ls; dotnet stryker -s App.sln -m '**/Age.cs' -r json -O /tmp/cs; echo "exit $?"; find /tmp/cs -type f; cat $(find /tmp/cs -name '*.json') | cut -c1-500; echo; dotnet stryker --version; echo "version exit $?"; dotnet stryker --help | head -60; dotnet stryker -s App.sln -m '**/Nothing.cs' -r json -O /tmp/cs3; echo "none exit $?"; find /tmp/cs3 -type f; cat $(find /tmp/cs3 -name '*.json') | cut -c1-600
         shell: bash {0}
   solidity:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - run: |
-          curl -L https://foundry.paradigm.xyz | bash; export PATH=$PATH:$HOME/.foundry/bin; foundryup; forge --version; forge init app; cd app; ls; forge test --mutate --help | grep -iA2 mutat; forge test --mutate src/Counter.sol --json > /tmp/f.json; echo "exit $?"; cat /tmp/f.json; git status --short
+          curl -L https://foundry.paradigm.xyz | bash > /dev/null 2>&1; export PATH=$PATH:$HOME/.config/.foundry/bin:$HOME/.foundry/bin; foundryup > /dev/null 2>&1; forge --version; cd /tmp; git config --global user.email a@b.c; git config --global user.name t; forge init app > /dev/null 2>&1; cd app; printf '\n' >> README.md; forge test --help | grep -i mutat; forge test --mutate src/Counter.sol --json > /tmp/f.json 2> /tmp/f.err; echo "exit $?"; cat /tmp/f.json | cut -c1-4000; echo; tail -5 /tmp/f.err; git status --short; sed -i 's/, 1)/, 2)/' test/Counter.t.sol; forge test --mutate src/Counter.sol --json > /tmp/f.json 2> /tmp/f.err; echo "red exit $?"; cut -c1-800 /tmp/f.json; tail -3 /tmp/f.err
         shell: bash {0}

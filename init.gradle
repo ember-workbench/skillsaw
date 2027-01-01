@@ -1,0 +1,12 @@
+allprojects { p ->
+  p.pluginManager.withPlugin('info.solidsoft.pitest') {
+    p.afterEvaluate {
+      p.extensions.getByName('pitest').with {
+        targetClasses.set(['app.*'])
+        outputFormats.set(['XML'])
+        timestampedReports.set(false)
+        reportDir.set(new File('/tmp/pit-gradle-' + p.rootDir.name))
+      }
+    }
+  }
+}
