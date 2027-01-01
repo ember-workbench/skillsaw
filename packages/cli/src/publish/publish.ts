@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, posix, relative, resolve, sep } from 'node:path'
+import { SCRIPT_BLOCK, STYLE_BLOCK } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { parse } from '../core/html'
 import { inlineJson } from '../core/runtime'
@@ -26,8 +27,6 @@ export const PUBLISH_DIR = '.skillsaw/publish'
 /** Where the full PRD is, for the last line of an item file. */
 export const FULL_IN_ARTIFACT = 'the file `index.md` of the same artifact'
 
-const STYLE = /<!-- skillsaw:style -->[\s\S]*?<!-- \/skillsaw:style -->/
-const SCRIPT = /<!-- skillsaw:script -->[\s\S]*?<!-- \/skillsaw:script -->/
 const RECORDS = /(<script type="application\/json" id="records">)([\s\S]*?)(<\/script>)/
 const HTTP = /^https?:\/\//
 export const TOP =
@@ -164,8 +163,8 @@ function pointer(items: string[]): string {
 /** The page text. Throws when the runtime blocks are empty: `build` did not run. */
 function readBuilt(root: string, from: string, kind: string): string {
   const source = readFileSync(join(root, from), 'utf8')
-  const script = SCRIPT.exec(source)?.[0] ?? ''
-  if (!STYLE.test(source) || !script.includes('<script'))
+  const script = SCRIPT_BLOCK.read(source) ?? ''
+  if (!STYLE_BLOCK.has(source) || !script.includes('<script'))
     throw new UsageError(
       `${from} is not built: run \`skillsaw ${kind} build ${posix.dirname(from)}\``,
     )
@@ -310,9 +309,10 @@ export function publishFolder(root: string, target: string): Published {
   const html = relink(source, from, root)
   const hint = putMarkdown(folder, html, from)
   // The styles and the scripts of the runtime, as files. A vendor file in ../_assets goes to assets/.
-  const page = html
-    .replace(STYLE, block => moveStyle(block, folder))
-    .replace(SCRIPT, block => moveScripts(block, folder, join(pageDir, '..', '_assets')))
+  const styled = STYLE_BLOCK.replace(html, block => moveStyle(block, folder))
+  const page = SCRIPT_BLOCK.replace(styled, block =>
+    moveScripts(block, folder, join(pageDir, '..', '_assets')),
+  )
   // After the doctype, the <html> and <head> tags and the charset: a tag before the doctype puts
   // the page in quirks mode, and the charset must stay in the first bytes.
   const at = TOP.exec(page)![0].length

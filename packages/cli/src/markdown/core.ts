@@ -161,7 +161,7 @@ function pseudo(n: MdNode): string {
 function image(n: MdNode): string {
   const alt = collapse(n.attrs.alt ?? '')
     .trim()
-    .replace(/[[\]]/g, '\\$&')
+    .replace(/[\\[\]]/g, '\\$&')
   const src = n.attrs.src ?? ''
   if (!src) return alt ? `[Image: ${alt}]` : ''
   // An inline copy has its pictures in data URLs: they are large and an LLM cannot read them.
@@ -372,13 +372,21 @@ function definitions(n: MdNode, ctx: Ctx): string {
 
 /** The text of a table cell: one line, with `<br>` between its parts. */
 function cell(n: MdNode, ctx: Ctx): string {
-  return blocks(n, ctx)
-    .join('\n')
-    .split('\n')
-    .map(s => s.trim())
-    .filter(Boolean)
-    .join('<br>')
-    .replace(/\|/g, '\\|')
+  return escapeTablePipes(
+    blocks(n, ctx)
+      .join('\n')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean)
+      .join('<br>'),
+  )
+}
+
+/** Escapes table separators in Markdown that may already contain pipe escapes. */
+export function escapeTablePipes(text: string): string {
+  return text.replace(/\\+\|?|\|/g, run =>
+    run.endsWith('|') && run.length % 2 === 1 ? run.slice(0, -1) + '\\|' : run,
+  )
 }
 
 interface Row {

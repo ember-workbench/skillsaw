@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { SCRIPT_BLOCK } from '../../src/core/comment-block'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildQaText } from '../../src/note/note'
@@ -7,13 +8,7 @@ import { newQaSteps } from '../../src/qa-steps/qa-steps'
 import { applyQaTests } from '../../src/qa-steps/tests'
 import { newPrd } from '../../src/prd/new'
 import { fill } from '../prd/helpers'
-import {
-  buildPage,
-  EMPTY_SCRIPT,
-  SCRIPT_BLOCK,
-  syncVendor,
-  type PageKind,
-} from '../../src/prd/build'
+import { buildPage, EMPTY_SCRIPT, syncVendor, type PageKind } from '../../src/prd/build'
 import { buildPage as buildWalkthrough, newPage } from '../../src/walkthrough/page'
 import { makeRepo } from '../prd/helpers'
 
@@ -27,7 +22,7 @@ export function example(kind: PageKind, rel: string): { root: string; path: stri
   const text = readFileSync(join(SKILLS, kind, 'reference/example.html'), 'utf8')
   writeFileSync(path, text)
   syncVendor(path)
-  writeFileSync(path, buildPage(text.replace(SCRIPT_BLOCK, EMPTY_SCRIPT), root, kind))
+  writeFileSync(path, buildPage(SCRIPT_BLOCK.replace(text, EMPTY_SCRIPT), root, kind))
   return { root, path }
 }
 

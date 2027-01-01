@@ -1,6 +1,7 @@
 // The GitHub review of one polish round: a body in the order and the words of the quality report,
 // one inline comment for each finding on a line of the diff (the call), and one reply to it (the
 // response). No I/O here.
+import { escapeTablePipes } from '../markdown/core'
 import { roundWords, type ReviewPlace } from '../tree/ladders'
 import {
   LEVELS,
@@ -85,11 +86,11 @@ const remedy = (f: RoundFinding) => (f.remediation.trim() === 'None.' ? '' : f.r
 const MAX_ROWS = 20
 const AI_LINE = 'An AI agent wrote this review with the skillsaw `polish-once` skill.'
 
-const cell = (s: string) => s.replace(/\r?\n/g, ' ').replace(/\|/g, '\\|')
+const cell = (s: string) => escapeTablePipes(s.replace(/\r?\n/g, ' '))
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 /** A markdown link, or the label alone with no URL. */
 const mdLink = (label: string, href?: string) =>
-  href ? `[${label.replace(/[[\]]/g, '\\$&')}](${href})` : label
+  href ? `[${label.replace(/[\\[\]]/g, '\\$&')}](${href})` : label
 /** A markdown table: the head row, the rule and one row for each line of cells. */
 const mdTable = (head: string[], body: string[][]) =>
   [

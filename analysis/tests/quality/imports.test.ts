@@ -41,6 +41,13 @@ function app(): string {
 }
 
 describe('importGraph', () => {
+  it('uses the captured part of an alias as a literal file name', () => {
+    const root = app()
+    write(root, 'frontend/app/loader.ts', String.raw`import { name } from 'my-app/$&'`)
+    write(root, 'frontend/app/$&.ts', 'export const name = 1\n')
+    expect(importGraph(root).deps['frontend/app/loader.ts']).toEqual(['frontend/app/$&.ts'])
+  })
+
   it('gives the project imports of each module, with aliases and .gts files', () => {
     expect(importGraph(app()).deps).toEqual({
       'frontend/app/components/card.gts': [

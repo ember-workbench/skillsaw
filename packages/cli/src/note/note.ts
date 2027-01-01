@@ -4,6 +4,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import { hasRuntime, withoutRuntime } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -13,7 +14,6 @@ import { assetDir } from '../core/paths'
 import { DATE } from '../core/repo'
 import { buildText } from '../core/runtime'
 import { proseErrors } from '../prose/prose'
-import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { sectionBody } from '../prd/check-base'
 import { inside } from '../prd/diagrams'
@@ -158,7 +158,7 @@ export interface NoteCheck {
 }
 
 function runtimeErrors(text: string, root: string, path: string): string[] {
-  if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text))
+  if (!hasRuntime(text))
     return ['missing runtime markers; start from the template of `skillsaw note new`']
   return buildNote(text, root, path) !== text
     ? ['runtime is missing or not current; run `skillsaw note build` on this file']
@@ -266,7 +266,7 @@ export function changelogErrors(changelog: Node | undefined): string[] {
  */
 export function checkNote(text: string, root: string, path: string): NoteCheck {
   const errors = runtimeErrors(text, root, path)
-  const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
+  const authored = withoutRuntime(text)
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   const main = doc.findAll('main').find(m => m.classes().has('sheet'))

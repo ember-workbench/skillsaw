@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parse } from '../../../src/core/html'
 import { checkPage, renderSteps } from '../../../src/walkthrough/page'
 import { parseSteps } from '../../../src/walkthrough/steps'
 import { clock, pageTitle, videoPanel } from '../../../src/walkthrough/video/page'
@@ -74,6 +75,16 @@ describe('the Video tab', () => {
     expect(videoPanel(dir)).toContain(
       '<video class="wt-player" src="video/walkthrough.mp4" poster="video/poster.png" preload="none" controls playsinline>',
     )
+  })
+
+  it('keeps quotes in video and caption filenames inside their attributes', () => {
+    const dir = folder(true)
+    const file = 'tour "north".mp4'
+    const captions = 'tour "north".vtt'
+    writeFileSync(join(dir, 'video/timeline.json'), JSON.stringify({ ...timeline, file, captions }))
+    const doc = parse(videoPanel(dir))
+    expect(doc.findAll('video')[0]?.attrs.src).toBe(`video/${file}`)
+    expect(doc.findAll('a').map(a => a.attrs.href)).toEqual([`video/${file}`, `video/${captions}`])
   })
 
   it('check does not count the poster: git does not keep it', () => {

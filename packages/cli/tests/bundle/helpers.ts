@@ -1,18 +1,13 @@
+import { measure } from '@skillsaw/analysis'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { main } from '../../src/cli'
 import type { IO } from '../../src/core/command'
+import { SCRIPT_BLOCK } from '../../src/core/comment-block'
 import { buildReview } from '../../src/design-review/build'
 import { buildOnePager } from '../../src/one-pager/one-pager'
-import {
-  buildPage,
-  EMPTY_SCRIPT,
-  SCRIPT_BLOCK,
-  syncVendor,
-  type PageKind,
-} from '../../src/prd/build'
-import { measure } from '@skillsaw/analysis'
+import { buildPage, EMPTY_SCRIPT, syncVendor, type PageKind } from '../../src/prd/build'
 import { writeReport } from '../../src/quality/report'
 import { buildPage as buildWalkthrough, newPage } from '../../src/walkthrough/page'
 import { sample, writeSample } from '../design-review/helpers'
@@ -41,7 +36,7 @@ function example(root: string, kind: PageKind, rel: string): void {
   const text = readFileSync(join(SKILLS, kind, 'reference/example.html'), 'utf8')
   writeFileSync(path, text)
   syncVendor(path)
-  writeFileSync(path, buildPage(text.replace(SCRIPT_BLOCK, EMPTY_SCRIPT), root, kind))
+  writeFileSync(path, buildPage(SCRIPT_BLOCK.replace(text, EMPTY_SCRIPT), root, kind))
 }
 
 /**

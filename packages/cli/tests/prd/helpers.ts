@@ -1,14 +1,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { SCRIPT_BLOCK } from '../../src/core/comment-block'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { IO } from '../../src/core/command'
-import {
-  buildPage,
-  EMPTY_SCRIPT,
-  SCRIPT_BLOCK,
-  syncVendor,
-  type PageKind,
-} from '../../src/prd/build'
+import { buildPage, EMPTY_SCRIPT, syncVendor, type PageKind } from '../../src/prd/build'
 
 /** A temp repo with one source file of three lines, for the cited paths. */
 export function makeRepo(): string {
@@ -30,8 +25,7 @@ export function io(cwd: string): IO & { lines: string[]; errors: string[] } {
  * Mermaid asset is in `_assets` next to the page folder.
  */
 export function fill(path: string, root: string, kind: PageKind = 'prd'): string {
-  const text = readFileSync(path, 'utf8')
-    .replace(SCRIPT_BLOCK, EMPTY_SCRIPT)
+  const text = SCRIPT_BLOCK.replace(readFileSync(path, 'utf8'), EMPTY_SCRIPT)
     .replaceAll('src/example.ts:1', 'src/app.py:2')
     .replace(/\{\{[^}]*\}\}/g, 'filled')
   writeFileSync(join(dirname(path), 'filled'), 'x')
@@ -46,7 +40,7 @@ export function rebuild(
   root: string,
   kind: PageKind = 'prd',
 ): string {
-  return buildPage(change(text.replace(SCRIPT_BLOCK, EMPTY_SCRIPT)), root, kind)
+  return buildPage(change(SCRIPT_BLOCK.replace(text, EMPTY_SCRIPT)), root, kind)
 }
 
 export const has = (errors: string[], ...parts: string[]): boolean =>

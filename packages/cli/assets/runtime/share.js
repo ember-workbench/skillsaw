@@ -159,7 +159,7 @@ function sharePanel() {
   const say = (text) => {
     said.textContent = text;
   };
-  const markdownLink = (url) => '[' + String(data.title || document.title).replace(/([[\]])/g, '\\$1') + '](' + url + ')';
+  const markdownLink = (url) => '[' + String(data.title || document.title).replace(/[\\[\]]/g, '\\$&') + '](' + url + ')';
 
   function show(open) {
     if (open) fill();

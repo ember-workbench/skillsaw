@@ -1,16 +1,22 @@
-// skillsaw base runtime. `skillsaw <kind> build` inlines this file into each artifact.
-// It adds the top bar (logo, crumbs, search, the Markdown button, light / dark toggle), the
-// Markdown of the page, the tree or contents rail and the tabs. In a frame of the knowledge base
-// viewer (?kb=1), embed mode hides the top bar and the contents, and talks to the viewer.
-// Data comes from window.SKILLSAW = { brand: "<html of the logo>", name: "<project name>" }.
+// Shared controls for each artifact. In embed mode the page talks to its knowledge base viewer.
 (() => {
 const root = document.documentElement;
 const data = window.SKILLSAW || {};
+data.linkHref = (href) => {
+  if (typeof href !== 'string' || !href) return;
+  try {
+    const p = new URL(href, document.baseURI).protocol;
+    if (/^https?:$/.test(p) || (p === 'file:' && location.protocol === p)) return href.replace(/[<>"`]/g, encodeURIComponent);
+  } catch {}
+};
 const make = (tag, cls, text, attrs) => {
   const el = document.createElement(tag);
   if (cls) el.className = cls;
   if (text) el.textContent = text;
-  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    const value = k === 'href' ? data.linkHref(v) : v;
+    if (value !== undefined) el.setAttribute(k, value);
+  }
   return el;
 };
 const keep = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* no storage */ } };
@@ -233,7 +239,8 @@ function markdownPart() {
   }
   function download(text) {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
-    const a = make('a', '', '', { href: url, download: mdName() });
+    const a = make('a', '', '', { download: mdName() });
+    a.href = url;
     document.body.append(a);
     a.click();
     a.remove();

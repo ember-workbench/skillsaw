@@ -1,6 +1,7 @@
 // The stack summary of `polish-stack`: one comment on the top pull request of a stack, with the
 // rounds, each message and the contract entries that changed. No I/O here.
 import { SEAM, type Decision, type Ledger, type Message } from './ledger'
+import { escapeTablePipes } from '../markdown/core'
 import { EMOJI } from './review'
 
 /** The data of the marker: the ledger of the round, with the head of each branch. */
@@ -31,7 +32,7 @@ const DECISION_NAMES = {
 } as const
 
 /** One line of a table cell: a `|` and a new line do not break the row. */
-const cell = (text: string) => text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')
+const cell = (text: string) => escapeTablePipes(text.replace(/\s*\n\s*/g, ' '))
 const table = (head: string[], rows: string[][]) =>
   [
     `| ${head.join(' | ')} |`,

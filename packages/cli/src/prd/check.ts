@@ -4,9 +4,10 @@
 import { withoutTests } from '../tests/markup'
 import { prdTestErrors } from './tests'
 import { readFileSync } from 'node:fs'
+import { hasRuntime, withoutRuntime } from '../core/comment-block'
 import { parse, type Node } from '../core/html'
 import { DATE } from '../core/repo'
-import { buildPage, SCRIPT_BLOCK, STYLE_BLOCK, vendorErrors, type PageKind } from './build'
+import { buildPage, vendorErrors, type PageKind } from './build'
 import { checkDiagrams } from './diagrams'
 import { IDEA_END, linkErrors, ONE_PAGER_END, PRD_END, PRD_IDEA_END } from './links'
 import { proseErrors } from '../prose/prose'
@@ -30,7 +31,7 @@ import { checkRequirements, checkWorkItems } from './check-work'
 
 /** The error for a page whose runtime is absent or old. */
 function runtimeErrors(text: string, root: string, kind: PageKind): string[] {
-  if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text)) {
+  if (!hasRuntime(text)) {
     return [`missing runtime markers; start from the template of \`skillsaw ${kind} new\``]
   }
   // No folder: the test blocks change only on `build`, as on a Q/A steps page.
@@ -65,7 +66,7 @@ export function checkCommon(
   kind: PageKind,
 ): { errors: string[]; doc: Node } {
   const errors = runtimeErrors(text, root, kind)
-  const authored = withoutTests(text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, ''))
+  const authored = withoutTests(withoutRuntime(text))
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   errors.push(...duplicateIdErrors(doc), ...proseErrors(doc))

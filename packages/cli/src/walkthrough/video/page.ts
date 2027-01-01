@@ -32,22 +32,22 @@ function readTimeline(dir: string): Timeline | undefined {
 }
 
 const seek = (at: number, text: string) =>
-  `<button type="button" data-at="${at}"><span class="wt-time">${clock(at)}</span> ${escapeHtml(text)}</button>`
+  `<button type="button" data-at="${escapeHtml(String(at))}"><span class="wt-time">${clock(at)}</span> ${escapeHtml(text)}</button>`
 
 /** The `poster` attribute of the player, only when the poster file is there. `check` does not compare it. */
 export const POSTER_ATTR = / poster="[^"]*"/g
 
 function player(t: Timeline, dir: string): string {
-  const src = `video/${t.file}`
-  const captions = Buffer.from(vtt(t.cues)).toString('base64')
+  const src = escapeHtml(`video/${t.file}`)
+  const captions = escapeHtml(`data:text/vtt;base64,${Buffer.from(vtt(t.cues)).toString('base64')}`)
   const poster = existsSync(join(dir, 'video', POSTER_FILE)) ? ` poster="video/${POSTER_FILE}"` : ''
   return [
     `<video class="wt-player" src="${src}"${poster} preload="none" controls playsinline>`,
-    `<track kind="captions" label="Captions" src="data:text/vtt;base64,${captions}" default>`,
+    `<track kind="captions" label="Captions" src="${captions}" default>`,
     `</video>`,
-    `<p class="wt-video-missing" hidden>The video file ${escapeHtml(src)} is not on this computer: git does not keep it. Run <code>${CAPTURE}</code>, then the build.</p>`,
+    `<p class="wt-video-missing" hidden>The video file ${src} is not on this computer: git does not keep it. Run <code>${CAPTURE}</code>, then the build.</p>`,
     `<p class="wt-video-meta">${clock(t.seconds)}. Narration by the ${escapeHtml(t.engine)} engine (${escapeHtml(t.voice)}). ` +
-      `<a href="${src}" download>Download the video</a> · <a href="video/${t.captions}" download>Download the captions</a></p>`,
+      `<a href="${src}" download>Download the video</a> · <a href="video/${escapeHtml(t.captions)}" download>Download the captions</a></p>`,
   ].join('\n')
 }
 

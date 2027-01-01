@@ -16,7 +16,10 @@ const VOID = new Set([
   'track',
   'wbr',
 ])
-const RAW = new Set(['script', 'style'])
+const RAW_CLOSE = new Map([
+  ['script', /<\/script(?=[\t\n\f\r />])/gi],
+  ['style', /<\/style(?=[\t\n\f\r />])/gi],
+])
 const ENTITIES = new Map(
   Object.entries({
     amp: '&',
@@ -155,28 +158,47 @@ function readClose(c: Cursor, lt: number): boolean {
   return true
 }
 
+const OPEN_NAME = /<([a-zA-Z][^\s<>/"']*)/y
+
+function openEnd(text: string, from: number): number {
+  for (let i = from; i < text.length; i++) {
+    const char = text[i]
+    if (char === '>') return i
+    if (char === '<') break
+    if (char === '"' || char === "'") {
+      i = text.indexOf(char, i + 1)
+      if (i === -1) break
+    }
+  }
+  return -1
+}
+
 /** Reads an opening tag at `lt`. A text `<` that starts no tag becomes text. */
 function readOpen(c: Cursor, lt: number): void {
   const { text } = c
-  const open = /^<([a-zA-Z][^\s>/]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/.exec(text.slice(lt))
-  if (!open) {
+  OPEN_NAME.lastIndex = lt
+  const name = OPEN_NAME.exec(text)?.[1]
+  const from = OPEN_NAME.lastIndex
+  const end = name ? openEnd(text, from) : -1
+  if (!name || end === -1) {
     pushText(c, '<')
     c.i = lt + 1
     return
   }
-  const tag = open[1]!.toLowerCase()
-  const node = new Node(tag, readAttrs(open[2]!.replace(/\/\s*$/, '')), c.cur)
+  const tag = name.toLowerCase()
+  const attrs = text.slice(from, end)
+  const node = new Node(tag, readAttrs(attrs.replace(/\/\s*$/, '')), c.cur)
   c.cur.children.push(node)
-  c.i = lt + open[0].length
-  if (RAW.has(tag)) readRawBody(c, node, tag)
-  else if (!VOID.has(tag) && !/\/\s*$/.test(open[2]!)) c.cur = node
+  c.i = end + 1
+  const close = RAW_CLOSE.get(tag)
+  if (close) readRawBody(c, node, close)
+  else if (!VOID.has(tag) && !/\/\s*$/.test(attrs)) c.cur = node
 }
 
 /** Reads the body of a raw text element, such as `script`, up to its closing tag. */
-function readRawBody(c: Cursor, node: Node, tag: string): void {
+function readRawBody(c: Cursor, node: Node, close: RegExp): void {
   const { text, i } = c
   // A search from `i`: a lower-case copy of a page with a large inline script is slow.
-  const close = new RegExp(`</${tag}`, 'gi')
   close.lastIndex = i
   const end = close.exec(text)?.index ?? -1
   const stop = end === -1 ? text.length : end

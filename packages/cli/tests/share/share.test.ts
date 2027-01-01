@@ -148,6 +148,80 @@ describe(`the Share button of a page in a browser${reason}`, () => {
   )
 
   it.skipIf(!found)(
+    'keeps navigation links on supported protocols in a generated page',
+    async () => {
+      const source = readFileSync(join(root, PRD, 'index.html'), 'utf8')
+      const nav = {
+        kb: 'data:text/plain,overview',
+        groups: [
+          {
+            title: 'Plans',
+            projects: [
+              {
+                title: 'Plan',
+                href: '../index.html',
+                docs: [
+                  {
+                    key: 'note/first',
+                    title: 'First note',
+                    label: 'Note',
+                    href: 'data:text/plain,note',
+                  },
+                  {
+                    key: 'note/second',
+                    title: 'Second note',
+                    label: 'Note',
+                    href: 'https://example.com/note',
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }
+      const html = source.replace(
+        /(<script[^>]*class="sk-nav">)[\s\S]*?<\/script>/,
+        (_, tag) => `${tag}${JSON.stringify(nav)}</script>`,
+      )
+      expect(html).not.toBe(source)
+      writeFileSync(join(root, PRD, 'navigation.html'), html)
+      const page = await open(file(`${PRD}/navigation.html`))
+      expect(
+        await page.evaluate(`document.querySelector('.sk-wordmark').getAttribute('href')`),
+      ).toBeNull()
+      expect(
+        await page.evaluate(`[...document.querySelectorAll('nav .sk-project-link, nav .sk-doc a')]
+      .slice(0, 3).map(a => a.getAttribute('href'))`),
+      ).toEqual(['../index.html', null, 'https://example.com/note'])
+    },
+  )
+
+  it.skipIf(!found)(
+    'opens a document from its index and returns to the knowledge base',
+    async () => {
+      const page = await open(file('docs/prd/index.html'))
+      await page.click('#rows a[href="2026-11-03-hold/index.html"]')
+      expect(await page.evaluate(`location.href`)).toBe(file(`${PRD}/index.html`))
+      expect(await page.evaluate(`document.querySelector('main h1').textContent`)).toBe('Hold PRD')
+      await page.click('.sk-wordmark')
+      expect(await page.evaluate(`location.href`)).toBe(`${base}/docs/index.html`)
+    },
+  )
+
+  it.skipIf(!found)('preserves backslashes and brackets in a copied Markdown link', async () => {
+    const page = await open(file(`${PRD}/index.html`))
+    await page.evaluate(
+      `window.SkillsawShare.render(${JSON.stringify({
+        title: 'Shelf \\[north]',
+        links: [{ kind: 'team', url: TEAM }],
+      })})`,
+    )
+    await page.click('.sk-share-btn')
+    await page.click('.sk-share-panel .sk-share-md')
+    expect(await page.evaluate(`window.__copied`)).toBe(String.raw`[Shelf \\\[north\]](${TEAM})`)
+  })
+
+  it.skipIf(!found)(
     'selects the link in its field when the browser refuses the clipboard',
     { timeout: 60_000 },
     async () => {

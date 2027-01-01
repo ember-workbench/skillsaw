@@ -461,6 +461,18 @@ describe('buildPlan: the level', () => {
 })
 
 describe('buildPlan: links, commits and cells', () => {
+  it('keeps an escaped pipe in a review row and a backslash in a link label', () => {
+    const r = rec()
+    r.findings = [{ ...r.findings[0]!, finding: String.raw`Use A \| B.` }]
+    const facts = {
+      ...FACTS,
+      place: { ...FACTS.place!, crumbs: [{ label: String.raw`Plan \[north]`, href: KB }] },
+    }
+    const text = body(r, facts)
+    expect(text).toContain(String.raw`| Use A \| B. |`)
+    expect(text).toContain(String.raw`[Plan \\\[north\]](${KB})`)
+  })
+
   it('links the file of a finding with no line, and escapes a pipe in a cell', () => {
     const r = rec()
     r.findings = [{ ...r.findings[0]!, line: undefined, finding: 'a | b' }]

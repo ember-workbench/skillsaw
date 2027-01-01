@@ -26,10 +26,25 @@ describe('parse', () => {
     expect(doc.findAll('style')[0]!.text()).toBe('c')
   })
 
+  it('keeps longer closing tag names inside script and style text', () => {
+    const script = 'const sample = "</script-example><p>hidden</p>"'
+    const style = 'p::after { content: "</stylesheet><p>hidden</p>" }'
+    const doc = parse(`<script>${script}</SCRIPT><style>${style}</STYLE><p>shown</p>`)
+    expect(doc.findAll('script').map(node => node.text())).toEqual([script])
+    expect(doc.findAll('style').map(node => node.text())).toEqual([style])
+    expect(doc.findAll('p').map(node => node.text())).toEqual(['shown'])
+  })
+
   it('reads attributes with single quotes, no quotes and no value', () => {
     const doc = parse(`<input type='text' data-n=3 hidden><a href="x?a=1&amp;b=2">l</a>`)
     expect(doc.findAll('input')[0]!.attrs).toEqual({ type: 'text', 'data-n': '3', hidden: '' })
     expect(doc.findAll('a')[0]!.attrs.href).toBe('x?a=1&b=2')
+  })
+
+  it('recovers at the next tag after an incomplete open tag', () => {
+    const doc = parse('<draft <p title="a > b">Kept</p>')
+    expect(doc.findAll('p')[0]?.attrs.title).toBe('a > b')
+    expect(doc.findAll('p')[0]?.text()).toBe('Kept')
   })
 
   it('closes an open element when an ancestor closes', () => {

@@ -33,6 +33,11 @@
       return text
     }
   }
+  // Page routes are fragments. Links out of the viewer must use HTTP or HTTPS.
+  const setLink = (link, href) => {
+    if (typeof href === 'string' && /^(?:#|https?:\/\/)/i.test(href))
+      link.href = href.replace(/[<>"`]/g, encodeURIComponent)
+  }
 
   // ---------- the pages and the routes ----------
   function pagesSection() {
@@ -203,7 +208,7 @@
     }
     const link = (page, cls) => {
       const a = make('a', cls)
-      a.href = hashOf(page, '') || '#'
+      setLink(a, hashOf(page, '') || '#')
       if (page.kind) {
         a.append(kindIcon(page.kind, page.label || page.kind))
       }
@@ -215,7 +220,7 @@
     // report page of the bundle (a page link, "#quality-…") in the viewer.
     const prItem = pr => {
       const a = make('a', 'kbv-pr')
-      a.href = pr.href
+      setLink(a, pr.href)
       if (!String(pr.href).startsWith('#')) {
         a.target = '_blank'
         a.rel = 'noopener'
@@ -331,7 +336,7 @@
   function groupSection() {
     const rowLink = (text, href) => {
       const a = make('a', 'sk-project-link', text)
-      a.href = href
+      setLink(a, href)
       return a
     }
     function fixedRows() {
@@ -426,7 +431,7 @@
       const li = make('li')
       if (href !== undefined) {
         const a = make('a', '', text)
-        a.href = href
+        setLink(a, href)
         li.append(a)
       } else li.textContent = text
       crumbs.append(li)
@@ -735,7 +740,7 @@
     function hit(p, id, { label, title, sub } = p) {
       const li = make('li')
       const a = make('a')
-      a.href = hashOf(p, id) || '#'
+      setLink(a, hashOf(p, id) || '#')
       if (sub) a.dataset.text = '1'
       if (label) a.append(make('b', '', label))
       a.append(document.createTextNode(title))

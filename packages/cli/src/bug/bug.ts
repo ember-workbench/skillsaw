@@ -4,6 +4,7 @@
 // Reported to Released.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { hasRuntime, withoutRuntime } from '../core/comment-block'
 import { UsageError } from '../core/command'
 import { docsDir, loadConfig } from '../core/config'
 import { escapeHtml, parse, type Node } from '../core/html'
@@ -13,7 +14,6 @@ import { DATE } from '../core/repo'
 import { buildText } from '../core/runtime'
 import { changelogErrors, isPage, pageKind } from '../note/note'
 import { proseErrors } from '../prose/prose'
-import { SCRIPT_BLOCK, STYLE_BLOCK } from '../prd/build'
 import { duplicateIdErrors, placeholderErrors } from '../prd/check'
 import { sectionBody } from '../prd/check-base'
 import { inside } from '../prd/diagrams'
@@ -309,7 +309,7 @@ function sectionErrors(main: Node): string[] {
 }
 
 function runtimeErrors(text: string, root: string): string[] {
-  if (!STYLE_BLOCK.test(text) || !SCRIPT_BLOCK.test(text))
+  if (!hasRuntime(text))
     return ['missing runtime markers; start from the template of `skillsaw bug new`']
   return buildBug(text, root) !== text
     ? ['runtime is missing or not current; run `skillsaw bug build` on this file']
@@ -329,7 +329,7 @@ export interface BugCheck {
  */
 export function checkBug(text: string, root: string, path: string): BugCheck {
   const errors = runtimeErrors(text, root)
-  const authored = text.replace(STYLE_BLOCK, '').replace(SCRIPT_BLOCK, '')
+  const authored = withoutRuntime(text)
   errors.push(...placeholderErrors(authored))
   const doc = parse(authored)
   errors.push(...duplicateIdErrors(doc), ...headerErrors(doc, path, root))

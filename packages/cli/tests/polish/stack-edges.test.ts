@@ -114,6 +114,12 @@ const mixed = (): Ledger => {
 }
 
 describe('the texts of a stack with each state', () => {
+  it('keeps a Markdown pipe escape in a message cell', () => {
+    const l = mixed()
+    l.messages[0]!.text = String.raw`Use A \| B.`
+    expect(stackSummary(l, START)).toContain(String.raw`C-1: Use A \| B. | ⏳ Open |`)
+  })
+
   it('writes the summary', () => {
     const text = stackSummary(mixed(), START, { report: { path: 'docs/quality/x/index.html' } })
     expect(text).toContain('### 🪚 Polish stack · round 1 · 4 pull requests')

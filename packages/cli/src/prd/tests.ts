@@ -55,7 +55,7 @@ function requirementsOf(text: string): Requirement[] {
   return [...text.matchAll(REQ)].map(m => {
     const id = attrOf(openTag(m[0]), 'id') ?? ''
     // The fold of a test has lists of its own: read the criteria with no generated block.
-    const clean = m[0].replace(GENERATED, '')
+    const clean = GENERATED.removeAll(m[0])
     const criteria = topLevelItems(listInner(clean, AC) ?? '').map((html, i) => ({
       html,
       id: `${id}-${i + 1}`,
@@ -138,9 +138,9 @@ export function applyPrdTests(text: string, root: string, dir: string): string {
     for (const [id, v] of own) views.set(id, v)
     out = out.replace(r.html, () => withTests(r, own))
   }
-  if (!SUMMARY.test(out)) return out
+  if (!SUMMARY.has(out)) return out
   const made = views.size ? summary(reqs, views, run, root) : '<!-- sk-tests --><!-- /sk-tests -->'
-  return out.replace(SUMMARY, () => made)
+  return SUMMARY.replace(out, made)
 }
 
 /** The requirement with the pill and the fold of the test at the end of each criterion. */

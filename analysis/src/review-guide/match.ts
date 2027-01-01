@@ -85,7 +85,8 @@ function globSource(glob: string): string {
       out += cls.source
       i += cls.length
     } else if (c === '\\' && i + 1 < glob.length) {
-      out += glob[i + 1]!.replace(SPECIAL, '\\$&').replace(/[*?[\]]/, '\\$&')
+      const escaped = glob[i + 1]!
+      out += SPECIAL.test(escaped) || '*?[]'.includes(escaped) ? `\\${escaped}` : escaped
       i += 2
     } else {
       out += SPECIAL.test(c) || c === ']' ? `\\${c}` : c

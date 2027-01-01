@@ -88,7 +88,7 @@ return n.tag === '#before' ? `${shown} ` : ` ${shown}`;
 function image(n) {
 const alt = collapse(n.attrs.alt ?? '')
 .trim()
-.replace(/[[\]]/g, '\\$&');
+.replace(/[\\[\]]/g, '\\$&');
 const src = n.attrs.src ?? '';
 if (!src)
 return alt ? `[Image: ${alt}]` : '';
@@ -265,13 +265,15 @@ close();
 return items.join('\n');
 }
 function cell(n, ctx) {
-return blocks(n, ctx)
+return escapeTablePipes(blocks(n, ctx)
 .join('\n')
 .split('\n')
 .map(s => s.trim())
 .filter(Boolean)
-.join('<br>')
-.replace(/\|/g, '\\|');
+.join('<br>'));
+}
+function escapeTablePipes(text) {
+return text.replace(/\\+\|?|\|/g, run => run.endsWith('|') && run.length % 2 === 1 ? run.slice(0, -1) + '\\|' : run);
 }
 function tableRows(n, head = false, out = []) {
 for (const c of elements(n)) {
@@ -522,5 +524,5 @@ const ctx = { level: 1, tabs: new Map() };
 const text = (isBlock(root) ? block(root, ctx) : [paragraph(inline(root, ctx))]).join('\n\n');
 return `${text.trim()}\n`;
 }
-return { textOf, escapeText, dedent, toMarkdown };
+return { textOf, escapeText, escapeTablePipes, dedent, toMarkdown };
 })();

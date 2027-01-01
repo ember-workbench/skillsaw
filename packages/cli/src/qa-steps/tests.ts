@@ -60,7 +60,7 @@ export function qaRunItems(text: string): RunItem[] {
 
 /** One card with no generated part. */
 const cleanCard = (html: string) =>
-  html.replace(GENERATED, '').replace(/(<article\b[^>]*\bclass="check)( has-shot)?/, '$1')
+  GENERATED.removeAll(html).replace(/(<article\b[^>]*\bclass="check)( has-shot)?/, '$1')
 
 /** One card with its generated parts made again from `v`. */
 function buildCard(card: Card, v: TestView): string {
@@ -107,7 +107,7 @@ export function applyQaTests(text: string, root: string, dir: string): string {
     out = out.replace(card.html, () => (v ? buildCard(card, v) : cleanCard(card.html)))
   }
   const summary = renderSummary(views, run, 'checks', cards.length, root)
-  if (SUMMARY.test(out)) return out.replace(SUMMARY, () => summary)
+  if (SUMMARY.has(out)) return SUMMARY.replace(out, summary)
   return out.replace(/(<section id="tests">\s*<h2>[^<]*<\/h2>)/, (_, h) => `${h}\n${summary}`)
 }
 
