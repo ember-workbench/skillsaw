@@ -53,7 +53,7 @@ export async function ladderRepo(
   const file = join(root, PRD_DIR, 'index.html')
   // The template cards are the rows before the fold of the dependency chart.
   const page = readFileSync(file, 'utf8').replace(
-    /  <article class="work"[\s\S]*?(?=  <details class="more"><summary>Show the dependencies)/,
+    / {2}<article class="work"[\s\S]*?(?= {2}<details class="more"><summary>Show the dependencies)/,
     () => `${WORK_TITLES.map(card).join('\n')}\n`,
   )
   writeFileSync(file, page)

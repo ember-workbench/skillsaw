@@ -51,6 +51,7 @@ Run these in the root of the repo. All must pass before work is complete.
 
 ```sh
 pnpm test         # vitest of each package, and the tests of scripts/
+pnpm lint         # ESLint, the full repo
 pnpm typecheck    # tsc, src and tests
 pnpm build        # tsup and declarations
 ```

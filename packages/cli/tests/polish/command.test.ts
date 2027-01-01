@@ -517,7 +517,7 @@ describe('polish guides --areas', () => {
     const g = remote(c => (c.args.includes('ls-files') ? { stdout: 'lib/job.py\n' } : undefined))
     const r = await run(['guides', '--base', 'main', '--areas'], g.exec, root, noApp({ env: {} }))
     expect(r.out).toMatch(
-      /^Guide: python \(plugin\) \S+\/review-guides\/python\.md\n  lib\/job\.py$/m,
+      /^Guide: python \(plugin\) \S+\/review-guides\/python\.md\n {2}lib\/job\.py$/m,
     )
   })
 

@@ -35,7 +35,7 @@ describe('rules and procedures', () => {
     const loose = names('rules').filter(
       f =>
         !ALWAYS.has(f) &&
-        !/^---\npaths:\n  - \S/.test(readFileSync(join(root, 'rules', f), 'utf8')),
+        !/^---\npaths:\n {2}- \S/.test(readFileSync(join(root, 'rules', f), 'utf8')),
     )
     assert.deepEqual(loose, [])
   })

@@ -141,7 +141,7 @@ async function call(deps: AppDeps, jwt: string, path: string, body?: unknown) {
   try {
     return await deps.fetch(`${API}/${path}`, init)
   } catch (e) {
-    throw new Error(`cannot reach GitHub: ${(e as Error).message}`)
+    throw new Error(`cannot reach GitHub: ${(e as Error).message}`, { cause: e })
   }
 }
 

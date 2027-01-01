@@ -2,10 +2,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as Css from '../../src/markdown/css'
 
 const styled = vi.hoisted(() => ({ calls: 0 }))
 vi.mock('../../src/markdown/css', async original => {
-  const css = await original<typeof import('../../src/markdown/css')>()
+  const css = await original<typeof Css>()
   return {
     ...css,
     styledTree: (...args: Parameters<typeof css.styledTree>) => {

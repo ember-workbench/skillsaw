@@ -2,7 +2,10 @@
 // code (highlighted with Shiki when the page builds), the harnesses that it drives, and the result
 // and the GIF of the last run (run.json, which `--run` writes beside the page).
 import { createRequire } from 'node:module'
+import type * as Core from 'shiki/core'
 import type { HighlighterCore } from 'shiki/core'
+import type * as Engine from 'shiki/engine/javascript'
+import type * as Lang from 'shiki/langs/typescript.mjs'
 import { UsageError } from '../core/command'
 import { escapeHtml } from '../core/html'
 import { findScenario, stepDefinitions, type StepDefinition } from './gherkin'
@@ -80,10 +83,9 @@ let shiki: HighlighterCore | undefined
 /** Loads Shiki at its first use: most commands show no code, and it is half of the start time. */
 function makeHighlighter(): HighlighterCore {
   const load = createRequire(import.meta.url)
-  const core = load('shiki/core') as typeof import('shiki/core')
-  const engine = load('shiki/engine/javascript') as typeof import('shiki/engine/javascript')
-  const lang = (name: string) =>
-    (load(`shiki/langs/${name}.mjs`) as typeof import('shiki/langs/typescript.mjs')).default
+  const core = load('shiki/core') as typeof Core
+  const engine = load('shiki/engine/javascript') as typeof Engine
+  const lang = (name: string) => (load(`shiki/langs/${name}.mjs`) as typeof Lang).default
   return core.createHighlighterCoreSync({
     themes: [core.createCssVariablesTheme({ name: 'skillsaw', variablePrefix: '--shiki-' })],
     langs: ['typescript', 'javascript', 'glimmer-ts', 'glimmer-js', 'gherkin'].map(lang),

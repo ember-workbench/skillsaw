@@ -212,8 +212,10 @@ describe('the links and the files of a page', () => {
     const page = onePager()
     const root = dirname(dirname(dirname(dirname(page))))
     const dir = dirname(page)
-    for (const f of ['shot.png', 'notes.json', 'responses/sam.json'])
-      (mkdirSync(dirname(join(dir, f)), { recursive: true }), writeFileSync(join(dir, f), 'x'))
+    for (const f of ['shot.png', 'notes.json', 'responses/sam.json']) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true })
+      writeFileSync(join(dir, f), 'x')
+    }
     writeFileSync(
       page,
       readFileSync(page, 'utf8').replace(

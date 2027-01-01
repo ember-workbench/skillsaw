@@ -30,7 +30,7 @@
     function dark() {
       try {
         el.contentDocument.documentElement.dataset.theme = 'dark'
-      } catch (e) {
+      } catch {
         // The example keeps the theme of the system.
       }
     }

@@ -271,7 +271,10 @@ type FindAll = (source: string) => Iterable<RegExpMatchArray>
 const flat = (s: string): string => s.split(/\s+/).filter(Boolean).join(' ')
 
 function erBodies(all: FindAll, add: AddBody): void {
-  for (const m of all(`^\\s*(${WORD})\\s+[|}{o.\\-]+\\s+(${WORD})\\s*:`)) (add(m[1]!), add(m[2]!))
+  for (const m of all(`^\\s*(${WORD})\\s+[|}{o.\\-]+\\s+(${WORD})\\s*:`)) {
+    add(m[1]!)
+    add(m[2]!)
+  }
   for (const m of all(`^\\s*(${WORD})(?:\\[[^\\]]*\\])?\\s*\\{([^}]*)\\}`)) add(m[1]!, flat(m[2]!))
 }
 
@@ -279,8 +282,10 @@ function classBodies(all: FindAll, add: AddBody): void {
   for (const m of all(`^\\s*class\\s+(${WORD})(?:\\s*\\{([^}]*)\\})?`))
     add(m[1]!, m[2] === undefined ? undefined : flat(m[2]))
   for (const m of all(`^\\s*(${WORD})\\s*:\\s*(.+)$`)) add(m[1]!, m[2]!.trim())
-  for (const m of all(`^\\s*(${WORD})\\s*(?:"[^"]*"\\s*)?${ARROW}\\s*(?:"[^"]*"\\s*)?(${WORD})`))
-    (add(m[1]!), add(m[2]!))
+  for (const m of all(`^\\s*(${WORD})\\s*(?:"[^"]*"\\s*)?${ARROW}\\s*(?:"[^"]*"\\s*)?(${WORD})`)) {
+    add(m[1]!)
+    add(m[2]!)
+  }
 }
 
 /** The ER entities or classes of a source, and the attributes or members of each as one string. */

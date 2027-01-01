@@ -1,11 +1,12 @@
 // How many processes lizard gets, and the same result for each number of them.
+import type * as Os from 'node:os'
 import { describe, expect, it, vi } from 'vitest'
 import { lizard } from '../../src/quality/measure-stats'
 import type { Run } from '../../src/quality/run'
 
 const cores = vi.hoisted(() => ({ count: 4 }))
 vi.mock('node:os', async original => ({
-  ...(await original<typeof import('node:os')>()),
+  ...(await original<typeof Os>()),
   availableParallelism: () => cores.count,
 }))
 
