@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -62,13 +62,19 @@ setInterval(() => {}, 1000)`
   }, 30_000)
 
   it('fails with a clear error when the URL does not answer in time, and stops the process', async () => {
+    const pidFile = join(mkdtempSync(join(tmpdir(), 'skillsaw-srv-')), 'pid')
+    const app = `require('fs').writeFileSync(process.argv[1], String(process.pid)); setTimeout(() => {}, 60000)`
     const run = startApp(
-      [process.execPath, '-e', 'setTimeout(() => {}, 60000)'],
+      [process.execPath, '-e', app, pidFile],
       process.cwd(),
       'http://127.0.0.1:9/',
-      600,
+      2000,
     )
-    await expect(run).rejects.toThrow(/did not answer in 600 ms/)
+    await expect(run).rejects.toThrow(/did not answer in 2000 ms/)
+    // Signal 0 only asks if the process is there.
+    const pid = Number(readFileSync(pidFile, 'utf8'))
+    expect(pid).toBeGreaterThan(0)
+    expect(() => process.kill(pid, 0)).toThrow('ESRCH')
   })
 
   it('fails with a clear error when the command is not there', async () => {

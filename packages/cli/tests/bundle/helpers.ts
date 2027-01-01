@@ -88,6 +88,16 @@ export async function kbRepo(): Promise<string> {
   mkdirSync(join(dir, 'responses'))
   writeFileSync(join(dir, 'responses/sam.json'), '{"reviewer":"Sam Rivera"}\n')
   buildReview(root, dir)
+  // The page names a data file and the response. The bundle must have neither.
+  writeFileSync(join(dir, 'notes.json'), '{}\n')
+  const review = join(dir, 'index.html')
+  writeFileSync(
+    review,
+    readFileSync(review, 'utf8').replace(
+      '</main>',
+      '<p data-notes="notes.json" data-response="responses/sam.json"></p></main>',
+    ),
+  )
 
   const m = measure(root, { base: 'main', run: fakeRun(root) })
   writeReport(root, m, undefined, { owner: 'Dev' })

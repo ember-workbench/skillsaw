@@ -224,7 +224,8 @@ describe('postReplies', () => {
 
   it('posts as the app with a token', () => {
     const { calls } = run({}, record(), { token: 'ghs_secret' })
-    expect(posted(calls).every(c => c.env?.GH_TOKEN === 'ghs_secret')).toBe(true)
+    // One entry for each reply of the record: `every` is also true for no reply.
+    expect(posted(calls).map(c => c.env?.GH_TOKEN)).toEqual(['ghs_secret', 'ghs_secret'])
   })
 
   it('puts the reply on the pull request when GitHub refuses the thread reply (HTTP 422)', () => {

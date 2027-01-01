@@ -20,6 +20,7 @@ const BROWSER = [
   'tests/share/kinds.test.ts',
   'tests/share/share.test.ts',
   'tests/site/code.test.ts',
+  'tests/site/interview-map.test.ts',
   'tests/tree/frame.test.ts',
   'tests/tree/side-tree.test.ts',
   'tests/tree/viewer-edges.test.ts',

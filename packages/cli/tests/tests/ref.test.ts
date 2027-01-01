@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { findTest, harnessesOf, parseRef } from '../../src/tests/ref'
 
@@ -80,7 +80,13 @@ describe('findTest', () => {
   })
 
   it('does not read a symbolic path out of the repo', () => {
-    expect(findTest(root, { path: '../../etc/passwd', name: 'x' })).toBeUndefined()
+    // The file outside has the test, so only the check of the path can give undefined.
+    const outside = join(mkdtempSync(join(tmpdir(), 'sk-outside-')), 'holds-test.gts')
+    writeFileSync(outside, HOLDS)
+    symlinkSync(outside, join(root, 'tests/acceptance/link-test.gts'))
+    const name = 'QA-1: place a hold on a title'
+    expect(findTest(root, { path: relative(root, outside), name })).toBeUndefined()
+    expect(findTest(root, { path: 'tests/acceptance/link-test.gts', name })).toBeUndefined()
   })
 })
 

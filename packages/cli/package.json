@@ -42,7 +42,9 @@
     "payload": "node scripts/payload.mjs",
     "build": "node scripts/payload.mjs && node scripts/review-core.mjs && node scripts/markdown-core.mjs && tsup && tsc -p tsconfig.json && node scripts/analysis-types.mjs",
     "typecheck": "tsc -p tsconfig.check.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:browser": "vitest run --project browser"
   },
   "dependencies": {
     "mermaid": "11.17.2",
