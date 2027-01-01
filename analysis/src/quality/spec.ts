@@ -96,6 +96,18 @@ export interface Standard {
   hint?: { files: RepoFile[]; format: string; args: string[] }
 }
 
+/** A check that a scanner makes on the full repo. The scanner writes SARIF 2.1.0. */
+export interface Check {
+  id: string
+  name: string
+  tool: string
+  /** A regular expression: the repo needs the check when the path of a file matches it. */
+  files: string
+  args: string[]
+  description: string
+  fix: string
+}
+
 export interface Language {
   name: string
   ext: string[]
@@ -115,6 +127,7 @@ export interface Spec {
   tools: Record<string, Tool>
   languages: Record<string, Language>
   standard: Standard[]
+  checks: Check[]
 }
 
 /** Reads `assets/metrics.json`: the one source of the metric IDs, the thresholds and the tools. */

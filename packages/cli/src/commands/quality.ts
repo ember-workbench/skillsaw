@@ -4,6 +4,7 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { loadConfig } from '../core/config'
 import {
+  checkLines,
   checkStandard,
   type Doctor,
   type DoctorLanguage,
@@ -15,6 +16,8 @@ import {
   loadSpec,
   measure,
   realRun,
+  scan,
+  scanLines,
   type Run,
   type Spec,
   standardLines,
@@ -35,6 +38,8 @@ const USAGE = `skillsaw quality <action>
                                             Its last line is the page key of the report (quality/<folder>), for "report" of a round record.
   gate [--json]                             Measure each package of the repo. Exit code 1 when one is below its minimum health
                                             ("quality.gate" of .skillsaw/config.json: min, margin, packages, ignore). For CI.
+  scan [--json]                             Run the scanners that the repo needs, and print their findings. Now: zizmor, for the GitHub
+                                            workflows. The findings are advice: exit code 0. A scanner that is absent or fails is an error.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the
@@ -49,7 +54,7 @@ const USAGE = `skillsaw quality <action>
   --no-save        Print the summary only. Write no page, no index and no history point.`
 
 const HINT =
-  'use `quality doctor`, `measure`, `report`, `gate` or `check <file>`; run `skillsaw quality --help` for the arguments'
+  'use `quality doctor`, `measure`, `report`, `gate`, `scan` or `check <file>`; run `skillsaw quality --help` for the arguments'
 
 const trackedFiles = (io: IO, run: Run) =>
   (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0').filter(Boolean)
@@ -102,7 +107,12 @@ function doctor(args: Args, io: IO, run: Run): number {
   const check = args.flags.check ? checkStandard(result) : undefined
   if (args.flags.json) io.out(JSON.stringify(result, null, 2))
   // The limits are for a person who writes code. A check shows only what it checks.
-  else [...doctorLines(spec, result), ...(check?.lines ?? limitLines(result))].forEach(io.out)
+  else
+    [
+      ...doctorLines(spec, result),
+      ...checkLines(result),
+      ...(check?.lines ?? limitLines(result)),
+    ].forEach(io.out)
   return check?.ok === false ? 1 : 0
 }
 
@@ -153,13 +163,21 @@ function runGate(args: Args, io: IO, run: Run): number {
   return result.ok ? 0 : 1
 }
 
+/** Prints the findings of each scanner that the repo needs. */
+function runScan(args: Args, io: IO, run: Run): number {
+  const result = scan(io.cwd, run)
+  if (args.flags.json) io.out(JSON.stringify(result, null, 2))
+  else scanLines(result).forEach(io.out)
+  return 0
+}
+
 /** The `quality` command with a given tool runner. Tests give recorded tool output. */
 export function qualityCommand(run: Run): Command {
   return {
     name: 'quality',
     usage: USAGE,
     summary:
-      'Measure and report the code quality of a change: quality doctor | measure | report | gate | check <file>',
+      'Measure and report the code quality of a change: quality doctor | measure | report | gate | scan | check <file>',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'no-save', 'check'] })
       const [action, file] = args.positionals
@@ -170,6 +188,7 @@ export function qualityCommand(run: Run): Command {
       if (action === 'measure') return printMeasure(args, io, run)
       if (action === 'report') return report(args, io, run)
       if (action === 'gate') return runGate(args, io, run)
+      if (action === 'scan') return runScan(args, io, run)
       throw new UsageError(HINT)
     },
   }

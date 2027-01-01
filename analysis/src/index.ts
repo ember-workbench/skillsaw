@@ -3,6 +3,7 @@ export { UsageError } from './core/command'
 export { CONFIG_PATH, readConfig } from './core/config'
 export { assetDir } from './core/paths'
 export {
+  checkLines,
   doctorOf,
   limitLines,
   type Doctor,
@@ -22,6 +23,8 @@ export {
   type Violation,
 } from './quality/measure'
 export { realRun, realStart, type Run } from './quality/run'
+export { scan, scanLines, type CheckResult, type Scan } from './quality/scan'
+export { type Finding, type Severity } from './quality/sarif'
 export { loadSpec, thresholdsFor, type Metric, type Spec } from './quality/spec'
 export { checkStandard, standardLines } from './quality/standard'
 export { healthLine, OWN_RULE, table } from './quality/table'
