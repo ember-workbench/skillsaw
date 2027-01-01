@@ -56,7 +56,7 @@ export function coverageOf(
   s: Standard,
   skipped: (home: string) => boolean,
 ): Coverage | undefined {
-  const has = cached(dir => hasFile(root, dir, s.has))
+  const has = cached(dir => hasFile(root, dir, [...s.has, ...(s.or?.has ?? [])]))
   const covered = (home: string) => foldersAbove(posix.join(home, 'x')).some(has)
   const homes = homesOf(root, files, s)
   const folders = [...homes.keys()].filter(home => !skipped(home)).sort()

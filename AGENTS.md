@@ -154,8 +154,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   that list (`analysis/tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
   and the config of the repo. Never ship Brakeman: its license does not permit it.
   `has` of an entry gives the files that show that the repo has the linter, and `home` the
-  manifest of a package. `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A
-  linter that only the machine has is missing. `doctor --check` fails for each problem, and
+  manifest of a package. `or` of an entry is a different linter with the same rules: for the
+  templates of Ember, ESLint with the `ember/template-` rules. `doctor` recommends it first.
+  `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A linter that only
+  the machine has is missing. `doctor --check` fails for each problem, and
   `quality.standard.skip` (`standard-skip.ts`) has the exceptions, each with a reason.
 - `checks` in `analysis/assets/metrics.json` has the checks that a scanner makes on the full repo.
   `quality scan` (`analysis/src/quality/scan.ts`) runs the scanner of each check that the files of the

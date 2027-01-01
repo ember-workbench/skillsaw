@@ -70,6 +70,20 @@ export interface RepoFile {
   text?: string
 }
 
+/** A different linter with the same rules. A repo needs only one of the two. */
+export interface OtherLinter {
+  tool: string
+  /** The name for a person. */
+  name: string
+  // shortcut: the text of the config file shows the rules. A config that gets them from a file of
+  // its own does not count. Ask the linter for the config of each package when a repo needs that.
+  has: RepoFile[]
+  config: { format: string; args: string[] }
+  /** The text before the name of each rule: `ember/template-` for `ember/template-no-invalid-role`. */
+  prefix: string
+  install: string
+}
+
 /** A linter that a team must have for a language, with the rules of a review guide that it checks. */
 export interface Standard {
   tool: string
@@ -91,6 +105,8 @@ export interface Standard {
   config?: { format: string; args: string[] }
   /** The package with the rules, when the linter itself does not have them. */
   plugin?: string
+  /** The linter to recommend first. A repo that has it does not need `tool`. */
+  or?: OtherLinter
   note?: string
   /** The hook runs the linter in a repo with one of these config files. */
   hint?: { files: RepoFile[]; format: string; args: string[] }

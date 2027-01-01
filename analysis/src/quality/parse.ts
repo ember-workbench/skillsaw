@@ -228,10 +228,13 @@ export function parseLint(format: string, stdout: string, root: string): Hit[] |
 
 const off = (v: unknown) => [0, 'off'].includes((Array.isArray(v) ? v[0] : v) as string | number)
 const CONFIG: Record<string, (out: string) => string[]> = {
+  // ESLint prints `undefined` for a file that its config does not name: then no rule is on.
   'eslint-config': out =>
-    Object.entries((JSON.parse(out) as Json).rules as Json)
-      .filter(([, v]) => !off(v))
-      .map(([rule]) => rule),
+    out.trim() === 'undefined'
+      ? []
+      : Object.entries((JSON.parse(out) as Json).rules as Json)
+          .filter(([, v]) => !off(v))
+          .map(([rule]) => rule),
   // The linter can print a line with the count of the files before the JSON.
   'template-lint-config': out =>
     Object.entries((JSON.parse(out.slice(out.indexOf('{'))) as Json).rules as Json)

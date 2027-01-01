@@ -93,6 +93,9 @@ Flag:
 - An image with no alt text (`require-valid-alt-text`).
 - A dialog that does not manage focus.
 
+These are the names of `ember-template-lint`. ESLint has the same rules, with `ember/template-`
+before the name.
+
 Do not flag:
 - An image with `alt=""` that is only decoration.
 

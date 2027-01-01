@@ -4,9 +4,10 @@ import { join, relative } from 'node:path'
 import type { Doctor } from './doctor'
 import { parseLintConfig } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
-import { type Spec, type Standard } from './spec'
+import { foldersAbove } from './sources'
+import { hasFile, type OtherLinter, type Spec, type Standard } from './spec'
 import { coverageOf, type Coverage } from './standard-repo'
-import { inPackage, type Skips } from './standard-skip'
+import { inPackage, namesOf, type Skips } from './standard-skip'
 
 /** The folder and the command of a linter, and the file whose config shows the rules of the repo. */
 interface Place {
@@ -21,6 +22,8 @@ export interface StandardLinter {
   tool: string
   /** The review guide with the rules that the linter checks. Absent: no guide names its rules. */
   guide?: string
+  /** The name of the other linter that has the rules in this repo. Absent: `tool` itself has them. */
+  by?: string
   /** The file of the repo whose config gives the state of the rules. */
   file: string
   /** True when a file of the repo names the linter. */
@@ -47,9 +50,12 @@ export interface StandardLinter {
   note?: string
 }
 
-/** The rules of the guide that the config of the repo has off, or `null` when it is not readable. */
+/** The linter that has the rules in this repo: its command, its config and its names of the rules. */
+type Used = Pick<Standard, 'tool' | 'config' | 'rules'>
+
+/** The rules that the config of the repo has off, or `null` when it is not readable. */
 function rulesOff(
-  { rules, config }: Standard & { config: NonNullable<Standard['config']> },
+  { rules, config }: Used & { config: NonNullable<Standard['config']> },
   { root, dir, bin, file }: Place,
   run: Run,
 ): string[] | null {
@@ -79,22 +85,47 @@ function placeOf({ spec, root, run }: StandardInput, tool: string, file: string)
 
 const some = (without: string[]) => (without.length ? { without } : {})
 
+/** The other linter, in a package that has it and does not have the linter of the entry. */
+function otherOf(root: string, s: Standard, { inRepo, file }: Coverage): OtherLinter | undefined {
+  const own = () => foldersAbove(file).some(dir => hasFile(root, dir, s.has))
+  return s.or && inRepo && !own() ? s.or : undefined
+}
+
+/** The install command of a linter. With two linters, the other one is first. */
+function installOf({ spec, root, run }: StandardInput, { tool, or }: Standard): string {
+  const own = installHint(spec.tools[tool]!, run, root)
+  return or ? `${or.install}. Or: ${own}` : own
+}
+
+/** The guide rules that are off in the linter that has them, with no rule that the team skips. */
+function offOf(input: StandardInput, s: Standard, used: Used, place: Place) {
+  const { config } = used
+  if (!config) return undefined
+  const skipped = s.rules.filter(rule => namesOf(rule, s).some(name => input.skips.has(name)))
+  const names = skipped.flatMap(rule => namesOf(rule, s))
+  const off = rulesOff({ ...used, config }, place, input.run)
+  return off && off.filter(rule => !names.includes(rule))
+}
+
 /** One linter that the repo needs, with the state of its rules. */
 function linterOf(input: StandardInput, s: Standard, c: Coverage): StandardLinter {
-  const { spec, root, run, skips } = input
-  const { ext, when, unless, has, home, hint, config, ...shown } = s
-  const skipped = skips.get(s.tool)
-  const place = c.inRepo && !skipped ? placeOf(input, s.tool, c.file) : undefined
-  const off = place && config ? rulesOff({ ...s, config }, place, run) : undefined
+  const { ext, when, unless, has, home, hint, config, or, ...shown } = s
+  const other = otherOf(input.root, s, c)
+  const used: Used = other ? { ...other, rules: s.rules.map(r => `${other.prefix}${r}`) } : s
+  const skipped = input.skips.get(s.tool)
+  const place = c.inRepo && !skipped ? placeOf(input, used.tool, c.file) : undefined
+  const off = place && offOf(input, s, used, place)
   return {
     ...shown,
+    rules: used.rules,
+    ...(other ? { by: other.name } : {}),
     file: c.file,
     inRepo: c.inRepo,
     present: place !== undefined,
     ...(c.inRepo ? some(c.without) : some(c.without.filter(home => home !== '.'))),
-    ...(c.inRepo ? {} : { install: installHint(spec.tools[s.tool]!, run, root) }),
+    ...(c.inRepo ? {} : { install: installOf(input, s) }),
     ...(skipped ? { skipped } : {}),
-    ...(off === undefined ? {} : { off: off && off.filter(r => !skips.has(r)) }),
+    ...(off === undefined ? {} : { off }),
   }
 }
 
@@ -128,14 +159,17 @@ function stateOf(s: StandardLinter): [state: string, ...texts: string[]] {
   if (s.skipped) return ['skipped']
   if (!s.inRepo) return ['missing', `Install: ${s.install}`, notIn(s)]
   if (!s.present) return ['not installed', 'Install the packages of the repo.', notIn(s)]
-  return ['present', ruleState(s), notIn(s)]
+  return ['present', s.by ? `${s.by} has its rules` : '', ruleState(s), notIn(s)]
 }
 
 function linterLine(s: StandardLinter): string {
   const [state, ...texts] = stateOf(s)
   const more = [...texts, s.skipped ? '' : (s.note ?? '')].filter(Boolean)
   // A text can have its own full stop.
-  const text = more.reduce((all, t) => (all ? `${all.replace(/\.$/, '')}. ${t}` : t), '')
+  const text = more.reduce(
+    (all, t) => (all ? `${all.replace(/\.$/, '')}. ${t[0]!.toUpperCase()}${t.slice(1)}` : t),
+    '',
+  )
   return `  ${s.tool.padEnd(20)} ${state}${text ? `  ${text}` : ''}`
 }
 

@@ -607,6 +607,21 @@
       "home": "package.json",
       "config": { "format": "template-lint-config", "args": ["--print-config", "{file}"] },
       "rules": ["no-invalid-interactive", "require-input-label", "require-valid-alt-text"],
+      "or": {
+        "tool": "eslint",
+        "name": "ESLint",
+        "has": [
+          { "file": "eslint.config.js", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" },
+          { "file": "eslint.config.mjs", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" },
+          { "file": "eslint.config.cjs", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" },
+          { "file": "eslint.config.ts", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" },
+          { "file": "eslint.config.mts", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" },
+          { "file": "eslint.config.cts", "text": "eslint-plugin-ember/configs/template-lint-migration|ember/template-" }
+        ],
+        "config": { "format": "eslint-config", "args": ["--print-config", "{file}"] },
+        "prefix": "ember/template-",
+        "install": "npm install --save-dev eslint-plugin-ember, and put eslint-plugin-ember/configs/template-lint-migration in the ESLint config"
+      },
       "hint": {
         "files": [
           { "file": ".template-lintrc.js" },
@@ -715,7 +730,7 @@
         "."
       ],
       "description": "The findings of zizmor in the workflows and the actions of the repo. Examples: an action with no fixed commit, a value from outside in a shell command, and a token with more permissions than the job needs.",
-      "fix": "Name each action by its full commit, give each job only the permissions that it needs, and put a value from outside in `env`."
+      "fix": "Name each action by its full commit, give each job only the permissions that it needs, and put a value from outside in `env`. A `cache-poisoning` finding on `actions/setup-node` has a low risk when `package.json` does not name npm as the package manager: the action then uses a cache only with its `cache` input."
     }
   ]
 }
