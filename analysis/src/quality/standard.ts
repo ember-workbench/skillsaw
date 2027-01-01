@@ -9,12 +9,12 @@ import { hasFile, type OtherLinter, type Spec, type Standard } from './spec'
 import { coverageOf, type Coverage } from './standard-repo'
 import { inPackage, namesOf, type Skips } from './standard-skip'
 
-/** The folder and the command of a linter, and the file whose config shows the rules of the repo. */
+/** The folder and the command of a linter, and the files whose config can show the rules. */
 interface Place {
   root: string
   dir: string
   bin: string
-  file: string
+  samples: Coverage['samples']
 }
 
 /** One standard linter that the repo needs. */
@@ -53,19 +53,39 @@ export interface StandardLinter {
 /** The linter that has the rules in this repo: its command, its config and its names of the rules. */
 type Used = Pick<Standard, 'tool' | 'config' | 'rules'>
 
-/** The rules that the config of the repo has off, or `null` when it is not readable. */
-function rulesOff(
-  { rules, config }: Used & { config: NonNullable<Standard['config']> },
-  { root, dir, bin, file }: Place,
+type WithConfig = Used & { config: NonNullable<Standard['config']> }
+
+/** The rules that the config of the repo has on for a file. */
+function rulesOn(
+  { rules, config }: WithConfig,
+  { root, dir, bin }: Place,
+  file: string,
   run: Run,
-): string[] | null {
-  // shortcut: one file stands for the repo. Read a file of each package when two configs differ.
+): Set<string> | undefined {
   const args = config.args.map(a =>
     a === '{file}' ? relative(dir, file) : a.replace('{rules}', rules.join(',')),
   )
   const printed = run(bin, args, { cwd: join(root, dir), timeout: 60_000 })
-  const enabled = printed && parseLintConfig(config.format, printed.stdout)
-  return enabled ? rules.filter(r => !enabled.has(r)) : null
+  return printed ? parseLintConfig(config.format, printed.stdout) : undefined
+}
+
+/**
+ * The rules that the config of the repo has off, and the file that shows it. `off` is `null` when
+ * the config is not readable.
+ */
+function rulesOff(
+  used: WithConfig,
+  place: Place,
+  run: Run,
+): { off: string[] | null; file: string } {
+  // shortcut: one file stands for the repo. Read a file of each package when two configs differ.
+  // A linter has no rule on for a file that it ignores, so the next sample can answer.
+  for (const file of place.samples) {
+    const on = rulesOn(used, place, file, run)
+    if (on?.size) return { off: used.rules.filter(r => !on.has(r)), file }
+  }
+  const [file] = place.samples
+  return { off: rulesOn(used, place, file, run) ? used.rules : null, file }
 }
 
 /** What each linter reads: the spec, the repo, the runner and the skips of the team. */
@@ -77,17 +97,26 @@ export interface StandardInput {
 }
 
 /** The command of a linter of the repo, with the folder where it runs. */
-function placeOf({ spec, root, run }: StandardInput, tool: string, file: string) {
+function placeOf(
+  { spec, root, run }: StandardInput,
+  tool: string,
+  samples: Coverage['samples'],
+): Place | undefined {
+  const [file] = samples
   const home = toolHome(spec, tool, root, file)
   const bin = home?.bin ?? findTool(spec, tool, root, run)
-  return bin === undefined ? undefined : { root, file, dir: home?.dir ?? '.', bin }
+  return bin === undefined ? undefined : { root, samples, dir: home?.dir ?? '.', bin }
 }
 
 const some = (without: string[]) => (without.length ? { without } : {})
 
 /** The other linter, in a package that has it and does not have the linter of the entry. */
-function otherOf(root: string, s: Standard, { inRepo, file }: Coverage): OtherLinter | undefined {
-  const own = () => foldersAbove(file).some(dir => hasFile(root, dir, s.has))
+function otherOf(
+  root: string,
+  s: Standard,
+  { inRepo, samples }: Coverage,
+): OtherLinter | undefined {
+  const own = () => foldersAbove(samples[0]).some(dir => hasFile(root, dir, s.has))
   return s.or && inRepo && !own() ? s.or : undefined
 }
 
@@ -103,8 +132,8 @@ function offOf(input: StandardInput, s: Standard, used: Used, place: Place) {
   if (!config) return undefined
   const skipped = s.rules.filter(rule => namesOf(rule, s).some(name => input.skips.has(name)))
   const names = skipped.flatMap(rule => namesOf(rule, s))
-  const off = rulesOff({ ...used, config }, place, input.run)
-  return off && off.filter(rule => !names.includes(rule))
+  const { off, file } = rulesOff({ ...used, config }, place, input.run)
+  return { off: off && off.filter(rule => !names.includes(rule)), file }
 }
 
 /** One linter that the repo needs, with the state of its rules. */
@@ -113,19 +142,19 @@ function linterOf(input: StandardInput, s: Standard, c: Coverage): StandardLinte
   const other = otherOf(input.root, s, c)
   const used: Used = other ? { ...other, rules: s.rules.map(r => `${other.prefix}${r}`) } : s
   const skipped = input.skips.get(s.tool)
-  const place = c.inRepo && !skipped ? placeOf(input, used.tool, c.file) : undefined
-  const off = place && offOf(input, s, used, place)
+  const place = c.inRepo && !skipped ? placeOf(input, used.tool, c.samples) : undefined
+  const state = place && offOf(input, s, used, place)
   return {
     ...shown,
     rules: used.rules,
     ...(other ? { by: other.name } : {}),
-    file: c.file,
+    file: state?.file ?? c.samples[0],
     inRepo: c.inRepo,
     present: place !== undefined,
     ...(c.inRepo ? some(c.without) : some(c.without.filter(home => home !== '.'))),
     ...(c.inRepo ? {} : { install: installOf(input, s) }),
     ...(skipped ? { skipped } : {}),
-    ...(off === undefined ? {} : { off }),
+    ...(state ? { off: state.off } : {}),
   }
 }
 

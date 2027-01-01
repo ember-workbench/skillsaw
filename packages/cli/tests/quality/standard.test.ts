@@ -7,7 +7,7 @@ import { repoOf } from './helpers'
 /** Runs `doctor` with the output of each tool that is present. */
 async function doctor(
   files: Record<string, string>,
-  tools: Record<string, string>,
+  tools: Record<string, string | ((args: string[]) => string)>,
   calls: string[][] = [],
   flags: string[] = [],
   code = 0,
@@ -17,7 +17,9 @@ async function doctor(
     if (cmd === 'git') return realRun(cmd, args, opts)
     const name = cmd.split('/').at(-1)!
     calls.push([name, ...args])
-    return name in tools ? { code: 0, stdout: tools[name]! } : null
+    const tool = tools[name]
+    if (tool === undefined) return null
+    return { code: 0, stdout: typeof tool === 'string' ? tool : tool(args) }
   }
   const out: string[] = []
   const io = { cwd: root, out: (s: string) => out.push(s), err: () => {} }
@@ -118,6 +120,40 @@ export default [...lint]
     }
   })
 
+  it('reads another file when the ESLint config ignores the first file', async () => {
+    const copies = ['a', 'b', 'c'].map(n => [`web/app/copied/${n}.gts`, 'x\n'])
+    const files = {
+      ...APP,
+      'web/eslint.config.js': MIGRATION,
+      ...Object.fromEntries(copies),
+      'web/app/own.gts': 'x\n',
+    }
+    delete (files as Record<string, string>)['web/app/a.gts']
+    const eslint = (args: string[]) =>
+      args.at(-1)!.includes('copied/') ? 'undefined\n' : printed(ALL)
+    expect(row(await doctor(files, { eslint }, [], ['--check']))).toMatch(
+      /Each rule of the ember guide that it checks is on$/,
+    )
+    // With no file that ESLint reads, no rule is on.
+    expect(row(await doctor(files, { eslint: 'undefined\n' }))).toMatch(
+      /guide that are off: .*\(web\/app\/copied\/a\.gts\)$/,
+    )
+  })
+
+  it('reads a component before a config file, which can have other rules', async () => {
+    const files = {
+      ...APP,
+      'package.json': EMBER,
+      'vitest.config.ts': 'x\n',
+      'web/app/a.config.ts': 'x\n',
+      'web/eslint.config.js': MIGRATION,
+    }
+    const calls: string[][] = []
+    await doctor(files, { eslint: printed(ALL) }, calls)
+    const read = calls.filter(c => c.includes('--print-config')).map(c => c.at(-1))
+    expect(new Set(read)).toEqual(new Set(['app/a.gts']))
+  })
+
   it('does not accept a config without the template rules', async () => {
     const files = { ...APP, 'web/eslint.config.js': 'export default []\n' }
     const out = await doctor(files, { eslint: printed([]) }, [], ['--check'], 1)
@@ -163,7 +199,7 @@ export default [...lint]
       'none/app/a.hbs': 'x\n',
     }
     const out = await doctor(files, {})
-    expect(row(out)).toMatch(/not installed .*Not in: none$/)
+    expect(row(out)).toMatch(/^ {2}ember-template-lint {2}present .*Not in: none$/)
   })
 })
 
