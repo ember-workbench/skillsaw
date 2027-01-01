@@ -69,6 +69,11 @@ Each run is a paid model call. The interview stops a run with no person, so thes
 the start of a skill. `evals/procedures/` (`--tag procedure`) tests that an agent opens a procedure
 that a skill names. Run it after a change to these references.
 
+`evals/outcomes/` tests the work of a skill: a hidden probe runs the product after each commit, and the
+graders read its result. `node scripts/eval-outcomes.mjs` runs it with and without the plugin, and
+`scripts/eval-compare.mjs` says if a shorter text gives the same score. Before you add text to a skill, or
+remove it, read `evals/README.md`. `scripts/eval-outcomes.test.mjs` runs each fixture with no model.
+
 `rules/` loads in each session of a host repo. Put a text there only when it is for all work, or
 give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
 the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`
