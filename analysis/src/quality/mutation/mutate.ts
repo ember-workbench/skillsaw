@@ -67,6 +67,19 @@ export interface Mutation {
 const NO_PRODUCT =
   /\.d\.[cm]?ts$|(^|[./])(config|conf)\.[cm]?[jt]s$|(^|\/)(conftest|setup)\.py$|(^|\/)build\.rs$|\.s\.sol$/
 
+/** Folders that only a mutation tool writes. A run that stops leaves its folder on the disk. */
+const WORK = /(^|\/)(\.stryker-tmp|StrykerOutput|mutants\.out(\.old)?)\//
+
+/** True for a file that a mutation tool wrote: a copy of product code, or a report. */
+function isWork(root: string, file: string): boolean {
+  const wrote = (dir: string) =>
+    RUNNERS.some(
+      ({ work, isHome }) =>
+        work && file.startsWith(`${join(dir, work)}/`) && isHome(readdirSync(join(root, dir))),
+    )
+  return WORK.test(file) || foldersAbove(file).some(wrote)
+}
+
 /** The changed lines of each file. A file with only removed lines has none, so it is not here. */
 function changedLines(root: string, run: Run, sha: string, files: string[]): Changed[] {
   return files.flatMap((file): Changed[] => {
@@ -150,13 +163,15 @@ function runGroup({ spec, root, run, sha }: Env, group: Group): Result | NotChec
     const { args, cause } = runner.start(job)
     const printed = run(bin, args, { cwd: join(root, dir), timeout: 3_600_000 })
     const result = printed ? runner.read(job, printed, bin) : undefined
-    if (result) return result
+    const isFailure = typeof result === 'object' && 'cause' in result
+    if (result && !isFailure) return result
+    const noReport = `${runner.name} gave no report that skillsaw can read. `
+    if (isFailure) return { why: `${noReport}The cause: ${result.cause}`, files, failed: true }
     const command = cause ?? [bin.split('/').at(-1)!, ...args].map(quoted).join(' ')
     const where = dir === '.' ? 'the root of the repo' : dir
-    const why =
-      `${runner.name} gave no report that skillsaw can read. ` +
-      `Run it in ${where} to see the cause: ${command}`
-    return { why, files, failed: true }
+    const why = `${noReport}Run it in ${where} to see the cause: ${command}`
+    const advice = runner.advice?.(printed?.stdout ?? '')
+    return { why: advice ? `${why}\n  ${advice}` : why, files, failed: true }
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
@@ -240,7 +255,9 @@ export function mutate(
   const spec = loadSpec()
   const quality = qualityConfig(root) as { base?: unknown } | undefined
   const base = resolveBase(root, run, opts.base, configBase(quality))
-  const present = changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))
+  const present = changedFiles(root, run, base.sha).filter(
+    f => existsSync(join(root, f)) && !isWork(root, f),
+  )
   const { reads, other } = productFiles(spec, present)
   const { groups, homeless } = groupsOf(root, changedLines(root, run, base.sha, reads))
   const files = groups.flatMap(g => g.changed.map(c => c.file))

@@ -169,7 +169,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   interface `Runner`), and its command in `tools` of `analysis/assets/metrics.json`. The result is
   advice, and no gate reads it. An adapter must never read the report of an earlier run: it gives the
   tool an empty folder (`job.tmp`). Stryker and mutmut have no argument for that folder, so their
-  adapters use the output or the exit code as the proof. Do not use slither-mutate for Solidity: with
+  adapters use the output or the exit code as the proof. mutmut runs the tests one folder too deep
+  for a test that reads `../../spec`. So when its run fails, `treeFor` in `mutmut.ts` makes the
+  folder tree again with links, in `job.tmp`, for a second run. `isWork` in `mutate.ts` leaves out
+  the folders that a tool writes. Do not use slither-mutate for Solidity: with
   a fast test suite its time limit is 0 seconds, and it counts each change as seen.
   `mutation-tools.test.ts` has a recorded report of each tool. `mutate-tools.test.ts` runs the real
   tools that `SKILLSAW_MUTATION` names, in the CI jobs `scanners` and `mutation`.

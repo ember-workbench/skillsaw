@@ -1,6 +1,6 @@
 // Each mutation tool of `quality mutate`, with a report that the real tool wrote for the same small
 // project. mutate-tools.test.ts runs the real tools.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { mutationLines } from '../../src/quality/mutation/lines'
@@ -85,6 +85,51 @@ describe('mutmut, for Python', () => {
     const red = runIn(base, head, c => tool(() => red.root, 1)(c))
     expect(() => red.result()).toThrow(
       'mutmut gave no report that skillsaw can read. Run it in api',
+    )
+  })
+
+  // mutmut runs the tests in `mutants/`, one folder below the project. Then `../../spec` is a
+  // different folder, and the test stops before mutmut makes a change.
+  it('runs again in a copy of the folder tree when a test reads a file of the repo', () => {
+    const shared = { 'spec/v.json': '[18]', 'py/lib/pyproject.toml': '', 'py/lib/src/age.py': '\n' }
+    const reads: string[] = []
+    const r = runIn(
+      shared,
+      { 'py/lib/src/age.py': AGE, 'py/other/a.txt': 'x' },
+      ({ args, cwd }) => {
+        if (args[0] === 'show') return { code: 0, stdout: DIFF }
+        if (args[0] !== 'run') return { code: 0 }
+        // As mutmut: the tests start in the real path of the folder `mutants`.
+        if (!existsSync(join(cwd, 'mutants'))) write(cwd, 'mutants/pyproject.toml', '')
+        const tests = join(realpathSync(join(cwd, 'mutants')), 'tests')
+        if (!existsSync(join(tests, '../../../spec/v.json'))) return { code: 1 }
+        reads.push(readFileSync(join(cwd, 'src/age.py'), 'utf8'))
+        expect(existsSync(join(tests, '../../other/a.txt'))).toBe(true)
+        write(cwd, 'mutants/src/age.py.meta', recorded('mutmut.meta'))
+        return { code: 0 }
+      },
+    )
+    const m = r.result()
+    expect(reads).toEqual([AGE])
+    expect(m.counts).toEqual({ seen: 4, survived: 3, noCoverage: 2 })
+    expect(m.survivors[0]).toMatchObject({ file: 'py/lib/src/age.py', to: '    return age > 18' })
+    // The copy is in a temporary folder, and the files of the repo stay.
+    const again = last(r.calls)
+    expect(again.cwd.startsWith(r.root)).toBe(false)
+    expect(existsSync(again.cwd)).toBe(false)
+    expect(readFileSync(join(r.root, 'spec/v.json'), 'utf8')).toBe('[18]')
+    expect(readFileSync(join(r.root, 'py/lib/src/age.py'), 'utf8')).toBe(AGE)
+  })
+
+  it('gives the cause of the second run, which the command in the repo does not show', () => {
+    const r = runIn(base, { 'api/src/app/age.py': AGE }, ({ args, cwd }) => {
+      const test = cwd.startsWith(r.root)
+        ? 'a.py - FileNotFoundError: v.json'
+        : 'b.py - assert 1 == 2'
+      return { code: args[0] === 'run' ? 1 : 0, stdout: `====\nFAILED tests/${test}\n!!!!\n` }
+    })
+    expect(() => r.result()).toThrow(
+      /: mutmut gave no report .* read\. The cause: FAILED tests\/b\.py - assert 1 == 2$/,
     )
   })
 
@@ -193,7 +238,35 @@ describe('cargo-mutants, for Rust', () => {
     expect(none.result()).toMatchObject({ files: [file], survivors: [] })
     const red = { 'outcomes.json': '{"outcomes":[{"scenario":"Baseline","summary":"Failure"}]}' }
     const r = runIn(base, head, c => tool(c.args.includes('-o') ? 4 : 0, red)(c))
-    expect(() => r.result()).toThrow("to see the cause: cargo mutants -f '**/src/lib.rs'")
+    expect(() => r.result()).toThrow(
+      /: cargo-mutants gave no report .* to see the cause: cargo mutants -f '\*\*\/src\/lib\.rs'$/,
+    )
+  })
+
+  const span = { start: { line: 5, column: 1 }, end: { line: 5, column: 4 } }
+  const outcome = (summary: string, name: string) => ({
+    summary,
+    scenario: { Mutant: { file: name, genre: 'FnValue', span, replacement: '0' } },
+  })
+
+  it('counts a change whose tests do not end as seen, and leaves out a file that did not change', () => {
+    const outcomes = [
+      outcome('Timeout', 'crates/app/src/lib.rs'),
+      outcome('MissedMutant', 'crates/other/src/main.rs'),
+    ]
+    const files = { 'outcomes.json': JSON.stringify({ outcomes }) }
+    const r = runIn(base, head, c => tool(c.args.includes('-o') ? 3 : 0, files)(c))
+    expect(r.result()).toMatchObject({
+      counts: { seen: 1, survived: 0, noCoverage: 0 },
+      survivors: [],
+    })
+  })
+
+  // cargo-mutants writes the list of the changes first, and the results of the tests at the end.
+  it('stops for a run that has changes and no result of a test', () => {
+    const files = { 'mutants.json': '[{"file":"src/lib.rs"}]' }
+    const r = runIn(base, head, c => tool(0, files)(c))
+    expect(() => r.result()).toThrow('cargo-mutants gave no report that skillsaw can read')
   })
 })
 
@@ -289,13 +362,28 @@ describe('forge, for Solidity', () => {
     const m = r.result()
     expect(last(r.calls).args).toEqual(['test', '--mutate', 'src/Counter.sol', '--json'])
     expect(m.counts).toEqual({ seen: 6, survived: 1, noCoverage: 0 })
-    expect(m.survivors[0]).toMatchObject({ line: 12, from: 'number++', to: '++number' })
+    expect(m.survivors[0]).toMatchObject({
+      ...{ line: 12, from: 'number++', to: '++number', mutator: 'forge' },
+    })
     expect(mutationLines(m).join('\n')).toContain('Notes:\n  forge does not give the line')
+  })
+
+  it('counts a change whose tests do not end as seen, and leaves out a file that did not change', () => {
+    const change = { line: 1, original: 'a', mutant: 'b' }
+    const report = {
+      summary: { killed: 3, timed_out: 2 },
+      survived_mutants: { 'src/Counter.sol': [change], 'src/Other.sol': [change] },
+    }
+    const r = runIn(base, head, () => ({ code: 0, stdout: JSON.stringify(report) }))
+    const m = r.result()
+    expect(m.counts).toEqual({ seen: 5, survived: 1, noCoverage: 0 })
+    expect(m.survivors.map(s => s.file)).toEqual(['sol/src/Counter.sol'])
   })
 
   it.each([
     ['fails', { code: 1, stdout: FORGE }],
     ['is too old', { code: 0, stdout: 'error: unexpected argument' }],
+    ['gives no list of changes', { code: 0, stdout: '{"summary":{"killed":1,"timed_out":0}}' }],
   ])('stops when forge %s', (_, made) => {
     const r = runIn(base, head, ({ args }) => (args[0] === '--version' ? { code: 0 } : made))
     expect(() => r.result()).toThrow('forge gave no report that skillsaw can read')
@@ -320,6 +408,18 @@ describe('a repo with more than one language', () => {
     ])
   })
 
+  it('tells what to make when no folder above a file has the manifest of its tool', () => {
+    const head = { 'a.rs': 'x\n', 'a.sol': 'x\n', 'b.rs.bak': 'x\n', 'b.sol.bak': 'x\n' }
+    const r = runIn({ 'a.txt': '' }, head, () => null)
+    expect(() => r.result()).toThrow(
+      'a.rs: No folder above has the config of cargo-mutants. ' +
+        'cargo-mutants runs in the folder of a Cargo.toml\n' +
+        'a.sol: No folder above has the config of forge. forge runs in the folder of a foundry.toml',
+    )
+    const copies = runIn({ 'a.txt': '' }, { 'b.rs.bak': 'x\n', 'b.sol.bak': 'x\n' }, () => null)
+    expect(copies.result()).toMatchObject({ files: [], notChecked: [] })
+  })
+
   it('keeps the other results when one tool fails', () => {
     const r = runIn(base, head, c => (c.cmd === 'gremlins' ? go(c) : { code: 1 }))
     // `forge --version` works, and the run fails.
@@ -330,6 +430,27 @@ describe('a repo with more than one language', () => {
     const m = version.result()
     expect(m.files).toEqual(['age.go'])
     expect(m.notChecked.filter(n => n.failed).map(n => n.files)).toEqual([['a.sol']])
+  })
+
+  // A run that stops leaves its work folder, and git shows its files when .gitignore has no line.
+  it.each([
+    ['ts/.stryker-tmp/sandbox-1/src/a.ts'],
+    ['ts/reports/mutation/html/a.js'],
+    ['py/mutants/src/a.py'],
+    ['cs/StrykerOutput/2027-01-01/a.cs'],
+    ['rs/mutants.out/a.rs'],
+    ['rs/mutants.out.old/a.rs'],
+  ])('does not count the work folder of a tool: %s', file => {
+    const homes = { 'ts/stryker.config.json': '{}', 'py/pyproject.toml': '' }
+    const r = runIn(homes, { [file]: 'x\n' }, () => null)
+    expect(r.result()).toMatchObject({ files: [], notChecked: [] })
+  })
+
+  it('counts product code in a folder with the same name as a work folder', () => {
+    const files = ['src/mutants/a.py', 'api/reports/mutation/create.ts']
+    const head = Object.fromEntries(files.map(f => [f, 'x\n']))
+    const r = runIn({ 'pyproject.toml': '', 'stryker.config.json': '{}' }, head, () => null)
+    expect(() => r.result()).toThrow(/^api\/reports.*\nsrc\/mutants\/a\.py: /)
   })
 
   it('takes no script of a build and no config of a test tool as product code', () => {

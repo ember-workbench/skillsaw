@@ -211,6 +211,16 @@ describe('quality mutate', () => {
     )
   })
 
+  // Stryker adds `// @ts-nocheck` to its copy of each file, and it copies only its own folder.
+  it('names the two settings to try when the tests fail before the first change', async () => {
+    const says = 'ERROR DryRunExecutor One or more tests failed in the initial test run:\n'
+    const made = { code: 1, says }
+    await expect(mutate(BASE, CHANGED, made)).rejects.toThrow(
+      /--logLevel info\n {2}.*"disableTypeChecks": false.*"inPlace": true/,
+    )
+    await expect(mutate(BASE, CHANGED, { code: 1 })).rejects.not.toThrow('inPlace')
+  })
+
   it('needs Stryker and its config', async () => {
     await expect(mutate(BASE, { 'src/a.ts': 'x\n' }, null)).rejects.toThrow(
       'Stryker is not here. Install: npm install --save-dev @stryker-mutator/core',

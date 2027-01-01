@@ -48,8 +48,61 @@ when('stryker')('the real Stryker', TIME, () => {
     expect(m.counts.seen).toBeGreaterThan(2)
   })
 
+  // The guide of `quality mutate` names these two settings.
+  it('runs a test of the text of a file, and a test of a file outside the folder, with the two settings', () => {
+    const test = `import { readFileSync } from 'node:fs'
+import { expect, it } from 'vitest'
+import { isAdult } from '../src/a'
+const text = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+it('knows an adult', () => expect(isAdult(18)).toBe(true))
+it('has the text of the golden file', () => expect(text('golden.ts')).toBe('export const a = 1\\n'))
+it('reads a file outside', () => expect(text('../../spec/v.txt')).toBe('v\\n'))
+`
+    const inFolder = (files: Record<string, string>) =>
+      Object.fromEntries(Object.entries(files).map(([file, t]) => [`web/${file}`, t]))
+    const run = (settings: object) => {
+      const config = { ...JSON.parse(BASE['stryker.config.json']), ...settings }
+      const files = { ...BASE, 'stryker.config.json': JSON.stringify(config) }
+      const more = { 'src/a.ts': ADULT, 'tests/a.test.ts': test }
+      const golden = { 'spec/v.txt': 'v\n', 'web/tests/golden.ts': 'export const a = 1\n' }
+      const root = repoOf({ ...inFolder(files), ...golden }, inFolder(more))
+      symlinkSync(modules, join(root, 'web/node_modules'))
+      return mutate(root, realRun, { base: 'main' })
+    }
+    for (const one of [{ disableTypeChecks: false }, { inPlace: true }])
+      expect(() => run(one)).toThrow('"inPlace": true')
+    const m = run({ disableTypeChecks: false, inPlace: true })
+    expect(m.counts.seen).toBeGreaterThan(0)
+  })
+
   it('names a changed file that no test reads', () => {
     expect(ofStryker(undefined)).toMatchObject({ untested: ['src/a.ts'], survivors: [] })
+  })
+})
+
+when('mutmut')('the real mutmut in a folder of a repo', TIME, () => {
+  it('runs the tests that read a file at the root of the repo', () => {
+    const base = {
+      'spec/ages.json': '{"yes":30,"no":3}\n',
+      'py/app/pyproject.toml': '[tool.pytest.ini_options]\npythonpath = ["src"]\n',
+      'py/app/src/app/__init__.py': '',
+    }
+    const test = `import json
+from pathlib import Path
+from app.age import is_adult
+
+AGES = json.loads((Path(__file__).resolve().parents[3] / "spec/ages.json").read_text())
+
+def test_adult():
+    assert json.loads(open("../../spec/ages.json").read()) == AGES
+    assert is_adult(AGES["yes"])
+    assert not is_adult(AGES["no"])
+`
+    const head = { 'py/app/src/app/age.py': recorded('age.py'), 'py/app/tests/test_age.py': test }
+    const m = mutate(repoOf(base, head), realRun, { base: 'main' })
+    expect(m.notChecked).toEqual([])
+    expect(m.survivors.filter(s => s.tested).map(s => s.to)).toContain('    return age > 18')
+    expect(m.counts.noCoverage).toBeGreaterThan(0)
   })
 })
 
