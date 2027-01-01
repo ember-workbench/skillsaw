@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 // These test files start a real browser, and the video test also runs ffmpeg and a voice engine.
@@ -34,11 +35,23 @@ const BROWSER = [
 // git: under load, one test can need more than the 5 s default.
 const testTimeout = 20000
 
+// The source of the analysis, so that a test never reads an old build of it.
+const alias = {
+  '@skillsaw/analysis': fileURLToPath(new URL('../../analysis/src/index.ts', import.meta.url)),
+}
+
 export default defineConfig({
+  resolve: { alias },
   test: {
     projects: [
-      { test: { name: 'unit', include: ['tests/**/*.test.ts'], exclude: BROWSER, testTimeout } },
-      { test: { name: 'browser', include: BROWSER, fileParallelism: false, testTimeout } },
+      {
+        extends: true,
+        test: { name: 'unit', include: ['tests/**/*.test.ts'], exclude: BROWSER, testTimeout },
+      },
+      {
+        extends: true,
+        test: { name: 'browser', include: BROWSER, fileParallelism: false, testTimeout },
+      },
     ],
   },
 })

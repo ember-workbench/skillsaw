@@ -1,5 +1,7 @@
 packages:
   - 'packages/*'
+  # Not in packages/: the release kit gives all packages there one version, and the analysis has its own.
+  - 'analysis'
 
 allowBuilds:
   esbuild: true

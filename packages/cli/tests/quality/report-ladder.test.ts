@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse, type Node } from '../../src/core/html'
 import type { RoundRecord } from '../../src/polish/record'
-import { measure } from '../../src/quality/measure'
+import { measure } from '@skillsaw/analysis'
 import { checkReport, writeReport } from '../../src/quality/report'
 import {
   LADDERS,

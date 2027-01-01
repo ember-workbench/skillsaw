@@ -54,6 +54,12 @@ test('the parts of CI have each test file one time', () => {
   assert.deepEqual(parts.flatMap(filesOf).sort(), all.sort())
 })
 
+test('the unit job also runs each test file of the analysis', () => {
+  const [, job] = /^ {2}unit-tests:\n([\s\S]*?)(?=^ {2}[\w-]+:\n)/m.exec(ci)
+  assert.match(job, /^ +- run: pnpm --filter @skillsaw\/analysis test$/m)
+  assert.equal(JSON.parse(read('analysis/package.json')).scripts.test, 'vitest run')
+})
+
 test('the job with the name of the full run fails unless each part passed', () => {
   const [, job] = /^ {2}test:\n([\s\S]*?)(?=^ {2}[\w-]+:\n)/m.exec(ci)
   assert.match(job, /^ {4}name: unit \(node \$\{\{ matrix\.node \}\}\)$/m)

@@ -37,9 +37,8 @@ product and runs the test.
    `git ls-files --others --exclude-standard`.
 2. Run `npx @skillsaw/cli hints <test file>` for one file of each type. It prints the path of
    the `test-proof` guide, or of the guide of the repo with that name. Read that guide. It is the
-   only definition of a tautological test. When it names no such guide,
-   read `../../review-guides/test-proof.md`. If that file is not there, or the guide of the repo
-   has `paths: []`, stop and tell the user.
+   only definition of a tautological test. When it names no such guide, or
+   the guide of the repo has `paths: []`, stop and tell the user.
 3. Find the command that runs one test, from `CLAUDE.md` or `AGENTS.md`, the README or the
    package manifest.
 

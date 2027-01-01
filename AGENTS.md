@@ -13,18 +13,17 @@ When working in this repository, use the Skillsaw skills that apply to your task
 | `skills/<name>/`              | One skill: `SKILL.md`, `reference/interview.md`, other reference files. The source of truth.               |
 | `rules/*.md`                  | Rules that an agent loads by itself: for all work, or for the files of their `paths`.                      |
 | `procedures/*.md`             | Procedures that two or more skills share. An agent reads one only when a skill names it.                   |
-| `review-guides/*.md`          | The active review guides of the plugin, for each language, and for tests.                                  |
 | `evals/`                      | The eval cases of the plugin (`claude plugin eval`).                                                       |
 | `agents/*.md`                 | Optional Claude Code subagents. A skill must work without them.                                            |
 | `hooks/`                      | Optional Claude Code hooks. A skill must work without them.                                                |
+| `analysis/`                   | `@skillsaw/analysis`: the static analysis, with its own version. See "The analysis package".               |
 | `packages/cli/`               | `@skillsaw/cli`: the installer and the artifact builders. TypeScript, no runtime dependencies if possible. |
 | `packages/cli/assets/<area>/` | Static assets of one area: templates, CSS, JS.                                                             |
 | `site/`                       | The marketing site and the guide.                                                                          |
 | `scripts/`                    | Repo maintenance scripts.                                                                                  |
 
-`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/`,
-`hooks/` and `review-guides/`.
-Do not edit it.
+`packages/cli/assets/payload/` is a build copy of `skills/`, `rules/`, `procedures/`, `agents/` and
+`hooks/`. `packages/cli/assets/analysis/` is a build copy of `analysis/assets/`. Do not edit them.
 
 `scripts/workbench-footer/` is a copy of the Ember Workbench footer kit (the source is
 `ember-workbench/footer/` in `joegaudet/joegaudet.github.io`). Do not edit it. It has the header,
@@ -48,10 +47,10 @@ Workbench. In another place, it opens the Scribe palette of this site (`search` 
 
 ## Gates
 
-Run these in `packages/cli/`. All must pass before work is complete.
+Run these in the root of the repo. All must pass before work is complete.
 
 ```sh
-pnpm test         # vitest
+pnpm test         # vitest of each package, and the tests of scripts/
 pnpm typecheck    # tsc, src and tests
 pnpm build        # tsup and declarations
 ```
@@ -73,6 +72,25 @@ that a skill names. Run it after a change to these references.
 give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
 the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`
 checks this, and that each cited section number and quoted heading is there.
+
+## The analysis package
+
+`analysis/` is `@skillsaw/analysis`: the metrics and their limits (`assets/metrics.json`), the
+readers of the tools, the health score, the gate, the hints and the review guides
+(`assets/review-guides/`). The CLI has the commands, the report pages and the round records.
+
+- The package imports only its own files and Node. A test checks this. The CLI uses only the names
+  of `analysis/src/index.ts`.
+- It is not in `packages/`, because the release kit gives all packages there one version.
+  Changesets ignores it. So a change in `analysis/`, except its tests, needs a higher version in
+  `analysis/package.json`, and CI fails without one. `scripts/analysis-release.mjs` has the check.
+- The merge of a new version starts `release-analysis.yml`. It publishes the version, and moves the npm tag
+  `stable-1` to it.
+- The CLI bundles the package at build, so it is a dev dependency. Until the CLI asks npm for the
+  version of `stable-1`, a user gets a change of the analysis only with a release of the CLI. So
+  also add a changeset for `@skillsaw/cli`.
+- The tests and the type check of the CLI read the source of the package. The build reads
+  `analysis/dist`, so build the package first: `pnpm build` does this.
 
 ## Skills work in all agents
 
@@ -109,12 +127,12 @@ checks this, and that each cited section number and quoted heading is there.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
-  `REVIEW.md` and of the chain of its four folders. The plugin ships
-  the active guides of `review-guides/`. No skill has a list of their names: `hints` and
+  `REVIEW.md` and of the chain of its four folders. The active guides that ship are in
+  `analysis/assets/review-guides/`. No skill has a list of their names: `hints` and
   `polish guides --areas` name each guide that matches. The guides of this repo are in
   `.claude/review-guides/`. The site build shows `skill-text.md` on the
   `review-guide` page, so run `pnpm site` after a change to it.
-- `src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
+- `analysis/src/review-guide/match.ts` is the one copy of the match of a file against the guides: the
   chain, the globs of `paths` and the nested `REVIEW.md`. `hints` and `polish guides --areas`
   use it. A test compares its globs with the `:(glob)` pathspec of git.
 - `hints` names the guides of a file after the structure hints: the name, the level, the path
@@ -123,21 +141,21 @@ checks this, and that each cited section number and quoted heading is there.
   no session id, the hook names each guide in one line.
 - A starter is a review guide in `skills/review-guide/starters/<name>.md`. It is not active:
   the `review-guide` skill copies it into a repo (`starter=<name>`). Do not put one in
-  `review-guides/` of the plugin: that folder makes a guide active in each repo. A guide goes
+  `analysis/assets/review-guides/`: that folder makes a guide active in each repo. A guide goes
   there only when its rules are true for each repo of its language. When its globs also match
   other code, such as `.ts` files, it names an npm package in `needs`. `test-proof` has no `needs`: its
   rules are true for the tests of each language, and its globs match only test files.
-  `tests/review-guide/shipped.test.ts` checks the shipped guides.
-- An agent runs the CLI in a shell with no `CLAUDE_PLUGIN_ROOT`. So `pluginHome` in
-  `src/review-guide/match.ts` then gives the guides of the package (`assets/payload/`). A repo
-  with no plugin gets them too. `skillsaw install` does not copy them.
-- `standard` in `assets/quality/metrics.json` has the standard linters: `quality doctor` lists
+  `analysis/tests/review-guide/shipped.test.ts` checks the shipped guides.
+- `pluginHome` in `analysis/src/review-guide/match.ts` gives the folder of the shipped guides. It does
+  not read `CLAUDE_PLUGIN_ROOT`: a hook has that variable and a shell does not, so one session then
+  had two versions of a guide. `skillsaw install` does not copy the guides.
+- `standard` in `analysis/assets/metrics.json` has the standard linters: `quality doctor` lists
   them, and the guide rules that are off. A rule that a guide gives in parentheses must be in
-  that list (`tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
+  that list (`analysis/tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
   and the config of the repo. Never ship Brakeman: its license does not permit it.
 - The hook shows two things of a linter run: the metric rules, and the errors of the repo config
   on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
-  starts the linters of a file at the same time. `src/quality/slots.ts` limits the lint runs of
+  starts the linters of a file at the same time. `analysis/src/quality/slots.ts` limits the lint runs of
   the machine.
   `tests/review-guide/starters.test.ts` checks the format of each starter. The site build
   shows the starters on the `review-guide` page (`STARTERS` in `scripts/build-site.mjs`), so
@@ -446,18 +464,18 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   `.skillsaw/quality-history.json`. The last line of its summary is the page key of the folder
   (`Page key: quality/<folder>`). `--no-save` prints the summary only, and `--out` writes the
   page outside the repo, with no page key.
-- `legend` of the measurement has the meaning of each metric ID (`src/quality/legend.ts`), each
+- `legend` of the measurement has the meaning of each metric ID (`analysis/src/quality/legend.ts`), each
   violation has its `fix`, and `tools` has each tool that ran, with its folder and its version
   (`null`: not readable). The report reads the measurement only: it must not call `loadSpec()`, so
   a newer analysis can add a metric.
 - A history point has `commitTime`, the commit date of the measured head, and `time`, when the
   report was built. The trend shows the points in the order of the commits.
-- lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `src/quality/embedded.ts`
+- lizard reads a copy of a `.gts` or `.gjs` file with no `<template>`. `analysis/src/quality/embedded.ts`
   counts each template as one function; the limit of its code lines is `tfloc`.
 - A linter or a dependency tool can be in the folder of an app, for example
-  `frontend/node_modules/.bin`. `toolHome` in `src/quality/run.ts` finds the nearest copy at or
+  `frontend/node_modules/.bin`. `toolHome` in `analysis/src/quality/run.ts` finds the nearest copy at or
   above each file, and the tool runs in that folder.
-- skillsaw measures the coupling of TypeScript and JavaScript itself (`src/quality/imports.ts`):
+- skillsaw measures the coupling of TypeScript and JavaScript itself (`analysis/src/quality/imports.ts`):
   it reads the imports of each source file, with the `paths` of the nearest `tsconfig.json` and
   with `.gts` and `.gjs` files. It also reads the imports of Go (`imports-go.ts`, one node for
   each package folder), Rust (`imports-rust.ts`, one node for each file) and Solidity
@@ -476,15 +494,15 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   always give the same score before. The length of a file is not in the score.
 - The findings file can have an `accepted` list: the findings that the team keeps, each with a
   reason. `--accepted <file>` gives the list from a different file.
-- `src/quality/exempt.ts` corrects the function values of lizard before the health:
+- `analysis/src/quality/exempt.ts` corrects the function values of lizard before the health:
   the parameter count of Python (no `self`, `cls` or star parameter), the `skillsaw-exempt`
-  comment, the signatures and the route handlers of `src/quality/frameworks.ts`, and the
-  decorators of `quality.exempt.decorators`. `src/quality/signature.ts` reads the parameter
-  names from the source text, and `src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
+  comment, the signatures and the route handlers of `analysis/src/quality/frameworks.ts`, and the
+  decorators of `quality.exempt.decorators`. `analysis/src/quality/signature.ts` reads the parameter
+  names from the source text, and `analysis/src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
   is in `exemptions` of the measurement, in the table and in the report. The same corrections
   run at the base, so the two scores compare.
-- `quality gate` (`src/quality/gate.ts`) scores the whole of each package with the code of the
-  report, against `quality.gate` of the config (`src/quality/gate-config.ts`). It must never pass
+- `quality gate` (`analysis/src/quality/gate.ts`) scores the whole of each package with the code of the
+  report, against `quality.gate` of the config (`analysis/src/quality/gate-config.ts`). It must never pass
   with no measurement: no lizard and no function are errors.
 - The interview record of the report uses the same source words as the other pages. Each
   `interview` row of the findings file has a `source`; the old `assumed: true` reads as

@@ -10,7 +10,7 @@ import { resolvePlaywright } from '../../src/walkthrough/playwright'
 import { LADDERS, ladderRepo, seedLadders } from '../polish/ladder-fixture'
 import { record } from '../polish/helpers'
 import type { RoundRecord } from '../../src/polish/record'
-import { measure } from '../../src/quality/measure'
+import { measure } from '@skillsaw/analysis'
 import { writeReport } from '../../src/quality/report'
 import { fakeRun, pyRepo } from '../quality/helpers'
 

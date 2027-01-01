@@ -20,7 +20,7 @@ import { buildPage, EMPTY_SCRIPT, SCRIPT_BLOCK, syncVendor } from '../../src/prd
 import { publishFolder } from '../../src/publish/publish'
 import { publishRecord } from '../../src/tree/tree'
 import { makeRepo as reviewRepo, writeSample } from '../design-review/helpers'
-import { measure } from '../../src/quality/measure'
+import { measure } from '@skillsaw/analysis'
 import { writeReport } from '../../src/quality/report'
 import { fakeRun, pyRepo } from '../quality/helpers'
 import { example, onePager } from '../markdown/helpers'

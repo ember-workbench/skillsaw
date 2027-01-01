@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, normalize } from 'node:path'
+import { CONFIG_PATH, readConfig } from '@skillsaw/analysis'
 import { UsageError } from './command'
 import { KINDS, type Kind } from './kinds'
 
@@ -88,6 +89,7 @@ export interface Config {
   raw: Record<string, unknown>
 }
 
+export { CONFIG_PATH }
 export type DocsSource = 'config' | 'parent' | 'default'
 
 /** The places that can receive the pages of a repo. A repo has one. `claude` is claude.ai. */
@@ -96,7 +98,6 @@ export type DocTarget = (typeof DOC_TARGETS)[number]
 /** The kinds of page that can have a template. `template/template.ts` has the same list. */
 const TEMPLATE_KINDS = ['idea', 'prd', 'adr', 'one-pager', 'bug']
 
-export const CONFIG_PATH = '.skillsaw/config.json'
 const HEX = /^#[0-9a-fA-F]{6}$/
 const FONT = /^[\w\s"',.-]+$/
 const HTTPS_URL = /^https:\/\/[\w.-]+\/[\w\-./?=&:;,+@%~]*$/
@@ -201,19 +202,6 @@ function checkInside(key: string, path: string): string {
   return noSlash(clean)
 }
 
-function readRaw(root: string): Record<string, unknown> | undefined {
-  const file = join(root, CONFIG_PATH)
-  if (!existsSync(file)) return undefined
-  try {
-    const value: unknown = JSON.parse(readFileSync(file, 'utf8'))
-    if (typeof value !== 'object' || value === null || Array.isArray(value))
-      throw new Error('not an object')
-    return value as Record<string, unknown>
-  } catch (e) {
-    throw new UsageError(`${CONFIG_PATH} is not valid JSON: ${(e as Error).message}`)
-  }
-}
-
 const strings = (value: unknown): Record<string, string> =>
   Object.fromEntries(
     Object.entries((value ?? {}) as Record<string, unknown>).filter(
@@ -266,7 +254,7 @@ function docsFolders(
  * put the other kinds and tree.json into a kind folder that the config gives with a slash at its end.
  */
 export function movedFolders(root: string): string[] {
-  const given = strings(readRaw(root)?.docs)
+  const given = strings(readConfig(root)?.docs)
   const now = docsFolders(given)
   const before = docsFolders(given, (_, path) => normalize(path))
   const warning = (key: string, from: string, file: string, to: string): string[] =>
@@ -301,7 +289,7 @@ function docTarget(value: unknown): Pick<Config, 'target' | 'place' | 'templates
 
 /** Reads `.skillsaw/config.json` of the repo at `root`, with a default for each key that is absent. */
 export function loadConfig(root: string): Config {
-  const raw = readRaw(root)
+  const raw = readConfig(root)
   const livery = checkLivery({ ...DEFAULT_LIVERY, ...strings(raw?.livery) })
   return {
     exists: raw !== undefined,
@@ -327,7 +315,7 @@ const mergeValue = (old: unknown, value: unknown) =>
  * It checks the result before it writes.
  */
 export function saveConfig(root: string, patch: Record<string, unknown>): void {
-  const raw = readRaw(root) ?? {}
+  const raw = readConfig(root) ?? {}
   for (const [key, value] of Object.entries(patch)) {
     raw[key] = mergeValue(raw[key], value)
   }

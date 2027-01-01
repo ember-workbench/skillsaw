@@ -3,7 +3,7 @@ import { extname, join } from 'node:path'
 import { UsageError } from '../core/command'
 import { assetDir } from '../core/paths'
 
-/** The limits of one language. `assets/quality/metrics.json` gives the defaults. */
+/** The limits of one language. `assets/metrics.json` gives the defaults. */
 export interface Thresholds {
   cc: number
   floc: number
@@ -109,9 +109,9 @@ export interface Spec {
   standard: Standard[]
 }
 
-/** Reads `assets/quality/metrics.json`: the one source of the metric IDs, the thresholds and the tools. */
+/** Reads `assets/metrics.json`: the one source of the metric IDs, the thresholds and the tools. */
 export function loadSpec(): Spec {
-  return JSON.parse(readFileSync(assetDir('quality', 'metrics.json'), 'utf8')) as Spec
+  return JSON.parse(readFileSync(join(assetDir(), 'metrics.json'), 'utf8')) as Spec
 }
 
 /** The language of a file, from its extension. */

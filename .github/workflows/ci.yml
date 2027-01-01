@@ -18,15 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
+      # A pull request has a merge commit, and its first parent is the base. A push can have more commits.
+      - run: node scripts/analysis-release.mjs version "$BASE"
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm build
       - run: pnpm typecheck
+      - run: node scripts/analysis-release.mjs smoke
 
   # `pnpm test` runs all the tests in one place. Here they run in parts, at the same time: the unit
   # project with the script tests, and the browser project in shards. scripts/ci-parts.test.mjs
@@ -47,6 +54,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm --filter @skillsaw/analysis test
       - run: pnpm --filter @skillsaw/cli test:unit
       - run: pnpm test:scripts
 
@@ -107,6 +115,6 @@ jobs:
       - run: go install honnef.co/go/tools/cmd/staticcheck@latest
       - run: go install github.com/uudashr/gocognit/cmd/gocognit@latest
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @skillsaw/cli exec vitest run tests/quality/go-tools.test.ts
+      - run: pnpm --filter @skillsaw/analysis exec vitest run tests/quality/go-tools.test.ts
         env:
           SKILLSAW_GO_TOOLS: '1'

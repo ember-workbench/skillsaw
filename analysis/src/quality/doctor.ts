@@ -1,6 +1,6 @@
 // The result of `quality doctor`: the measuring tools of each language in the repo, the standard
 // linters that the repo needs, and the metrics with their limits.
-import { loadConfig } from '../core/config'
+import { qualityConfig } from '../core/config'
 import { OWN } from './imports'
 import { legendOf } from './legend'
 import { cached } from './measure-lint'
@@ -61,7 +61,7 @@ export function doctorOf(spec: Spec, root: string, files: string[], run: Run): D
     }))
   // Each language, not only those with a file: an agent reads the limits before it writes the first file.
   const ids = Object.keys(spec.languages)
-  const { quality } = loadConfig(root).raw
+  const quality = qualityConfig(root)
   return {
     schema: 1,
     languages,

@@ -17,5 +17,5 @@ export interface Command {
   run(argv: string[], io: IO): Promise<number> | number
 }
 
-/** An error of the user: a bad argument or a missing file. The CLI prints its message, not a stack. */
-export class UsageError extends Error {}
+// One class for the two packages: the CLI finds an error of the user with `instanceof`.
+export { UsageError } from '@skillsaw/analysis'

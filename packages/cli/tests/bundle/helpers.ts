@@ -12,7 +12,7 @@ import {
   syncVendor,
   type PageKind,
 } from '../../src/prd/build'
-import { measure } from '../../src/quality/measure'
+import { measure } from '@skillsaw/analysis'
 import { writeReport } from '../../src/quality/report'
 import { buildPage as buildWalkthrough, newPage } from '../../src/walkthrough/page'
 import { sample, writeSample } from '../design-review/helpers'

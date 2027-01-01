@@ -40,7 +40,7 @@
   "sideEffects": false,
   "scripts": {
     "payload": "node scripts/payload.mjs",
-    "build": "node scripts/payload.mjs && node scripts/review-core.mjs && node scripts/markdown-core.mjs && tsup && tsc -p tsconfig.json",
+    "build": "node scripts/payload.mjs && node scripts/review-core.mjs && node scripts/markdown-core.mjs && tsup && tsc -p tsconfig.json && node scripts/analysis-types.mjs",
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
@@ -65,6 +65,7 @@
     }
   },
   "devDependencies": {
+    "@skillsaw/analysis": "workspace:*",
     "axe-core": "4.14.1",
     "playwright": "^1.65.1"
   }

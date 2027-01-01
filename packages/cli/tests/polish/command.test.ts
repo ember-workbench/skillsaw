@@ -473,10 +473,7 @@ describe('polish guides --areas', () => {
     const home = mkdtempSync(join(tmpdir(), 'polish-home-'))
     mkdirSync(join(home, '.claude/review-guides'), { recursive: true })
     writeFileSync(join(home, '.claude/review-guides/mine.md'), GUIDE('mine', '**/*.ts'))
-    const plugin = mkdtempSync(join(tmpdir(), 'polish-plugin-'))
-    mkdirSync(join(plugin, 'review-guides'))
-    writeFileSync(join(plugin, 'review-guides/jobs.md'), GUIDE('jobs', '**'))
-    const deps = noApp({ home, env: { CLAUDE_PLUGIN_ROOT: plugin } })
+    const deps = noApp({ home })
     const r = await run(['guides', '--base', 'main', '--areas'], withNew().exec, areaRepo(), deps)
     expect(r.code).toBe(0)
     expect(r.out.split('\n')).toEqual([

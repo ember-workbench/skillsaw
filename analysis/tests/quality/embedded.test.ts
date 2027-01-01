@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import { blank, templateFns } from '../../src/quality/embedded'
 import { fnHealth } from '../../src/quality/health'
 import { hints } from '../../src/quality/hints'
-import { joinFindings } from '../../src/quality/report-findings'
 import { lizard } from '../../src/quality/measure-stats'
 import { measure } from '../../src/quality/measure'
 import { loadSpec, thresholdsFor } from '../../src/quality/spec'
@@ -117,11 +116,9 @@ describe('a template over a limit', () => {
     )
   })
 
-  it('gives a fix for a template in the report', () => {
+  it('gives a fix for a template', () => {
     const m = measure(root, { base: 'main', run: withLizard })
-    const finding = joinFindings(root, { m, review: [], accepted: [] }).find(
-      f => f.file === 'app/busy.gts',
-    )!
+    const finding = m.violations.find(v => v.file === 'app/busy.gts')!
     expect(finding.id).toBe('CQ-CC')
     expect(finding.fix).toMatch(/component/)
   })

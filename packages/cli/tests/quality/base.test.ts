@@ -4,10 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { qualityCommand } from '../../src/commands/quality'
-import { resolveBase } from '../../src/quality/git'
-import { measure } from '../../src/quality/measure'
+import { measure, resolveBase, table } from '@skillsaw/analysis'
 import { writeReport } from '../../src/quality/report'
-import { table } from '../../src/quality/table'
 import { fakeRun, pyRepo, write } from './helpers'
 
 const git = (root: string, ...args: string[]) =>

@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { hintsCommand } from '../../src/commands/hints'
 import { qualityCommand } from '../../src/commands/quality'
-import { legendOf } from '../../src/quality/legend'
-import { loadSpec, thresholdsFor, type Metric } from '../../src/quality/spec'
+import { legendOf, loadSpec, type Metric, thresholdsFor } from '@skillsaw/analysis'
 import { fakeRun, pyRepo, repoOf, write } from './helpers'
 
 const LANGS = Object.keys(loadSpec().languages)
@@ -101,6 +100,11 @@ describe('quality doctor', () => {
     const { out } = await run(['doctor'], root, ['lizard'])
     expect(out).toContain('| Go (`go`) | 7 | 41 | 80 | 3 | 2 | 99 | 0.2, 3 importers |')
     expect(out).toContain('| Python (`python`) | 10 | 50 | 150 | 5 | 5 | 400 | 0.05, 3 importers |')
+  })
+  it.each(['doctor', 'measure', 'gate'])('%s refuses a mistake in another key', async action => {
+    const root = pyRepo()
+    write(root, '.skillsaw/config.json', '{"livery":{"accent":"red"}}')
+    await expect(run([action], root)).rejects.toThrow(/livery\.accent must be a colour/)
   })
   it('refuses a threshold that it does not know, as `measure` does', async () => {
     const root = pyRepo()

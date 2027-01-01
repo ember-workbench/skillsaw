@@ -2,9 +2,15 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseArgs } from '../core/args'
 import type { Command } from '../core/command'
-import { hints, hookOutput, type HintPlaces } from '../quality/hints'
-import { realRun, realStart, type Run } from '../quality/run'
-import { pluginHome } from '../review-guide/match'
+import {
+  type HintPlaces,
+  hints,
+  hookOutput,
+  pluginHome,
+  realRun,
+  realStart,
+  type Run,
+} from '@skillsaw/analysis'
 
 const USAGE = `skillsaw hints <file>…
 skillsaw hints --hook
@@ -21,7 +27,7 @@ The command gives advice only. The exit code is always 0, and an error prints no
 /** The guides of the user and of the plugin, and the session files of the hook. */
 const realPlaces = (): HintPlaces => ({
   home: homedir(),
-  plugin: pluginHome(process.env),
+  plugin: pluginHome(),
   state: join(tmpdir(), 'skillsaw-hints'),
   start: realStart,
 })

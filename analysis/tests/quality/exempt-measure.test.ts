@@ -4,7 +4,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { measure } from '../../src/quality/measure'
-import { exemptSection } from '../../src/quality/report-page'
 import { realRun, type Run } from '../../src/quality/run'
 import { table } from '../../src/quality/table'
 import { write } from './helpers'
@@ -108,16 +107,12 @@ describe('a measurement with exempt metrics', () => {
     )
   })
 
-  it('shows the exempt metrics in the table and in the report', () => {
+  it('shows the exempt metrics in the table', () => {
     const text = table(m).join('\n')
     expect(text).toContain('Exempt: 2')
     expect(text).toContain(
       'views.py:7 task CQ-PARAM (comment): The task queue calls it with these arguments',
     )
-    const page = exemptSection(m)
-    expect(page).toContain('Exempt metrics')
-    expect(page).toContain('The task queue calls it with these arguments')
-    expect(exemptSection({ ...m, exemptions: [] })).toBe('')
   })
 
   it('obeys quality.exempt of the config', () => {

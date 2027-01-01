@@ -108,7 +108,7 @@ The agent looks for guides in four folders, in this order. Level 1 is the neares
 | 1 | `.claude/review-guides/` in the repo | `repo` |
 | 2 | `.agents/review-guides/` in the repo | `repo` |
 | 3 | `~/.claude/review-guides/` of the user | `user` |
-| 4 | `review-guides/` of the plugin (`${CLAUDE_PLUGIN_ROOT}`). When a shell does not have that variable, the CLI uses its own copy. | `plugin` |
+| 4 | The guides that ship with skillsaw. The CLI has them, and `hints` prints their paths. | `plugin` |
 
 - The agent collects the guides of all four folders by `name`.
 - When two guides have the same `name`, the guide of the nearest folder wins. It replaces the

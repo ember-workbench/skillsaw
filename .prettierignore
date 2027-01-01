@@ -18,13 +18,14 @@ site/workbench-guide.css
 # markers and placeholders byte for byte. The Switchyard copies are locked by
 # scripts/switchyard.lock.json. Assets include the generated payload/ copy.
 packages/cli/assets/
+analysis/assets/
 evals/
 procedures/
 review-guides/
 skills/
 rules/
 # Concatenated JSON stream, not valid for prettier
-packages/cli/tests/quality/fixtures/out/go-list.json
+analysis/tests/quality/fixtures/out/go-list.json
 # A copy of a built walkthrough page: the test reads it byte for byte
 packages/cli/tests/walkthrough/fixtures/
 # The round records of the polish skills

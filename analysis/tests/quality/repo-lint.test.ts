@@ -4,8 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmdirSync, utimesSync } from 'node
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { hintsCommand } from '../../src/commands/hints'
-import { hints } from '../../src/quality/hints'
+import { hints, hookOutput } from '../../src/quality/hints'
 import { realRun, realStart, type Run } from '../../src/quality/run'
 import { withSlot } from '../../src/quality/slots'
 import { repoOf } from './helpers'
@@ -233,15 +232,9 @@ describe('the hook', () => {
       inLint.push(readdirSync(join(state, 'slots')))
       return run(...call)
     }
-    const out: string[] = []
-    const io = {
-      cwd: root,
-      out: (s: string) => out.push(s),
-      err: () => {},
-      stdin: () => JSON.stringify({ tool_input: { file_path: join(root, 'a.ts') } }),
-    }
-    await hintsCommand(run, () => ({ state, start })).run(['--hook'], io)
-    expect(out.join('')).toContain('a.ts:2 no-var m no-var')
+    const event = JSON.stringify({ tool_input: { file_path: join(root, 'a.ts') } })
+    const out = await hookOutput(event, root, run, { state, start })
+    expect(out).toContain('a.ts:2 no-var m no-var')
     expect(inLint).toEqual([['0']])
     expect(readdirSync(join(state, 'slots'))).toEqual([])
   })

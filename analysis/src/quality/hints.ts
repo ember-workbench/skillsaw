@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
-import { loadConfig } from '../core/config'
+import { qualityConfig } from '../core/config'
 import { guideSections, guidesFor, type Guide, type GuideHomes } from '../review-guide/match'
 import { exemptConfig, tune } from './exempt'
 import { changedRanges, type Range } from './git'
@@ -66,7 +66,7 @@ interface Target {
 function lizardHints({ root, file, run }: Target, t: Thresholds, touched: Touched): string[] {
   const lizard = findTool(loadSpec(), 'lizard', root, run)
   const quick: Run = (cmd, args, opts) => run(cmd, args, { ...opts, timeout: TIMEOUT })
-  const cfg = exemptConfig(loadConfig(root).raw.quality)
+  const cfg = exemptConfig(qualityConfig(root))
   const language = languageOf(loadSpec(), file)!
   const corrected: Tune = (path, source, fns) =>
     tune({ file: path, language, source, fns }, cfg).fns
@@ -154,7 +154,7 @@ async function fileHints(target: Target): Promise<FileHints> {
     const touched: Touched = (first, last) =>
       ranges === null || ranges.some(([a, b]) => first <= b && a <= last)
     const functions = lang
-      ? lizardHints(target, thresholdsFor(spec, lang, loadConfig(root).raw.quality), touched)
+      ? lizardHints(target, thresholdsFor(spec, lang, qualityConfig(root)), touched)
       : []
     const linted = await lintHints(target, lang, touched)
     const errors = linted.flatMap(l => l.errors)

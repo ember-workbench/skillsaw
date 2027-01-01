@@ -1,12 +1,11 @@
 // The problems that a real run found on 2026-12-02: a base score that changed with the head, a
 // measurement that ran while other tools wrote files, and one linter finding for each level of
 // one ternary chain.
-import { readFileSync, rmSync } from 'node:fs'
+import { rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { measure } from '../../src/quality/measure'
 import { mergeHits } from '../../src/quality/measure-lint'
-import { writeReport } from '../../src/quality/report'
 import type { Run } from '../../src/quality/run'
 import { table } from '../../src/quality/table'
 import { BASE_PY, fakeRun, pyRepo, write } from './helpers'
@@ -118,10 +117,8 @@ describe('a measurement while another tool writes files', () => {
     expect(lint).not.toContain('tmp/gone.py')
   })
 
-  it('puts the warning in the table, the summary and the page', () => {
+  it('puts the warning in the table', () => {
     expect(table(m).some(l => l.startsWith('Warning: The work tree changed'))).toBe(true)
-    const { summary } = writeReport(root, m, undefined, { owner: 'Dev', save: false })
-    expect(summary.some(l => l.startsWith('Warning: The work tree changed'))).toBe(true)
   })
 
   it('has no warning for a quiet work tree', () => {
@@ -152,13 +149,11 @@ describe('a tool that is present, with output that is not readable', () => {
     expect(run.calls.filter(c => c[0] === 'ruff' && c[1] === 'check')).toHaveLength(2)
   })
 
-  it('gives a warning in the JSON, the table and the report page', () => {
+  it('gives a warning in the JSON and the table', () => {
     const line =
       'The output of ruff was not readable: CQ-BRANCH, CQ-SIMP are not measured (python).'
     expect(JSON.parse(JSON.stringify(m)).warnings).toEqual([line])
     expect(table(m)).toContain(`Warning: ${line}`)
-    const { path } = writeReport(root, m, undefined, { owner: 'Dev' })
-    expect(read(path)).toContain(`<li>${line}</li>`)
   })
 
   it('does the same for the dependency tool', () => {
@@ -177,8 +172,6 @@ describe('a tool that is present, with output that is not readable', () => {
     ])
   })
 })
-
-const read = (path: string) => readFileSync(path, 'utf8')
 
 describe('mergeHits', () => {
   const hit = (rule: string, line: number, end: number) => ({
@@ -234,9 +227,9 @@ describe('a linter rule that the config of the repo does not have', () => {
       if (cmd !== 'eslint' || args.includes('--version')) return undefined
       return { code: 0, stdout: args.includes('--print-config') ? config : eslintOut }
     })
-    return { root, m: measure(root, { base: 'main', run }) }
+    return { m: measure(root, { base: 'main', run }) }
   }
-  const { root, m } = measured('{"rules":{"no-else-return":[1],"no-nested-ternary":[0]}}')
+  const { m } = measured('{"rules":{"no-else-return":[1],"no-nested-ternary":[0]}}')
 
   it('gives one finding for one ternary chain, and marks the rule as a rule of skillsaw', () => {
     expect(m.violations.map(v => [v.line, v.measured, v.skillsawRule ?? false])).toEqual([
@@ -249,21 +242,6 @@ describe('a linter rule that the config of the repo does not have', () => {
   it('says so in the table', () => {
     expect(table(m)).toContain(
       '  CQ-SIMP a.ts:1 no-nested-ternary (a skillsaw rule that the repo config does not set)',
-    )
-  })
-
-  it('is a Nit in the report, and a rule of the repo config is Important', () => {
-    const { path } = writeReport(root, m, undefined, { owner: 'Dev' })
-    const page = read(path)
-    const data = JSON.parse(/id="quality-data">([\s\S]*?)<\/script>/.exec(page)![1]!) as {
-      findings: { level: string; measured: string; evidence: string }[]
-    }
-    expect(data.findings.map(f => `${f.level} ${f.measured}`)).toEqual([
-      'Important no-else-return',
-      'Nit no-nested-ternary',
-    ])
-    expect(data.findings[1]!.evidence).toContain(
-      'A skillsaw rule that the repo config does not set.',
     )
   })
 

@@ -41,16 +41,19 @@ export { buildPage as buildPrd, type PageKind } from './prd/build'
 export { checkFile as checkPrdFile, checkText as checkPrd } from './prd/check'
 export { addCellLink, linkErrors, type LinkEnd } from './prd/links'
 export { newPrd, type NewPage } from './prd/new'
-export { resolveBase } from './quality/git'
-export { hints } from './quality/hints'
 export {
-  measure,
   type FileResult,
+  hints,
   type Legend,
+  measure,
   type Measurement,
+  realRun,
+  resolveBase,
+  type Run,
+  table,
   type UsedTool,
   type Violation,
-} from './quality/measure'
+} from '@skillsaw/analysis'
 export {
   checkReport,
   readFindings,
@@ -58,10 +61,8 @@ export {
   type Finding,
   type Findings,
 } from './quality/report'
-export { realRun, type Run } from './quality/run'
 export type { Ladder, Rung } from './tree/core'
 export { ladderKey, orderLadder, rungOf } from './tree/ladders'
-export { table } from './quality/table'
 export { capture, type CaptureOptions, type Driver } from './walkthrough/capture'
 export {
   buildPage as buildWalkthrough,

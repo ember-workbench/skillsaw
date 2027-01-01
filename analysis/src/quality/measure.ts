@@ -2,7 +2,7 @@
 // of each language and a dependency tool give the numbers, and this file joins them.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadConfig } from '../core/config'
+import { qualityConfig } from '../core/config'
 import { DEFAULT_EXEMPT, exemptConfig, tune, type ExemptConfig, type Exemption } from './exempt'
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
@@ -274,7 +274,7 @@ const configBase = (quality: { base?: unknown } | undefined) =>
 export function measure(root: string, opts: { base?: string; run?: Run } = {}): Measurement {
   const run = opts.run ?? realRun
   const spec = loadSpec()
-  const quality = loadConfig(root).raw.quality as { base?: unknown } | undefined
+  const quality = qualityConfig(root) as { base?: unknown } | undefined
   const base = resolveBase(root, run, opts.base, configBase(quality))
   // A link to a file that is not there is in the diff, but no tool can read it.
   const present = () => changedFiles(root, run, base.sha).filter(f => existsSync(join(root, f)))

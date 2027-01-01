@@ -2,9 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { isAbsolute, normalize } from 'node:path'
 import { UsageError } from '../core/command'
-import { fileLines } from './git'
-import type { Measurement, Violation } from './measure'
-import { OWN_RULE } from './table'
+import { fileLines, type Measurement, OWN_RULE, type Violation } from '@skillsaw/analysis'
 import {
   LEVELS,
   text,

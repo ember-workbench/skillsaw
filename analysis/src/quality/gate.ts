@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { UsageError } from '../core/command'
-import { loadConfig } from '../core/config'
+import { qualityConfig } from '../core/config'
 import { exemptConfig, tune } from './exempt'
 import { gateConfig, type GateConfig } from './gate-config'
 import { git } from './git'
@@ -153,7 +153,7 @@ function checkNames(cfg: GateConfig, folders: Set<string>): void {
  */
 export function gate(root: string, run: Run = realRun): GateResult {
   const spec = loadSpec()
-  const quality = loadConfig(root).raw.quality
+  const quality = qualityConfig(root)
   const cfg = gateConfig(quality)
   const tracked = (git(run, root, 'ls-files', '-z') ?? '').split('\0').filter(Boolean)
   const folders = packageFolders(tracked)

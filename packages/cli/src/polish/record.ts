@@ -1,4 +1,5 @@
 // The round record of a polish round: the JSON file that the agent writes.
+import { GUIDE_LEVELS } from '@skillsaw/analysis'
 import { readFileSync } from 'node:fs'
 import { isAbsolute, normalize, posix } from 'node:path'
 import { UsageError } from '../core/command'
@@ -21,8 +22,6 @@ export const SEVERITIES = ['Critical', 'Important', 'Nit'] as const
 export const STATES = ['fixed', 'accepted', 'not-fixed'] as const
 export const VERIFY_RESULTS = ['confirmed', 'corrected'] as const
 export const LEVELS = ['low', 'medium', 'high'] as const
-/** The levels of the chain of a review guide (`review-guide/reference/guide-format.md`). */
-export const GUIDE_LEVELS = ['repo', 'user', 'plugin'] as const
 
 /**
  * The pass of an area review: the name of the review guide, and the level that gave it. The name
