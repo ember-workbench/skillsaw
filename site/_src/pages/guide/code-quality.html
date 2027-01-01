@@ -1,7 +1,7 @@
 <!--
 title: code-quality
 nav: code-quality
-description: The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. See a real review.
+description: The code-quality skill gives metrics with IDs and thresholds for changed code only. It runs open tools such as lizard and ESLint. It builds an interactive quality report. It also runs mutation tests on the changed lines. See a real review.
 -->
 <h1><code>code-quality</code></h1>
 <p class="lead">A quality method for plan, code and review work, with numbers from open tools and a report.</p>
@@ -101,6 +101,45 @@ Read each guide before you change more code of its area.</code></pre>
   is never green with no measurement.
 </p>
 
+<h3 id="mutation">Mutation tests on the changed lines</h3>
+<p>
+  Coverage tells you that a test runs a line. It does not tell you that the test checks the line.
+  <code>npx @skillsaw/cli quality mutate</code> finds the difference. It makes one small
+  change in a changed line, for example <code>&gt;=</code> to <code>&gt;</code>, and runs the
+  tests. When a test fails, a test checks the line. When all tests pass, no test checks it.
+</p>
+<p>The report has up to three lists:</p>
+<ul>
+  <li><strong>The tests run these lines, and no test failed.</strong> Each change shows the code before and after. Start here.</li>
+  <li><strong>No test runs these lines.</strong> Only the tests in the same package count.</li>
+  <li><strong>Not checked.</strong> Each file with no result, and the reason: a tool that is absent, a run that failed, or a language with no tool.</li>
+</ul>
+<p>
+  Run it one time, before a pull request, because the tests run again for each change. The report is
+  advice, and no gate reads it. Some changes do not change what the code does. Write a test when a
+  mistake in that line can hurt a user.
+</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The mutation tool of each language and what it needs">
+  <table>
+    <thead><tr><th>Language</th><th>Tool</th><th>What it needs</th></tr></thead>
+    <tbody>
+      <tr><td>TypeScript, JavaScript</td><td><a href="https://stryker-mutator.io">Stryker</a></td><td>A <code>stryker.config.json</code>, and the package of your test runner.</td></tr>
+      <tr><td>Python</td><td><a href="https://mutmut.readthedocs.io">mutmut</a></td><td>A <code>pyproject.toml</code> or a <code>setup.cfg</code>.</td></tr>
+      <tr><td>Ruby</td><td><a href="https://github.com/martinotten/henitai">henitai</a></td><td>A <code>Gemfile</code>. With RSpec, the specs start SimpleCov. henitai says that it is alpha software.</td></tr>
+      <tr><td>Go</td><td><a href="https://github.com/go-gremlins/gremlins">gremlins</a></td><td>A <code>go.mod</code>.</td></tr>
+      <tr><td>Rust</td><td><a href="https://mutants.rs">cargo-mutants</a></td><td>A <code>Cargo.toml</code>.</td></tr>
+      <tr><td>C#</td><td><a href="https://stryker-mutator.io/docs/stryker-net/introduction/">Stryker.NET</a></td><td>A solution, or a <code>stryker-config.json</code>.</td></tr>
+      <tr><td>Java, Kotlin</td><td><a href="https://pitest.org">PIT</a></td><td>The PIT plugin in Maven or Gradle.</td></tr>
+      <tr><td>Solidity</td><td><a href="https://www.getfoundry.sh/guides/mutation-testing">forge</a></td><td>A <code>foundry.toml</code>, and Foundry 1.11 or later.</td></tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  skillsaw ships none of these tools. <a href="https://github.com/ember-workbench/skillsaw/blob/main/skills/code-quality/reference/mutation.md">The setup of each tool</a>
+  is in the skill. CI of skillsaw runs each one on a small project. To prove that one test
+  finds no defect, use <a href="test-audit.html"><code>test-audit</code></a>.
+</p>
+
 <h2 id="limits">The limits of the measurement</h2>
 <ul>
   <li>The thresholds cover 9 languages: TypeScript and JavaScript, Python, Ruby, Go, Java, Kotlin, C#, Rust and Solidity.</li>
@@ -108,6 +147,7 @@ Read each guide before you change more code of its area.</code></pre>
   <li>We did not verify the linter step against a real tool run for Java, Kotlin and C#. Java has PMD, and Kotlin has detekt. Solidity has no linter in the list.</li>
   <li>The CLI measures coupling for TypeScript and JavaScript, Python, Go, Rust and Solidity only. For the other languages the agent reviews the imports by hand.</li>
   <li><code>.gts</code>, <code>.mts</code>, <code>.cts</code> and <code>.vue</code> files get no numbers from lizard. The agent reviews them by hand only, and the report says so.</li>
+  <li>No mutation tool reads <code>.gts</code>, <code>.gjs</code>, <code>.vue</code> and <code>.svelte</code> files. <code>quality mutate</code> names them as not checked.</li>
   <li>The health score is a formula. A function at two times its limit scores 0. A function at ten times its limit also scores 0.</li>
   <li>A parameter list within its limit scores 100, because a change of the list breaks the callers. The other metrics start to lose points at half of their limit.</li>
 </ul>

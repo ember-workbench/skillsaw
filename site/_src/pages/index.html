@@ -729,6 +729,66 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
   </div>
 </section>
 
+<section class="px scn" id="mutation" aria-labelledby="mutation-title">
+  <div>
+    <div class="split">
+      <div>
+        <div class="section-head">
+          <h2 id="mutation-title">Mutation tests on the lines that you changed<a class="section-link" href="#mutation" aria-label="Link to “Mutation tests on the lines that you changed”">#</a></h2>
+          <p class="sub">
+            A test can run a line and check nothing about it. <code>quality mutate</code> makes
+            one small change at a time in the lines of your branch, for example
+            <code>&gt;=</code> to <code>&gt;</code>. Then it runs the tests. It lists each change
+            that no test noticed.
+          </p>
+        </div>
+        <p>
+          It uses the open mutation tool of each language, from your repo or your computer. A
+          repo with more than one language gets one report.
+        </p>
+        <ul class="ls">
+          <li>It reads only the changed lines, because the tests run again for each change.</li>
+          <li>The report is advice. Some changes do not matter, so a person or an agent reads each line first.</li>
+          <li>A tool that is absent or fails shows as not checked, with the reason.</li>
+          <li><code>.gts</code> and <code>.vue</code> files have no tool yet. The report names them.</li>
+        </ul>
+        <p class="review-actions">
+          <a class="b2" href="guide/code-quality.html#mutation">Read about quality mutate</a>
+          <a class="b2" href="guide/test-audit.html">Read about test-audit</a>
+        </p>
+      </div>
+      <div class="table-wrap narrow" tabindex="0" role="group" aria-label="The mutation tool of each language">
+        <table>
+          <thead><tr><th>Language</th><th>Mutation tool</th></tr></thead>
+          <tbody>
+            <tr><td>TypeScript, JavaScript</td><td>Stryker</td></tr>
+            <tr><td>Python</td><td>mutmut</td></tr>
+            <tr><td>Ruby</td><td>henitai</td></tr>
+            <tr><td>Go</td><td>gremlins</td></tr>
+            <tr><td>Rust</td><td>cargo-mutants</td></tr>
+            <tr><td>C#</td><td>Stryker.NET</td></tr>
+            <tr><td>Java, Kotlin</td><td>PIT</td></tr>
+            <tr><td>Solidity</td><td>forge</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h3 class="run-title">A real run on the code of skillsaw</h3>
+    <pre><code data-lang="text">$ npx @skillsaw/cli quality mutate
+
+The tests run these lines, and no test failed:
+  sarif.ts:79  i.executionSuccessful === false → true
+  sarif.ts:88  version !== '2.1.0' → false
+  sarif.ts:88  runs.every(isComplete) → runs.some(isComplete)</code></pre>
+    <p class="small">
+      Three of the seven changes that it found in the reader of scanner reports. The paths and the code are shorter here.
+      The reader must refuse a report when one of its runs did not end. With <code>some</code> in
+      place of <code>every</code>, it accepted that report, and the tests passed. We corrected
+      the tests. The next run found two changes, and those two do not change the result.
+    </p>
+  </div>
+</section>
+
 <section class="px scn" id="examples" aria-labelledby="examples-title">
   <div>
     <div class="section-head">
@@ -914,6 +974,7 @@ States 18/19  Transitions 24/26  Guards 3/4</code></pre>
           <tr><td><code>triage</code></td><td>Keep the state of a triage run, and build its page.</td></tr>
           <tr><td><code>quality doctor</code>, <code>measure</code>, <code>report</code>, <code>check</code></td><td>Find the tools, measure a change, and write the report.</td></tr>
           <tr><td><code>quality gate</code></td><td>Compare the health of each package with its minimum. For CI.</td></tr>
+          <tr><td><code>quality mutate</code></td><td>Run the mutation tool of each language on the changed lines, and list each change that no test noticed.</td></tr>
           <tr><td><code>gates run</code></td><td>Run the gate commands of the repo. A gate that passed on the same code does not run again.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
