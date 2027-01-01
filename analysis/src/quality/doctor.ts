@@ -9,6 +9,7 @@ import type { Measurement } from './measure-types'
 import { findTool, installHint, type Run } from './run'
 import { languageOf, thresholdsFor, type Spec } from './spec'
 import { standardLinters, type StandardLinter } from './standard'
+import { skipsOf } from './standard-skip'
 
 /** One tool of a language, with the metrics that it measures. */
 export interface DoctorTool {
@@ -32,6 +33,8 @@ export interface Doctor extends Pick<Measurement, 'legend' | 'thresholds'> {
   schema: 1
   languages: DoctorLanguage[]
   standard: StandardLinter[]
+  /** The linters and the rules that the team skips, each with the reason. */
+  skips: Record<string, string>
 }
 
 /** Finds the tools of the languages of the repo. `files`: the files that git tracks. */
@@ -62,10 +65,12 @@ export function doctorOf(spec: Spec, root: string, files: string[], run: Run): D
   // Each language, not only those with a file: an agent reads the limits before it writes the first file.
   const ids = Object.keys(spec.languages)
   const quality = qualityConfig(root)
+  const skips = skipsOf(spec, root, quality)
   return {
     schema: 1,
     languages,
-    standard: standardLinters(spec, root, files, run),
+    standard: standardLinters({ spec, root, run, skips }, files),
+    skips: Object.fromEntries(skips),
     legend: legendOf(spec, ids),
     thresholds: Object.fromEntries(ids.map(id => [id, thresholdsFor(spec, id, quality)])),
   }

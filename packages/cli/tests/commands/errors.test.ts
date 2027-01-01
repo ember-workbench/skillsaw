@@ -343,7 +343,9 @@ describe('quality doctor', () => {
       'All tools are present.',
       '',
       'Standard linters',
-      '  rubocop              present  the rules of its config are not readable',
+      '  eslint               missing  Install: npm install --save-dev eslint',
+      '  rubocop              missing  Install: gem install rubocop',
+      'Missing standard linters: eslint, rubocop. Only the reviewer checks their rules.',
     ])
   })
 })

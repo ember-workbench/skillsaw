@@ -1,24 +1,12 @@
-// The standard linters of `quality doctor`: the linters that the languages of a repo need, and the
-// rules of the review guides that the config of the repo has off.
+// The standard linters of `quality doctor`: the linters that the languages of a repo need, the
+// packages that do not have them, and the rules of the review guides that the config has off.
 import { join, relative } from 'node:path'
-import { cached } from './measure-lint'
+import type { Doctor } from './doctor'
 import { parseLintConfig } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
-import { foldersAbove } from './sources'
-import { hasFile, isTest, type Spec, type Standard } from './spec'
-
-/** A file that shows that the repo needs the linter: not a test, and of its framework. */
-function sampleOf(files: string[], root: string, { ext, when }: Standard): string | undefined {
-  // Each folder one time: a repo can have thousands of files.
-  const uses = cached(dir => !when || hasFile(root, dir, [when]))
-  return files.find(
-    f =>
-      ext.some(e => f.endsWith(e)) &&
-      !f.startsWith('.') &&
-      !isTest(f) &&
-      foldersAbove(f).some(dir => uses(dir)),
-  )
-}
+import { type Spec, type Standard } from './spec'
+import { coverageOf, type Coverage } from './standard-repo'
+import { inPackage, type Skips } from './standard-skip'
 
 /** The folder and the command of a linter, and the file whose config shows the rules of the repo. */
 interface Place {
@@ -31,19 +19,31 @@ interface Place {
 /** One standard linter that the repo needs. */
 export interface StandardLinter {
   tool: string
-  /** The review guide with the rules that the linter checks. */
-  guide: string
+  /** The review guide with the rules that the linter checks. Absent: no guide names its rules. */
+  guide?: string
   /** The file of the repo whose config gives the state of the rules. */
   file: string
+  /** True when a file of the repo names the linter. */
+  inRepo: boolean
+  /** True when the repo has the linter, and it can run on this machine. */
   present: boolean
-  /** The install command. Only when the linter is absent. */
+  /** The folders of the packages with no linter. Absent: none, or only the root of the repo. */
+  without?: string[]
+  /** The install command. Only when the repo does not have the linter. */
   install?: string
+  /** The reason of the team to have no such linter. */
+  skipped?: string
   /** The rules of the guide that the linter checks. */
   rules: string[]
-  /** The rules that the config of the repo has off. `null`: the config is not readable. Absent: not known. */
+  /**
+   * The rules that the config of the repo has off, with no rule that the team skips. `null`: the
+   * config is not readable. Absent: not known.
+   */
   off?: string[] | null
   /** The install command of the package with the rules, when the linter itself does not have them. */
   plugin?: string
+  /** True for a linter that `doctor --check` does not demand. */
+  optional?: true
   note?: string
 }
 
@@ -62,38 +62,49 @@ function rulesOff(
   return enabled ? rules.filter(r => !enabled.has(r)) : null
 }
 
-/** One linter that the repo needs, with the state of its rules. */
-function linterOf(
-  spec: Spec,
-  s: Standard,
-  at: Pick<Place, 'root' | 'file'>,
-  run: Run,
-): StandardLinter {
-  const { root, file } = at
-  const { ext, when, hint, config, ...shown } = s
-  const { tool } = s
+/** What each linter reads: the spec, the repo, the runner and the skips of the team. */
+export interface StandardInput {
+  spec: Spec
+  root: string
+  run: Run
+  skips: Skips
+}
+
+/** The command of a linter of the repo, with the folder where it runs. */
+function placeOf({ spec, root, run }: StandardInput, tool: string, file: string) {
   const home = toolHome(spec, tool, root, file)
   const bin = home?.bin ?? findTool(spec, tool, root, run)
-  const place = bin && { ...at, dir: home?.dir ?? '.', bin }
+  return bin === undefined ? undefined : { root, file, dir: home?.dir ?? '.', bin }
+}
+
+const some = (without: string[]) => (without.length ? { without } : {})
+
+/** One linter that the repo needs, with the state of its rules. */
+function linterOf(input: StandardInput, s: Standard, c: Coverage): StandardLinter {
+  const { spec, root, run, skips } = input
+  const { ext, when, unless, has, home, hint, config, ...shown } = s
+  const skipped = skips.get(s.tool)
+  const place = c.inRepo && !skipped ? placeOf(input, s.tool, c.file) : undefined
+  const off = place && config ? rulesOff({ ...s, config }, place, run) : undefined
   return {
     ...shown,
-    file,
-    present: bin !== undefined,
-    ...(bin ? {} : { install: installHint(spec.tools[tool]!, run, root) }),
-    ...(place && config ? { off: rulesOff({ ...s, config }, place, run) } : {}),
+    file: c.file,
+    inRepo: c.inRepo,
+    present: place !== undefined,
+    ...(c.inRepo ? some(c.without) : some(c.without.filter(home => home !== '.'))),
+    ...(c.inRepo ? {} : { install: installHint(spec.tools[s.tool]!, run, root) }),
+    ...(skipped ? { skipped } : {}),
+    ...(off === undefined ? {} : { off: off && off.filter(r => !skips.has(r)) }),
   }
 }
 
 /** The standard linters that a repo needs. `files`: the files that git tracks. */
-export function standardLinters(
-  spec: Spec,
-  root: string,
-  files: string[],
-  run: Run,
-): StandardLinter[] {
-  return spec.standard.flatMap(s => {
-    const file = sampleOf(files, root, s)
-    return file ? [linterOf(spec, s, { root, file }, run)] : []
+export function standardLinters(input: StandardInput, files: string[]): StandardLinter[] {
+  return input.spec.standard.flatMap(s => {
+    const coverage = coverageOf(input.root, files, s, home =>
+      input.skips.has(inPackage(s.tool, home)),
+    )
+    return coverage ? [linterOf(input, s, coverage)] : []
   })
 }
 
@@ -106,15 +117,32 @@ function ruleState({ guide, file, off, plugin }: StandardLinter): string {
   return `rules of the ${guide} guide that are off: ${off.join(', ')} (${file})${needs}`
 }
 
+/** The folders with no linter, as text. */
+const folders = (without: string[]) =>
+  without.map(home => (home === '.' ? 'the root of the repo' : home)).join(', ')
+
+const notIn = ({ without }: StandardLinter) => (without ? `Not in: ${folders(without)}` : '')
+
+/** The first word of the line of a linter, and the texts that follow. */
+function stateOf(s: StandardLinter): [state: string, ...texts: string[]] {
+  if (s.skipped) return ['skipped']
+  if (!s.inRepo) return ['missing', `Install: ${s.install}`, notIn(s)]
+  if (!s.present) return ['not installed', 'Install the packages of the repo.', notIn(s)]
+  return ['present', ruleState(s), notIn(s)]
+}
+
 function linterLine(s: StandardLinter): string {
-  const state = s.present ? `present  ${ruleState(s)}` : `missing  Install: ${s.install}`
-  return `  ${s.tool.padEnd(20)} ${[state.trim(), ...(s.note ? [s.note] : [])].join('. ')}`
+  const [state, ...texts] = stateOf(s)
+  const more = [...texts, s.skipped ? '' : (s.note ?? '')].filter(Boolean)
+  // A text can have its own full stop.
+  const text = more.reduce((all, t) => (all ? `${all.replace(/\.$/, '')}. ${t}` : t), '')
+  return `  ${s.tool.padEnd(20)} ${state}${text ? `  ${text}` : ''}`
 }
 
 /** The lines on the standard linters of a repo. */
 export function standardLines(linters: StandardLinter[]): string[] {
   if (!linters.length) return []
-  const missing = new Set(linters.filter(s => !s.present).map(s => s.tool))
+  const missing = new Set(linters.filter(s => !s.inRepo && !s.skipped).map(s => s.tool))
   return [
     '',
     'Standard linters',
@@ -126,4 +154,41 @@ export function standardLines(linters: StandardLinter[]): string[] {
         ]
       : []),
   ]
+}
+
+/** What `doctor --check` refuses in one linter. */
+function problemsOf(s: StandardLinter): string[] {
+  if (s.skipped || s.optional) return []
+  const absent = s.without ? [`it is not in ${folders(s.without)}`] : []
+  if (!s.inRepo) return absent.length ? absent : ['the repo does not have it']
+  return [...absent, ...ruleProblems(s)]
+}
+
+/** What `doctor --check` refuses in the rules of a linter of the repo. */
+function ruleProblems({ present, rules, off, guide }: StandardLinter): string[] {
+  // With no rule of a guide, there is no config to read.
+  if (!present) return rules.length ? ['it is not installed, so its rules are not readable'] : []
+  if (off === null) return ['the rules of its config are not readable']
+  return off?.length ? [`rules of the ${guide} guide are off: ${off.join(', ')}`] : []
+}
+
+/** The result of `doctor --check` as text, and `ok: false` when a linter or a rule is missing. */
+export function checkStandard({ standard, skips }: Pick<Doctor, 'standard' | 'skips'>): {
+  ok: boolean
+  lines: string[]
+} {
+  const problems = new Set(standard.flatMap(s => problemsOf(s).map(p => `  ${s.tool}: ${p}`)))
+  const reasons = Object.entries(skips).map(([name, reason]) => `  ${name}: ${reason}`)
+  return {
+    ok: !problems.size,
+    lines: [
+      '',
+      ...(reasons.length
+        ? ['The team skips these, in quality.standard.skip:', ...reasons, '']
+        : []),
+      ...(problems.size
+        ? ['The standard linters have problems:', ...problems]
+        : ['Each standard linter is in the repo, with the rules of its guide.']),
+    ],
+  }
 }

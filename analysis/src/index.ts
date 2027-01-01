@@ -23,7 +23,7 @@ export {
 } from './quality/measure'
 export { realRun, realStart, type Run } from './quality/run'
 export { loadSpec, thresholdsFor, type Metric, type Spec } from './quality/spec'
-export { standardLines } from './quality/standard'
+export { checkStandard, standardLines } from './quality/standard'
 export { healthLine, OWN_RULE, table } from './quality/table'
 export {
   GUIDE_LEVELS,

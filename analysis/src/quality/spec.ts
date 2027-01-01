@@ -74,11 +74,19 @@ export interface RepoFile {
 export interface Standard {
   tool: string
   ext: string[]
-  /** The review guide with the rules. */
-  guide: string
+  /** The review guide with the rules. Absent: no guide names a rule of the linter. */
+  guide?: string
   rules: string[]
   /** The framework that needs the linter: a file of the repo that names it. */
   when?: RepoFile
+  /** A framework with its own entry for the linter. */
+  unless?: RepoFile
+  /** The files that show that the repo has the linter: its config, or a manifest that names it. */
+  has: RepoFile[]
+  /** The manifest of a package, such as `package.json`. */
+  home: string
+  /** True for a linter that `doctor --check` does not demand. */
+  optional?: true
   /** The command that prints the enabled rules. `{file}` is a file of the repo, and `{rules}` is `rules`. */
   config?: { format: string; args: string[] }
   /** The package with the rules, when the linter itself does not have them. */

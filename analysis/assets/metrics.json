@@ -484,15 +484,27 @@
       "guide": "ember",
       "ext": [".gts", ".gjs", ".ts", ".js"],
       "when": { "file": "package.json", "text": "\"ember-source\"\\s*:" },
+      "has": [{ "file": "package.json", "text": "\"eslint\"\\s*:" }],
+      "home": "package.json",
       "config": { "format": "eslint-config", "args": ["--print-config", "{file}"] },
       "plugin": "npm install --save-dev eslint-plugin-ember",
       "rules": ["ember/no-tracked-properties-from-args", "ember/no-side-effects"]
+    },
+    {
+      "tool": "eslint",
+      "ext": [".ts", ".tsx", ".mts", ".cts"],
+      "unless": { "file": "package.json", "text": "\"ember-source\"\\s*:" },
+      "has": [{ "file": "package.json", "text": "\"eslint\"\\s*:" }],
+      "home": "package.json",
+      "rules": []
     },
     {
       "tool": "ember-template-lint",
       "guide": "ember",
       "ext": [".gts", ".gjs", ".hbs"],
       "when": { "file": "package.json", "text": "\"ember-source\"\\s*:" },
+      "has": [{ "file": "package.json", "text": "\"ember-template-lint\"\\s*:" }],
+      "home": "package.json",
       "config": { "format": "template-lint-config", "args": ["--print-config", "{file}"] },
       "rules": ["no-invalid-interactive", "require-input-label", "require-valid-alt-text"],
       "hint": {
@@ -509,6 +521,12 @@
       "tool": "ruff",
       "guide": "python",
       "ext": [".py"],
+      "has": [
+        { "file": "ruff.toml" },
+        { "file": ".ruff.toml" },
+        { "file": "pyproject.toml", "text": "^\\[tool\\.ruff|['\"]ruff\\b" }
+      ],
+      "home": "pyproject.toml",
       "config": { "format": "ruff-settings", "args": ["check", "--show-settings", "{file}"] },
       "rules": ["E722", "S110", "B006", "S113", "S602", "ASYNC251"]
     },
@@ -516,6 +534,11 @@
       "tool": "rubocop",
       "guide": "ruby",
       "ext": [".rb"],
+      "has": [
+        { "file": ".rubocop.yml" },
+        { "file": "Gemfile", "text": "^\\s*gem ['\"]rubocop" }
+      ],
+      "home": "Gemfile",
       "config": {
         "format": "rubocop-cops",
         "args": [
@@ -535,6 +558,11 @@
       "tool": "rubocop",
       "guide": "ruby",
       "ext": [".rb"],
+      "has": [
+        { "file": ".rubocop.yml" },
+        { "file": "Gemfile", "text": "^\\s*gem ['\"]rubocop" }
+      ],
+      "home": "Gemfile",
       "when": { "file": "Gemfile", "text": "^\\s*gem ['\"]rails['\"]" },
       "config": {
         "format": "rubocop-cops",
@@ -550,6 +578,9 @@
       "tool": "brakeman",
       "guide": "ruby",
       "ext": [".rb"],
+      "has": [{ "file": "Gemfile", "text": "^\\s*gem ['\"]brakeman['\"]" }],
+      "home": "Gemfile",
+      "optional": true,
       "when": { "file": "Gemfile", "text": "^\\s*gem ['\"]rails['\"]" },
       "rules": [],
       "note": "For the gate, not the hook. Its license is free for your own software; a commercial use needs a paid license"
@@ -558,6 +589,13 @@
       "tool": "golangci-lint",
       "guide": "go",
       "ext": [".go"],
+      "has": [
+        { "file": ".golangci.yml" },
+        { "file": ".golangci.yaml" },
+        { "file": ".golangci.toml" },
+        { "file": ".golangci.json" }
+      ],
+      "home": "go.mod",
       "rules": ["errcheck", "httpresponse", "lostcancel"],
       "note": "For the gate, not the hook. Its standard set has errcheck and govet"
     }
