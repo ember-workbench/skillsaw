@@ -3014,6 +3014,20 @@ body {
   }
 }
 
+/* A table of two short columns: a phone shows both of them. */
+.wb-page .table-wrap.narrow table {
+  min-width: 0;
+}
+
+/* The real run below the two columns of the mutation section. */
+.wb-page .run-title {
+  margin-top: 48px;
+}
+
+.wb-page .run-title + pre {
+  margin: 16px 0 14px;
+}
+
 /* The dialog of the Scribe palette is in a shadow root that has light tokens. A rule on the host
    wins over :host, so these tokens make it dark. */
 [data-scribe-palette-dialog] {
