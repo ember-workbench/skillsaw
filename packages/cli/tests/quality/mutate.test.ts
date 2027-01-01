@@ -1,5 +1,5 @@
-// `quality mutate`: Stryker changes the changed lines, and the report shows each change that no
-// test sees.
+// `quality mutate` with Stryker. The other tools have their tests in
+// analysis/tests/quality/mutation-tools.test.ts.
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -177,7 +177,9 @@ describe('quality mutate', () => {
   it('shows nothing for a file with types only, which has no change to make', async () => {
     const says = `INFO Instrumenter Instrumented 1 source file(s) with 0 mutant(s)\n${NO_TESTS}`
     const { out } = await mutate(BASE, CHANGED, { says })
-    expect(out).toBe('The lines that changed against main have nothing that Stryker can change.')
+    expect(out).toBe(
+      'The lines that changed against main have nothing that a mutation tool can change.',
+    )
   })
 
   it('reads the report where the config of the repo puts it, also below the limit of the repo', async () => {
@@ -195,7 +197,7 @@ describe('quality mutate', () => {
       { report: reportOf({ 'a.ts': { mutants: [mutant('Killed', 1)] } }) },
     )
     expect(r.calls).toHaveLength(1)
-    expect(r.out).toContain('No Stryker config is above these changed files: b/b.ts')
+    expect(r.out).toContain('  b/b.ts: No folder above has the config of Stryker.')
   })
 
   it.each([
@@ -215,17 +217,20 @@ describe('quality mutate', () => {
     )
     await expect(
       mutate({ 'src/a.ts': 'one\n' }, { ...BIN, 'src/a.ts': 'x\n' }, {}),
-    ).rejects.toThrow('No Stryker config is above src/a.ts. Make a stryker.config.json')
+    ).rejects.toThrow(
+      'src/a.ts: No folder above has the config of Stryker. Make a stryker.config.json',
+    )
   })
 
-  it('needs nothing when no changed line is code that Stryker can read', async () => {
-    const base = { 'a.py': 'x\n', 'b.gts': 'x\n', 'c.ts': 'x\ny\n' }
-    const { out, code } = await mutate(base, { 'a.py': 'y\n', 'b.gts': 'y\n', 'c.ts': 'x\n' }, null)
+  it('needs nothing when no changed line is code that a tool can read', async () => {
+    const base = { 'b.gts': 'x\n', 'c.ts': 'x\ny\n' }
+    const { out, code } = await mutate(base, { 'b.gts': 'y\n', 'c.ts': 'x\n' }, null)
     expect(out).toBe(
       [
-        'No changed line is code that Stryker can read.',
+        'No changed line is code that a mutation tool can read.',
         '',
-        'Stryker does not read these changed files: a.py, b.gts',
+        'Not checked:',
+        '  b.gts: No mutation tool reads this language',
       ].join('\n'),
     )
     expect(code).toBe(0)
@@ -235,7 +240,7 @@ describe('quality mutate', () => {
     const report = reportOf({
       'src/a.ts': { source: 'one\nTWO\n', mutants: [mutant('Survived', 2), mutant('Killed', 2)] },
     })
-    const r = await mutate(BASE, { ...CHANGED, 'b.py': 'x\n' }, { report }, ['--json'])
+    const r = await mutate(BASE, { ...CHANGED, 'b.gts': 'x\n' }, { report }, ['--json'])
     expect(JSON.parse(r.out)).toMatchObject({
       schema: 1,
       base: 'main',
@@ -253,10 +258,12 @@ describe('quality mutate', () => {
         },
       ],
       untested: [],
-      notRead: ['b.py'],
+      notChecked: [
+        { why: 'No mutation tool reads this language', files: ['b.gts'], failed: false },
+      ],
     })
     // The run can take minutes, so the user sees that it started.
-    expect(r.err).toBe('Stryker changes 1 file. This can take some minutes.')
+    expect(r.err).toBe('The tests run again for each change in 1 file. This can take some minutes.')
   })
 
   it('shows a long change in one short line', async () => {

@@ -42,9 +42,9 @@ const USAGE = `skillsaw quality <action>
                                             ("quality.gate" of .skillsaw/config.json: min, margin, packages, ignore). For CI.
   scan [--json]                             Run the scanners that the repo needs, and print their findings. Now: zizmor, for the GitHub
                                             workflows. The findings are advice: exit code 0. A scanner that is absent or fails is an error.
-  mutate [--base REF] [--json]              Change each changed line of the product code with Stryker, and show each change that no test sees.
+  mutate [--base REF] [--json]              Make small changes in the changed lines of the product code, and show each change that no test sees.
                                             A slow action: run it one time, before a pull request. The result is advice: exit code 0.
-                                            The repo needs Stryker and its config. Stryker absent, or a run that fails, is an error.
+                                            It uses Stryker, mutmut, henitai, gremlins, cargo-mutants, Stryker.NET, PIT or forge, by the language.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the
@@ -179,11 +179,14 @@ function runScan(args: Args, io: IO, run: Run): number {
 /** Prints each change of the changed lines that no test sees. */
 function runMutate(args: Args, io: IO, run: Run): number {
   const started = (files: number) =>
-    io.err(`Stryker changes ${files} file${files > 1 ? 's' : ''}. This can take some minutes.`)
+    io.err(
+      `The tests run again for each change in ${files} file${files > 1 ? 's' : ''}. This can take some minutes.`,
+    )
   const result = mutate(io.cwd, run, { base: flag(args, 'base'), started })
   if (args.flags.json) io.out(JSON.stringify(result, null, 2))
   else mutationLines(result).forEach(io.out)
-  return 0
+  // The findings are advice. A tool that started and gave no result is a failure.
+  return result.notChecked.some(n => n.failed) ? 1 : 0
 }
 
 /** The `quality` command with a given tool runner. Tests give recorded tool output. */

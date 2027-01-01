@@ -1,0 +1,285 @@
+{
+  "outcomes": [
+    {
+      "scenario": "Baseline",
+      "summary": "Success",
+      "log_path": "log/baseline.log",
+      "diff_path": null
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:2:5: replace is_adult -> bool with true",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "is_adult",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 3,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 2,
+              "column": 5
+            },
+            "end": {
+              "line": 2,
+              "column": 14
+            }
+          },
+          "replacement": "true",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_2_col_5.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_2_col_5.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:2:5: replace is_adult -> bool with false",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "is_adult",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 3,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 2,
+              "column": 5
+            },
+            "end": {
+              "line": 2,
+              "column": 14
+            }
+          },
+          "replacement": "false",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_2_col_5_001.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_2_col_5_001.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:2:9: replace >= with < in is_adult",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "is_adult",
+            "return_type": "-> bool",
+            "span": {
+              "start": {
+                "line": 1,
+                "column": 1
+              },
+              "end": {
+                "line": 3,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 2,
+              "column": 9
+            },
+            "end": {
+              "line": 2,
+              "column": 11
+            }
+          },
+          "replacement": "<",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "CaughtMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_2_col_9.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_2_col_9.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:5:5: replace double -> u32 with 0",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "double",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 4,
+                "column": 1
+              },
+              "end": {
+                "line": 6,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 5,
+              "column": 5
+            },
+            "end": {
+              "line": 5,
+              "column": 10
+            }
+          },
+          "replacement": "0",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_5_col_5.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_5_col_5.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:5:5: replace double -> u32 with 1",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "double",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 4,
+                "column": 1
+              },
+              "end": {
+                "line": 6,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 5,
+              "column": 5
+            },
+            "end": {
+              "line": 5,
+              "column": 10
+            }
+          },
+          "replacement": "1",
+          "genre": "FnValue"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_5_col_5_001.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_5_col_5_001.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:5:7: replace * with + in double",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "double",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 4,
+                "column": 1
+              },
+              "end": {
+                "line": 6,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 5,
+              "column": 7
+            },
+            "end": {
+              "line": 5,
+              "column": 8
+            }
+          },
+          "replacement": "+",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_5_col_7.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_5_col_7.diff"
+    },
+    {
+      "scenario": {
+        "Mutant": {
+          "name": "crates/app/src/lib.rs:5:7: replace * with / in double",
+          "package": "app",
+          "file": "crates/app/src/lib.rs",
+          "function": {
+            "function_name": "double",
+            "return_type": "-> u32",
+            "span": {
+              "start": {
+                "line": 4,
+                "column": 1
+              },
+              "end": {
+                "line": 6,
+                "column": 2
+              }
+            }
+          },
+          "span": {
+            "start": {
+              "line": 5,
+              "column": 7
+            },
+            "end": {
+              "line": 5,
+              "column": 8
+            }
+          },
+          "replacement": "/",
+          "genre": "BinaryOperator"
+        }
+      },
+      "summary": "MissedMutant",
+      "log_path": "log/crates__app__src__lib.rs_line_5_col_7_001.log",
+      "diff_path": "diff/crates__app__src__lib.rs_line_5_col_7_001.diff"
+    }
+  ],
+  "total_mutants": 7,
+  "missed": 4,
+  "caught": 3,
+  "timeout": 0,
+  "unviable": 0,
+  "success": 0,
+  "start_time": "2027-01-01T03:13:06.312433324Z",
+  "end_time": "2027-01-01T03:13:08.304795693Z",
+  "cargo_mutants_version": "27.1.0"
+}

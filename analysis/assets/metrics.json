@@ -219,6 +219,93 @@
       "install": "npm install --save-dev @stryker-mutator/core",
       "url": "https://stryker-mutator.io"
     },
+    "mutmut": {
+      "bin": [
+        ".venv/bin/mutmut",
+        "mutmut"
+      ],
+      "check": [
+        "--version"
+      ],
+      "install": ".venv/bin/pip install mutmut",
+      "url": "https://mutmut.readthedocs.io"
+    },
+    "henitai": {
+      "bin": [
+        "bundle"
+      ],
+      "check": [
+        "exec",
+        "henitai",
+        "version"
+      ],
+      "install": "bundle add henitai --group development",
+      "url": "https://github.com/martinotten/henitai"
+    },
+    "gremlins": {
+      "bin": [
+        "gremlins"
+      ],
+      "check": [
+        "--version"
+      ],
+      "install": "go install github.com/go-gremlins/gremlins/cmd/gremlins@latest",
+      "url": "https://gremlins.dev"
+    },
+    "cargo-mutants": {
+      "bin": [
+        "cargo"
+      ],
+      "check": [
+        "mutants",
+        "--version"
+      ],
+      "install": "cargo install --locked cargo-mutants",
+      "url": "https://mutants.rs"
+    },
+    "stryker-net": {
+      "bin": [
+        "dotnet"
+      ],
+      "check": [
+        "stryker",
+        "--help"
+      ],
+      "install": "dotnet tool install --local --create-manifest-if-needed dotnet-stryker",
+      "url": "https://stryker-mutator.io/docs/stryker-net/introduction/"
+    },
+    "pit-maven": {
+      "bin": [
+        "./mvnw",
+        "mvn"
+      ],
+      "check": [
+        "--version"
+      ],
+      "install": "add the plugin org.pitest:pitest-maven to the pom.xml, and install Maven",
+      "url": "https://pitest.org"
+    },
+    "pit-gradle": {
+      "bin": [
+        "./gradlew",
+        "gradle"
+      ],
+      "check": [
+        "--version"
+      ],
+      "install": "add the plugin info.solidsoft.pitest to the build file, and install Gradle",
+      "url": "https://gradle-pitest-plugin.solidsoft.info"
+    },
+    "forge": {
+      "bin": [
+        "forge"
+      ],
+      "check": [
+        "--version"
+      ],
+      "install": "curl -L https://foundry.paradigm.xyz | bash, then foundryup",
+      "url": "https://www.getfoundry.sh/guides/mutation-testing"
+    },
     "clippy": {
       "bin": ["cargo"],
       "check": ["clippy", "--version"],
