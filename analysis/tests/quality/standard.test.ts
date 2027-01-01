@@ -40,7 +40,7 @@ describe('the rules in the review guides', () => {
 
   it('are the rules that doctor checks', () => {
     const { standard } = loadSpec()
-    for (const name of new Set(standard.map(s => s.guide))) {
+    for (const name of new Set(standard.flatMap(s => s.guide ?? []))) {
       const checked = standard.filter(s => s.guide === name).flatMap(s => s.rules)
       // A rule in a guide is in parentheses at the end of its line: (`a`), or (`a`, `b`).
       const text = guide(name).replace(/\s+/g, ' ')

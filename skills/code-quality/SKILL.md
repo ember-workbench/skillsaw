@@ -60,6 +60,7 @@ limit.
 
 ```sh
 npx @skillsaw/cli quality doctor        # missing tools and linters, guide rules that are off, and the limits
+npx @skillsaw/cli quality doctor --check   # exit code 1 for a missing linter or a rule that is off, for CI
 npx @skillsaw/cli quality measure [--base <ref>] [--json]   # the changed files against the base
 npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new page, a history point, the index
 npx @skillsaw/cli quality report --no-save   # the summary only

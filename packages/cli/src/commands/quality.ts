@@ -4,6 +4,7 @@ import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
 import { loadConfig } from '../core/config'
 import {
+  checkStandard,
   type Doctor,
   type DoctorLanguage,
   doctorOf,
@@ -24,8 +25,10 @@ import { readRecord } from '../polish/record'
 
 const USAGE = `skillsaw quality <action>
 
-  doctor [--json]                           List the measuring tools of each language in the repo: present or missing.
+  doctor [--check] [--json]                 List the measuring tools of each language in the repo: present or missing.
                                             Then list its standard linters, the rules of the review guides that are off, and the limits.
+                                            --check: exit code 1 when a package has no standard linter, or a rule is off. For CI.
+                                            "quality.standard.skip" of .skillsaw/config.json has the exceptions, each with a reason.
   measure [--base REF] [--json]             Measure the files that changed against the base and print a table.
   report [--base REF] [--findings FILE] [--accepted FILE] [--record FILE] [--out DIR] [--no-save]
                                             Measure, write the report page in a new folder, the index and one history point. Print the summary.
@@ -96,9 +99,11 @@ function doctorLines(spec: Spec, { languages, standard }: Doctor): string[] {
 function doctor(args: Args, io: IO, run: Run): number {
   const spec = loadSpec()
   const result = doctorOf(spec, io.cwd, trackedFiles(io, run), run)
+  const check = args.flags.check ? checkStandard(result) : undefined
   if (args.flags.json) io.out(JSON.stringify(result, null, 2))
-  else [...doctorLines(spec, result), ...limitLines(result)].forEach(io.out)
-  return 0
+  // The limits are for a person who writes code. A check shows only what it checks.
+  else [...doctorLines(spec, result), ...(check?.lines ?? limitLines(result))].forEach(io.out)
+  return check?.ok === false ? 1 : 0
 }
 
 /** The absolute path of a path that the user gave from the repo root. */
@@ -156,7 +161,7 @@ export function qualityCommand(run: Run): Command {
     summary:
       'Measure and report the code quality of a change: quality doctor | measure | report | gate | check <file>',
     run(argv, io) {
-      const args = parseArgs(argv, { booleans: ['json', 'no-save'] })
+      const args = parseArgs(argv, { booleans: ['json', 'no-save', 'check'] })
       const [action, file] = args.positionals
       if (action === 'check') return check(file, io)
       // The analysis reads only the `quality` key, and this finds a mistake in each other key.

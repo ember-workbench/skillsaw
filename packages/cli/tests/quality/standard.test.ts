@@ -10,6 +10,7 @@ async function doctor(
   tools: Record<string, string>,
   calls: string[][] = [],
   flags: string[] = [],
+  code = 0,
 ) {
   const root = repoOf(files, {})
   const run: Run = (cmd, args, opts) => {
@@ -20,11 +21,12 @@ async function doctor(
   }
   const out: string[] = []
   const io = { cwd: root, out: (s: string) => out.push(s), err: () => {} }
-  expect(await qualityCommand(run).run(['doctor', ...flags], io as never)).toBe(0)
+  expect(await qualityCommand(run).run(['doctor', ...flags], io as never)).toBe(code)
   return out.join('\n')
 }
 
-const EMBER = '{"devDependencies":{"ember-source":"6"}}'
+const EMBER = '{"devDependencies":{"ember-source":"6","eslint":"10"}}'
+const RUFF = '[tool.ruff.lint]\nselect = ["E"]\n'
 const ESLINT = 'web/node_modules/.bin/eslint'
 
 describe('the standard linters of quality doctor', () => {
@@ -39,14 +41,14 @@ describe('the standard linters of quality doctor', () => {
       /^ {2}eslint +present +rules of the ember guide that are off: ember\/no-tracked-properties-from-args \(web\/app\/a\.gts\)\. They need: npm install --save-dev eslint-plugin-ember$/m,
     )
     expect(out).toMatch(
-      /^ {2}ember-template-lint +missing +Install: npm install --save-dev ember-template-lint$/m,
+      /^ {2}ember-template-lint +missing +Install: npm install --save-dev ember-template-lint\. Not in: web$/m,
     )
     expect(out).toMatch(/^Missing standard linters: ember-template-lint\. /m)
     expect(out).not.toMatch(/brakeman|golangci-lint/)
   })
 
   it('says when each guide rule is on, and when the config is not readable', async () => {
-    const files = { 'a.py': 'x\n' }
+    const files = { 'a.py': 'x\n', 'pyproject.toml': RUFF }
     const codes = ['B006', 'E722', 'S110', 'S113', 'S602', 'ASYNC251']
     const settings = `linter.rules.enabled = [\n${codes.map(c => `\tname (${c}),`).join('\n')}\n]\n`
     expect(await doctor(files, { ruff: settings })).toMatch(
@@ -59,7 +61,7 @@ describe('the standard linters of quality doctor', () => {
 
   it('asks RuboCop for the state of each rule of the guide', async () => {
     const calls: string[][] = []
-    await doctor({ 'a.rb': 'x\n' }, { rubocop: '' }, calls)
+    await doctor({ 'a.rb': 'x\n', '.rubocop.yml': '' }, { rubocop: '' }, calls)
     const { rules } = loadSpec().standard.find(s => s.tool === 'rubocop')!
     expect(calls).toContainEqual(['rubocop', '--show-cops', rules.join(',')])
   })
@@ -73,10 +75,185 @@ describe('the standard linters of quality doctor', () => {
   })
 })
 
+describe('the linters that the repo has', () => {
+  const TS = { 'src/a.ts': 'x\n', 'package.json': '{"name":"a"}' }
+  const row = (out: string, tool: string) => out.split('\n').find(l => l.startsWith(`  ${tool} `))
+  const standard = (out: string) => out.slice(out.indexOf('Standard linters'))
+
+  it('expects ESLint in a TypeScript repo with no Ember', async () => {
+    expect(row(standard(await doctor(TS, {})), 'eslint')).toMatch(
+      /missing +Install: npm install --save-dev eslint$/,
+    )
+  })
+
+  it('shows a linter of the machine as missing when the repo does not have it', async () => {
+    const calls: string[][] = []
+    const out = standard(await doctor({ ...TS, 'b.py': 'x\n' }, { eslint: '{}', ruff: '' }, calls))
+    expect(row(out, 'eslint')).toContain('missing')
+    expect(row(out, 'ruff')).toContain('missing')
+    expect(calls.filter(c => c.includes('--show-settings'))).toEqual([])
+  })
+
+  it('shows a linter that the repo has and the machine does not', async () => {
+    const out = await doctor({ ...TS, 'package.json': '{"devDependencies":{"eslint":"10"}}' }, {})
+    expect(row(standard(out), 'eslint')).toMatch(
+      /not installed +Install the packages of the repo\.$/,
+    )
+    expect(out).not.toContain('Missing standard linters')
+  })
+
+  it('names the packages with no linter', async () => {
+    const out = await doctor(
+      {
+        'app/package.json': '{"devDependencies":{"eslint":"10"}}',
+        'app/src/a.ts': 'x\n',
+        'server/package.json': '{}',
+        'server/src/b.ts': 'x\n',
+        // No linter reads these files.
+        'types/package.json': '{}',
+        'types/index.d.ts': 'x\n',
+        'e2e/package.json': '{}',
+        'e2e/tests/c.test.ts': 'x\n',
+      },
+      { eslint: '' },
+    )
+    expect(row(standard(out), 'eslint')).toMatch(/present +Not in: server$/)
+  })
+
+  it('accepts one linter at the root for all the packages', async () => {
+    const out = await doctor(
+      {
+        'package.json': '{"devDependencies":{"eslint":"10"}}',
+        'packages/a/package.json': '{}',
+        'packages/a/src/a.ts': 'x\n',
+      },
+      { eslint: '' },
+    )
+    expect(row(standard(out), 'eslint')).toMatch(/present$/)
+  })
+
+  it('does not ask twice for ESLint in an Ember app', async () => {
+    const files = { 'package.json': EMBER, 'app/a.ts': 'x\n' }
+    const out = standard(await doctor(files, {}))
+    expect(out.split('\n').filter(l => l.startsWith('  eslint '))).toHaveLength(1)
+  })
+})
+
+describe('quality doctor --check', () => {
+  const PY = { 'a.py': 'x\n', 'pyproject.toml': RUFF }
+  const settings = (...codes: string[]) =>
+    `linter.rules.enabled = [\n${codes.map(c => `\tname (${c}),`).join('\n')}\n]\n`
+  const most = ['B006', 'E722', 'S110', 'S602', 'ASYNC251']
+  const check = (files: Record<string, string>, tools: Record<string, string>, code: number) =>
+    doctor(files, tools, [], ['--check'], code)
+  const skip = (value: unknown) => ({
+    '.skillsaw/config.json': JSON.stringify({ quality: { standard: { skip: value } } }),
+  })
+
+  it('passes when the repo has each linter and each guide rule is on', async () => {
+    const out = await check(PY, { ruff: settings(...most, 'S113') }, 0)
+    expect(out).toMatch(/^Each standard linter is in the repo, with the rules of its guide\.$/m)
+  })
+
+  it('fails for a linter that is missing, and for a package with none', async () => {
+    expect(await check({ 'a.ts': 'x\n' }, { eslint: '' }, 1)).toMatch(
+      /^ {2}eslint: the repo does not have it$/m,
+    )
+    const files = {
+      'a/package.json': '{"devDependencies":{"eslint":"10"}}',
+      'a/a.ts': 'x\n',
+      'b/package.json': '{}',
+      'b/b.ts': 'x\n',
+    }
+    expect(await check(files, { eslint: '' }, 1)).toMatch(/^ {2}eslint: it is not in b$/m)
+  })
+
+  it('names the packages when the Ember app has ESLint and the server does not', async () => {
+    const files = {
+      'app/package.json': EMBER,
+      'app/a.ts': 'x\n',
+      'server/package.json': '{}',
+      'server/b.ts': 'x\n',
+    }
+    const out = await check(files, {}, 1)
+    expect(out).toMatch(/^ {2}eslint: it is not in server$/m)
+    expect(out).not.toContain('eslint: the repo does not have it')
+  })
+
+  it('accepts a package that the team skips, and still checks the others', async () => {
+    const files = {
+      ...PY,
+      'pyproject.toml': '',
+      'lib/a.py': 'x\n',
+      'lib/pyproject.toml': RUFF,
+      'spikes/b.py': 'x\n',
+      'spikes/pyproject.toml': '',
+    }
+    const on = { ruff: settings(...most, 'S113') }
+    expect(await check(files, on, 1)).toMatch(
+      /^ {2}ruff: it is not in the root of the repo, spikes$/m,
+    )
+    const reasons = { 'ruff@spikes': 'A trial.', 'ruff@.': 'One script.' }
+    const out = await check({ ...files, ...skip(reasons) }, on, 0)
+    expect(out).toMatch(/^ {2}ruff@spikes: A trial\.$/m)
+    await check({ ...files, ...skip({ 'ruff@spikes': 'A trial.' }) }, on, 1)
+  })
+
+  it('fails for a rule that is off, and for a config that it cannot read', async () => {
+    expect(await check(PY, { ruff: settings(...most) }, 1)).toMatch(
+      /^ {2}ruff: rules of the python guide are off: S113$/m,
+    )
+    expect(await check(PY, { ruff: 'Oops' }, 1)).toMatch(
+      /^ {2}ruff: the rules of its config are not readable$/m,
+    )
+    expect(await check(PY, {}, 1)).toMatch(
+      /^ {2}ruff: it is not installed, so its rules are not readable$/m,
+    )
+  })
+
+  it('accepts a linter and a rule that the team skips, and shows the reason', async () => {
+    const files = {
+      ...PY,
+      'b.ts': 'x\n',
+      ...skip({ eslint: 'Biome checks it.', S113: 'No HTTP.' }),
+    }
+    const out = await check(files, { ruff: settings(...most) }, 0)
+    expect(out).toMatch(/^ {2}eslint +skipped$/m)
+    expect(out).toMatch(/^ {2}eslint: Biome checks it\.$/m)
+    expect(out).toMatch(/^ {2}S113: No HTTP\.$/m)
+    expect(out).not.toContain('Missing standard linters')
+  })
+
+  it('does not fail for Brakeman, which can need a paid license', async () => {
+    const files = {
+      'a.rb': 'x\n',
+      Gemfile: "gem 'rails'\n",
+      ...skip({ rubocop: 'Standard checks it.' }),
+    }
+    await check(files, {}, 0)
+  })
+
+  it('refuses a name that it does not know, and a skip with no reason', async () => {
+    await expect(check({ ...PY, ...skip({ rufff: 'x' }) }, {}, 2)).rejects.toThrow(
+      '.skillsaw/config.json: quality.standard.skip: rufff is not a standard linter or a rule of a guide',
+    )
+    for (const reason of ['', '  ', true])
+      await expect(check({ ...PY, ...skip({ ruff: reason }) }, {}, 2)).rejects.toThrow(
+        'quality.standard.skip.ruff must be a reason',
+      )
+    await expect(check({ ...PY, ...skip({ 'ruff@gone': 'x' }) }, {}, 2)).rejects.toThrow(
+      'ruff@gone: gone is not a folder of this repo',
+    )
+    await expect(check({ ...PY, ...skip(['ruff']) }, {}, 2)).rejects.toThrow(
+      'quality.standard.skip must be an object',
+    )
+  })
+})
+
 describe('quality doctor --json', () => {
   const json = async (files: Record<string, string>, tools: Record<string, string>) =>
     JSON.parse(await doctor(files, tools, [], ['--json']))
-  const rails = { 'a.rb': 'x\n', Gemfile: "gem 'rails'\n" }
+  const rails = { 'a.rb': 'x\n', Gemfile: "gem 'rails'\ngem 'rubocop-rails'\n" }
 
   it('gives the metrics with no tool, with the reason', async () => {
     const [ruby] = (await json(rails, {})).languages
@@ -94,6 +271,7 @@ describe('quality doctor --json', () => {
       tool: 'rubocop',
       guide: 'ruby',
       file: 'a.rb',
+      inRepo: true,
       present: true,
       rules: ['Rails/UniqueValidationWithoutIndex', 'Rails/TimeZone', 'Rails/Date'],
       off: ['Rails/UniqueValidationWithoutIndex', 'Rails/TimeZone'],

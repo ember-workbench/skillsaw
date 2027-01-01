@@ -41,6 +41,7 @@ describe('quality doctor', () => {
     expect(r.code).toBe(0)
     expect(JSON.parse(r.out)).toEqual({
       schema: 1,
+      skips: {},
       languages: [
         {
           id: 'python',
@@ -72,6 +73,7 @@ describe('quality doctor', () => {
           tool: 'ruff',
           guide: 'python',
           file: 'helper.py',
+          inRepo: false,
           present: false,
           install: 'uv tool install ruff',
           rules: ['E722', 'S110', 'B006', 'S113', 'S602', 'ASYNC251'],

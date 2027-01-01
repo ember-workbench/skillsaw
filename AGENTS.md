@@ -153,6 +153,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   them, and the guide rules that are off. A rule that a guide gives in parentheses must be in
   that list (`analysis/tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
   and the config of the repo. Never ship Brakeman: its license does not permit it.
+  `has` of an entry gives the files that show that the repo has the linter, and `home` the
+  manifest of a package. `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A
+  linter that only the machine has is missing. `doctor --check` fails for each problem, and
+  `quality.standard.skip` (`standard-skip.ts`) has the exceptions, each with a reason.
 - The hook shows two things of a linter run: the metric rules, and the errors of the repo config
   on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
   starts the linters of a file at the same time. `analysis/src/quality/slots.ts` limits the lint runs of
