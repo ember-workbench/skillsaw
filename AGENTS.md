@@ -137,6 +137,11 @@ readers of the tools, the health score, the gate, the hints and the review guide
   (`ownDiff` of `src/polish/own-diff.ts`), so it stays after a rebase with no conflict. The run keeps
   `below`, where the own commits of each branch start: after a squash merge, git cannot find it. The
   CLI never merges and never pushes.
+- `lessons` finds the mistakes that come back. `src/lessons/find.ts` reads the round records, the
+  findings of the rungs in `tree.json` and the review comments on GitHub. It groups only by a metric or
+  a guide: the agent finds the same cause in the rest. `src/lessons/store.ts` keeps
+  `.skillsaw/lessons.json`, a file for a commit. `LEVELS` has the order of the levels. A lesson that
+  comes back needs a stronger one, and `lessons check` fails when a file does not have its `name`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested

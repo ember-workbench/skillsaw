@@ -63,6 +63,7 @@ export const PHASES = [
       'polish-stack',
       'pr',
       'remediate-comments',
+      'lessons',
     ],
   ],
   [
@@ -165,6 +166,10 @@ const SKILLS = {
   'remediate-comments': [
     'remediate-comments',
     'Each review comment gets a verdict, a fix in its own commit and a reply.',
+  ],
+  lessons: [
+    'lessons',
+    'The mistakes that come back, each with a type, a lint or a test that stops it.',
   ],
   walkthrough: [
     'walkthrough',

@@ -50,6 +50,7 @@ const GUIDE = [
       'polish-stack',
       'pr',
       'remediate-comments',
+      'lessons',
     ],
   ],
   ['Prove', ['walkthrough', 'qa-steps', 'e2e-tests', 'test-audit']],
