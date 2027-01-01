@@ -66,11 +66,14 @@ npx @skillsaw/cli quality report --findings <file> [--accepted <file>]   # a new
 npx @skillsaw/cli quality report --no-save   # the summary only
 npx @skillsaw/cli quality check docs/quality/<id>/index.html   # `<path>: ok`, or one line for each problem
 npx @skillsaw/cli quality scan [--json]   # the findings of the security scanners on the full repo
+npx @skillsaw/cli quality mutate [--base <ref>] [--json]   # the changed lines that no test checks; takes minutes
 npx @skillsaw/cli quality gate [--json]   # each package against its minimum health, for CI
 npx @skillsaw/cli hints <file>…         # the findings on the changed lines, and the review guides of the file
 ```
 
 - **The gate** (`quality.gate`: `min`, `margin`, `packages`, `ignore`) is in `reference/gate.md`.
+- **`quality mutate`** needs the Stryker of the repo. Run it one time, before a pull request. Write
+  a test for a line that it shows only when a mistake there can hurt a user.
 - In JSON, `score` has `before`, `after`, `delta` and `direction`; `null` is not measured.
 - **The base** is `--base`, else `quality.base`, else the pull request base from `gh`, else the
   first of `origin/main`, `origin/master`, `main` and `master` that is not `HEAD`. Tell the

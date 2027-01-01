@@ -15,6 +15,8 @@ import {
   limitLines,
   loadSpec,
   measure,
+  mutate,
+  mutationLines,
   realRun,
   scan,
   scanLines,
@@ -40,11 +42,14 @@ const USAGE = `skillsaw quality <action>
                                             ("quality.gate" of .skillsaw/config.json: min, margin, packages, ignore). For CI.
   scan [--json]                             Run the scanners that the repo needs, and print their findings. Now: zizmor, for the GitHub
                                             workflows. The findings are advice: exit code 0. A scanner that is absent or fails is an error.
+  mutate [--base REF] [--json]              Change each changed line of the product code with Stryker, and show each change that no test sees.
+                                            A slow action: run it one time, before a pull request. The result is advice: exit code 0.
+                                            The repo needs Stryker and its config. Stryker absent, or a run that fails, is an error.
   check <file>                              Validate a report page. Exit code 1 and one line for each problem.
 
   --base REF       The git ref to compare with. Default: quality.base of .skillsaw/config.json, the base of the
                    pull request, origin/main, origin/master, main, then master. A ref with no commit before HEAD is not used.
-  --json           Print the tools of doctor, the measurement or the result of the gate, as JSON.
+  --json           Print the result of doctor, measure, gate, scan or mutate as JSON.
                    The measurement has the meaning of each metric ID, and each tool with its version.
   --findings FILE  The findings file of the review, as JSON.
   --accepted FILE  A JSON file with an "accepted" list: the findings that the team keeps, each with a reason.
@@ -54,7 +59,7 @@ const USAGE = `skillsaw quality <action>
   --no-save        Print the summary only. Write no page, no index and no history point.`
 
 const HINT =
-  'use `quality doctor`, `measure`, `report`, `gate`, `scan` or `check <file>`; run `skillsaw quality --help` for the arguments'
+  'use `quality doctor`, `measure`, `report`, `gate`, `scan`, `mutate` or `check <file>`; run `skillsaw quality --help` for the arguments'
 
 const trackedFiles = (io: IO, run: Run) =>
   (run('git', ['-C', io.cwd, 'ls-files', '-z'])?.stdout ?? '').split('\0').filter(Boolean)
@@ -171,13 +176,23 @@ function runScan(args: Args, io: IO, run: Run): number {
   return 0
 }
 
+/** Prints each change of the changed lines that no test sees. */
+function runMutate(args: Args, io: IO, run: Run): number {
+  const started = (files: number) =>
+    io.err(`Stryker changes ${files} file${files > 1 ? 's' : ''}. This can take some minutes.`)
+  const result = mutate(io.cwd, run, { base: flag(args, 'base'), started })
+  if (args.flags.json) io.out(JSON.stringify(result, null, 2))
+  else mutationLines(result).forEach(io.out)
+  return 0
+}
+
 /** The `quality` command with a given tool runner. Tests give recorded tool output. */
 export function qualityCommand(run: Run): Command {
   return {
     name: 'quality',
     usage: USAGE,
     summary:
-      'Measure and report the code quality of a change: quality doctor | measure | report | gate | scan | check <file>',
+      'Measure and report the code quality of a change: quality doctor | measure | report | gate | scan | mutate | check <file>',
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'no-save', 'check'] })
       const [action, file] = args.positionals
@@ -189,6 +204,7 @@ export function qualityCommand(run: Run): Command {
       if (action === 'report') return report(args, io, run)
       if (action === 'gate') return runGate(args, io, run)
       if (action === 'scan') return runScan(args, io, run)
+      if (action === 'mutate') return runMutate(args, io, run)
       throw new UsageError(HINT)
     },
   }

@@ -164,6 +164,12 @@ readers of the tools, the health score, the gate, the hints and the review guide
   show as zero findings. zizmor leaves out a file that it cannot parse, so `args` has
   `--strict-collection`. The CI job `scanners` runs the real scanners
   (`analysis/tests/quality/scan-tools.test.ts`). skillsaw ships no scanner.
+- `quality mutate` (`analysis/src/quality/mutate.ts`) runs the Stryker of the repo on the changed
+  lines, in each folder with a Stryker config. The result is advice, and no gate reads it. Stryker
+  leaves the report of an earlier run on the disk when it fails. So the only proof of a new report is
+  the path that Stryker prints after it writes one. It sees only the tests of that folder: a test in
+  `packages/cli` does not count for a file in `analysis/`. The CI job `scanners` runs the real Stryker
+  (`analysis/tests/quality/mutate-tools.test.ts`).
 - The hook shows two things of a linter run: the metric rules, and the errors of the repo config
   on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
   starts the linters of a file at the same time. `analysis/src/quality/slots.ts` limits the lint runs of
