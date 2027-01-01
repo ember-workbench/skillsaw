@@ -1,0 +1,103 @@
+{
+    "exit_code_by_key": {
+        "app.age.x_is_adult__mutmut_1": 0,
+        "app.age.x_is_adult__mutmut_2": 0,
+        "app.age.x_double__mutmut_1": 33,
+        "app.age.x_double__mutmut_2": 33,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_1": 1,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_2": 1,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_3": 1,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_4": 0,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_5": 1
+    },
+    "hash_by_function_name": {
+        "x_is_adult": "dd6ff989fd38",
+        "x_double": "9240d99ba066",
+        "x\u01c1Cart\u01c1total": "ffab70b35a84"
+    },
+    "type_check_error_by_key": {},
+    "durations_by_key": {
+        "app.age.x\u01c1Cart\u01c1total__mutmut_2": 0.044577,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_1": 0.048698,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_3": 0.04976,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_4": 0.04459,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_5": 0.037467,
+        "app.age.x_is_adult__mutmut_1": 0.039802,
+        "app.age.x_is_adult__mutmut_2": 0.040561
+    },
+    "estimated_durations_by_key": {
+        "app.age.x_double__mutmut_1": 0,
+        "app.age.x_double__mutmut_2": 0,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_1": 0.00010933299995485868,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_2": 0.00010933299995485868,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_3": 0.00010933299995485868,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_4": 0.00010933299995485868,
+        "app.age.x\u01c1Cart\u01c1total__mutmut_5": 0.00010933299995485868,
+        "app.age.x_is_adult__mutmut_1": 6.512499999189458e-05,
+        "app.age.x_is_adult__mutmut_2": 6.512499999189458e-05
+    },
+    "source_span_by_key": {
+        "app.age.x_is_adult__mutmut_1": [
+            2,
+            14,
+            2,
+            20
+        ],
+        "app.age.x_is_adult__mutmut_2": [
+            2,
+            18,
+            2,
+            20
+        ],
+        "app.age.x_double__mutmut_1": [
+            6,
+            11,
+            6,
+            16
+        ],
+        "app.age.x_double__mutmut_2": [
+            6,
+            15,
+            6,
+            16
+        ],
+        "app.age.x\u01c1Cart\u01c1total__mutmut_1": [
+            11,
+            15,
+            11,
+            49
+        ],
+        "app.age.x\u01c1Cart\u01c1total__mutmut_2": [
+            11,
+            19,
+            11,
+            24
+        ],
+        "app.age.x\u01c1Cart\u01c1total__mutmut_3": [
+            11,
+            23,
+            11,
+            24
+        ],
+        "app.age.x\u01c1Cart\u01c1total__mutmut_4": [
+            11,
+            44,
+            11,
+            48
+        ],
+        "app.age.x\u01c1Cart\u01c1total__mutmut_5": [
+            11,
+            47,
+            11,
+            48
+        ]
+    },
+    "removed_span_by_key": {
+        "app.age.x\u01c1Cart\u01c1total__mutmut_1": [
+            11,
+            19,
+            11,
+            48
+        ]
+    }
+}

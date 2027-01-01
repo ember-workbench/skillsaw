@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "go_module": "example.com/app",
+  "files": [
+    {
+      "file_name": "age.go",
+      "mutations": [
+        {
+          "id": "age.go:Double:ARITHMETIC_BASE#1",
+          "package": "example.com/app",
+          "function": "Double",
+          "type": "ARITHMETIC_BASE",
+          "status": "NOT COVERED",
+          "line": 8,
+          "column": 11,
+          "end_line": 8,
+          "end_column": 12
+        },
+        {
+          "id": "age.go:IsAdult:CONDITIONALS_NEGATION#1",
+          "package": "example.com/app",
+          "function": "IsAdult",
+          "type": "CONDITIONALS_NEGATION",
+          "status": "KILLED",
+          "original": "\treturn age >= 18",
+          "mutated": "\treturn age < 18",
+          "tests_run": ["example.com/app.TestAdult"],
+          "killed_by": ["example.com/app.TestAdult"],
+          "elapsed": 0.214289598,
+          "timeout_used": 5,
+          "line": 4,
+          "column": 13,
+          "end_line": 4,
+          "end_column": 15
+        },
+        {
+          "id": "age.go:IsAdult:CONDITIONALS_BOUNDARY#1",
+          "package": "example.com/app",
+          "function": "IsAdult",
+          "type": "CONDITIONALS_BOUNDARY",
+          "status": "LIVED",
+          "original": "\treturn age >= 18",
+          "mutated": "\treturn age > 18",
+          "tests_run": ["example.com/app.TestAdult"],
+          "elapsed": 0.215527099,
+          "timeout_used": 5,
+          "line": 4,
+          "column": 13,
+          "end_line": 4,
+          "end_column": 15
+        }
+      ]
+    }
+  ],
+  "test_efficacy": 50,
+  "mutations_coverage": 66.66666666666666,
+  "mutants_total": 3,
+  "mutants_killed": 1,
+  "mutants_lived": 1,
+  "mutants_not_viable": 0,
+  "mutants_not_covered": 1,
+  "mutants_timed_out": 0,
+  "mutants_run_timed_out": 0,
+  "mutants_errored": 0,
+  "mutants_flaky": 0,
+  "mutants_skipped": 0,
+  "mutants_runnable": 0,
+  "elapsed_time": 0.216755322,
+  "mutator_statistics": {
+    "arithmetic_base": 1,
+    "conditionals_negation": 1,
+    "conditionals_boundary": 1
+  },
+  "baseline_verified": true,
+  "verdict": {
+    "pass": true,
+    "tested": 2,
+    "matched_files": 1
+  },
+  "test_map": {
+    "tests": 1,
+    "mapped": 1,
+    "reused": 1
+  },
+  "timeout": 5
+}

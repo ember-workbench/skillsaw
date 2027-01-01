@@ -142,3 +142,50 @@ jobs:
       - run: pnpm --filter @skillsaw/analysis exec vitest run tests/quality/scan-tools.test.ts tests/quality/mutate-tools.test.ts
         env:
           SKILLSAW_SCANNERS: '1'
+          SKILLSAW_MUTATION: stryker
+
+  # The real mutation tools of the other languages, each on a small project.
+  mutation:
+    name: mutation tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 8.0.x
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.11.0
+          cache: false
+      - run: pipx install mutmut==3.10.0 && pipx inject mutmut pytest
+      - run: go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.2
+      - run: cargo install --locked cargo-mutants@27.1.0
+      - run: dotnet tool install --global dotnet-stryker --version 5.2.0
+      - run: echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @skillsaw/analysis exec vitest run tests/quality/mutate-tools.test.ts
+        env:
+          SKILLSAW_MUTATION: mutmut,henitai,gremlins,cargo-mutants,stryker-net,pit-maven,pit-gradle,forge

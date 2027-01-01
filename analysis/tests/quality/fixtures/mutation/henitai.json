@@ -1,0 +1,285 @@
+{
+  "schemaVersion": "1.0",
+  "sessionId": "39f58e94-3647-4f41-ba52-25c7390904b2",
+  "thresholds": {
+    "high": 80,
+    "low": 60
+  },
+  "files": {
+    "lib/age.rb": {
+      "language": "ruby",
+      "source": "class Age\n  def adult?(age)\n    age >= 18\n  end\n\n  def double(n)\n    n * 3\n  end\nend\n",
+      "mutants": [
+        {
+          "id": "c038c416-533b-4faf-8981-32427ecc5229",
+          "stableId": "11c45e7fbdf022bc7c84b89f3bd8b07c4c619d466c1270111d8ab078f512aef7",
+          "legacyStableId": "c964783386b75b13b8e48d7b59e8645559deb9d1ca57fea13b65cac08a111467",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age == 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced >= with ==",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "f522db77-c0d6-4632-8f1b-6f70dd324f42",
+          "stableId": "cf31d1bcd62bc9a4e5d278d803466c4bd9d9672263bd5f5baf13002164349437",
+          "legacyStableId": "f3f051ad32468601e8fba0abb6918a12d29dfe112880f9092e1534bc0cdec24b",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age != 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced >= with !=",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "5e331cb2-63a0-4ab7-88ca-493b4acd47b2",
+          "stableId": "23cbc949387c8da22ff6ca2051dd870641c151645b7ae28cddd77606c1096fa1",
+          "legacyStableId": "d74834de6c08a26cf5c1aff5d480c51dd1b284bc194e79e9744cc372be64e293",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age < 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced >= with <",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "1f9cfa68-734d-418c-a0c8-109c2b0aba29",
+          "stableId": "087e97fc829496b4ba878191e7c01e09983f30b56c396bdd69d704a9ef2c9943",
+          "legacyStableId": "7451aad5c43d3e7f1bdf03ca9f82ad4acc97825a154c84caecf59bde0190b31e",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age > 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Survived",
+          "description": "replaced >= with >",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "a369b82f-b55d-4c54-9262-e77041ac9106",
+          "stableId": "4f0cab6ff5bd6afe30c32128f409e639ae6db3490782c039b1659a0ea972b143",
+          "legacyStableId": "e6052be1172762c36d14dd8e16387af18b940ce15f0e5d2a928c9d2c2c4156e1",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age <= 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced >= with <=",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "61468e2a-6820-4534-861d-942befe0222b",
+          "stableId": "cffed0ca49c704e490329922431f663a15f9cb2bd7639ce76cb850b2487c847c",
+          "legacyStableId": "2c453643688447adcf32d25f45c84f35fd7108246601de8dbadeebec8c151f60",
+          "mutatorName": "EqualityOperator",
+          "replacement": "age <=> 18",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced >= with <=>",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "dd13aec2-23c7-4ffc-976b-005d6f625be7",
+          "stableId": "c2c482bdb08ea739ac5f24623c659468d4bd2f0d68ba9a7acbc0c015089f42d7",
+          "legacyStableId": "306e353ed3d26372d966b38d944b242510844cbec208318ca46ac4bff54e13a8",
+          "mutatorName": "ReturnValue",
+          "replacement": "nil",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced final expression with nil",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "fd250743-6fa5-4aa3-a2f1-714b22d36b45",
+          "stableId": "4feceb830c7e574e44fbed944af89e7579991dbf7530ce8bd6c78c2e80325541",
+          "legacyStableId": "007afddce773875eb585be1a3e05b07d7af3406163d150e45146ddd21a4fae4e",
+          "mutatorName": "ReturnValue",
+          "replacement": "0",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced final expression with 0",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "767f743c-9ec9-42da-aebd-61c89bf3b9f7",
+          "stableId": "2c4d6a30fc494da2ba477887a73cf971aeb9e772f382364f285ac6f3d5c9a4e7",
+          "legacyStableId": "2a5bd576fdcfa493337fe19a60b455e7cb77998f882a89a2249bf2aed9fc545e",
+          "mutatorName": "ReturnValue",
+          "replacement": "false",
+          "location": {
+            "start": {
+              "line": 3,
+              "column": 5
+            },
+            "end": {
+              "line": 3,
+              "column": 14
+            }
+          },
+          "status": "Killed",
+          "description": "replaced final expression with false",
+          "coveredBy": ["spec/age_spec.rb"],
+          "testsCompleted": 1
+        },
+        {
+          "id": "6fe45ef5-cfe9-4404-9d5f-80800907e6df",
+          "stableId": "93d404f01ca8df1d5b1773cd4a9abfe01cb2d468362b17a595d4c2739fecb1a6",
+          "legacyStableId": "cf8774ded6de9b4bfc10201d9e324e8c862372536516ea0b5533416658a18d12",
+          "mutatorName": "ArithmeticOperator",
+          "replacement": "n / 3",
+          "location": {
+            "start": {
+              "line": 7,
+              "column": 5
+            },
+            "end": {
+              "line": 7,
+              "column": 10
+            }
+          },
+          "status": "NoCoverage",
+          "description": "replaced * with /"
+        },
+        {
+          "id": "63500520-890e-40b2-bdbf-9e2f1316fe44",
+          "stableId": "279184214163d1bcbd169a9cd71ac9f2ba7e7ada3fa61dbe118be4a334da522d",
+          "legacyStableId": "d289fd03b1d92d99c99053c1a99e63549b4767f1eb42df5cfb8191698de27b4b",
+          "mutatorName": "ReturnValue",
+          "replacement": "nil",
+          "location": {
+            "start": {
+              "line": 7,
+              "column": 5
+            },
+            "end": {
+              "line": 7,
+              "column": 10
+            }
+          },
+          "status": "NoCoverage",
+          "description": "replaced final expression with nil"
+        },
+        {
+          "id": "1d806328-bedf-4cca-9ffa-dd14c60b4088",
+          "stableId": "7445b7e013d279859147bfb513a75d032e3bc760073b34b091a25b2bae5d757a",
+          "legacyStableId": "6be20c5bdfe867c4f6dce2fad3913dd9ea7f93c39ffe8ae631101fe92fe2b338",
+          "mutatorName": "ReturnValue",
+          "replacement": "0",
+          "location": {
+            "start": {
+              "line": 7,
+              "column": 5
+            },
+            "end": {
+              "line": 7,
+              "column": 10
+            }
+          },
+          "status": "NoCoverage",
+          "description": "replaced final expression with 0"
+        },
+        {
+          "id": "20564903-5c43-499a-8eed-9474d6df73a7",
+          "stableId": "5efaf3500daee30624824965bfa0f6bdd3d599241e11514b266759e48eaefc64",
+          "legacyStableId": "33052b7e7bd99fbffb3b472a55e879542ab0019a7b3a91afb35ea11cf4a8089e",
+          "mutatorName": "ReturnValue",
+          "replacement": "false",
+          "location": {
+            "start": {
+              "line": 7,
+              "column": 5
+            },
+            "end": {
+              "line": 7,
+              "column": 10
+            }
+          },
+          "status": "NoCoverage",
+          "description": "replaced final expression with false"
+        }
+      ],
+      "sessionId": "39f58e94-3647-4f41-ba52-25c7390904b2",
+      "gitSha": "2ac7f97679529ad6485f227d3141f0181a81b803"
+    }
+  },
+  "gitSha": "2ac7f97679529ad6485f227d3141f0181a81b803",
+  "completeFiles": ["lib/age.rb"]
+}

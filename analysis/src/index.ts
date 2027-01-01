@@ -22,7 +22,8 @@ export {
   type UsedTool,
   type Violation,
 } from './quality/measure'
-export { mutate, mutationLines, type Mutation, type Survivor } from './quality/mutate'
+export { mutationLines } from './quality/mutation/lines'
+export { mutate, type Mutation, type NotChecked, type Survivor } from './quality/mutation/mutate'
 export { realRun, realStart, type Run } from './quality/run'
 export { scan, scanLines, type CheckResult, type Scan } from './quality/scan'
 export { type Finding, type Severity } from './quality/sarif'

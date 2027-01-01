@@ -72,8 +72,9 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines, a
 ```
 
 - **The gate** (`quality.gate`: `min`, `margin`, `packages`, `ignore`) is in `reference/gate.md`.
-- **`quality mutate`** needs the Stryker of the repo. Run it one time, before a pull request. Write
-  a test for a line that it shows only when a mistake there can hurt a user.
+- **`quality mutate`** needs the mutation tool of each language: `reference/mutation.md`. Run it
+  one time, before a pull request. Write a test for a line that it shows only when a mistake there
+  can hurt a user.
 - In JSON, `score` has `before`, `after`, `delta` and `direction`; `null` is not measured.
 - **The base** is `--base`, else `quality.base`, else the pull request base from `gh`, else the
   first of `origin/main`, `origin/master`, `main` and `master` that is not `HEAD`. Tell the
