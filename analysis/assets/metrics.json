@@ -206,6 +206,13 @@
       "install": "https://dotnet.microsoft.com/download",
       "url": "https://learn.microsoft.com/dotnet/fundamentals/code-analysis/overview"
     },
+    "zizmor": {
+      "bin": [".venv/bin/zizmor", "zizmor"],
+      "check": ["--version"],
+      "install": "pipx install zizmor",
+      "pip": "zizmor",
+      "url": "https://docs.zizmor.sh"
+    },
     "clippy": {
       "bin": ["cargo"],
       "check": ["clippy", "--version"],
@@ -598,6 +605,24 @@
       "home": "go.mod",
       "rules": ["errcheck", "httpresponse", "lostcancel"],
       "note": "For the gate, not the hook. Its standard set has errcheck and govet"
+    }
+  ],
+  "checks": [
+    {
+      "id": "CQ-FLOW",
+      "name": "Unsafe steps in the GitHub workflows",
+      "tool": "zizmor",
+      "files": "^\\.github/workflows/[^/]+\\.ya?ml$|(^|/)action\\.ya?ml$",
+      "args": [
+        "--offline",
+        "--strict-collection",
+        "--no-progress",
+        "--format",
+        "sarif",
+        "."
+      ],
+      "description": "The findings of zizmor in the workflows and the actions of the repo. Examples: an action with no fixed commit, a value from outside in a shell command, and a token with more permissions than the job needs.",
+      "fix": "Name each action by its full commit, give each job only the permissions that it needs, and put a value from outside in `env`."
     }
   ]
 }

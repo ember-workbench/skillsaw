@@ -7,6 +7,7 @@ import { cached } from './measure-lint'
 import { LIZARD_METRICS } from './measure-stats'
 import type { Measurement } from './measure-types'
 import { findTool, installHint, type Run } from './run'
+import { checksFor } from './scan'
 import { languageOf, thresholdsFor, type Spec } from './spec'
 import { standardLinters, type StandardLinter } from './standard'
 import { skipsOf } from './standard-skip'
@@ -28,11 +29,23 @@ export interface DoctorLanguage {
   notMeasured: { metrics: string[]; why: string }[]
 }
 
+/** A check of `quality scan`, and its scanner. */
+export interface DoctorCheck {
+  id: string
+  name: string
+  tool: string
+  present: boolean
+  /** The install command. Only when the scanner is absent. */
+  install?: string
+}
+
 /** `legend` and `thresholds` are as in a measurement, for all languages. */
 export interface Doctor extends Pick<Measurement, 'legend' | 'thresholds'> {
   schema: 1
   languages: DoctorLanguage[]
   standard: StandardLinter[]
+  /** The scanner of each check that the repo needs. */
+  checks: DoctorCheck[]
   /** The linters and the rules that the team skips, each with the reason. */
   skips: Record<string, string>
 }
@@ -71,9 +84,24 @@ export function doctorOf(spec: Spec, root: string, files: string[], run: Run): D
     languages,
     standard: standardLinters({ spec, root, run, skips }, files),
     skips: Object.fromEntries(skips),
+    checks: checksFor(spec, files).map(({ id, name, tool }) => ({
+      id,
+      name,
+      tool,
+      present: present(tool),
+      ...(present(tool) ? {} : { install: install(tool) }),
+    })),
     legend: legendOf(spec, ids),
     thresholds: Object.fromEntries(ids.map(id => [id, thresholdsFor(spec, id, quality)])),
   }
+}
+
+/** The scanners of the checks that the repo needs. */
+export function checkLines({ checks }: Doctor): string[] {
+  if (!checks.length) return []
+  const state = ({ present, id, install }: DoctorCheck) =>
+    present ? `present  ${id}` : `missing  ${id}  Install: ${install}`
+  return ['', 'Checks of quality scan', ...checks.map(c => `  ${c.tool.padEnd(12)} ${state(c)}`)]
 }
 
 /** The metrics and the limits of each language, as two Markdown tables. */

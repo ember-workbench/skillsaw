@@ -42,6 +42,7 @@ describe('quality doctor', () => {
     expect(JSON.parse(r.out)).toEqual({
       schema: 1,
       skips: {},
+      checks: [],
       languages: [
         {
           id: 'python',

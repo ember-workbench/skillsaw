@@ -157,6 +157,13 @@ readers of the tools, the health score, the gate, the hints and the review guide
   manifest of a package. `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A
   linter that only the machine has is missing. `doctor --check` fails for each problem, and
   `quality.standard.skip` (`standard-skip.ts`) has the exceptions, each with a reason.
+- `checks` in `analysis/assets/metrics.json` has the checks that a scanner makes on the full repo.
+  `quality scan` (`analysis/src/quality/scan.ts`) runs the scanner of each check that the files of the
+  repo need. Each scanner writes SARIF, so `analysis/src/quality/sarif.ts` is the one reader. A
+  scanner that is absent, that fails or that gives no complete report is an error: it must never
+  show as zero findings. zizmor leaves out a file that it cannot parse, so `args` has
+  `--strict-collection`. The CI job `scanners` runs the real scanners
+  (`analysis/tests/quality/scan-tools.test.ts`). skillsaw ships no scanner.
 - The hook shows two things of a linter run: the metric rules, and the errors of the repo config
   on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
   starts the linters of a file at the same time. `analysis/src/quality/slots.ts` limits the lint runs of
