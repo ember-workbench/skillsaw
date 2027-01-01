@@ -33,6 +33,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @skillsaw/analysis run build
@@ -56,6 +57,7 @@ jobs:
           run_install: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
+          package-manager-cache: false
           node-version: 24
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.

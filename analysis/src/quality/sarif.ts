@@ -18,6 +18,7 @@ export interface Finding {
 }
 
 // The output of a tool has no types here: `parseSarif` runs each reader in a try block.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- as the line above says
 type Json = Record<string, any>
 
 const LEVEL: Record<string, Severity> = { error: 'high', warning: 'medium' }

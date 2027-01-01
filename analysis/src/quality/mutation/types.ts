@@ -38,6 +38,11 @@ export interface Job {
 /** What a run gives. `no tests`: no test reads the files, and the tool names no change. */
 export type Result = { mutants: Mutant[]; notRead?: string[]; note?: string } | 'no tests'
 
+/** Why a run failed, when the command that a person can run does not show it. */
+export interface Failure {
+  cause: string
+}
+
 /** A mutation tool. Each one has the same work: start it, then read its report. */
 export interface Runner {
   /** The key in `tools` of `assets/metrics.json`. */
@@ -50,8 +55,16 @@ export interface Runner {
   isHome(names: string[]): boolean
   /** What to make when no folder above a file is a home. */
   setup: string
+  /** The folder that the tool writes in its home. Product code can have the same name in a different place. */
+  work?: string
+  /** What to change when a run fails for a known reason. `stdout`: what the run printed. */
+  advice?(stdout: string): string | undefined
   /** The arguments. `cause`: a command that shows why a run failed, when the arguments need `tmp`. */
   start(job: Job): { args: string[]; cause?: string }
   /** `undefined`: the run gave no result. That is never the same as no changes. */
-  read(job: Job, printed: { code: number; stdout: string }, bin: string): Result | undefined
+  read(
+    job: Job,
+    printed: { code: number; stdout: string },
+    bin: string,
+  ): Result | Failure | undefined
 }

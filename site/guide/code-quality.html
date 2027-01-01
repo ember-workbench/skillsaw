@@ -156,7 +156,7 @@
 </ul>
 <p>The Review role, step by step:</p>
 <ol>
-  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured". It also lists the standard linters of each language, and the rules of the <a href="review-guide.html#shipped">review guides</a> that your config has off.</li>
+  <li><strong>Find the tools.</strong> <code>quality doctor</code> shows each tool as present or missing, with its install command. A missing tool is not a failure: its metrics show as "not measured". It also lists the standard linters of each language, and the rules of the <a href="review-guide.html#shipped">review guides</a> that your config has off. For the templates of Ember, it accepts the template rules of <code>eslint-plugin-ember</code> in your ESLint config, or <code>ember-template-lint</code>.</li>
   <li><strong>Measure.</strong> <code>quality measure</code> runs lizard, the linter of the language and a dependency tool on the changed files. It joins their output.</li>
   <li><strong>Read the diff.</strong> The agent looks for what tools cannot see. For example, it looks for an implicit state machine and a string comparison where an enum is necessary. It also looks for a query in a loop and a change of behaviour with no test.</li>
   <li><strong>Write the findings.</strong> Each finding has a metric ID, a level (Important, Nit or Good), a file, evidence and a fix.</li>
@@ -246,7 +246,7 @@
   <table>
     <thead><tr><th>Language</th><th>Tool</th><th>What it needs</th></tr></thead>
     <tbody>
-      <tr><td>TypeScript, JavaScript</td><td><a href="https://stryker-mutator.io">Stryker</a></td><td>A <code>stryker.config.json</code>, and the package of your test runner.</td></tr>
+      <tr><td>TypeScript, JavaScript</td><td><a href="https://stryker-mutator.io">Stryker</a></td><td>A <code>stryker.config.json</code>, and the package of your test runner. Some tests need one more setting: a test of a golden file, and a test that reads a file outside the package.</td></tr>
       <tr><td>Python</td><td><a href="https://mutmut.readthedocs.io">mutmut</a></td><td>A <code>pyproject.toml</code> or a <code>setup.cfg</code>.</td></tr>
       <tr><td>Ruby</td><td><a href="https://github.com/martinotten/henitai">henitai</a></td><td>A <code>Gemfile</code>. With RSpec, the specs start SimpleCov. henitai says that it is alpha software.</td></tr>
       <tr><td>Go</td><td><a href="https://github.com/go-gremlins/gremlins">gremlins</a></td><td>A <code>go.mod</code>.</td></tr>

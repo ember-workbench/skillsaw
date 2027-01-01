@@ -13,6 +13,12 @@ function patternsOf(dir: string, { file, lines }: Changed): string[] {
   return lines && pattern === path ? lines.map(([a, b]) => `${path}:${a}-${b}`) : [pattern]
 }
 
+/** What to try when the tests pass, and fail in Stryker before the first change. */
+const DRY_RUN =
+  'If the tests pass without Stryker, change its config. "disableTypeChecks": false is for a test ' +
+  'that compares the text of a file: Stryker adds `// @ts-nocheck` to each file. "inPlace": true ' +
+  'is for a test that reads a file outside this folder: Stryker copies only this folder.'
+
 /** Stryker, for TypeScript and JavaScript. */
 export const stryker: Runner = {
   tool: 'stryker',
@@ -22,6 +28,8 @@ export const stryker: Runner = {
   setup:
     'Make a stryker.config.json with your test runner and its package, for example ' +
     '{"testRunner":"vitest","plugins":["@stryker-mutator/vitest-runner"]}',
+  work: 'reports/mutation',
+  advice: stdout => (stdout.includes('failed in the initial test run') ? DRY_RUN : undefined),
   start: ({ dir, changed }) => ({
     args: [
       ...['run', '--mutate', changed.flatMap(c => patternsOf(dir, c)).join(',')],

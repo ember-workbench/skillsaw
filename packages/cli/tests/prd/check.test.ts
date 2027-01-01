@@ -112,12 +112,12 @@ describe('prd check', () => {
 
   it('keeps the data model and the API as two subsections', () => {
     const noModel = base.replace(
-      /<div class="data-model">.*?<\/div>\n  <div class="api">/s,
+      /<div class="data-model">.*?<\/div>\n {2}<div class="api">/s,
       '<div class="api">',
     )
     expect(has(check(noModel), 'div.data-model')).toBe(true)
     const noApi = base.replace(
-      /<div class="api">.*?<\/div>\n  <div class="frontend">/s,
+      /<div class="api">.*?<\/div>\n {2}<div class="frontend">/s,
       '<div class="frontend">',
     )
     expect(has(check(noApi), 'div.api')).toBe(true)
@@ -140,7 +140,7 @@ describe('prd check', () => {
   it('needs a backend class diagram for an API change and a frontend one for a UI change', () => {
     const noBackend = base.replace(/<figure class="uml" id="fig-backend".*?<\/figure>/s, '')
     expect(has(check(noBackend), 'backend', 'class diagram')).toBe(true)
-    const noFrontend = base.replace(/<div class="frontend">.*?<\/figure>\n  <\/div>/s, '')
+    const noFrontend = base.replace(/<div class="frontend">.*?<\/figure>\n {2}<\/div>/s, '')
     expect(noFrontend).not.toEqual(base)
     expect(has(check(noFrontend), 'frontend', 'class diagram')).toBe(true)
   })

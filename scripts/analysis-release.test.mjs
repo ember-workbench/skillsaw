@@ -86,7 +86,9 @@ describe('the release of the analysis', () => {
   })
 
   it('has a workflow that tests the package before it publishes it', () => {
-    const [, test, npm] = read('.github/workflows/release-analysis.yml').split(/^  (?:test|npm):$/m)
+    const [, test, npm] = read('.github/workflows/release-analysis.yml').split(
+      /^ {2}(?:test|npm):$/m,
+    )
     assert.match(test, /run test\n[^]*analysis-release\.mjs smoke/)
     // The token that can publish is not in the job that runs the tests.
     assert.doesNotMatch(test, /id-token/)

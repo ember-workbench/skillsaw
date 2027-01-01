@@ -12,6 +12,7 @@
     "typecheck": "pnpm -r --filter './analysis' --filter './packages/*' run typecheck",
     "test": "pnpm -r --filter './analysis' --filter './packages/*' run test && pnpm test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sync:switchyard": "node scripts/sync-switchyard.mjs",
@@ -20,10 +21,14 @@
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.10.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "prettier": "^3.9.10",
     "tsup": "^8.5.1",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.4"
   }
 }

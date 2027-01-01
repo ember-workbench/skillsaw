@@ -108,7 +108,7 @@ export interface Selector {
 }
 
 const IDENT =
-  /^(?:--|-?(?:[_a-zA-Z -￿]|\\(?:[0-9a-fA-F]{1,6}[ \t\n\r\f]?|[\s\S])))(?:[-\w -￿]|\\(?:[0-9a-fA-F]{1,6}[ \t\n\r\f]?|[\s\S]))*/
+  /^(?:--|-?(?:[_a-zA-Z\u00a0-\uffff]|\\(?:[0-9a-fA-F]{1,6}[ \t\n\r\f]?|[\s\S])))(?:[-\w\u00a0-\uffff]|\\(?:[0-9a-fA-F]{1,6}[ \t\n\r\f]?|[\s\S]))*/
 
 /** Pseudo-classes that a page at rest does not have: no pointer, no focus, no target. */
 const NEVER = new Set(

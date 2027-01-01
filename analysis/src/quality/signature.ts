@@ -45,7 +45,7 @@ function depthOf(c: string, before: string | undefined): number {
 function split(text: string): string[] | undefined {
   const parts = ['']
   let depth = 0
-  for (let i = 0, end = 0; i < text.length; i = end) {
+  for (let i = 0, end: number; i < text.length; i = end) {
     const c = text[i]!
     end = QUOTES.includes(c) ? stringEnd(text, i) : i + 1
     depth += depthOf(c, text[i - 1])

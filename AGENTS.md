@@ -51,6 +51,7 @@ Run these in the root of the repo. All must pass before work is complete.
 
 ```sh
 pnpm test         # vitest of each package, and the tests of scripts/
+pnpm lint         # ESLint, the full repo
 pnpm typecheck    # tsc, src and tests
 pnpm build        # tsup and declarations
 ```
@@ -154,8 +155,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   that list (`analysis/tests/quality/standard.test.ts`). skillsaw ships no linter: it uses the version
   and the config of the repo. Never ship Brakeman: its license does not permit it.
   `has` of an entry gives the files that show that the repo has the linter, and `home` the
-  manifest of a package. `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A
-  linter that only the machine has is missing. `doctor --check` fails for each problem, and
+  manifest of a package. `or` of an entry is a different linter with the same rules: for the
+  templates of Ember, ESLint with the `ember/template-` rules. `doctor` recommends it first.
+  `analysis/src/quality/standard-repo.ts` finds the packages with no linter. A linter that only
+  the machine has is missing. `doctor --check` fails for each problem, and
   `quality.standard.skip` (`standard-skip.ts`) has the exceptions, each with a reason.
 - `checks` in `analysis/assets/metrics.json` has the checks that a scanner makes on the full repo.
   `quality scan` (`analysis/src/quality/scan.ts`) runs the scanner of each check that the files of the
@@ -169,7 +172,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   interface `Runner`), and its command in `tools` of `analysis/assets/metrics.json`. The result is
   advice, and no gate reads it. An adapter must never read the report of an earlier run: it gives the
   tool an empty folder (`job.tmp`). Stryker and mutmut have no argument for that folder, so their
-  adapters use the output or the exit code as the proof. Do not use slither-mutate for Solidity: with
+  adapters use the output or the exit code as the proof. mutmut runs the tests one folder too deep
+  for a test that reads `../../spec`. So when its run fails, `treeFor` in `mutmut.ts` makes the
+  folder tree again with links, in `job.tmp`, for a second run. `isWork` in `mutate.ts` leaves out
+  the folders that a tool writes. Do not use slither-mutate for Solidity: with
   a fast test suite its time limit is 0 seconds, and it counts each change as seen.
   `mutation-tools.test.ts` has a recorded report of each tool. `mutate-tools.test.ts` runs the real
   tools that `SKILLSAW_MUTATION` names, in the CI jobs `scanners` and `mutation`.

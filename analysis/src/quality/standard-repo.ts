@@ -8,8 +8,11 @@ import { hasFile, isTest, type Standard } from './spec'
 
 /** The packages of the repo that need a linter. */
 export interface Coverage {
-  /** A file of the repo whose config shows the rules: of a package with the linter, if one has it. */
-  file: string
+  /**
+   * The files of the repo whose config can show the rules: of a package with the linter, if one
+   * has it. There is more than one because a linter can ignore a file, such as a copied file.
+   */
+  samples: [string, ...string[]]
   /** True when a package has the linter. */
   inRepo: boolean
   /** The folders of the packages that do not have it. `.`: the root of the repo. */
@@ -34,16 +37,33 @@ function needs(root: string, { when, unless }: Standard): (file: string) => bool
   }
 }
 
-/** The folder of each package that needs the linter, with one file of it. */
-function homesOf(root: string, files: string[], s: Standard): Map<string, string> {
+/** The folder of each package that needs the linter, with its files. */
+function homesOf(root: string, files: string[], s: Standard): Map<string, [string, ...string[]]> {
   const needed = needs(root, s)
   const isHome = cached(dir => dir === '.' || existsSync(join(root, dir, s.home)))
-  const homes = new Map<string, string>()
+  const homes = new Map<string, [string, ...string[]]>()
   for (const file of files.filter(f => isCode(f, s) && needed(f))) {
     const home = foldersAbove(file).find(isHome)!
-    if (!homes.has(home)) homes.set(home, file)
+    const own = homes.get(home)
+    if (own) own.push(file)
+    else homes.set(home, [file])
   }
   return homes
+}
+
+const SAMPLES = 8
+
+const isComponent = (file: string) => /\.g[jt]s$/.test(file)
+
+/**
+ * The first file, and then files at equal steps: one folder of ignored files cannot fill them. A
+ * component is first: a config file at the root is not Ember code, so it can have other rules.
+ */
+function samplesOf(files: [string, ...string[]]): [string, ...string[]] {
+  const components = files.filter(isComponent)
+  const [first = files[0], ...rest] = [...components, ...files.filter(f => !isComponent(f))]
+  const step = Math.max(1, Math.ceil(rest.length / (SAMPLES - 1)))
+  return [first, ...rest.filter((_, i) => (i + 1) % step === 0)]
 }
 
 /**
@@ -56,14 +76,15 @@ export function coverageOf(
   s: Standard,
   skipped: (home: string) => boolean,
 ): Coverage | undefined {
-  const has = cached(dir => hasFile(root, dir, s.has))
+  const has = cached(dir => hasFile(root, dir, [...s.has, ...(s.or?.has ?? [])]))
   const covered = (home: string) => foldersAbove(posix.join(home, 'x')).some(has)
   const homes = homesOf(root, files, s)
   const folders = [...homes.keys()].filter(home => !skipped(home)).sort()
   if (!folders.length) return undefined
-  const first = folders.find(covered)
+  const own = folders.filter(covered)
+  const first = own.find(home => homes.get(home)!.some(isComponent)) ?? own[0]
   return {
-    file: homes.get(first ?? folders[0]!)!,
+    samples: samplesOf(homes.get(first ?? folders[0]!)!),
     inRepo: first !== undefined,
     without: folders.filter(home => !covered(home)),
   }

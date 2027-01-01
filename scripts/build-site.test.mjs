@@ -965,7 +965,7 @@ describe('build', () => {
     )
     assert.match(
       html,
-      /<span class="tok-cmd">skillsaw<\/span> quality doctor<span class="c">   # before the install/,
+      /<span class="tok-cmd">skillsaw<\/span> quality doctor<span class="c"> {3}# before the install/,
     )
   })
 

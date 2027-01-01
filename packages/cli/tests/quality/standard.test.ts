@@ -7,7 +7,7 @@ import { repoOf } from './helpers'
 /** Runs `doctor` with the output of each tool that is present. */
 async function doctor(
   files: Record<string, string>,
-  tools: Record<string, string>,
+  tools: Record<string, string | ((args: string[]) => string)>,
   calls: string[][] = [],
   flags: string[] = [],
   code = 0,
@@ -17,7 +17,9 @@ async function doctor(
     if (cmd === 'git') return realRun(cmd, args, opts)
     const name = cmd.split('/').at(-1)!
     calls.push([name, ...args])
-    return name in tools ? { code: 0, stdout: tools[name]! } : null
+    const tool = tools[name]
+    if (tool === undefined) return null
+    return { code: 0, stdout: typeof tool === 'string' ? tool : tool(args) }
   }
   const out: string[] = []
   const io = { cwd: root, out: (s: string) => out.push(s), err: () => {} }
@@ -41,7 +43,7 @@ describe('the standard linters of quality doctor', () => {
       /^ {2}eslint +present +rules of the ember guide that are off: ember\/no-tracked-properties-from-args \(web\/app\/a\.gts\)\. They need: npm install --save-dev eslint-plugin-ember$/m,
     )
     expect(out).toMatch(
-      /^ {2}ember-template-lint +missing +Install: npm install --save-dev ember-template-lint\. Not in: web$/m,
+      /^ {2}ember-template-lint +missing +Install: npm install --save-dev eslint-plugin-ember, and put eslint-plugin-ember\/configs\/template-lint-migration in the ESLint config\. Or: npm install --save-dev ember-template-lint\. Not in: web$/m,
     )
     expect(out).toMatch(/^Missing standard linters: ember-template-lint\. /m)
     expect(out).not.toMatch(/brakeman|golangci-lint/)
@@ -72,6 +74,132 @@ describe('the standard linters of quality doctor', () => {
     expect(plain).not.toContain('brakeman')
     const rails = await doctor({ 'a.rb': 'x\n', Gemfile: 'gem "rails", "~> 8"\n' }, {})
     expect(rails).toMatch(/^ {2}brakeman +missing .*gem install brakeman.*license/m)
+  })
+})
+
+describe('the template rules of an Ember app', () => {
+  const ALL = ['no-invalid-interactive', 'require-input-label', 'require-valid-alt-text']
+  const MIGRATION = `import lint from 'eslint-plugin-ember/configs/template-lint-migration'
+export default [...lint]
+`
+  const APP = { 'web/package.json': EMBER, 'web/app/a.gts': 'x\n', [ESLINT]: '' }
+  const printed = (rules: string[]) =>
+    JSON.stringify({
+      rules: Object.fromEntries([
+        ...['ember/no-side-effects', 'ember/no-tracked-properties-from-args'].map(r => [r, [2]]),
+        ...rules.map(r => [`ember/template-${r}`, [2]]),
+      ]),
+    })
+  const row = (out: string) => out.split('\n').find(l => l.startsWith('  ember-template-lint '))
+
+  it.each([
+    ['web/eslint.config.js', MIGRATION],
+    ['eslint.config.mjs', MIGRATION],
+    ['web/eslint.config.ts', "export default [{ rules: { 'ember/template-no-action': 2 } }]\n"],
+  ])('accepts the ESLint config of the package or of a folder above: %s', async (file, text) => {
+    const files = { ...APP, [file]: text }
+    const out = await doctor(files, { eslint: printed(ALL) }, [], ['--check'])
+    expect(row(out)).toBe(
+      '  ember-template-lint  present  ESLint has its rules. Each rule of the ember guide that it checks is on',
+    )
+    expect(out).not.toContain('Missing standard linters')
+  })
+
+  it('names a rule that the ESLint config has off, with its name in ESLint', async () => {
+    const files = { ...APP, 'web/eslint.config.js': MIGRATION }
+    const on = { eslint: printed(ALL.slice(1)) }
+    expect(row(await doctor(files, on))).toMatch(
+      /Rules of the ember guide that are off: ember\/template-no-invalid-interactive \(web\/app\/a\.gts\)$/,
+    )
+    expect(await doctor(files, on, [], ['--check'], 1)).toMatch(
+      /^ {2}ember-template-lint: rules of the ember guide are off: ember\/template-no-invalid-interactive$/m,
+    )
+    for (const rule of ['no-invalid-interactive', 'ember/template-no-invalid-interactive']) {
+      const skip = JSON.stringify({ quality: { standard: { skip: { [rule]: 'A map.' } } } })
+      await doctor({ ...files, '.skillsaw/config.json': skip }, on, [], ['--check'])
+    }
+  })
+
+  it('reads another file when the ESLint config ignores the first file', async () => {
+    const copies = ['a', 'b', 'c'].map(n => [`web/app/copied/${n}.gts`, 'x\n'])
+    const files = {
+      ...APP,
+      'web/eslint.config.js': MIGRATION,
+      ...Object.fromEntries(copies),
+      'web/app/own.gts': 'x\n',
+    }
+    delete (files as Record<string, string>)['web/app/a.gts']
+    const eslint = (args: string[]) =>
+      args.at(-1)!.includes('copied/') ? 'undefined\n' : printed(ALL)
+    expect(row(await doctor(files, { eslint }, [], ['--check']))).toMatch(
+      /Each rule of the ember guide that it checks is on$/,
+    )
+    // With no file that ESLint reads, no rule is on.
+    expect(row(await doctor(files, { eslint: 'undefined\n' }))).toMatch(
+      /guide that are off: .*\(web\/app\/copied\/a\.gts\)$/,
+    )
+  })
+
+  it('reads a component before a config file, which can have other rules', async () => {
+    const files = {
+      ...APP,
+      'package.json': EMBER,
+      'vitest.config.ts': 'x\n',
+      'web/app/a.config.ts': 'x\n',
+      'web/eslint.config.js': MIGRATION,
+    }
+    const calls: string[][] = []
+    await doctor(files, { eslint: printed(ALL) }, calls)
+    const read = calls.filter(c => c.includes('--print-config')).map(c => c.at(-1))
+    expect(new Set(read)).toEqual(new Set(['app/a.gts']))
+  })
+
+  it('does not accept a config without the template rules', async () => {
+    const files = { ...APP, 'web/eslint.config.js': 'export default []\n' }
+    const out = await doctor(files, { eslint: printed([]) }, [], ['--check'], 1)
+    expect(out).toMatch(/^ {2}ember-template-lint: it is not in web$/m)
+  })
+
+  it('says that the rules are off for a template that the ESLint config does not read', async () => {
+    const files = {
+      'web/package.json': EMBER,
+      'web/app/a.hbs': 'x\n',
+      [ESLINT]: '',
+      'web/eslint.config.js': MIGRATION,
+    }
+    const out = await doctor(files, { eslint: 'undefined\n' })
+    expect(row(out)).toContain('that are off: ember/template-no-invalid-interactive, ')
+  })
+
+  it('reads ember-template-lint in a repo that uses it, with its names of the rules', async () => {
+    const files = {
+      'package.json': '{"devDependencies":{"ember-source":"6","ember-template-lint":"7"}}',
+      'app/a.hbs': 'x\n',
+      'eslint.config.js': MIGRATION,
+      'node_modules/.bin/ember-template-lint': '',
+    }
+    const rules = {
+      'no-invalid-interactive': { severity: 2 },
+      'require-input-label': { severity: 0 },
+    }
+    const out = await doctor(files, { 'ember-template-lint': JSON.stringify({ rules }) })
+    expect(row(out)).toMatch(
+      /present +rules .* off: require-input-label, require-valid-alt-text \(/,
+    )
+    expect(out).not.toContain('ESLint has its rules')
+  })
+
+  it('accepts one package with each linter, and names the package with none', async () => {
+    const files = {
+      ...APP,
+      'web/eslint.config.js': MIGRATION,
+      'old/package.json': '{"devDependencies":{"ember-source":"4","ember-template-lint":"7"}}',
+      'old/app/a.hbs': 'x\n',
+      'none/package.json': EMBER,
+      'none/app/a.hbs': 'x\n',
+    }
+    const out = await doctor(files, {})
+    expect(row(out)).toMatch(/^ {2}ember-template-lint {2}present .*Not in: none$/)
   })
 })
 
