@@ -14,7 +14,7 @@ jobs:
       - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
         with: { ruby-version: '3.4' }
       - run: |
-          for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; rm -rf /tmp/$d; mkdir /tmp/$d; (cat .henitai.yml; printf '\nincludes: ["lib/age.rb"]\nreporters: [json]\nreports_dir: /tmp/%s\n' $d) > /tmp/$d/h.yml; bundle exec henitai run --config /tmp/$d/h.yml; echo "exit $?"; cat /tmp/$d/mutation-report.json; echo; git status --short .; bundle exec henitai version; echo "no config:"; rm .henitai.yml; bundle exec henitai run | tail -3; echo "exit $?"; git checkout .henitai.yml; cd ../..; done
+          for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; rm -rf /tmp/$d; mkdir /tmp/$d; (cat .henitai.yml; printf '\nincludes: ["lib"]\nreporters: [json]\nreports_dir: /tmp/%s\n' $d) > /tmp/$d/h.yml; sed -i "s/n \\* 2/n * 3/" lib/age.rb; git diff --stat .; bundle exec henitai run --since $(git rev-parse HEAD) --config /tmp/$d/h.yml; echo "exit $?"; cat /tmp/$d/mutation-report.json; echo; git status --short .; bundle exec henitai version; echo "no config:"; rm .henitai.yml; bundle exec henitai run | tail -3; echo "exit $?"; git checkout .henitai.yml; cd ../..; done
         shell: bash {0}
   go:
     runs-on: ubuntu-latest
