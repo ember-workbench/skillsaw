@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }
-      - uses: ruby/setup-ruby@
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
         with: { ruby-version: '3.4' }
       - run: |
           for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; bundle exec henitai run; echo "exit $?"; find reports -type f | head -20; cat reports/mutation-report.json; echo; cat .henitai.yml; bundle exec henitai run 'Age#double'; echo "exit $?"; cat reports/mutation-report.json; echo; cd ../..; done
