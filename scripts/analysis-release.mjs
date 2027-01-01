@@ -83,7 +83,7 @@ function smoke() {
 
 /** Asks the registry directly: `npm view` can answer from a cache. */
 async function onNpm(version) {
-  const r = await fetch(`https://registry.npmjs.org/${NAME.replace('/', '%2F')}`)
+  const r = await fetch(`https://registry.npmjs.org/${encodeURIComponent(NAME)}`)
   if (r.status === 404) return false
   if (!r.ok) throw new Error(`npm gave the status ${r.status}`)
   return version in (await r.json()).versions
