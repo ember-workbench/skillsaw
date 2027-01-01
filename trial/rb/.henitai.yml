@@ -1,0 +1,4 @@
+integration:
+  name: rspec
+includes:
+  - lib

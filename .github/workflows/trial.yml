@@ -1,0 +1,62 @@
+name: trial of mutation tools
+on:
+  push:
+    branches: [trial/mutation-tools]
+permissions:
+  contents: read
+jobs:
+  ruby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: ruby/setup-ruby@
+        with: { ruby-version: '3.4' }
+      - run: |
+          for d in rb rbmini; do cd trial/$d; echo "===== $d"; bundle install --quiet; bundle exec henitai run; echo "exit $?"; find reports -type f | head -20; cat reports/mutation-report.json; echo; cat .henitai.yml; bundle exec henitai run 'Age#double'; echo "exit $?"; cat reports/mutation-report.json; echo; cd ../..; done
+        shell: bash {0}
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with: { go-version: stable, cache: false }
+      - run: |
+          go install github.com/go-gremlins/gremlins/cmd/gremlins@latest; gremlins --version; gremlins unleash --help; cd trial/go; gremlins unleash -o elements=/tmp/r.json; echo "exit $?"; cat /tmp/r.json; echo; gremlins unleash -o /tmp/r2.json; echo "exit $?"; cat /tmp/r2.json; git status --short
+        shell: bash {0}
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with: { distribution: temurin, java-version: '21' }
+      - run: |
+          cd trial/java; mvn -q -B test-compile org.pitest:pitest-maven:mutationCoverage -DoutputFormats=XML -DtimestampedReports=false -DreportsDirectory=/tmp/pit-mvn '-DtargetClasses=app.Age*' ; echo "exit $?"; find /tmp/pit-mvn; cat /tmp/pit-mvn/mutations.xml; cd ../..
+          cat > /tmp/init.gradle <<'G'
+          allprojects { p -> p.plugins.withId('info.solidsoft.pitest') { p.tasks.withType(org.gradle.api.tasks.JavaExec).matching { it.name == 'pitest' }.configureEach { t -> println "fields " + t.metaClass.properties*.name.sort() } } }
+          G
+          for d in gradle kt; do cd trial/$d; echo "===== $d"; gradle -q --no-daemon -I /tmp/init.gradle pitest 2>&1 | tail -60; find build/reports/pitest | head -20; gradle -q help --task pitest; cd ../..; done
+        shell: bash {0}
+  csharp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with: { dotnet-version: '8.0.x' }
+      - run: |
+          dotnet tool install -g dotnet-stryker; export PATH=$PATH:$HOME/.dotnet/tools; dotnet stryker --version; cd trial/cs/App.Tests; dotnet stryker -m '**/Age.cs' -r json -O /tmp/cs --skip-version-check; echo "exit $?"; find /tmp/cs -type f; cat $(find /tmp/cs -name '*.json'); echo; cd ../App; dotnet stryker -m '**/Age.cs' -r json -O /tmp/cs2; echo "exit $? from the project folder"; cd /home/runner/work/skillsaw/skillsaw; git status --short
+        shell: bash {0}
+  solidity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: |
+          curl -L https://foundry.paradigm.xyz | bash; export PATH=$PATH:$HOME/.foundry/bin; foundryup; forge --version; forge init app; cd app; ls; forge test --mutate --help | grep -iA2 mutat; forge test --mutate src/Counter.sol --json > /tmp/f.json; echo "exit $?"; cat /tmp/f.json; git status --short
+        shell: bash {0}

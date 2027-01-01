@@ -1,0 +1,4 @@
+integration:
+  name: minitest
+includes:
+  - lib
