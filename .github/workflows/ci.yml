@@ -28,8 +28,11 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
 
-  test:
-    name: unit (node ${{ matrix.node }})
+  # `pnpm test` runs all the tests in one place. Here they run in parts, at the same time: the unit
+  # project with the script tests, and the browser project in shards. scripts/ci-parts.test.mjs
+  # checks that the parts have each test file one time.
+  unit-tests:
+    name: unit project (node ${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,9 +47,46 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - run: pnpm --filter @skillsaw/cli test:unit
+      - run: pnpm test:scripts
+
+  browser-tests:
+    name: browser project ${{ matrix.shard }}/3 (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
       # The walkthrough capture tests use a real browser.
       - run: pnpm --filter @skillsaw/cli exec playwright install --with-deps chromium
-      - run: pnpm test
+      - run: pnpm --filter @skillsaw/cli test:browser --shard=${{ matrix.shard }}/3
+
+  # The name of the job that had all the tests. It passes only when each part passed: a part that
+  # failed, stopped or did not run fails it.
+  test:
+    name: unit (node ${{ matrix.node }})
+    needs: [unit-tests, browser-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - run: test "$UNIT" = success && test "$BROWSER" = success
+        env:
+          UNIT: ${{ needs.unit-tests.result }}
+          BROWSER: ${{ needs.browser-tests.result }}
 
   go-linters:
     name: go linters
