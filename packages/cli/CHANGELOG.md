@@ -1,5 +1,27 @@
 # @skillsaw/cli
 
+## 0.33.0
+
+### Minor Changes
+
+- 4084871: `quality doctor` shows the linters that the repo has. Before, a linter that only the machine had was "present". It now expects ESLint in each TypeScript repo, and it names each package with no linter.
+
+  The new `quality doctor --check` is for CI. Its exit code is 1 when a package has no standard linter or a rule of a review guide is off. It is also 1 when the config of a linter is not readable. `quality.standard.skip` of `.skillsaw/config.json` has the exceptions, each with a reason: a linter (`rubocop`), a linter in one package (`ruff@spikes/a`) or a rule (`S113`).
+
+  In `--json`, a standard linter has the new fields `inRepo`, `without` and `skipped`. `guide` is absent for a linter with no rule in a guide.
+
+- 837cdf6: `quality mutate` now also reads Python, Ruby, Go, Rust, C#, Java, Kotlin and Solidity. It uses the open tool of each language: mutmut, henitai, gremlins, cargo-mutants, Stryker.NET, PIT and forge. `reference/mutation.md` of the code-quality skill has the setup of each one.
+
+  In a repo with more than one language, the result of one tool stays when a different tool is absent or fails. The report names each changed file with no result and the reason.
+
+- 787e736: The new command `quality mutate` shows the changed lines that the tests run but do not check. A mutation tool makes one small change at a time in the changed lines, and runs the tests. For TypeScript and JavaScript that tool is Stryker. The report lists each change that had no test that failed, and the lines that no test runs.
+
+  The report is advice, so the exit code is 0. The repo needs Stryker and a `stryker.config.json`. With pnpm, that file must name the package of the test runner in `plugins`. Stryker absent, or a run that fails, is an error.
+
+- 39ef81c: The new command `quality scan` runs the security scanners that a repo needs, and prints their findings with the highest severity first. The first check is `CQ-FLOW`: zizmor reads the GitHub workflows and the actions of the repo. Install it with `pipx install zizmor`.
+
+  The findings are advice, so the exit code is 0. A scanner that is absent, that fails or that gives no complete report is an error. `quality doctor` lists the scanner of each check, and `--json` has the new field `checks`.
+
 ## 0.32.0
 
 ### Minor Changes
