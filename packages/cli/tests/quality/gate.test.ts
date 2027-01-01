@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { qualityCommand } from '../../src/commands/quality'
 import { UsageError } from '../../src/core/command'
-import { realRun, type Run } from '../../src/quality/run'
+import { realRun, type Run } from '@skillsaw/analysis'
 import { write } from './helpers'
 
 /** The functions of a file, as lizard measures them: `[name, code lines, complexity]`. */

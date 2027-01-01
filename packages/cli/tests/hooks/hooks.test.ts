@@ -5,15 +5,13 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
-  rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { loadSpec } from '../../src/quality/spec'
-import { guidesFor } from '../../src/review-guide/match'
+import { guidesFor, loadSpec, pluginHome } from '@skillsaw/analysis'
 
 const ROOT = resolve(import.meta.dirname, '../../../..')
 const HOOKS = join(ROOT, 'hooks')
@@ -132,6 +130,14 @@ describe('hooks/hints.sh', () => {
     expect(sh('hints.sh', [], e).out).toBe(`local: hints --hook <${e}>`)
   })
 
+  it('hides the folder of the plugin from the CLI', () => {
+    // A CLI of 0.31.0 or before reads the guides there, and finds none. With no folder, it uses its own.
+    const cli = join(repo, 'node_modules/.bin/skillsaw')
+    writeFileSync(cli, '#!/bin/sh\necho "root:$CLAUDE_PLUGIN_ROOT"\n', { mode: 0o755 })
+    const r = sh('hints.sh', [], event(join(repo, 'a.py')), { CLAUDE_PLUGIN_ROOT: '/plugin' })
+    expect(r.out).toBe('root:')
+  })
+
   it('starts the CLI for each language that has hints', () => {
     const exts = Object.values(loadSpec().languages).flatMap(l => l.ext)
     expect(exts.length).toBeGreaterThan(10)
@@ -193,15 +199,11 @@ describe('hooks/hints.sh', () => {
       'README.md',
     ]
     /** Each file that has a guide must start the CLI. The CLI can also start for a file with none. */
-    const compare = (env: Record<string, string> = {}) => {
-      const plugin = env.CLAUDE_PLUGIN_ROOT
+    const compare = (plugin?: string) => {
       const homes = { home, ...(plugin ? { plugin } : {}) }
       const matched = files.filter(f => guidesFor(repo, [f], homes).length > 0)
       expect(matched.length).toBeGreaterThan(0)
-      for (const file of matched) {
-        const r = sh('hints.sh', [], event(join(repo, file)), env)
-        expect(r.out, file).toContain('hints --hook')
-      }
+      for (const file of matched) expect(starts(join(repo, file)), file).toBe(true)
     }
 
     it.each(['.claude/review-guides/pages.md', '.agents/review-guides/pages.md'])(
@@ -212,19 +214,16 @@ describe('hooks/hints.sh', () => {
       },
     )
 
-    it('starts the CLI for a guide of the user, and of the plugin', () => {
+    it('starts the CLI for a guide of the user', () => {
       put(join(home, '.claude/review-guides/pages.md'), guide('docs/**'))
       compare()
-      rmSync(join(home, '.claude'), { recursive: true })
-      const plugin = join(repo, '../plugin')
-      put(join(plugin, 'review-guides/pages.md'), guide('**/*.ts'))
-      compare({ CLAUDE_PLUGIN_ROOT: plugin })
-      // The guides of the plugin are for code, and each file of code starts the CLI. Each repo has
-      // these guides, so a page must not wait.
-      const page = sh('hints.sh', [], event(join(repo, 'src/ui/page.html')), {
-        CLAUDE_PLUGIN_ROOT: plugin,
-      })
-      expect(page.out).toBe('')
+    })
+
+    it('starts the CLI for a guide that ships with skillsaw', () => {
+      compare(pluginHome())
+      // These guides are for code, and each file of code starts the CLI. Each repo has them, so a
+      // page must not wait.
+      expect(starts(join(repo, 'src/ui/page.html'))).toBe(false)
     })
 
     it('starts the CLI only below the folder of a nested REVIEW.md', () => {

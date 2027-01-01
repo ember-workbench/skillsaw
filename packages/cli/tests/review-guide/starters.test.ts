@@ -6,8 +6,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { assetDir } from '@skillsaw/analysis'
 import { install, payloadDir } from '../../src/core/install'
-import { checkGuide, readGuide } from './format'
+import { checkGuide, readGuide } from '../../../../analysis/tests/review-guide/format'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const DIR = join(ROOT, 'skills/review-guide/starters')
@@ -56,7 +57,7 @@ describe('the starters of the review-guide skill', () => {
     }
     // A starter is not active: no folder of the chain has it.
     for (const name of NAMES)
-      expect(existsSync(join(payloadDir(), `review-guides/${name}.md`)), name).toBe(false)
+      expect(existsSync(join(assetDir(), `review-guides/${name}.md`)), name).toBe(false)
     expect(existsSync(join(repo, '.claude/review-guides'))).toBe(false)
   })
 })

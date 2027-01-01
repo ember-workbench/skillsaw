@@ -16,15 +16,16 @@ import {
 } from '../polish/app'
 import { diffLines } from '../polish/diff'
 import {
+  type GuideHomes,
+  type GuideMatch,
   guideSections,
   guidesFor,
   pluginHome,
-  type GuideHomes,
-  type GuideMatch,
-} from '../review-guide/match'
+  reviewGuides,
+} from '@skillsaw/analysis'
 import { ladderAdd, ladderOpen, ladderSync } from '../polish/ladder'
 import { realExec, type Exec } from '../polish/exec'
-import { changedFiles, missingGuides, reviewGuides } from '../polish/guides'
+import { changedFiles, missingGuides } from '../polish/guides'
 import { checkRepo, postReview, resolveRepo, type PostInput } from '../polish/post'
 import {
   NO_REPORT_PAGE,
@@ -86,7 +87,7 @@ const USAGE = `skillsaw polish <action>
   guides (--pr NUMBER | --base REF) --areas [--json] [--repo OWNER/NAME]
                        Print each review guide that matches a changed file: a guide of the chain
                        (.claude/review-guides, .agents/review-guides, ~/.claude/review-guides, the
-                       plugin) and each nested REVIEW.md. Each guide is one line, "Guide: <name>
+                       guides of skillsaw) and each nested REVIEW.md. Each guide is one line, "Guide: <name>
                        (<level>) <path>", then its matched files. \`hints\` names the same guides.
                        --json also gives the section headings of each guide.
 
@@ -299,7 +300,7 @@ function guides(exec: Exec, args: Args, io: IO, deps: AppDeps): number {
   const repo = pr ? repoOf(exec, args, io.cwd) : undefined
   const files = filesOf(exec, { cwd: io.cwd, pr, base, head: 'HEAD', repo })
   if (args.flags.areas) {
-    const found = areasOf(io.cwd, files, { home: deps.home, plugin: pluginHome(deps.env) })
+    const found = areasOf(io.cwd, files, { home: deps.home, plugin: pluginHome() })
     io.out(args.flags.json ? JSON.stringify(areaJson(found), null, 2) : areaLines(found).join('\n'))
     return 0
   }

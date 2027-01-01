@@ -247,7 +247,7 @@
       <tr><td>1</td><td><code>.claude/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
       <tr><td>2</td><td><code>.agents/review-guides/</code> in the repo</td><td><code>repo</code></td></tr>
       <tr><td>3</td><td><code>~/.claude/review-guides/</code> in your home folder</td><td><code>user</code></td></tr>
-      <tr><td>4</td><td><code>review-guides/</code> of the plugin</td><td><code>plugin</code></td></tr>
+      <tr><td>4</td><td>The guides that ship with skillsaw</td><td><code>plugin</code></td></tr>
     </tbody>
   </table>
 </div>
@@ -255,12 +255,12 @@
   <li>The agent collects the guides of all four folders by name.</li>
   <li>When two guides have the same name, the guide of the nearest folder wins. It replaces the whole file. The agent does not merge the text of two guides.</li>
   <li>A guide with <code>paths: []</code> in the repo switches off a guide of the user or of the plugin with the same name.</li>
-  <li>The plugin has six active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
+  <li>skillsaw ships six active guides (<a href="#shipped">below</a>). A <a href="#starters">starter</a> is in no folder of the chain.</li>
   <li>A rule of the repo wins over a guide.</li>
 </ul>
 
-<h3 id="shipped"><a class="anchor" href="#shipped">The guides of the plugin</a></h3>
-<div class="table-wrap" tabindex="0" role="group" aria-label="The six guides of the plugin">
+<h3 id="shipped"><a class="anchor" href="#shipped">The guides that ship with skillsaw</a></h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The six guides that ship with skillsaw">
   <table>
     <thead><tr><th>Guide</th><th>Files</th></tr></thead>
     <tbody>

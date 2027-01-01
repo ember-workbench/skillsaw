@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { qualityCommand } from '../../src/commands/quality'
 import { UsageError } from '../../src/core/command'
 import { parse } from '../../src/core/html'
-import { measure } from '../../src/quality/measure'
+import { measure } from '@skillsaw/analysis'
 import { checkReport, readFindings, writeReport } from '../../src/quality/report'
 import { fakeRun, pyRepo, write } from './helpers'
 

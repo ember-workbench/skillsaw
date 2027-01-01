@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { changedFiles, reviewGuides } from '../../src/polish/guides'
+import { changedFiles } from '../../src/polish/guides'
+import { reviewGuides } from '@skillsaw/analysis'
 
 describe('changedFiles', () => {
   it('gives each path of the diff: changed, deleted, binary, renamed and quoted', () => {

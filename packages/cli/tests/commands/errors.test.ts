@@ -9,7 +9,7 @@ import { ladderCommand, parseLadderArgs } from '../../src/commands/ladder'
 import { qualityCommand } from '../../src/commands/quality'
 import { realExec } from '../../src/polish/exec'
 import type { Command, IO } from '../../src/core/command'
-import type { Run } from '../../src/quality/run'
+import type { Run } from '@skillsaw/analysis'
 
 function repo(files: Record<string, string> = {}) {
   const root = mkdtempSync(join(tmpdir(), 'commands-'))

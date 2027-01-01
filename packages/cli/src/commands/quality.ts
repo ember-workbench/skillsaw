@@ -2,20 +2,24 @@ import { isAbsolute, join } from 'node:path'
 import { flag, parseArgs, type Args } from '../core/args'
 import { printCheck } from '../core/check'
 import { UsageError, type Command, type IO } from '../core/command'
+import { loadConfig } from '../core/config'
 import {
-  doctorOf,
-  limitLines,
   type Doctor,
   type DoctorLanguage,
+  doctorOf,
   type DoctorTool,
-} from '../quality/doctor'
-import { gate, gateLines } from '../quality/gate'
-import { measure } from '../quality/measure'
+  gate,
+  gateLines,
+  limitLines,
+  loadSpec,
+  measure,
+  realRun,
+  type Run,
+  type Spec,
+  standardLines,
+  table,
+} from '@skillsaw/analysis'
 import { checkReport, readAccepted, readFindings, writeReport } from '../quality/report'
-import { realRun, type Run } from '../quality/run'
-import { standardLines } from '../quality/standard'
-import { loadSpec, type Spec } from '../quality/spec'
-import { table } from '../quality/table'
 import { readRecord } from '../polish/record'
 
 const USAGE = `skillsaw quality <action>
@@ -154,11 +158,13 @@ export function qualityCommand(run: Run): Command {
     run(argv, io) {
       const args = parseArgs(argv, { booleans: ['json', 'no-save'] })
       const [action, file] = args.positionals
+      if (action === 'check') return check(file, io)
+      // The analysis reads only the `quality` key, and this finds a mistake in each other key.
+      loadConfig(io.cwd)
       if (action === 'doctor') return doctor(args, io, run)
       if (action === 'measure') return printMeasure(args, io, run)
       if (action === 'report') return report(args, io, run)
       if (action === 'gate') return runGate(args, io, run)
-      if (action === 'check') return check(file, io)
       throw new UsageError(HINT)
     },
   }

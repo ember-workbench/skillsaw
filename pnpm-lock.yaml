@@ -27,6 +27,8 @@ importers:
         specifier: ^5.0.4
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.27.7)(yaml@2.9.1))
 
+  analysis: {}
+
   packages/cli:
     dependencies:
       mermaid:
@@ -36,6 +38,9 @@ importers:
         specifier: 3.23.0
         version: 3.23.0
     devDependencies:
+      '@skillsaw/analysis':
+        specifier: workspace:*
+        version: link:../../analysis
       axe-core:
         specifier: 4.14.1
         version: 4.14.1

@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"], "noEmit": true },
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "paths": { "@skillsaw/analysis": ["../../analysis/src/index.ts"] }
+  },
   "include": ["src", "tests"]
 }

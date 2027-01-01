@@ -4,12 +4,13 @@
 // `hints` and `polish guides --areas` use it.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
-import { payloadDir } from '../core/paths'
-import { reviewGuides } from '../polish/guides'
+import { assetDir } from '../core/paths'
 import { cached } from '../quality/measure-lint'
 import { foldersAbove } from '../quality/sources'
-import type { GUIDE_LEVELS } from '../polish/record'
+import { reviewGuides } from './nested'
 
+/** Where a guide comes from. `plugin`: it ships with skillsaw. */
+export const GUIDE_LEVELS = ['repo', 'user', 'plugin'] as const
 export type GuideLevel = (typeof GUIDE_LEVELS)[number]
 
 /** One review guide: a file of the chain, or a nested `REVIEW.md`. */
@@ -30,15 +31,15 @@ export interface Guide {
 export interface GuideHomes {
   /** The home folder of the user. */
   home?: string
-  /** The root folder of the plugin (`pluginHome`). */
+  /** The folder with the guides that ship with skillsaw (`pluginHome`). */
   plugin?: string
 }
 
 /**
- * The folder with the guides that ship with skillsaw: the plugin, or the copy in the CLI. An agent
- * runs a command in a shell with no `CLAUDE_PLUGIN_ROOT`, and a repo can use skillsaw with no plugin.
+ * The folder with the guides that ship with skillsaw. It is always the copy of this package, and not
+ * the folder of the plugin: the hook and the shell of an agent then give the same guides.
  */
-export const pluginHome = (env: NodeJS.ProcessEnv): string => env.CLAUDE_PLUGIN_ROOT || payloadDir()
+export const pluginHome = assetDir
 
 /** A guide with the files that it matches. */
 export interface GuideMatch {

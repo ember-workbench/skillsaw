@@ -43,6 +43,10 @@ case $file in
   *) is_document && ! can_have_guide && exit 0 ;;
 esac
 
+# The CLI has the guides. A CLI of 0.31.0 or before reads them in the folder of the plugin when it has
+# this variable, and the plugin does not have them now.
+unset CLAUDE_PLUGIN_ROOT
+
 # Advice only: a failure of the CLI does not fail the edit.
 printf '%s' "$input" | sh "$(dirname "$0")/cli.sh" hints --hook
 exit 0

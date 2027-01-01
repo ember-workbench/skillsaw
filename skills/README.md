@@ -138,16 +138,16 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `tracker.space` | empty | The team key, the repo (`owner/name`) or the project key where tickets go. | Agent: `ticket`, `tickets`. `tracker set --space`. |
 | `tracker.pagesUrl` | empty | The https URL where the pages are served. `tracker url` links a page under it; with no value, it gives the file on the GitHub remote. | CLI: `src/core/tracker.ts`. `tracker set --pages-url`. |
 | `tracker.issueUrl` | empty | The https URL of an issue, with `{id}` for the issue ID. `tree build` copies it into `links.json`, so a reader makes the link of an issue. | CLI: `src/tree/links.ts`. `tracker set --issue-url`. |
-| `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | CLI: `src/quality/measure.ts` |
-| `quality.thresholds.<key>` | The limits that `quality doctor` prints | A threshold for all languages. `thresholds` of `quality doctor --json` has the keys. | CLI: `src/quality/spec.ts`, for `quality` and `hints` |
-| `quality.thresholds.<language>.<key>` | None | A threshold for one language. `quality doctor` prints the key of each language. | CLI: `src/quality/spec.ts` |
-| `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | CLI: `src/quality/exempt.ts` |
-| `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | CLI: `src/quality/frameworks.ts` |
-| `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | CLI: `src/quality/exempt.ts` |
-| `quality.gate.min` | 95 | The minimum health of each package in `quality gate`. | CLI: `src/quality/gate-config.ts` |
-| `quality.gate.margin` | 0 | The gate passes a score that is below the minimum by this number of points. | CLI: `src/quality/gate-config.ts` |
-| `quality.gate.packages` | `{}` | The minimum of one package, by its folder: `{ "packages/auth": 85 }`. | CLI: `src/quality/gate-config.ts` |
-| `quality.gate.ignore` | `[]` | The folders and the files that are not in the score of the gate, for example generated code. | CLI: `src/quality/gate-config.ts` |
+| `quality.base` | The base of the pull request, then `origin/main`, `origin/master`, `main`, `master` | The git ref that `quality measure` and `quality report` compare with. `--base` wins. | `analysis/src/quality/measure.ts` |
+| `quality.thresholds.<key>` | The limits that `quality doctor` prints | A threshold for all languages. `thresholds` of `quality doctor --json` has the keys. | `analysis/src/quality/spec.ts`, for `quality` and `hints` |
+| `quality.thresholds.<language>.<key>` | None | A threshold for one language. `quality doctor` prints the key of each language. | `analysis/src/quality/spec.ts` |
+| `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | `analysis/src/quality/exempt.ts` |
+| `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | `analysis/src/quality/frameworks.ts` |
+| `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | `analysis/src/quality/exempt.ts` |
+| `quality.gate.min` | 95 | The minimum health of each package in `quality gate`. | `analysis/src/quality/gate-config.ts` |
+| `quality.gate.margin` | 0 | The gate passes a score that is below the minimum by this number of points. | `analysis/src/quality/gate-config.ts` |
+| `quality.gate.packages` | `{}` | The minimum of one package, by its folder: `{ "packages/auth": 85 }`. | `analysis/src/quality/gate-config.ts` |
+| `quality.gate.ignore` | `[]` | The folders and the files that are not in the score of the gate, for example generated code. | `analysis/src/quality/gate-config.ts` |
 | `walkthrough.baseUrl` | empty | The address of the app. The capture needs it. | CLI: `src/walkthrough/profile.ts`. Write with `walkthrough profile set --base-url`. |
 | `walkthrough.start` | `[]` | The start command, as a list of the program and its arguments. It has no shell: `&&` is not permitted. | CLI. `--start-command`. |
 | `walkthrough.startTimeout` | `60000` | The time that `capture --start` waits for the app, in milliseconds. | CLI. `--start-timeout`. |

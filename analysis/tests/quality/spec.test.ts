@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { UsageError } from '../../src/core/command'
 import { isTest, languageOf, loadSpec, metricText, thresholdsFor } from '../../src/quality/spec'
@@ -96,24 +94,5 @@ describe('metricText', () => {
   it('fills the threshold text with the numbers', () => {
     const cc = spec.metrics.find(m => m.id === 'CQ-CC')!
     expect(metricText(cc.threshold, { ...spec.defaults, healthy: 80 })).toBe('≤ 10')
-  })
-})
-
-describe('the skill text', () => {
-  const text = (path: string) =>
-    readFileSync(join(import.meta.dirname, '../../../../skills', path), 'utf8')
-  const skill = text('code-quality/SKILL.md')
-
-  it('has no copy of a limit or of a file type: the analysis can change with no new skill', () => {
-    expect(skill).not.toMatch(/≤|\blimit \d/)
-    expect(skill).not.toMatch(/`\.[a-z]{2,}`/)
-    for (const m of spec.metrics) expect(skill, m.id).not.toContain(`| ${m.id} |`)
-    for (const key of Object.keys(spec.defaults))
-      expect(text('README.md'), key).not.toMatch(new RegExp(`\`${key}\` \\d`))
-  })
-  it('names each threshold key of the config, and the commands that give the limits', () => {
-    expect(skill).toContain('npx @skillsaw/cli quality doctor')
-    const keys = ['legend', 'thresholds', 'noTool', ...Object.keys(spec.defaults)]
-    for (const key of keys) expect(skill, key).toContain(`\`${key}\``)
   })
 })

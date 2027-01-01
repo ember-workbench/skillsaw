@@ -8,9 +8,9 @@
   },
   "license": "MIT",
   "scripts": {
-    "build": "pnpm -r --filter './packages/*' run build",
-    "typecheck": "pnpm -r --filter './packages/*' run typecheck",
-    "test": "pnpm -r --filter './packages/*' run test && node --test scripts/*.test.mjs",
+    "build": "pnpm -r --filter './analysis' --filter './packages/*' run build",
+    "typecheck": "pnpm -r --filter './analysis' --filter './packages/*' run typecheck",
+    "test": "pnpm -r --filter './analysis' --filter './packages/*' run test && node --test scripts/*.test.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sync:switchyard": "node scripts/sync-switchyard.mjs",

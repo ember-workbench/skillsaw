@@ -1,0 +1,47 @@
+{
+  "name": "@skillsaw/analysis",
+  "version": "1.0.0",
+  "description": "The static analysis of skillsaw: the metrics and their limits, the readers of the open tools, the health score, the edit hints and the review guides.",
+  "keywords": [
+    "static-analysis",
+    "code-quality",
+    "agent",
+    "skill"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/skillsaw.git",
+    "directory": "analysis"
+  },
+  "homepage": "https://ember-workbench.dev/skillsaw/",
+  "bugs": "https://github.com/ember-workbench/skillsaw/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -38,7 +38,7 @@ jobs:
           node-version: 24
           # No `cache: pnpm`: this job deploys, and other jobs can write that store.
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @skillsaw/cli build
+      - run: pnpm --filter '@skillsaw/cli...' build
       # The search index of the Scribe palette in the site header (scripts/scribe-palette).
       - run: node scripts/scribe-palette/index.mjs
       - uses: actions/configure-pages@v5

@@ -8,7 +8,7 @@ const read = file => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'
 const pages = read('.github/workflows/pages.yml')
 
 test('pages.yml writes the knowledge base as one bundle with the CLI of the commit', () => {
-  const build = pages.indexOf('pnpm --filter @skillsaw/cli build')
+  const build = pages.indexOf("pnpm --filter '@skillsaw/cli...' build")
   const bundle = pages.indexOf(
     'node packages/cli/dist/cli.js publish tree --assets files --out site/docs',
   )

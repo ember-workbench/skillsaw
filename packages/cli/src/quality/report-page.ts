@@ -1,7 +1,7 @@
 // The parts of the report page that the CLI writes as HTML: the glossary, the notes and the records.
 import { escapeHtml, fold } from '../core/html'
 import { inlineJson } from '../core/runtime'
-import type { Measurement } from './measure'
+import type { Measurement } from '@skillsaw/analysis'
 import type { Findings, HistoryRun } from './report-types'
 
 const e = escapeHtml

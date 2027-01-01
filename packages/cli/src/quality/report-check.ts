@@ -3,7 +3,7 @@ import { UsageError } from '../core/command'
 import { parse } from '../core/html'
 import { pageRow } from '../core/index-page'
 import { fieldErrors } from '../prose/prose'
-import type { Measurement } from './measure'
+import type { Measurement } from '@skillsaw/analysis'
 import { LEVELS, SECTIONS, text, type Level } from './report-types'
 
 /**

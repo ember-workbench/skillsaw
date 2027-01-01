@@ -1,22 +1,15 @@
 // The review guides that ship with skillsaw. They are active in each repo, so each one must match
 // only the code of its language, and must have the format of
 // skills/review-guide/reference/guide-format.md.
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
-import { install, payloadDir } from '../../src/core/install'
-import { guidesFor } from '../../src/review-guide/match'
+import { describe, expect, it, vi } from 'vitest'
+import { assetDir } from '../../src/core/paths'
+import { guidesFor, pluginHome } from '../../src/review-guide/match'
 import { checkGuide } from './format'
 
-const DIR = join(payloadDir(), 'review-guides')
+const DIR = join(pluginHome(), 'review-guides')
 const NAMES = ['ember', 'ember-tests', 'go', 'python', 'ruby', 'test-proof']
 
 /** The names of the shipped guides that match each file, in a repo with these package.json files. */
@@ -27,7 +20,7 @@ function matched(files: string[], packages: Record<string, string> = {}) {
     writeFileSync(join(root, path), text)
   }
   return Object.fromEntries(
-    files.map(f => [f, guidesFor(root, [f], { plugin: payloadDir() }).map(m => m.guide.name)]),
+    files.map(f => [f, guidesFor(root, [f], { plugin: pluginHome() }).map(m => m.guide.name)]),
   )
 }
 
@@ -113,25 +106,12 @@ describe('the shipped review guides', () => {
     expect(Object.keys(found).filter(f => found[f]!.includes('test-proof'))).toEqual(tests)
   })
 
-  it('have no list of their names in the skills: `hints` and `polish guides` name them', () => {
-    const root = join(import.meta.dirname, '../../../..')
-    const skills = readdirSync(join(root, 'skills'), { recursive: true, encoding: 'utf8' })
-      .filter(f => f.endsWith('.md'))
-      .map(f => join('skills', f))
-    for (const file of ['AGENTS.md', ...skills]) {
-      const text = readFileSync(join(root, file), 'utf8')
-      // A skill can point to one guide, and a language key can have the name of a guide.
-      const lists = text
-        .split(/\n\s*\n/)
-        .filter(p => NAMES.filter(n => p.includes(`\`${n}\``)).length > 2)
-      expect(lists, file).toEqual([])
-    }
-  })
-
-  it('are not a copy in the host repo after an install: the CLI has them', () => {
-    const repo = mkdtempSync(join(tmpdir(), 'skillsaw-'))
-    install(repo)
-    for (const to of ['.claude', '.agents'])
-      expect(existsSync(join(repo, to, 'review-guides'))).toBe(false)
+  it('are the guides of this package, also in a hook of the plugin', () => {
+    // A hook has CLAUDE_PLUGIN_ROOT and a shell does not. With the folder of the plugin, one session
+    // had two versions of a guide.
+    vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/plugin')
+    expect(pluginHome()).toBe(assetDir())
+    vi.unstubAllEnvs()
+    expect(existsSync(join(import.meta.dirname, '../../../review-guides'))).toBe(false)
   })
 })
