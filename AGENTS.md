@@ -125,6 +125,12 @@ readers of the tools, the health score, the gate, the hints and the review guide
 - `build-component`, `build-backend` and `build-integration` give the rules of one layer.
   `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
   types and their order are only in `skills/tickets/reference/categories.md`.
+- The tickets of a PRD build in waves (ADR-0002). `src/build/waves.ts` gives the waves and has no
+  file access. `next` prints them, and `next --json` has them in `build`. `src/build/join.ts` prints
+  the rebase commands of a wave, and never runs one. `src/build/settings.ts` has the limit
+  (`build.parallel`) and the model of each role (`models`): the CLI starts no agent, so the agent
+  reads these values. The steps of a wave are only in `skills/implement/reference/wave.md`. Only the
+  join changes `tree.json`, with `polish ladder open --stack` on the top branch.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested

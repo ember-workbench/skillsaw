@@ -59,7 +59,7 @@ yes first.
 | Feature | PRD | `prd` | The idea page, or the PRD when it is a draft. |
 | Feature | Decisions | `adr` | The ADR that has the status Proposed (`next.path`). |
 | Feature | Tickets | `tickets` | The PRD. |
-| Feature | Build | `implement` | The first ticket with no pull request, in the order of the stack. Then `pr`. |
+| Feature | Build | `implement` | The tickets of the first wave (`build.waves` of the JSON), with `../implement/reference/wave.md`. Then `pr`. |
 | Feature | Polish | `polish-stack` | The branch of the top pull request. Then the user pushes, and merges from the bottom up. With one pull request, use `polish-loop`. |
 | Feature | Prove | `qa-steps` | The PRD. Use `walkthrough` when the user wants a tour or a video. |
 | Feature | Rollout | `one-pager`, then `deploy` | The PRD for `one-pager`. The target for `deploy`. |
@@ -78,6 +78,7 @@ the rungs of its ladder in `artifacts` of `tree.json`. With no `gh`, ask the use
 
 When the skill of the step ends, run `npx @skillsaw/cli next <page>` again. Tell the user the
 new status and the next step. Do not start a second step: the user runs `/skillsaw:next` again.
+The waves of a feature are one step: Build ends when each ticket has a pull request.
 
 ## Checklist
 

@@ -15,7 +15,9 @@ const USAGE = `skillsaw next [<page>] [--json]
   <page>    A key, a folder or a file of the idea, the bug report, or each other page of the
             feature. The idea page and the bug report show the same steps as a row at the top.
   --json    Print the data as JSON: the steps, each with its state (done, current, todo or
-            skipped), its skill, a note and the path of its page.`
+            skipped), its skill, a note and the path of its page. While Build is the next
+            step, "build" has the waves: the tickets that can build at the same time, with the
+            limit (build.parallel) and the models of \`skillsaw agents\`.`
 
 const dir = (path: string | undefined) => (path ? dirname(path) : '')
 
@@ -28,6 +30,22 @@ function lines(w: Work): string[] {
     next
       ? `Next: ${next.title}, with the ${next.skill} skill${next.path ? `, on ${dir(next.path)}` : ''}`
       : 'Each step is done.',
+    ...waveLines(w.build),
+  ]
+}
+
+const names = (tickets: { id: string }[]) => tickets.map(t => t.id).join(', ')
+
+/** The tickets that can build now, and the ones that no wave can take. */
+function waveLines(build: Work['build']): string[] {
+  if (!build) return []
+  const [now, ...later] = build.waves
+  const rest = later.length ? `, then ${later.map(names).join(' | ')}` : ''
+  return [
+    ...(now ? [`Wave: ${names(now)} (limit ${build.parallel})${rest}`] : []),
+    ...build.stuck.map(
+      t => `Stuck: ${t.id} waits for ${t.waitsFor.map(k => k.split('#')[1]).join(', ')}`,
+    ),
   ]
 }
 

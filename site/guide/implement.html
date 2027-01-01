@@ -131,6 +131,7 @@
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#layers">The layers</a></li>
+  <li><a href="#waves">Tickets at the same time</a></li>
   <li><a href="#before">Before it starts</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#gate">The full gate</a></li>
@@ -165,6 +166,25 @@
   One PRD is one stack. The first ticket starts from the default branch, and each later ticket
   starts from the branch of the ticket before it.
 </p>
+
+<h2 id="waves"><a class="anchor" href="#waves">Tickets at the same time</a></h2>
+<p>
+  Two tickets that do not wait for each other can build at the same time. A wave is each ticket of a
+  PRD whose blockers are built, up to a limit. The default limit is 3.
+</p>
+<ol>
+  <li><strong>Ask.</strong> The agent asks the questions of all tickets of the wave together. A build asks nothing.</li>
+  <li><strong>Build.</strong> Each ticket gets its own worktree, its own branch from the top of the stack, and its own subagent. It runs the full gate. It does not push.</li>
+  <li><strong>Join.</strong> <code>build join</code> prints the git commands that put the branches on one stack, in the ticket order. Then the full gate runs on the new top.</li>
+  <li><strong>Open.</strong> The pull requests open from the bottom up, so the PRD is still one stack.</li>
+</ol>
+<p>
+  A ticket that stops does not stop the others. It goes to the next wave. An agent with no subagents
+  builds the same tickets one after the other, and gets the same stack. Each build gets a number in
+  <code>SKILLSAW_SLOT</code>, so that your project can give each one its own port or test database.
+</p>
+<pre><code><span class="tok-cmd">npx</span> @skillsaw/cli next docs/prd/2026-12-01-billing-export
+<span class="tok-cmd">npx</span> @skillsaw/cli agents set <span class="tok-flag">--parallel</span> 3 <span class="tok-flag">--build</span> sonnet <span class="tok-flag">--review</span> opus</code></pre>
 
 <h2 id="before"><a class="anchor" href="#before">Before it starts</a></h2>
 <ul>
@@ -242,6 +262,10 @@
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
+<tr><td><code>build.parallel</code></td><td>3</td><td>The largest number of tickets of a PRD that build at the same time, from 1 to 8. With 1, the tickets build one at a time.</td><td>CLI: <code>src/build/settings.ts</code>, for <code>next</code>. Agent: <code>implement</code>. Write with <code>agents set --parallel</code>.</td></tr>
+<tr><td><code>models.build</code></td><td>The model of the session</td><td>The model of each agent that builds a ticket of a wave. An agent that cannot select a model ignores it.</td><td>CLI, for <code>next</code>. Agent: <code>implement</code>. <code>agents set --build</code>.</td></tr>
+<tr><td><code>models.review</code></td><td>The model of the session</td><td>The model of each agent that reviews an area or a layer of a stack. <code>polish.reviewer</code> wins when it is not <code>self</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>. <code>agents set --review</code>.</td></tr>
+<tr><td><code>models.verify</code></td><td>The model of the session</td><td>The model of the agent that checks the claims of a polish round.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>. <code>agents set --verify</code>.</td></tr>
 <tr><td><code>polish.gates</code></td><td>The commands that the agent finds</td><td>The gate commands of the repo, as a list. <code>gates run</code> does not run a gate again that passed on the same code.</td><td>CLI: <code>src/commands/gates.ts</code>. Agent: <code>implement</code>, <code>polish-once</code>, <code>remediate-comments</code></td></tr>
 <tr><td><code>tests.visual.designs</code></td><td><code>[]</code></td><td>The Switchyard design pages (<code>machine.html</code>, or its folder) of the feature. <code>e2e verify</code> checks each state of each one. Empty: verify checks the tests, and a changed screen must have one comparison with a design.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--design</code>.</td></tr>
 <tr><td><code>tests.visual.threshold</code></td><td><code>0.01</code></td><td>The largest part of the pixels of a region that may differ from its design. A test that allows more fails verify.</td><td>CLI: <code>src/commands/e2e.ts</code>. <code>--threshold</code>.</td></tr>

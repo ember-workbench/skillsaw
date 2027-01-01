@@ -30,10 +30,10 @@ export function git(exec: Exec, cwd: string, args: string[]): string | undefined
 }
 
 /** The full SHA of a ref, or undefined when the repo does not have it. */
-const sha = (exec: Exec, cwd: string, ref: string) =>
+export const sha = (exec: Exec, cwd: string, ref: string) =>
   git(exec, cwd, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
 
-const isAncestor = (exec: Exec, cwd: string, a: string, b: string) =>
+export const isAncestor = (exec: Exec, cwd: string, a: string, b: string) =>
   git(exec, cwd, ['merge-base', '--is-ancestor', a, b]) !== undefined
 
 /** The line of one pull request of a stack, as `polish stack` prints it. */

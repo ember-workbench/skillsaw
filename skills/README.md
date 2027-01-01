@@ -171,6 +171,10 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `walkthrough.pronunciations` | `{}` | A word, and how the voice says it. Only the text for the engine changes. | CLI. `walkthrough voice say <word> "<how>"`. |
 | `prd.audiences` | `[]` | The customer groups. With a list, `#customers` needs `data-customers`. | CLI: `src/prd/check-base.ts` |
 | `prd.regimes` | `[]` | The compliance regimes of the repo, for example `["HIPAA", "GDPR"]`: one row each in `#compliance`. With no regime, a PRD has no compliance section. | CLI: `src/prd/check-base.ts`, `src/prd/new.ts` |
+| `build.parallel` | 3 | The largest number of tickets of a PRD that build at the same time, from 1 to 8. With 1, the tickets build one at a time. | CLI: `src/build/settings.ts`, for `next`. Agent: `implement`. Write with `agents set --parallel`. |
+| `models.build` | The model of the session | The model of each agent that builds a ticket of a wave. An agent that cannot select a model ignores it. | CLI, for `next`. Agent: `implement`. `agents set --build`. |
+| `models.review` | The model of the session | The model of each agent that reviews an area or a layer of a stack. `polish.reviewer` wins when it is not `self`. | Agent: `polish-once`, `polish-loop`, `polish-stack`. `agents set --review`. |
+| `models.verify` | The model of the session | The model of the agent that checks the claims of a polish round. | Agent: `polish-once`, `polish-loop`, `polish-stack`. `agents set --verify`. |
 | `polish.level` | `medium` | The default review level: `low`, `medium` or `high`. | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr` |
 | `polish.reviewer` | `self` | The lab of the code review, the area review and the security review: `self`, `auto`, `<lab>` or `<lab>/<model>` (`../procedures/cross-lab-review.md`). | Agent: `polish-once`, `polish-loop`, `polish-stack`, `pr`, `remediate-comments` |
 | `polish.rounds` | `5` | The default round limit of `polish-loop` and `polish-stack`. | Agent: `polish-loop`, `polish-stack`, `pr` |
