@@ -37,7 +37,7 @@ const CUCUMBER_PARAMS: Record<string, string> = {
   int: '-?\\d+',
   float: '-?\\d*\\.?\\d+',
   word: '[^\\s]+',
-  string: `(?:"[^"]*"|'[^']*')`,
+  string: String.raw`(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^'\\]*(?:\\.[^'\\]*)*')`,
   '': '.*',
 }
 

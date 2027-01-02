@@ -70,6 +70,14 @@ describe('stepPattern', () => {
     ).toBe(true)
     expect(stepPattern('costs $5 (approx.)').test('costs $5 (approx.)')).toBe(false)
   })
+
+  it('reads an escaped quote in a {string} as Cucumber does', () => {
+    const re = stepPattern('the page says {string}')
+    expect(re.test(String.raw`the page says "Say \"hi\""`)).toBe(true)
+    expect(re.test(String.raw`the page says 'It\'s here'`)).toBe(true)
+    expect(re.test('the page says "Say "hi""')).toBe(false)
+    expect(re.test(String.raw`the page says "no end\"`)).toBe(false)
+  })
 })
 
 describe('findScenario', () => {
