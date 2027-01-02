@@ -79,6 +79,19 @@ describe('quality gate', () => {
     expect(r.code).toBe(0)
   })
 
+  it('measures a folder of quality.product, and not its test files', async () => {
+    const fns: Fns = {
+      'packages/good/src/tests/run.ts': [['knot', 10, 10]],
+      'packages/good/src/tests/run.test.ts': [['giant', 10, 40]],
+      'packages/bad/src/b.ts': [['clean', 10, 2]],
+    }
+    const files = Object.keys(fns)
+    const on = repo({ min: 50 }, files, { product: ['packages/good/src/tests'] })
+    expect((await gate(on, [], lizardOf(fns))).out).toMatch(/packages\/good +50 +50 +ok/)
+    const off = await gate(repo({ min: 50 }, files), [], lizardOf(fns))
+    expect(off.out).not.toContain('packages/good')
+  })
+
   it('fails for a package below its minimum, and names its worst functions', async () => {
     const r = await gate(repo({ min: 95 }))
     expect(r.code).toBe(1)

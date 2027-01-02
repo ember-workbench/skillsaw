@@ -7,16 +7,9 @@ import { DEFAULT_EXEMPT, exemptConfig, tune, type ExemptConfig, type Exemption }
 import { baseTree, changedFiles, changedRanges, git, resolveBase, treeWarning } from './git'
 import { changeHealth, direction, fileHealth, FN_KEYS, fnHealth, limitsOf, type Fn } from './health'
 import { graphs, nodeOf, type Graphs } from './graphs'
+import { testCheck } from './product'
 import { realRun, toolVersion, type Run } from './run'
-import {
-  hasNoTool,
-  isTest,
-  languageOf,
-  loadSpec,
-  thresholdsFor,
-  type Spec,
-  type Thresholds,
-} from './spec'
+import { hasNoTool, languageOf, loadSpec, thresholdsFor, type Spec, type Thresholds } from './spec'
 import type { Broken, FileResult, FileSide, Measurement } from './measure-types'
 import { fixOf, legendOf } from './legend'
 import {
@@ -160,7 +153,7 @@ function checkFile(
 function measureFile(b: Body, path: string): FileResult {
   const language = languageOf(b.env.spec, path)!
   const t = b.thresholds[language]!
-  const test = isTest(path)
+  const test = b.env.isTest(path)
   const node = nodeOf(b.env, b.g, path)
   const before = b.inBase(path) ? side(b.old, path, stats(b.g.base, node)) : null
   const after = side(b.head, path, stats(b.g.head, node))
@@ -282,7 +275,7 @@ export function measure(root: string, opts: { base?: string; run?: Run } = {}): 
   const files = all.filter(f => languageOf(spec, f))
   const langs = [...new Set(files.map(f => languageOf(spec, f)!))]
   const thresholds = Object.fromEntries(langs.map(l => [l, thresholdsFor(spec, l, quality)]))
-  const env = makeEnv(spec, root, run)
+  const env = makeEnv(spec, root, run, testCheck(root, quality))
 
   const tree = baseTree(root, run, base.sha)
   try {

@@ -46,6 +46,8 @@ is not subscriptable". Put the files to change in `only_mutate` of `[tool.mutmut
 ## Read the result
 
 - A tool sees only the tests of its own folder. A test in a different package does not count.
+- A file in a folder such as `tests`, `spec` or `e2e` is a test, so no tool changes it. For
+  product code there, put the folder in `quality.product` of `.skillsaw/config.json`.
 - A tool that is absent, or a file with no config above it, shows below `Not checked`. When no tool
   gives a result, the exit code is 2. When one tool of many fails, the exit code is 1.
 - Ruby: henitai says that it is alpha software. With RSpec, the specs must start SimpleCov.

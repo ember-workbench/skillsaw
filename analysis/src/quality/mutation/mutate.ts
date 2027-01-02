@@ -9,7 +9,8 @@ import { changedFiles, changedRanges, git, resolveBase } from '../git'
 import { configBase } from '../measure'
 import { installHint, toolHome, type Run } from '../run'
 import { foldersAbove } from '../sources'
-import { hasNoTool, isTest, languageOf, loadSpec, type Spec } from '../spec'
+import { testCheck, type TestCheck } from '../product'
+import { hasNoTool, languageOf, loadSpec, type Spec } from '../spec'
 import { cargoMutants } from './cargo-mutants'
 import { forge } from './forge'
 import { gremlins } from './gremlins'
@@ -206,7 +207,7 @@ function resultsOf(mutants: Mutant[]): Pick<Mutation, 'counts' | 'survivors'> {
 }
 
 /** The changed product files that a tool reads, and the changed source files of other languages. */
-function productFiles(spec: Spec, files: string[]): { reads: string[]; other: string[] } {
+function productFiles(spec: Spec, isTest: TestCheck, files: string[]) {
   const product = files.filter(f => !isTest(f) && !NO_PRODUCT.test(f))
   const isSource = (f: string) => Boolean(languageOf(spec, f) ?? hasNoTool(spec, f))
   return {
@@ -258,7 +259,7 @@ export function mutate(
   const present = changedFiles(root, run, base.sha).filter(
     f => existsSync(join(root, f)) && !isWork(root, f),
   )
-  const { reads, other } = productFiles(spec, present)
+  const { reads, other } = productFiles(spec, testCheck(root, quality), present)
   const { groups, homeless } = groupsOf(root, changedLines(root, run, base.sha, reads))
   const files = groups.flatMap(g => g.changed.map(c => c.file))
   if (files.length) opts.started?.(files.length)

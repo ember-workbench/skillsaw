@@ -2,7 +2,8 @@
 import { posix } from 'node:path'
 import type { Graph } from './parse'
 import { foldersAbove, sourceFiles, textOf } from './sources'
-import { isTest } from './spec'
+import type { TestCheck } from './product'
+import { isTest as usualTest } from './spec'
 
 const { dirname, join } = posix
 
@@ -41,7 +42,7 @@ function target(spec: string, file: string, project: Project): string {
 }
 
 /** Each Solidity file below `root` that is not a test, with the project files that it imports. */
-export function solidityGraph(root: string): Graph {
+export function solidityGraph(root: string, isTest: TestCheck = usualTest): Graph {
   const match = (name: string) => name.endsWith('.sol') || CONFIG.test(name)
   const all = sourceFiles(root, { match, skip: SKIP })
   const configs = new Set(all.filter(f => !f.endsWith('.sol')).map(f => dirname(f)))

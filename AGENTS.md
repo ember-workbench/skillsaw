@@ -558,6 +558,9 @@ The HTML is the source of truth. The agent edits it, then the CLI builds and che
   names from the source text, and `analysis/src/quality/decorators.ts` the decorators. An exempt metric scores 100, breaks no limit, and
   is in `exemptions` of the measurement, in the table and in the report. The same corrections
   run at the base, so the two scores compare.
+- `testCheck` in `analysis/src/quality/product.ts` tells a test from product code. It reads
+  `quality.product` of the config, so each quality command uses it and not `isTest` of `spec.ts`.
+  `quality.product` of this repo has `src/tests/` and `src/e2e/` of the CLI.
 - `quality gate` (`analysis/src/quality/gate.ts`) scores the whole of each package with the code of the
   report, against `quality.gate` of the config (`analysis/src/quality/gate-config.ts`). It must never pass
   with no measurement: no lizard and no function are errors.
