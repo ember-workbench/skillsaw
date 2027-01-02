@@ -36,18 +36,22 @@ const BROWSER = [
 const testTimeout = 20000
 
 // The source of the analysis, so that a test never reads an old build of it.
-const alias = {
+export const alias = {
   '@skillsaw/analysis': fileURLToPath(new URL('../../analysis/src/index.ts', import.meta.url)),
+}
+
+export const unit = {
+  name: 'unit',
+  include: ['tests/**/*.test.ts'],
+  exclude: BROWSER,
+  testTimeout,
 }
 
 export default defineConfig({
   resolve: { alias },
   test: {
     projects: [
-      {
-        extends: true,
-        test: { name: 'unit', include: ['tests/**/*.test.ts'], exclude: BROWSER, testTimeout },
-      },
+      { extends: true, test: unit },
       {
         extends: true,
         test: { name: 'browser', include: BROWSER, fileParallelism: false, testTimeout },

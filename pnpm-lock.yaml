@@ -20,6 +20,9 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0
+      fast-check:
+        specifier: ^5.0.1
+        version: 5.0.1
       globals:
         specifier: ^17.15.1
         version: 17.15.1
@@ -63,6 +66,12 @@ importers:
       '@skillsaw/analysis':
         specifier: workspace:*
         version: link:../../analysis
+      '@stryker-mutator/core':
+        specifier: 10.3.0
+        version: 10.3.0(@types/node@22.20.7)
+      '@stryker-mutator/vitest-runner':
+        specifier: 10.3.0
+        version: 10.3.0(@stryker-mutator/core@10.3.0(@types/node@22.20.7))(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.27.7)(yaml@2.9.1)))
       '@types/sanitize-html':
         specifier: 2.16.2
         version: 2.16.2
@@ -1753,6 +1762,10 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
+  fast-check@5.0.1:
+    resolution: {integrity: sha512-QhqzI5HwDBlYie0+RelgFvb/M8vadSaq23nAGsVU8KDYrVAog+2xMJ7OOLLhQEsCR4hjQ+UMSNMXaBBnKjZ7fA==}
+    engines: {node: '>=22.12.0'}
+
   fast-deep-equal@3.1.5:
     resolution: {integrity: sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==}
 
@@ -2342,6 +2355,9 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
+
   qified@0.13.4:
     resolution: {integrity: sha512-LaDq8WI96p84Ep/TLtUevOKqrf5SNG1F/tGWIqNvWXpJVUoxED4BFYEs0aPxqDGTkHhp8flRhVzIEiO7F9GOPA==}
     engines: {node: '>=22'}
@@ -2756,12 +2772,12 @@ snapshots:
   '@babel/core@8.0.10':
     dependencies:
       '@babel/code-frame': 8.1.8
-      '@babel/generator': 8.0.10
+      '@babel/generator': 8.1.9
       '@babel/helper-compilation-targets': 8.1.5
       '@babel/helpers': 8.1.8
-      '@babel/parser': 8.0.10
+      '@babel/parser': 8.1.9
       '@babel/template': 8.1.5
-      '@babel/traverse': 8.0.10
+      '@babel/traverse': 8.1.8
       '@babel/types': 8.1.8
       '@types/gensync': 1.0.5
       convert-source-map: 2.0.0
@@ -2774,7 +2790,7 @@ snapshots:
 
   '@babel/generator@8.0.10':
     dependencies:
-      '@babel/parser': 8.0.10
+      '@babel/parser': 8.1.9
       '@babel/types': 8.1.8
       '@jridgewell/gen-mapping': 0.4.0-beta.0
       '@jridgewell/trace-mapping': 0.3.31
@@ -2973,9 +2989,9 @@ snapshots:
   '@babel/traverse@8.0.10':
     dependencies:
       '@babel/code-frame': 8.1.8
-      '@babel/generator': 8.0.10
+      '@babel/generator': 8.1.9
       '@babel/helper-globals': 8.1.7
-      '@babel/parser': 8.0.10
+      '@babel/parser': 8.1.9
       '@babel/template': 8.1.5
       '@babel/types': 8.1.8
       obug: 3.0.0
@@ -4442,6 +4458,10 @@ snapshots:
 
   expect-type@1.4.0: {}
 
+  fast-check@5.0.1:
+    dependencies:
+      pure-rand: 8.4.2
+
   fast-deep-equal@3.1.5: {}
 
   fast-json-stable-stringify@2.1.0: {}
@@ -4958,6 +4978,8 @@ snapshots:
   property-information@7.2.0: {}
 
   punycode@2.3.1: {}
+
+  pure-rand@8.4.2: {}
 
   qified@0.13.4:
     dependencies:

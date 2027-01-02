@@ -27,7 +27,7 @@ function isHigher(a, b) {
 /** Why the version of the package is not correct for the change since `base`, or null. */
 export function versionProblem(root, base) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' })
-  const tests = ['tests', 'vitest.config.ts', 'tsconfig.check.json']
+  const tests = ['tests', 'vitest.config.ts', 'tsconfig.check.json', 'stryker.config.json']
   const shipped = ['analysis', ...tests.map(path => `:(exclude)analysis/${path}`)]
   if (!git('diff', '--name-only', base, 'HEAD', '--', ...shipped)) return null
   if (!git('ls-tree', '--name-only', base, 'analysis/package.json')) return null

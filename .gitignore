@@ -5,6 +5,8 @@ dist/
 .idea/
 coverage/
 test-results/
+.stryker-tmp/
+reports/mutation/
 tmp/
 packages/cli/assets/payload/
 packages/cli/assets/analysis/

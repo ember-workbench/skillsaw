@@ -179,6 +179,11 @@ readers of the tools, the health score, the gate, the hints and the review guide
   a fast test suite its time limit is 0 seconds, and it counts each change as seen.
   `mutation-tools.test.ts` has a recorded report of each tool. `mutate-tools.test.ts` runs the real
   tools that `SKILLSAW_MUTATION` names, in the CI jobs `scanners` and `mutation`.
+- A test with the name `*.property.test.ts` has rules that are true for each input (fast-check).
+  Always put `await` before `fc.assert`: with no `await`, a failure is not a failure of its test.
+  A failure prints its seed. `analysis/` and `packages/cli/` each have a `stryker.config.json`. In
+  `packages/cli/` Stryker changes the files of the work tree and then puts them back, because the
+  tests read files outside the folder. So commit before you run it there.
 - The hook shows two things of a linter run: the metric rules, and the errors of the repo config
   on the changed lines. `Linter.repo` gives the arguments that get both from one run. The hook
   starts the linters of a file at the same time. `analysis/src/quality/slots.ts` limits the lint runs of

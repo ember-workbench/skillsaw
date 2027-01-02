@@ -9,6 +9,9 @@ export default tseslint.config(
       '**/dist/**',
       '**/coverage/**',
       '**/test-results/**',
+      // A mutation run that stops leaves its copy of the code.
+      '**/.stryker-tmp/**',
+      '**/reports/mutation/**',
       // Build copies: `pnpm build` writes them from the source.
       'packages/cli/assets/payload/**',
       'packages/cli/assets/analysis/**',
