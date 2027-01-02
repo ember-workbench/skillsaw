@@ -63,6 +63,7 @@ describe('quality.product', () => {
     const root = repo('{}')
     const m = measure(root, { base: 'main', run: runFor(root) })
     expect(m.files.map(f => [f.path, f.test])).toEqual([[FILE, true]])
+    expect(m.files[0]!.lint).toEqual({ 'CQ-BRANCH': 0, 'CQ-SIMP': 0 })
     expect(m.violations).toEqual([])
   })
 
