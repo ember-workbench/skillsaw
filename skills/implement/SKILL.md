@@ -5,8 +5,8 @@ description: Build one ticket or one agreed spec on a feature branch with test-d
 
 # Implement
 
-This skill writes the code of one ticket. Each acceptance criterion gets a test first, then the
-smallest change that makes the test pass, then a commit. The `pr` skill opens the pull request.
+Each acceptance criterion gets a test first, then the smallest change that makes it pass, then a
+commit.
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
@@ -65,8 +65,7 @@ command has no layer: use the tests of the project.
 
 ### 2. Interview
 
-Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`. One ticket is a
-medium task: 0 to 4 gaps.
+Do the interview of `../../procedures/skillsaw-interviews.md` with `reference/interview.md`.
 
 ### 3. Find the commands
 
@@ -85,6 +84,8 @@ Do each acceptance criterion in the order of the spec. For each one:
    (`the "<subject>" matches the design "<ref>"`). Run the test, and see it fail for the right
    reason: the behavior is not there. A test that fails on its setup, an import or a typo proves
    nothing. Correct the test, and run it again.
+   For a rule that is true for each input, also write a property test
+   (`../../procedures/property-tests.md`).
 2. **Green.** Make the smallest change that makes the test pass. Do not add a behavior that no
    test asks for.
 3. **Scoped tests.** Run only the tests of the files that you touched, with the commands of the
@@ -153,6 +154,7 @@ Tell the user each criterion with its test and commit, the gate counts and each 
 
 - [ ] The branch is not the default branch. A later ticket of a PRD is on the branch before it.
 - [ ] Each acceptance criterion has a test, and each test failed for the right reason first.
+- [ ] Each rule for all inputs has a property test, or a reason.
 - [ ] Each commit stages named paths, has no `--no-verify`, and amends no pushed commit.
 - [ ] Each change that a user can see has pictures in the media store, with no secret in them.
 - [ ] Each screen has a design reference before its first test, or the work has no screen.

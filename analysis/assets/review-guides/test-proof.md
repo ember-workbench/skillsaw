@@ -72,7 +72,8 @@ The two sides of the assertion have the same source, so they are always equal.
 
 Flag:
 - An expected value that comes from the same call, constant or query as the actual value.
-- An expected value that the test calculates with a copy of the formula of the product.
+- An expected value that the test calculates with a copy of the formula of the product, also in a
+  property test.
 - A snapshot that the change writes again, with no reason for the new content.
 
 Do not flag:
@@ -80,6 +81,7 @@ Do not flag:
   proves which one the code selects or shows.
 - A comparison of two different inputs or paths, such as `slug('A')` with `slug('a')`, that proves
   a property.
+- A property test that states a rule for the result, such as a range or an order.
 - A round trip, such as encode then decode, when a different test has a literal value.
 
 ## An assertion that does not run (Important)
@@ -91,6 +93,9 @@ Flag:
 - An assertion in a branch, a loop, a callback or a `catch` that possibly does not run.
 - An assertion that returns a promise, with no `await` and no `return`: `expect(locator)` of
   Playwright, a `should` of Harnessed, `.resolves` and `.rejects`.
+- A property test whose library gives a promise, with no `await` and no `return`, such as
+  `fc.assert(…)` in fast-check 5 and later.
+- A property test whose filter or precondition refuses most of the inputs.
 - An assertion that is true for each value, such as "is defined" on an object that the test made.
 
 Do not flag:

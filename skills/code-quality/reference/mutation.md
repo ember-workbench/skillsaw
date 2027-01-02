@@ -20,9 +20,11 @@ Nothing reads `.gts`, `.gjs`, `.vue` and `.svelte` files. The result names them 
 ## Before the first run
 
 - All tests must pass. With a failed test, each tool stops, and the result is an error.
+- Put `"ignoreStatic": true` in `stryker.config.json`. A change in code that runs at the import of
+  a file makes Stryker run all the tests. Those changes can take most of the time.
 - With pnpm, name the package of the test runner in `stryker.config.json`:
   `{"testRunner":"vitest","plugins":["@stryker-mutator/vitest-runner"]}`.
-- Add the work folders to `.gitignore`: `.stryker-tmp`, `reports/mutation` and `mutants`. A run that
+- Add the work folders to `.gitignore`: `.stryker-tmp`, `**/reports/mutation` and `mutants`. A run that
   stops leaves them. `quality mutate` does not count their files, also when git shows them.
 - A test suite that writes to a database or to a service runs many times. Use a test database.
 

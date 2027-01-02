@@ -72,9 +72,8 @@ npx @skillsaw/cli hints <file>…         # the findings on the changed lines, a
 ```
 
 - **The gate** (`quality.gate`: `min`, `margin`, `packages`, `ignore`) is in `reference/gate.md`.
-- **`quality mutate`** needs the mutation tool of each language: `reference/mutation.md`. Run it
-  one time, before a pull request. Write a test for a line that it shows only when a mistake there
-  can hurt a user.
+- **`quality mutate`** needs the mutation tool of each language: `reference/mutation.md`.
+  `../../procedures/mutation-tests.md` says when to run it, and which lines need a test.
 - In JSON, `score` has `before`, `after`, `delta` and `direction`; `null` is not measured.
 - **The base** is `--base`, else `quality.base`, else the pull request base from `gh`, else the
   first of `origin/main`, `origin/master`, `main` and `master` that is not `HEAD`. Tell the
@@ -118,7 +117,8 @@ change. Give no time estimates.
 
 ### Code
 
-1. Write the test first for each change of behavior. See it fail, then make it pass.
+1. Write the test first for each change of behavior. See it fail, then make it pass. For a rule
+   that is true for each input, do `../../procedures/property-tests.md`.
 2. Keep each new or changed function inside the thresholds.
 3. Add no unneeded pattern, class or option, and no suppression comment.
 4. Run `quality measure` and the repo lint and tests. Give their output, and each kept finding

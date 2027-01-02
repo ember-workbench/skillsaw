@@ -308,6 +308,25 @@
   as it is. With no proof, the round does not change the test, and its record says Not proven.
 </p>
 
+<h2 id="property-tests"><a class="anchor" href="#property-tests">Property tests</a></h2>
+<p><code>property-tests.md</code></p>
+<p>
+  A property test states a rule that is true for each input, such as "the value comes back after a
+  round trip". A library makes many inputs and looks for one that breaks the rule.
+  When a criterion is such a rule, the agent writes one next to the example tests
+  (<a href="implement.html">implement</a>). The procedure gives the library of each language. The agent installs one only when
+  you agree.
+</p>
+
+<h2 id="mutation-tests"><a class="anchor" href="#mutation-tests">Mutation tests</a></h2>
+<p><code>mutation-tests.md</code></p>
+<p>
+  <a href="polish-once.html">polish-once</a> runs <code>quality mutate</code> on the changed lines at
+  the levels <code>medium</code> and <code>high</code>, one time for each pull request. It writes a
+  test for a line only when a mistake there can hurt a user. With no mutation tool in the repo, the
+  round record says so, and the round continues. The count is advice, and no gate reads it.
+</p>
+
 <h2 id="finding-proof"><a class="anchor" href="#finding-proof">The proof of a finding</a></h2>
 <p><code>finding-proof.md</code></p>
 <p>

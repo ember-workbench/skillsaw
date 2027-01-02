@@ -125,7 +125,8 @@ The procedures that the skills share load only when a skill names one: the inter
 of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
 review by the CLI of a different AI lab), `changed-behaviour` (a review of the code that a
 change can break and does not touch), `finding-proof` (the run that shows that a serious finding is
-real) and `corrected-tests` (the proof of a corrected test).
+real), `corrected-tests` (the proof of a corrected test), `property-tests` (rules that are true for
+each input) and `mutation-tests` (the changed lines that no test checks).
 
 ## Install
 
