@@ -8,6 +8,7 @@
   },
   "license": "MIT",
   "scripts": {
+    "build:pages": "pnpm --filter '@skillsaw/cli...' build && node scripts/scribe-palette/index.mjs && node packages/cli/dist/cli.js publish tree --assets files --out site/docs",
     "build": "pnpm -r --filter './analysis' --filter './packages/*' run build",
     "typecheck": "pnpm -r --filter './analysis' --filter './packages/*' run typecheck",
     "test": "pnpm -r --filter './analysis' --filter './packages/*' run test && pnpm test:scripts",

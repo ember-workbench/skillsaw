@@ -1,9 +1,5 @@
 name: pages
 
-# Publishes site/ to GitHub Pages: the marketing page, the guide and the example artifacts. It also
-# writes the knowledge base of the repo as one bundle to site/docs/, the URL of tracker.pagesUrl:
-# the viewer, each page at its old address and the Markdown map for agents. The bundle uses the CLI
-# of the commit, so the viewer on the site is the viewer of main.
 on:
   push:
     branches: [main]
@@ -14,60 +10,28 @@ on:
       - '.skillsaw/config.json'
       - 'packages/cli/assets/tree/**'
       - '.github/workflows/pages.yml'
+      - 'package.json'
   workflow_dispatch:
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  workflow_run:
+    workflows: [release]
+    types: [completed]
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 jobs:
-  # The build and the deploy are two jobs. In one job, the deploy step asked for the artifact
-  # too soon after the upload and did not find it, and a second run uploaded a second artifact.
-  build:
-    permissions:
-      contents: read
-      pages: read
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          # No `cache: pnpm`: this job deploys, and other jobs can write that store.
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter '@skillsaw/cli...' build
-      # The search index of the Scribe palette in the site header (scripts/scribe-palette).
-      - run: node scripts/scribe-palette/index.mjs
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
-      - name: Write the knowledge base into the site as one bundle
-        run: node packages/cli/dist/cli.js publish tree --assets files --out site/docs
-      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
-        with:
-          path: site
-
-  deploy:
-    permissions:
-      pages: write
-      id-token: write
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
-    steps:
-      # Pages can refuse a deployment for a short time ("Deployment failed, try again later").
-      # Wait, then try one more time, so that a push publishes with no re-run by hand.
-      - id: deployment
-        continue-on-error: true
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
-      - if: steps.deployment.outcome == 'failure'
-        run: sleep 60
-      - id: retry
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+  pages:
+    # Refresh Pages only after a successful tag run.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        startsWith(github.event.workflow_run.head_branch, 'v')))
+    uses: ember-workbench/release-kit/.github/workflows/pages.yml@7891561277fdf22fed0f00abc9a292d80f93ffff
+    with:
+      build: pnpm build:pages
+      directory: site
+      cache: false
