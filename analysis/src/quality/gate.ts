@@ -10,6 +10,7 @@ import { git } from './git'
 import { changeHealth, fnHealth, limitsOf, type Fn, type FnKey } from './health'
 import { lizard, type Tune } from './measure-stats'
 import { findTool, installHint, realRun, type Run } from './run'
+import { testCheck, type TestCheck } from './product'
 import { isTest, languageOf, loadSpec, thresholdsFor, type Spec, type Thresholds } from './spec'
 
 export interface WorstFn {
@@ -64,18 +65,20 @@ const ignored = (cfg: GateConfig, file: string) =>
  * True for a test file. A package that the config names is product code, so the name of its folder
  * does not count: `packages/test/src/index.ts` is then not a test.
  */
-function isTestOf(cfg: GateConfig, folder: string, file: string): boolean {
-  return isTest(cfg.packages.has(folder) ? posix.relative(folder, file) : file)
+function isTestOf(cfg: GateConfig, check: TestCheck, folder: string, file: string): boolean {
+  return check(file) && (!cfg.packages.has(folder) || isTest(posix.relative(folder, file)))
 }
 
 /** Each file of product code, in the list of its package. */
 function filesOf(root: string, tracked: string[], folders: Set<string>, cfg: GateConfig) {
+  const check = testCheck(root, qualityConfig(root))
   const spec = loadSpec()
   const out = new Map<string, string[]>()
   for (const file of tracked) {
     const folder = packageOf(folders, file)
     if (folder === undefined || !languageOf(spec, file)) continue
-    if (isTestOf(cfg, folder, file) || ignored(cfg, file) || !existsSync(join(root, file))) continue
+    if (isTestOf(cfg, check, folder, file) || ignored(cfg, file) || !existsSync(join(root, file)))
+      continue
     out.set(folder, [...(out.get(folder) ?? []), file])
   }
   return out

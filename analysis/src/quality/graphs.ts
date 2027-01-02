@@ -7,10 +7,11 @@ import { solidityGraph } from './imports-solidity'
 import { importGraph, OWN } from './imports'
 import { named, toolGroups, type Env } from './measure-lint'
 import { parseGraph, type Graph } from './parse'
-import { isTest, languageOf, type Language } from './spec'
+import type { TestCheck } from './product'
+import { languageOf, type Language } from './spec'
 
 /** The languages whose imports skillsaw reads itself: the coupling then needs no tool. */
-const READERS: Record<string, (root: string) => Graph> = {
+const READERS: Record<string, (root: string, isTest: TestCheck) => Graph> = {
   typescript: importGraph,
   go: goGraph,
   rust: rustGraph,
@@ -47,7 +48,8 @@ function sidesOf(env: Env, lang: string, c: Coupling, input: GraphInput): Sides[
   const { files, baseDir } = input
   if (c.tool === OWN) {
     const read = READERS[lang]!
-    return [{ head: read(env.root), base: baseDir ? read(baseDir) : undefined }]
+    const graph = (root: string) => read(root, env.isTest)
+    return [{ head: graph(env.root), base: baseDir ? graph(baseDir) : undefined }]
   }
   const mine = files.filter(f => languageOf(env.spec, f) === lang)
   return toolGroups(env, c.tool, mine).map(({ dir, bin }) => {
@@ -78,7 +80,7 @@ function missNodes(env: Env, lang: string, files: string[], g: Graphs): void {
     f =>
       languageOf(env.spec, f) === lang &&
       existsSync(join(env.root, f)) &&
-      !isTest(f) &&
+      !env.isTest(f) &&
       !/\.d\.ts$/.test(f) &&
       !g.head?.deps[nodeOf(env, g, f)],
   )

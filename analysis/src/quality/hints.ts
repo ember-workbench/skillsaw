@@ -11,12 +11,12 @@ import { FN_KEYS, limitsOf } from './health'
 import { mergeHits, metricOf } from './measure-lint'
 import { lizard as measureFns, type Tune } from './measure-stats'
 import { parseLint, type Hit } from './parse'
+import { testCheck } from './product'
 import { findTool, toolHome, type Run, type Start } from './run'
 import { withSlot } from './slots'
 import { foldersAbove } from './sources'
 import {
   hasFile,
-  isTest,
   languageOf,
   loadSpec,
   standardFor,
@@ -148,7 +148,12 @@ async function fileHints(target: Target): Promise<FileHints> {
   const spec = loadSpec()
   const lang = languageOf(spec, file)
   if (!lang && !standardFor(spec, file).length) return NO_HINT
-  if (isTest(file) || !existsSync(join(root, file)) || ignoredByGit(root, file, run)) return NO_HINT
+  if (
+    testCheck(root, qualityConfig(root))(file) ||
+    !existsSync(join(root, file)) ||
+    ignoredByGit(root, file, run)
+  )
+    return NO_HINT
   const work = async (): Promise<FileHints> => {
     const ranges = changedSinceHead(root, run, file)
     const touched: Touched = (first, last) =>

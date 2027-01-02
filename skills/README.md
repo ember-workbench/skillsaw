@@ -144,6 +144,7 @@ last column tells you that the CLI does not read the key: the agent reads the fi
 | `quality.exempt.metrics` | `["CQ-PARAM"]` | The function metrics that a `skillsaw-exempt` comment can exempt: `CQ-CC`, `CQ-FLOC`, `CQ-PARAM`, `CQ-NEST`. | `analysis/src/quality/exempt.ts` |
 | `quality.exempt.frameworks` | `true` | `false`: a signature or a route handler that a framework sets is not exempt from CQ-PARAM. | `analysis/src/quality/frameworks.ts` |
 | `quality.exempt.decorators` | `[]` | The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM. | `analysis/src/quality/exempt.ts` |
+| `quality.product` | `[]` | The folders of product code whose path has the name of a test folder, for example `src/tests`. Below such a folder, a file is a test only when its own name or a folder below says so. | `analysis/src/quality/product.ts` |
 | `quality.standard.skip` | `{}` | The standard linters, the packages and the guide rules that `quality doctor --check` accepts, each with a reason: `{ "rubocop": "…", "ruff@spikes/a": "…", "S113": "…" }`. | `analysis/src/quality/standard-skip.ts` |
 | `quality.gate.min` | 95 | The minimum health of each package in `quality gate`. | `analysis/src/quality/gate-config.ts` |
 | `quality.gate.margin` | 0 | The gate passes a score that is below the minimum by this number of points. | `analysis/src/quality/gate-config.ts` |

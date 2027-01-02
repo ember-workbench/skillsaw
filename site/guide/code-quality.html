@@ -223,6 +223,12 @@
   a package that needs it. The gate needs lizard. With no lizard it stops with an error, so CI
   is never green with no measurement.
 </p>
+<p>
+  Tests are not in the score. A file in a folder such as <code>tests</code>, <code>spec</code> or
+  <code>e2e</code> is a test. When such a folder has product code, for example
+  <code>src/tests</code>, put it in <code>quality.product</code>. Then the score, the gate, the
+  hints and <code>quality mutate</code> all read it.
+</p>
 
 <h3 id="mutation"><a class="anchor" href="#mutation">Mutation tests on the changed lines</a></h3>
 <p>
@@ -507,6 +513,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <tr><td><code>quality.exempt.metrics</code></td><td><code>[&quot;CQ-PARAM&quot;]</code></td><td>The function metrics that a <code>skillsaw-exempt</code> comment can exempt: <code>CQ-CC</code>, <code>CQ-FLOC</code>, <code>CQ-PARAM</code>, <code>CQ-NEST</code>.</td><td><code>analysis/src/quality/exempt.ts</code></td></tr>
 <tr><td><code>quality.exempt.frameworks</code></td><td><code>true</code></td><td><code>false</code>: a signature or a route handler that a framework sets is not exempt from CQ-PARAM.</td><td><code>analysis/src/quality/frameworks.ts</code></td></tr>
 <tr><td><code>quality.exempt.decorators</code></td><td><code>[]</code></td><td>The decorators, annotations and attributes of the team. A function with one of them is exempt from CQ-PARAM.</td><td><code>analysis/src/quality/exempt.ts</code></td></tr>
+<tr><td><code>quality.product</code></td><td><code>[]</code></td><td>The folders of product code whose path has the name of a test folder, for example <code>src/tests</code>. Below such a folder, a file is a test only when its own name or a folder below says so.</td><td><code>analysis/src/quality/product.ts</code></td></tr>
 <tr><td><code>quality.standard.skip</code></td><td><code>{}</code></td><td>The standard linters, the packages and the guide rules that <code>quality doctor --check</code> accepts, each with a reason: <code>{ &quot;rubocop&quot;: &quot;…&quot;, &quot;ruff@spikes/a&quot;: &quot;…&quot;, &quot;S113&quot;: &quot;…&quot; }</code>.</td><td><code>analysis/src/quality/standard-skip.ts</code></td></tr>
 <tr><td><code>quality.gate.min</code></td><td>95</td><td>The minimum health of each package in <code>quality gate</code>.</td><td><code>analysis/src/quality/gate-config.ts</code></td></tr>
 <tr><td><code>quality.gate.margin</code></td><td>0</td><td>The gate passes a score that is below the minimum by this number of points.</td><td><code>analysis/src/quality/gate-config.ts</code></td></tr>

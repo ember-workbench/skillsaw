@@ -5,7 +5,8 @@ import type { Range } from './git'
 import { parseLint, parseLintConfig, type Hit } from './parse'
 import { findTool, installHint, toolHome, type Run } from './run'
 import { foldersAbove } from './sources'
-import { isTest, languageOf, type Linter, type Spec } from './spec'
+import type { TestCheck } from './product'
+import { languageOf, type Linter, type Spec } from './spec'
 import type { Broken, Measurement } from './measure-types'
 import { touches } from './measure-stats'
 
@@ -16,6 +17,7 @@ export interface Env {
   spec: Spec
   root: string
   run: Run
+  isTest: TestCheck
   tool: (id: string) => string | undefined
   /** Records metrics with no value. With `why`, the tool is present: there is no install command. */
   miss: (language: string, id: string, metrics: string[], why?: string) => void
@@ -38,7 +40,7 @@ export function cached<T>(make: (id: string) => T): (id: string) => T {
   }
 }
 
-export function makeEnv(spec: Spec, root: string, run: Run): Env {
+export function makeEnv(spec: Spec, root: string, run: Run, isTest: TestCheck): Env {
   const tool = cached(id => findTool(spec, id, root, run))
   const install = cached(id => installHint(spec.tools[id]!, run, root))
   const notMeasured: Measurement['notMeasured'] = []
@@ -64,7 +66,7 @@ export function makeEnv(spec: Spec, root: string, run: Run): Env {
   const use: Env['use'] = (id, dir, bin) => {
     if (!used.some(u => u.tool === id && u.dir === dir)) used.push({ tool: id, dir, bin })
   }
-  return { spec, root, run, tool, miss, unreadable, notMeasured, warnings, use, used }
+  return { spec, root, run, isTest, tool, miss, unreadable, notMeasured, warnings, use, used }
 }
 
 /**
@@ -135,11 +137,9 @@ function repoRules(env: Env, l: Linter, { bin, cwd }: Place, file: string | unde
 export const metricOf = (l: Linter, rule: string): string | undefined =>
   Object.keys(l.rules).find(id => l.rules[id]!.some(start => rule.startsWith(start)))
 
-/** True for a finding that counts: in a file that the linter read, not a test, on a changed line. */
+/** True for a finding that counts: in a file that the linter read, on a changed line. */
 const counts = (h: Hit, id: string, st: LintState) =>
-  st.lint.get(h.file)?.[id] !== undefined &&
-  !isTest(h.file) &&
-  touches(h.line, h.end, st.ranges.get(h.file)!.head)
+  st.lint.get(h.file)?.[id] !== undefined && touches(h.line, h.end, st.ranges.get(h.file)!.head)
 
 /** Records the findings. `enabled`: the rules of the repo, or `undefined` when they are not known. */
 function recordHits(l: Linter, enabled: Set<string> | undefined, hits: Hit[], st: LintState) {
@@ -245,5 +245,10 @@ function lintGroup(env: Env, job: Job, g: ToolGroup, st: LintState): void {
   missFailed(env, job, failed)
   const cwd = join(env.root, g.dir)
   const first = g.files[0] && relative(cwd, join(env.root, g.files[0]))
-  recordHits(l, repoRules(env, l, { bin, cwd }, first), mergeHits(hits), st)
+  recordHits(
+    l,
+    repoRules(env, l, { bin, cwd }, first),
+    mergeHits(hits.filter(h => !env.isTest(h.file))),
+    st,
+  )
 }

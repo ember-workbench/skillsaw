@@ -5,7 +5,8 @@ import { posix } from 'node:path'
 import type { Graph } from './parse'
 import { rustPaths, type RustPath } from './rust-paths'
 import { foldersAbove, sourceFiles, textOf } from './sources'
-import { isTest } from './spec'
+import type { TestCheck } from './product'
+import { isTest as usualTest } from './spec'
 
 const { dirname, join, relative } = posix
 
@@ -101,7 +102,7 @@ function resolve(place: Place, p: RustPath, crates: Crate[]): string | undefined
 }
 
 /** Each Rust file of a crate below `root` that is not a test, with the project files that it uses. */
-export function rustGraph(root: string): Graph {
+export function rustGraph(root: string, isTest: TestCheck = usualTest): Graph {
   const match = (name: string) => name === 'Cargo.toml' || name.endsWith('.rs')
   const all = sourceFiles(root, { match, skip: SKIP })
   const crates = all.filter(f => f.endsWith('.toml')).flatMap(f => readCrate(root, f) ?? [])

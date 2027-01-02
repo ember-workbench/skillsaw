@@ -100,6 +100,12 @@ Read each guide before you change more code of its area.</code></pre>
   a package that needs it. The gate needs lizard. With no lizard it stops with an error, so CI
   is never green with no measurement.
 </p>
+<p>
+  Tests are not in the score. A file in a folder such as <code>tests</code>, <code>spec</code> or
+  <code>e2e</code> is a test. When such a folder has product code, for example
+  <code>src/tests</code>, put it in <code>quality.product</code>. Then the score, the gate, the
+  hints and <code>quality mutate</code> all read it.
+</p>
 
 <h3 id="mutation">Mutation tests on the changed lines</h3>
 <p>

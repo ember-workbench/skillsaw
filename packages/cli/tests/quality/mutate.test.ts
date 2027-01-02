@@ -66,6 +66,16 @@ const arg = (args: string[], name: string) => args[args.indexOf(name) + 1]
 const CHANGED = { ...BIN, 'src/a.ts': 'one\nTWO\nthree\nFOUR\n' }
 
 describe('quality mutate', () => {
+  it('changes the code of a folder of quality.product', async () => {
+    const config = JSON.stringify({ quality: { product: ['src/tests'] } })
+    const head = { ...BIN, 'src/tests/run.ts': 'one\n' }
+    const report = reportOf({ 'src/tests/run.ts': { source: 'one\n', mutants: [] } })
+    const on = await mutate({ ...BASE, '.skillsaw/config.json': config }, { ...head }, { report })
+    expect(arg(on.calls[0]!.args, '--mutate')).toBe('src/tests/run.ts')
+    const off = await mutate(BASE, head, { report })
+    expect(off.calls).toEqual([])
+  })
+
   it('shows each change that no test sees, and the lines that no test runs', async () => {
     const report = reportOf({
       'src/a.ts': {

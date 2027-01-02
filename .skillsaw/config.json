@@ -13,6 +13,7 @@
     "tokens": ["packages/cli/assets/runtime/base.css"]
   },
   "quality": {
+    "product": ["packages/cli/src/e2e", "packages/cli/src/tests"],
     "gate": {
       "min": 95,
       "margin": 1
