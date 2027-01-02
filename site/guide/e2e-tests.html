@@ -408,6 +408,42 @@
   design step.
 </p>
 
+<h2 id="live"><a class="anchor" href="#live">A command line program</a></h2>
+<p>
+  A command line program has no screen, so its scenarios start the real program. The check reads
+  the exit code, the output and the files that changed. A program that only says that it saved a
+  note does not pass.
+</p>
+<div class="install">
+  <pre><code><span class="tok-cmd">Scenario:</span> A new note gets its page
+  <span class="tok-cmd">Given</span> a git repository
+  <span class="tok-cmd">When</span> I run `shelf note new <span class="tok-str">"Hold quota"</span>`
+  <span class="tok-cmd">Then</span> the exit code is 0
+  <span class="tok-cmd">And</span> the file <span class="tok-str">"notes/*-hold-quota.md"</span> contains <span class="tok-str">"# Hold quota"</span>
+  <span class="tok-cmd">And</span> only these files changed:
+    <span class="tok-op">|</span> <span class="tok-cmd">notes/*-hold-quota.md</span> <span class="tok-op">|</span></code></pre>
+</div>
+<div class="install" data-copy-block>
+  <pre><code><span class="tok-cmd">npx</span> @skillsaw/cli live verify</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the live check command">Copy</button>
+</div>
+<p>
+  The steps are in the CLI, and a repo cannot add one. Each scenario runs in an empty folder with an
+  empty home folder, after a new build. The program gets no variable of yours. The folders are not a
+  sandbox: a program can still use the network, so write no scenario for a command that changes a
+  remote system.
+</p>
+<div class="install">
+  <pre><code><span class="tok-str">"live"</span><span class="tok-cmd">:</span> {
+  <span class="tok-str">"build"</span><span class="tok-cmd">:</span> <span class="tok-str">"pnpm build"</span>,
+  <span class="tok-str">"programs"</span><span class="tok-cmd">:</span> { <span class="tok-str">"shelf"</span>: <span class="tok-str">"node {root}/dist/bin.js"</span> }
+<span class="tok-cmd">}</span></code></pre>
+</div>
+<p>
+  The check only warns at first: the exit code is 0 when a scenario fails. Add
+  <code>"block": true</code> to the section to make it fail.
+</p>
+
 <h2 id="links"><a class="anchor" href="#links">The links</a></h2>
 <p>
   The ref of a scenario is the path of its feature file from the repo root, <code>#</code>, and

@@ -22,6 +22,7 @@ import { command as lessons } from './commands/lessons'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
 import { command as next } from './commands/next'
+import { command as live } from './commands/live'
 import { command as livery } from './commands/livery'
 import { command as note } from './commands/note'
 import { command as onePager } from './commands/one-pager'
@@ -65,6 +66,7 @@ export const COMMANDS: Command[] = [
   prose,
   walkthrough,
   e2e,
+  live,
   review,
   triage,
   note,

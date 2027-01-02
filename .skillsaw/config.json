@@ -17,5 +17,11 @@
       "min": 95,
       "margin": 1
     }
+  },
+  "live": {
+    "build": "pnpm build",
+    "programs": {
+      "skillsaw": "node {root}/packages/cli/dist/bin.js"
+    }
   }
 }

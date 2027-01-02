@@ -127,6 +127,13 @@ readers of the tools, the health score, the gate, the hints and the review guide
   screen at `tests.visual.threshold`. `screens.ts` finds the changed files of a screen
   (`tests.visual.ui`): with one and no comparison, verify fails. `implement` runs it, and `pr`
   refuses while it fails.
+- `live verify` (`src/live/`) runs the scenarios of a command line program against the real program.
+  `steps.ts` has all the steps, and a repo cannot add one: a step from the author of a change can
+  pass while the program does not work. `feature.ts` reads a file to run it, and refuses each line
+  that it cannot read; `src/tests/gherkin.ts` reads one to show it. `space.ts` makes the empty folder
+  and the empty home folder of a scenario. `verify.ts` refuses a scenario with no run, no result or
+  no effect, and one whose file steps were true before the run. It warns until `live.block` is true.
+  The scenarios of this CLI are in `live/`. Add one when a command writes a file in a new way.
 - `build-component`, `build-backend` and `build-integration` give the rules of one layer.
   `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
   types and their order are only in `skills/tickets/reference/categories.md`.

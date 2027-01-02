@@ -18,6 +18,7 @@ result and, for a Q/A check, a GIF of the run.
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The question bank |
 | [reference/targets.md](reference/targets.md) | The four targets of a run, the config, the target module, the smoke rules, the run commands and CI |
+| [reference/live.md](reference/live.md) | The scenarios of a command line program, which start the real program |
 
 The `qa-steps` and `walkthrough` skills run this procedure when the user wants the missing tests.
 
@@ -39,7 +40,8 @@ The `qa-steps` and `walkthrough` skills run this procedure when the user wants t
 | Cypress | `@badeball/cypress-cucumber-preprocessor` | `@harnessed-ts/gherkin/cypress` |
 | Ember with QUnit | ember-cli-yadda | `@harnessed-ts/gherkin/yadda` |
 
-   If the repo has no Gherkin runner, the interview asks which one to add.
+   If the repo has no Gherkin runner, the interview asks which one to add. A command line program
+   needs no runner and no harness: do `reference/live.md` in place of steps 3 to 7.
 4. Find the harness of each component that a scenario uses. A component package ships its
    harness in its test support, for example `FormHarness` and `SelectHarness` in
    `@ember-formwright/test-support`. Search the repo for `extends ComponentHarness` too.
