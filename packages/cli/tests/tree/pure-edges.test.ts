@@ -657,7 +657,7 @@ describe('the steps and the facts of a page', () => {
       'build | done | implement | 2 of 2 work items have a pull request',
       'polish | done | polish-stack | 2 of 2 pull requests are polished',
       'prove | done | qa-steps | Steps | qa-steps/q',
-      'rollout | current | deploy | 1 of 2 work items are merged: merge the stack from the bottom up | one-pager/o',
+      'rollout | current | land | 1 of 2 work items are merged: land the stack from the bottom up | one-pager/o',
     ])
     const merged = [pull(1, { state: 'merged' }), pull(2, { state: 'merged' })]
     expect(steps(built, merged, [...built, release]).at(-1)).toBe(

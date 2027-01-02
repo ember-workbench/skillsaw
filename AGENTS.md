@@ -131,6 +131,12 @@ readers of the tools, the health score, the gate, the hints and the review guide
   (`build.parallel`) and the model of each role (`models`): the CLI starts no agent, so the agent
   reads these values. The steps of a wave are only in `skills/implement/reference/wave.md`. Only the
   join changes `tree.json`, with `polish ladder open --stack` on the top branch.
+- `land` merges a stack from the bottom up. `src/land/plan.ts` is pure: it gives the one next action
+  from the facts of gh and git. `src/land/land.ts` reads the facts, and keeps the run in
+  `skillsaw/land.json` of the common git folder. A verdict is for the own change of a pull request
+  (`ownDiff` of `src/polish/own-diff.ts`), so it stays after a rebase with no conflict. The run keeps
+  `below`, where the own commits of each branch start: after a squash merge, git cannot find it. The
+  CLI never merges and never pushes.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
@@ -200,7 +206,7 @@ readers of the tools, the health score, the gate, the hints and the review guide
   on the bench (`{ bench: true }`): it has no skill yet.
 - The change ladder is the `ladder` key, and `ladder check` measures a diff against it. The
   deploy targets are the `deploy` key: `skills/deploy/reference/config.md` is the one definition
-  of its format. The rollout of the site has five steps: the one-pager, the deploy checklist,
+  of its format. The rollout of the site has six steps: the one-pager, the merge, the deploy checklist,
   the deploy of the code, the release checklist, then the feature flags. The deploy has two
   entries on the map (`PARTS` in `scripts/site-lifecycle.mjs`): one for each group of its bank.
   `FLOWS` gives the three workflows of the site (`<!--@lifecycle workflows-->`): a feature, a

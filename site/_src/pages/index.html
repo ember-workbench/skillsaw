@@ -66,7 +66,7 @@ description: skillsaw is a set of skills for AI coding agents. It has skills for
       <li>
         <h3>A release that goes the same way each time</h3>
         <p>Without it, the release steps are in the head of one person, and a step that the person forgets goes to production.</p>
-        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
+        <p><a href="guide/one-pager.html"><code>one-pager</code></a>, then <a href="guide/land.html"><code>land</code></a>, then <a href="guide/deploy.html"><code>deploy</code></a>, then <a href="guide/release-checklist.html"><code>release-checklist</code></a> for each application</p>
       </li>
       <li>
         <h3>Code with a test for each criterion</h3>
@@ -978,6 +978,7 @@ The tests run these lines, and no test failed:
           <tr><td><code>gates run</code></td><td>Run the gate commands of the repo. A gate that passed on the same code does not run again.</td></tr>
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
+          <tr><td><code>land start</code>, <code>status</code>, <code>verdict</code></td><td>Give the next action to merge a stack from the bottom up: verify, merge, move the next branch, wait or stop.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>

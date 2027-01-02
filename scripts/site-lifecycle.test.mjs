@@ -31,14 +31,21 @@ describe('lifecycle', () => {
     )
   })
 
-  it('has the five steps of the rollout: one-pager, deploy checklist, deploy code, release checklist, feature flags', () => {
+  it('has the six steps of the rollout: one-pager, land, deploy checklist, deploy code, release checklist, feature flags', () => {
     assert.deepEqual(
       phase('rollout').skills.map(s => s.name),
-      ['one-pager', 'deploy:check', 'deploy:run', 'release-checklist', 'feature-flags'],
+      ['one-pager', 'land', 'deploy:check', 'deploy:run', 'release-checklist', 'feature-flags'],
     )
     assert.deepEqual(
       phase('rollout').skills.map(s => s.title),
-      ['one-pager', 'deploy checklist', 'deploy code', 'release-checklist', 'feature flags'],
+      [
+        'one-pager',
+        'land',
+        'deploy checklist',
+        'deploy code',
+        'release-checklist',
+        'feature flags',
+      ],
     )
     assert.ok(!phase('plan').skills.some(s => s.name === 'one-pager'))
   })
