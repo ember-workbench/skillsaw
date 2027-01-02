@@ -104,6 +104,7 @@
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 <li><a href="remediate-comments.html">remediate-comments</a></li>
+<li><a href="lessons.html">lessons</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -113,6 +114,7 @@
 </ul></li>
 <li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="land.html">land</a></li>
 <li><a href="deploy.html">deploy</a></li>
 <li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
@@ -161,7 +163,7 @@
   <li><strong>Check the scope.</strong> The agent finds the base and tells you the number of files and lines.</li>
   <li><strong>Simplify pass.</strong> Smaller and clearer code, with the same behaviour.</li>
   <li><strong>Code-quality pass.</strong> The Review role of <a href="code-quality.html"><code>code-quality</code></a>: measure, then fix the findings.</li>
-  <li><strong>Code-review pass.</strong> Defects, and the rules of the root <code>REVIEW.md</code>. <code>polish guides</code> lists the <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish review</code> refuses a round record that does not include all of them. Then the <a href="#area-review">area review</a>: one review for each <a href="review-guide.html">review guide</a> that matches the changed files, and for each <a href="review-guide.html#nested">nested <code>REVIEW.md</code></a>. A fix that changes behaviour gets a test first, and the test must fail before the fix. A test that proves nothing gets <a href="rules.html#corrected-tests">a proof before and after its correction</a>.</li>
+  <li><strong>Code-review pass.</strong> Defects, and the rules of the root <code>REVIEW.md</code>. <code>polish guides</code> lists the <code>REVIEW.md</code> of the root and of each folder above a changed file. <code>polish review</code> refuses a round record that does not include all of them. Then the <a href="#area-review">area review</a>: one review for each <a href="review-guide.html">review guide</a> that matches the changed files, and for each <a href="review-guide.html#nested">nested <code>REVIEW.md</code></a>. Each Critical or Important finding has <a href="rules.html#finding-proof">a proof</a>: a command and its output that show the failure. A fix that changes behaviour gets a test first, and the test must fail before the fix. A test that proves nothing gets <a href="rules.html#corrected-tests">a proof before and after its correction</a>.</li>
   <li><strong>Security-review pass.</strong> Input paths, links, dependencies and outside requests.</li>
   <li><strong>Gates.</strong> The lint, type and test commands of your repo, with the pass and fail counts. At <code>medium</code> and <code>high</code>, the <a href="rules.html#mutation-tests">mutation tests</a> of the changed lines. Then a second measurement.</li>
   <li><strong>Round record.</strong> The agent writes the record of each finding, then verifies the record against the code.</li>
@@ -708,6 +710,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 27 · round 1 · level medium</p>
 <p>When <code>design.ts</code> threw as it loaded, <code>switchyard design check</code> gave a stack trace from a cache file. The other commands print one message.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -719,6 +722,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 27 · round 1 · level medium</p>
 <p><code>toDrizzle</code> with the option <code>table: '2024_orders'</code> wrote source with a constant name that starts with a digit. That source does not compile.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -740,6 +744,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🛡️ Security review · finding 11 of 27 · round 1 · level medium</p>
 <p><code>isSafeLink</code> accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -1018,6 +1023,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 24 · round 2 · level medium</p>
 <p>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>
@@ -1029,6 +1035,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 24 · round 2 · level medium</p>
 <p>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>
@@ -1189,6 +1196,8 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="table-wrap" tabindex="0" role="group" aria-label="Table"><table>
 <thead><tr><th>Key</th><th>Default</th><th>Meaning</th><th>Who reads it</th></tr></thead>
 <tbody>
+<tr><td><code>models.review</code></td><td>The model of the session</td><td>The model of each agent that reviews an area or a layer of a stack. <code>polish.reviewer</code> wins when it is not <code>self</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>. <code>agents set --review</code>.</td></tr>
+<tr><td><code>models.verify</code></td><td>The model of the session</td><td>The model of the agent that checks the claims of a polish round, or that runs a change before its merge.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>land</code>. <code>agents set --verify</code>.</td></tr>
 <tr><td><code>polish.level</code></td><td><code>medium</code></td><td>The default review level: <code>low</code>, <code>medium</code> or <code>high</code>.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>
 <tr><td><code>polish.reviewer</code></td><td><code>self</code></td><td>The lab of the code review, the area review and the security review: <code>self</code>, <code>auto</code>, <code>&lt;lab&gt;</code> or <code>&lt;lab&gt;/&lt;model&gt;</code> (<code>procedures/cross-lab-review.md</code>).</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code>, <code>remediate-comments</code></td></tr>
 <tr><td><code>polish.comments</code></td><td><code>false</code> (<code>pr</code>: <code>true</code>)</td><td><code>true</code>: each round makes a commit and posts a comment on the pull request, or writes it to <code>.skillsaw/polish/</code> when there is no pull request. <code>polish-stack</code> writes each review to a file, and posts it only after the user pushed.</td><td>Agent: <code>polish-once</code>, <code>polish-loop</code>, <code>polish-stack</code>, <code>pr</code></td></tr>

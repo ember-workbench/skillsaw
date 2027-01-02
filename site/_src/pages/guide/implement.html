@@ -8,6 +8,7 @@ description: The implement skill builds one ticket on a feature branch with a te
 <ul class="jump">
   <li><a href="#why">Why</a></li>
   <li><a href="#layers">The layers</a></li>
+  <li><a href="#waves">Tickets at the same time</a></li>
   <li><a href="#before">Before it starts</a></li>
   <li><a href="#when">When and how</a></li>
   <li><a href="#gate">The full gate</a></li>
@@ -42,6 +43,25 @@ description: The implement skill builds one ticket on a feature branch with a te
   One PRD is one stack. The first ticket starts from the default branch, and each later ticket
   starts from the branch of the ticket before it.
 </p>
+
+<h2 id="waves">Tickets at the same time</h2>
+<p>
+  Two tickets that do not wait for each other can build at the same time. A wave is each ticket of a
+  PRD whose blockers are built, up to a limit. The default limit is 3.
+</p>
+<ol>
+  <li><strong>Ask.</strong> The agent asks the questions of all tickets of the wave together. A build asks nothing.</li>
+  <li><strong>Build.</strong> Each ticket gets its own worktree, its own branch from the top of the stack, and its own subagent. It runs the full gate. It does not push.</li>
+  <li><strong>Join.</strong> <code>build join</code> prints the git commands that put the branches on one stack, in the ticket order. Then the full gate runs on the new top.</li>
+  <li><strong>Open.</strong> The pull requests open from the bottom up, so the PRD is still one stack.</li>
+</ol>
+<p>
+  A ticket that stops does not stop the others. It goes to the next wave. An agent with no subagents
+  builds the same tickets one after the other, and gets the same stack. Each build gets a number in
+  <code>SKILLSAW_SLOT</code>, so that your project can give each one its own port or test database.
+</p>
+<pre><code>npx @skillsaw/cli next docs/prd/2026-12-01-billing-export
+npx @skillsaw/cli agents set --parallel 3 --build sonnet --review opus</code></pre>
 
 <h2 id="before">Before it starts</h2>
 <ul>
@@ -116,4 +136,4 @@ Not ready:
 
 <h2 id="config">Config keys</h2>
 <p>The <a href="configure.html"><code>configure</code></a> skill sets them.</p>
-<!--@config pr.media polish.gates tests.visual.designs tests.visual.threshold tests.visual.ui-->
+<!--@config build.parallel models. pr.media polish.gates tests.visual.designs tests.visual.threshold tests.visual.ui-->

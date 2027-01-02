@@ -20,7 +20,7 @@ function diff(exec: Exec, cwd: string, args: string[]): string | undefined {
  * The diff of the branch with no place in it: no blob ID and no line number. The lines next to a
  * change are in it, so a change below that touches them gives a different diff.
  */
-function ownDiff(exec: Exec, cwd: string, r: Range): string | undefined {
+export function ownDiff(exec: Exec, cwd: string, r: Range): string | undefined {
   return diff(exec, cwd, ['--binary', ...FLAGS, `${r.below}...${r.head}`])
     ?.split('\n')
     .filter(l => !l.startsWith('index '))

@@ -13,6 +13,7 @@ commit.
 | File | Contents |
 |------|----------|
 | [reference/interview.md](reference/interview.md) | The sources and the question bank |
+| [reference/wave.md](reference/wave.md) | Two or more tickets of a PRD at the same time |
 | [reference/pictures.md](reference/pictures.md) | The pictures of visual work: the capture, the media store and the ticket comment |
 
 **Status.** Last, do `../../procedures/skillsaw-status.md`.
@@ -26,7 +27,8 @@ Stop and tell the user when one of these is not true.
    make a feature branch first, with the pattern of `ladder.branch` or the style of the repo.
    **One PRD is one stack.** The first ticket of a PRD starts from the default branch. Each later
    ticket starts from the branch of the ticket before it: `git switch -c <branch> <branch below>`.
-   That branch is the base of the pull request and of `e2e verify`.
+   That branch is the base of the pull request and of `e2e verify`. Tickets that do not wait for
+   each other build together: `reference/wave.md`.
 2. **An agreed spec with acceptance criteria.** Get it from one of these sources:
    - The ticket in the tracker that `configure` named (`npx @skillsaw/cli tracker show`). Read
      it with the tracker tool of the agent, if it has one. Else ask the user to paste it.
@@ -58,8 +60,8 @@ Then find the layer of the ticket: its suggested skills name it. Read the skill 
 | Back end | `build-backend` | One unit through its public side: the model, the request or the queue |
 | Integration | `build-integration` | A Playwright scenario of the flow, through harnesses, with each screen compared with its design |
 
-A ticket with two layers is too large. Stop, and offer the `tickets` skill to cut it. A refactor, a
-tool or a command has no layer: use the steps below with the tests of the project.
+A ticket with two layers is too large: stop, and offer the `tickets` skill. A refactor, a tool or a
+command has no layer: use the tests of the project.
 
 ### 2. Interview
 
@@ -153,11 +155,10 @@ Tell the user each criterion with its test and commit, the gate counts and each 
 - [ ] The branch is not the default branch. A later ticket of a PRD is on the branch before it.
 - [ ] Each acceptance criterion has a test, and each test failed for the right reason first.
 - [ ] Each rule for all inputs has a property test, or a reason.
-- [ ] Each change is the smallest change that made its test pass.
 - [ ] Each commit stages named paths, has no `--no-verify`, and amends no pushed commit.
 - [ ] Each change that a user can see has pictures in the media store, with no secret in them.
 - [ ] Each screen has a design reference before its first test, or the work has no screen.
-- [ ] The ticket has one layer, and its skill gave the test of each criterion. Or it has no layer.
+- [ ] The ticket has one layer, and its skill gave the test of each criterion.
 - [ ] Each test of the UI goes through a harness.
 - [ ] For a component or an integration, `npx @skillsaw/cli e2e verify` passed, with no loosened threshold and no new mask.
 - [ ] The person approved each change to a design reference.

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -118,6 +118,53 @@ describe('next', () => {
     ])
     const text = await run(root, 'next')
     expect(text.out).toContain(`${IDEA}  Export  Ann  next: PRD (prd)`)
+  })
+
+  it('gives the waves of the tickets while Build is the next step', async () => {
+    const root = await repo()
+    const file = join(root, PRD, 'index.html')
+    const work = (id: string, depends: string) =>
+      `<article class="work" id="${id}" data-depends="${depends}" data-reqs="FR-1" data-estimate="2" data-team="Web" data-issue="https://tracker.example.com/${id}"><h3><span class="work-id">${id}</span>Title of ${id}</h3><p>Scope.</p></article>`
+    const cards = [
+      work('WI-1', ''),
+      work('WI-2', 'WI-1'),
+      work('WI-3', 'WI-1'),
+      work('WI-4', 'WI-9'),
+    ]
+    const page = readFileSync(file, 'utf8')
+      .replace(
+        / {2}<article class="work"[\s\S]*?(?= {2}<details class="more"><summary>Show the dependencies)/,
+        () => `${cards.join('\n')}\n`,
+      )
+      .replace(
+        /(<dd data-meta="status") data-status="[^"]*">\s*<span class="tag"[^>]*>[^<]*<\/span>/,
+        '$1 data-status="approved"><span class="tag">Approved</span>',
+      )
+    writeFileSync(file, page)
+    writeFileSync(
+      join(root, 'docs/tree.json'),
+      JSON.stringify({
+        artifacts: {
+          'polish/one': {
+            title: 'One',
+            branch: 'one',
+            pr: 1,
+            state: 'open',
+            parent: `prd/2026-11-03-export#WI-1`,
+            rungs: [],
+          },
+        },
+      }),
+    )
+    await run(root, 'agents', 'set', '--parallel', '1', '--build', 'sonnet')
+    const r = await run(root, 'next', IDEA)
+    expect(r.out, r.err).toContain('Next: Build, with the implement skill')
+    expect(r.out).toContain('Wave: WI-2 (limit 1), then WI-3')
+    expect(r.out).toContain('Stuck: WI-4 waits for WI-9')
+    const json = JSON.parse((await run(root, 'next', PRD, '--json')).out)
+    expect(json.build).toMatchObject({ parallel: 1, models: { build: 'sonnet' } })
+    expect(json.build.waves[0][0]).toMatchObject({ id: 'WI-2', title: 'Title of WI-2' })
+    expect(JSON.parse((await run(root, 'next', BUG, '--json')).out)).not.toHaveProperty('build')
   })
 
   it('refuses a page that is in no feature and no bug', async () => {

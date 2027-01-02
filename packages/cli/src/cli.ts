@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { UsageError, type Command, type IO } from './core/command'
 import { repoRoot } from './core/repo'
 import { command as adr } from './commands/adr'
+import { command as agents } from './commands/agents'
 import { command as bug } from './commands/bug'
+import { command as build } from './commands/build'
 import { command as deploy } from './commands/deploy'
 import { command as design } from './commands/design'
 import { command as docs } from './commands/docs'
@@ -15,6 +17,8 @@ import { command as idea } from './commands/idea'
 import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
 import { command as ladder } from './commands/ladder'
+import { command as land } from './commands/land'
+import { command as lessons } from './commands/lessons'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
 import { command as next } from './commands/next'
@@ -45,6 +49,7 @@ export const COMMANDS: Command[] = [
   docs,
   design,
   tracker,
+  agents,
   index,
   idea,
   adr,
@@ -53,6 +58,8 @@ export const COMMANDS: Command[] = [
   quality,
   polish,
   remediate,
+  land,
+  lessons,
   gates,
   hints,
   prose,
@@ -68,6 +75,7 @@ export const COMMANDS: Command[] = [
   deploy,
   tree,
   next,
+  build,
   markdown,
   publish,
   template,

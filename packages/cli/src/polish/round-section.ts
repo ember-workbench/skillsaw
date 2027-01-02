@@ -1,6 +1,7 @@
 // The section of the quality report for one polish round: the parts that the review comment
 // does not show when the report is published (the table, the checks, the notes, the gates).
 import { escapeHtml as e, fold } from '../core/html'
+import { proofLine } from './proof'
 import type { RoundRecord } from './record'
 import { passTexts, roundTitle, sortFindings, stateText, timeText, verifyLine } from './review'
 
@@ -17,7 +18,10 @@ function findingsTable(r: RoundRecord): string {
       e(f.pass),
       e(f.severity),
       `<code>${e(where)}</code>`,
-      rich(`${f.id ? `${f.id}: ` : ''}${f.finding}`),
+      [`${f.id ? `${f.id}: ` : ''}${f.finding}`, proofLine(f)]
+        .filter(Boolean)
+        .map(rich)
+        .join('<br>'),
       rich(f.remediation.trim() === 'None.' ? '' : f.remediation),
       rich(stateText(f, r.commit)),
     ]

@@ -53,10 +53,21 @@ const sentence = text => {
   return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`
 }
 
+// The rounds of 2026-12-02 are older than the proof of a finding, so no record has one.
+const NO_PROOF = { proof: { unproven: 'This round is older than the proof of a finding.' } }
+const needsProof = (pass, severity) => severity !== 'Nit' && /review$/.test(pass)
+
 function finding(row) {
   const [, pass, severity, location, text, remediation, state] = cells(row)
   const [, file, line] = /^`([^`:]+)(?::(\d+))?`$/.exec(location)
-  let f = { pass, severity, file, ...(line ? { line: Number(line) } : {}), finding: text }
+  let f = {
+    pass,
+    severity,
+    file,
+    ...(line ? { line: Number(line) } : {}),
+    finding: text,
+    ...(needsProof(pass, severity) ? NO_PROOF : {}),
+  }
   const fixed = /^Fixed in `([0-9a-f]+)`(, in part)?$/.exec(state)
   if (fixed) {
     const part = fixed[2] ? ' The fix is in part.' : ''

@@ -14,7 +14,7 @@ each pull request: in a loop, only in round 1.
 
 | The line | What to do |
 |----------|------------|
-| A mistake there gives a user a wrong result, loses data or opens access. | An `Important` finding of the code-review pass. Write a test that fails for that change. |
+| A mistake there gives a user a wrong result, loses data or opens access. | An `Important` finding of the code-review pass. Write a test that fails for that change. Its `proof` (`finding-proof.md`) is the command and the line of its output. |
 | The changed code does the same as the product code. | Nothing. Do not count it. |
 | A log text, a label or a default that no user sees. | Nothing. |
 

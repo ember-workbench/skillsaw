@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>polish-loop · skillsaw guide</title>
-<meta name="description" content="The polish-loop skill repeats polish-once. It stops when a round changes nothing or the quality score does not increase. It also stops at its round limit. See a real loop: 64, then 69, then 74.">
+<meta name="description" content="The polish-loop skill repeats polish-once. It stops when a round changes nothing, or when a round with no serious fix does not increase the score. It also stops at its round limit. See a real loop: 64, then 69, then 74.">
 <link rel="canonical" href="https://ember-workbench.dev/skillsaw/guide/polish-loop.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="skillsaw">
 <meta property="og:title" content="polish-loop · skillsaw guide">
-<meta property="og:description" content="The polish-loop skill repeats polish-once. It stops when a round changes nothing or the quality score does not increase. It also stops at its round limit. See a real loop: 64, then 69, then 74.">
+<meta property="og:description" content="The polish-loop skill repeats polish-once. It stops when a round changes nothing, or when a round with no serious fix does not increase the score. It also stops at its round limit. See a real loop: 64, then 69, then 74.">
 <meta property="og:url" content="https://ember-workbench.dev/skillsaw/guide/polish-loop.html">
 <meta property="og:image" content="https://ember-workbench.dev/skillsaw/social-card.png">
 <meta property="og:image:width" content="1200">
@@ -104,6 +104,7 @@
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 <li><a href="remediate-comments.html">remediate-comments</a></li>
+<li><a href="lessons.html">lessons</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -113,6 +114,7 @@
 </ul></li>
 <li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="land.html">land</a></li>
 <li><a href="deploy.html">deploy</a></li>
 <li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
@@ -163,11 +165,12 @@
     <thead><tr><th>Condition</th><th>Test</th><th>Outcome</th></tr></thead>
     <tbody>
       <tr><td>Stable</td><td>The round changed no file.</td><td><code>STABLE</code></td></tr>
-      <tr><td>Score</td><td>The round changed files, and the score after the round is not higher than the score before it.</td><td><code>SCORE</code></td></tr>
+      <tr><td>Score</td><td>The round changed files, and the score after the round is not higher than the score before it. The round also fixed no Critical and no Important finding.</td><td><code>SCORE</code></td></tr>
       <tr><td>Limit</td><td>The round number is equal to the round limit.</td><td><code>LIMIT</code></td></tr>
     </tbody>
   </table>
 </div>
+<p>The fix of a defect usually does not change the score, and it can add a new defect. So after a Critical or Important fix, a next round always reads that fix, up to the round limit.</p>
 <p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step. It also has each finding that is not fixed, with the reason.</p>
 
 <h2 id="scope"><a class="anchor" href="#scope">What a later round reads</a></h2>
@@ -665,6 +668,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 27 · round 1 · level medium</p>
 <p>When <code>design.ts</code> threw as it loaded, <code>switchyard design check</code> gave a stack trace from a cache file. The other commands print one message.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -676,6 +680,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 27 · round 1 · level medium</p>
 <p><code>toDrizzle</code> with the option <code>table: '2024_orders'</code> wrote source with a constant name that starts with a digit. That source does not compile.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -697,6 +702,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🛡️ Security review · finding 11 of 27 · round 1 · level medium</p>
 <p><code>isSafeLink</code> accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>debe71e</code></p>
@@ -975,6 +981,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 9 of 24 · round 2 · level medium</p>
 <p>The <code>designs</code> script called the <code>switchyard</code> command by name. In a clone where the install ran before the first build, the command has no link, and <code>pnpm --filter docs-app start</code> stopped with &quot;command not found&quot;.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>
@@ -986,6 +993,7 @@ and the scores are 64, 69 and 74. The findings and the fixes are from the first 
 <div class="thread-msg md">
 <p>🟠 <strong>Important</strong> · 🔍 Code review · finding 10 of 24 · round 2 · level medium</p>
 <p>The round comment of round 1 made <code>pnpm format:check</code> fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.</p>
+<p><strong>Unproven</strong> This round is older than the proof of a finding.</p>
 </div>
 <div class="thread-msg reply md">
 <p><strong>State</strong> ✅ Fixed in <code>38a5b0f</code></p>

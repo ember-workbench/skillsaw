@@ -2,6 +2,7 @@
 // project, their statuses, the tickets of the work items and the pull requests. No skill writes a
 // step, so a skill that stops early leaves no wrong status. This file has no file access, like
 // core.ts, so a test can use it with no files.
+import type { BuildItem } from '../build/waves'
 import { OLD_STATES, splitParent, type Ladder, type Page, type TreeNode } from './core'
 
 export type StepState = 'done' | 'current' | 'todo' | 'skipped'
@@ -45,9 +46,27 @@ function stackOf(items: { id: string; prd: string }[], ladders: Ladder[], shippe
     /** The stack is polished and waits for its merge. */
     mergeNote:
       each(polished) && !each(merged)
-        ? `${merged} of ${total} work items are merged: merge the stack from the bottom up`
+        ? `${merged} of ${total} work items are merged: land the stack from the bottom up`
         : undefined,
   }
+}
+
+/** The live PRDs at or below a page. */
+const prdsOf = (node: TreeNode) => flatten(node).filter(p => live(p) && p.kind === 'prd')
+
+/** Each work item of a feature, with its blockers and if it has a pull request. */
+export function buildItems(node: TreeNode, ladders: Ladder[]): BuildItem[] {
+  const pulls = new Set(ladders.filter(l => l.state !== 'closed').map(l => l.parent))
+  return prdsOf(node).flatMap(p =>
+    (p.workItems ?? []).map(({ id, title, issue, depends = [] }) => ({
+      key: `${p.key}#${id}`,
+      id,
+      title,
+      issue,
+      depends: depends.map(d => `${p.key}#${d}`),
+      built: pulls.has(`${p.key}#${id}`),
+    })),
+  )
 }
 
 /** What the steps of a feature read: the pages below the idea, their work items and their stack. */
@@ -142,7 +161,7 @@ function rolloutStep({ shipped, stack, onePager }: Feature): Draft {
   return {
     id: 'rollout',
     title: 'Rollout',
-    skill: onePager ? 'deploy' : 'one-pager',
+    skill: !onePager ? 'one-pager' : stack.mergeNote ? 'land' : 'deploy',
     key: onePager?.key,
     done: shipped,
     note: shipped ? 'Shipped' : (stack.mergeNote ?? page),
