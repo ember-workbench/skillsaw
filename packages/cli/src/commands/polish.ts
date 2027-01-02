@@ -35,6 +35,7 @@ import {
   type RoundFinding,
   type RoundRecord,
 } from '../polish/record'
+import { missingProofs } from '../polish/proof'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan, type ReviewFacts } from '../polish/review'
 import {
@@ -66,8 +67,8 @@ const USAGE = `skillsaw polish <action>
                        links it in the bundle (tree.json), else under tracker.pagesUrl, else gives
                        its path, also in a line after the round table. Exit code 1: the text of the
                        record is not STE (\`prose check\`), "guides" does not list a review guide of
-                       the diff (\`polish guides\`), or the page key names no report page; nothing
-                       posts.
+                       the diff (\`polish guides\`), a Critical or Important finding of a review has
+                       no "proof", or the page key names no report page; nothing posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -178,10 +179,12 @@ const USAGE = `skillsaw polish <action>
                        the link of the published page into "report" of the ledger, and builds no
                        page.
 
-  ladder open [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
+  ladder open [--parent DIR[#WI-n]] [--pr NUMBER] [--stack] [--repo OWNER/NAME]
                        Record the pull request of the current branch as a ladder with no round, then
                        build the tree. Run it when the pull request opens: \`skillsaw next\` then
                        knows that the layer is built. It finds the parent as \`ladder add\` does.
+                       --stack records each pull request of the stack of the current branch, in
+                       one write. The parent of each one then comes from its body or its ticket.
 
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
@@ -401,6 +404,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   // People read this text on the pull request: it must be STE before the plan or the post.
   const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
   if (prose.length) return refuse(io, file, prose)
+  const unproven = missingProofs(record.findings)
+  if (unproven.length) return refuse(io, file, unproven)
   // A page key must name a report page of the quality folder, so the link of the review opens.
   const page = pageOf(io.cwd, record)
   if (page && !existsSync(join(io.cwd, page.path)))
@@ -640,7 +645,9 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     summary:
       'Post the findings of a polish round as a GitHub review, list the review guides of a diff, measure the time of each step of a round, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
-      const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish', 'areas'] })
+      const args = parseArgs(argv, {
+        booleans: ['post', 'write', 'json', 'finish', 'areas', 'stack'],
+      })
       const action = ACTIONS.get(args.positionals[0])
       checkRepo(args)
       if (action) return action(exec, args, io, deps)

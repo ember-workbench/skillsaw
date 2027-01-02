@@ -69,6 +69,11 @@ Each run is a paid model call. The interview stops a run with no person, so thes
 the start of a skill. `evals/procedures/` (`--tag procedure`) tests that an agent opens a procedure
 that a skill names. Run it after a change to these references.
 
+`evals/outcomes/` tests the work of a skill: a hidden probe runs the product after each commit, and the
+graders read its result. `node scripts/eval-outcomes.mjs` runs it with and without the plugin, and
+`scripts/eval-compare.mjs` says if a shorter text gives the same score. Before you add text to a skill, or
+remove it, read `evals/README.md`. `scripts/eval-outcomes.test.mjs` runs each fixture with no model.
+
 `rules/` loads in each session of a host repo. Put a text there only when it is for all work, or
 give it `paths`. Put a text that only skills read in `procedures/`. In a skill, write the path from
 the file to the procedure: with only a file name, agents did not find it. `scripts/procedures.test.mjs`
@@ -125,6 +130,23 @@ readers of the tools, the health score, the gate, the hints and the review guide
 - `build-component`, `build-backend` and `build-integration` give the rules of one layer.
   `implement` has the steps, the commits and the gate, and reads the skill of the layer. The
   types and their order are only in `skills/tickets/reference/categories.md`.
+- The tickets of a PRD build in waves (ADR-0002). `src/build/waves.ts` gives the waves and has no
+  file access. `next` prints them, and `next --json` has them in `build`. `src/build/join.ts` prints
+  the rebase commands of a wave, and never runs one. `src/build/settings.ts` has the limit
+  (`build.parallel`) and the model of each role (`models`): the CLI starts no agent, so the agent
+  reads these values. The steps of a wave are only in `skills/implement/reference/wave.md`. Only the
+  join changes `tree.json`, with `polish ladder open --stack` on the top branch.
+- `land` merges a stack from the bottom up. `src/land/plan.ts` is pure: it gives the one next action
+  from the facts of gh and git. `src/land/land.ts` reads the facts, and keeps the run in
+  `skillsaw/land.json` of the common git folder. A verdict is for the own change of a pull request
+  (`ownDiff` of `src/polish/own-diff.ts`), so it stays after a rebase with no conflict. The run keeps
+  `below`, where the own commits of each branch start: after a squash merge, git cannot find it. The
+  CLI never merges and never pushes.
+- `lessons` finds the mistakes that come back. `src/lessons/find.ts` reads the round records, the
+  findings of the rungs in `tree.json` and the review comments on GitHub. It groups only by a metric or
+  a guide: the agent finds the same cause in the rest. `src/lessons/store.ts` keeps
+  `.skillsaw/lessons.json`, a file for a commit. `LEVELS` has the order of the levels. A lesson that
+  comes back needs a stronger one, and `lessons check` fails when a file does not have its `name`.
 - A review guide is one Markdown file for one area of responsibility. It is different from a
   rule: the reviewer of its area reads it, and `hints` names it to the agent that edits a file
   of the area. `skills/review-guide/reference/guide-format.md` is the one definition of its format, of the severity of its sections, of the nested
@@ -199,7 +221,7 @@ readers of the tools, the health score, the gate, the hints and the review guide
   on the bench (`{ bench: true }`): it has no skill yet.
 - The change ladder is the `ladder` key, and `ladder check` measures a diff against it. The
   deploy targets are the `deploy` key: `skills/deploy/reference/config.md` is the one definition
-  of its format. The rollout of the site has five steps: the one-pager, the deploy checklist,
+  of its format. The rollout of the site has six steps: the one-pager, the merge, the deploy checklist,
   the deploy of the code, the release checklist, then the feature flags. The deploy has two
   entries on the map (`PARTS` in `scripts/site-lifecycle.mjs`): one for each group of its bank.
   `FLOWS` gives the three workflows of the site (`<!--@lifecycle workflows-->`): a feature, a
@@ -213,6 +235,10 @@ readers of the tools, the health score, the gate, the hints and the review guide
   `agents/`. Its findings have the pass `Guide: <name> (<level>)` in the round record
   (`isGuidePass` in `src/polish/record.ts`). `guides` of the record lists only the `REVIEW.md`
   files.
+- A Critical or Important finding of a review has a `proof` in the round record
+  (`src/polish/proof.ts`): a command and the output that shows the failure, or `unproven` with the
+  reason. `readRecord` accepts a record with no proof, because old records have none.
+  `polish review` refuses it. `procedures/finding-proof.md` is the one definition of the method.
 - `polish-stack` polishes a stack of pull requests as one change. Its state is the ledger,
   `.skillsaw/polish/stack-<top>/ledger.json` (`src/polish/ledger.ts`): the stack, the saved
   heads of each round, the contract map, the messages and the decisions. The agent writes the

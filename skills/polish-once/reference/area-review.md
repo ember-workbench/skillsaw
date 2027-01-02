@@ -2,22 +2,23 @@
 
 The general code review finds defects in all the changed files. The area review checks the
 changed files of one area against its review guide. `review-guide/reference/guide-format.md`
-defines the guide, its sections, the nested `REVIEW.md`, the chain and the match.
+defines the guide, the nested `REVIEW.md`, the chain and the match.
 
 ## Procedure
 
 1. Run `npx @skillsaw/cli polish guides --base <base> --areas`. It prints each guide that matches
    the changed files, with its files. When `polish-loop` gives a list of files, run
    `npx @skillsaw/cli hints <file>…` on that list: it can have files that the diff does not change.
-2. With no match, stop. Give one line in the result: "No review guide matches the diff."
+2. With no match, stop, and say so in the result.
 3. Fill the prompt below for each guide that matches. `{base}` is
    `git merge-base <base> HEAD`.
    - **With `reviewer` not `self`:** run each prompt as `../../../procedures/cross-lab-review.md` says.
    - **You are the main agent of the session, and you can start subagents:** start one
-     read-only subagent for each guide, at the same time. Give each one only its prompt.
-   - **If not:** follow the prompt yourself, one guide at a time.
-4. Remove a finding that is not real ("A finding" in `passes.md`), or that a rule of the repo
-   contradicts: the rule wins.
+     read-only subagent for each guide, at the same time, with the model of `models.review`, if set.
+     Give each one only its prompt.
+   - **If not:** follow the prompt yourself.
+4. Remove a finding that is not real ("A finding" in `passes.md`), or that a rule contradicts:
+   the rule wins.
 5. Fix the findings that the level includes.
 6. Add one `passes` entry for each guide to the round record.
 

@@ -25,6 +25,7 @@ export const record = () => ({
       remediation: '`finish()` now sets the count to zero. A new test shows the defect.',
       state: 'fixed',
       sha: '3f9c2ab',
+      proof: { command: 'pnpm test retry', output: 'expected 0, got 3' },
     },
     {
       pass: 'Code quality',

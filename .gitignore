@@ -19,3 +19,5 @@ site/docs/
 site/search-index.json
 # The results of `claude plugin eval`.
 evals/results/
+# The copy of the CLI for the outcome evals (scripts/eval-cli.mjs)
+evals/outcomes/lib/cli/

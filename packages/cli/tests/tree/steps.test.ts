@@ -155,7 +155,7 @@ describe('the steps of a feature', () => {
     const polished = items.map(i => ladder({ parent: `prd/export#${i.id}`, rungs: [rung] }))
     expect(nextStep(stepsOf(root([idea, prd(), qa]), polished))).toMatchObject({
       id: 'rollout',
-      note: '0 of 2 work items are merged: merge the stack from the bottom up',
+      note: '0 of 2 work items are merged: land the stack from the bottom up',
     })
   })
 

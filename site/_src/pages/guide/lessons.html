@@ -1,0 +1,69 @@
+<!--
+title: lessons
+nav: lessons
+description: The lessons skill finds the mistakes that come back in the reviews of a repo. Each one gets the strongest thing that can stop it, such as a type, a lint rule or a test. A proof shows that the check fails on a past mistake.
+-->
+<h1><code>lessons</code></h1>
+<p class="lead">A mistake that comes back gets a check that fails for it.</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#when">When and how</a></li>
+  <li><a href="#levels">The levels</a></li>
+  <li><a href="#proof">The proof</a></li>
+  <li><a href="#back">When a mistake comes back</a></li>
+  <li><a href="#commands">The commands</a></li>
+</ul>
+
+<h2 id="why">Why this skill exists</h2>
+<p>
+  A review finds the same mistake in one change after the other, and each fix is only for that change.
+  Then a person writes a sentence in the agent instructions. Nothing fails when an agent does not read
+  it, so the mistake comes back. This skill reads the past reviews, and gives each mistake the
+  strongest thing that can stop it.
+</p>
+
+<h2 id="when">When to use it</h2>
+<p>
+  Use it after some weeks of reviews, or when you correct the same thing a second time. Run
+  <code>/skillsaw:lessons</code>, or name one mistake in your words.
+</p>
+<ol>
+  <li><strong>Find.</strong> <code>lessons find</code> lists the findings of the <a href="polish-once.html">polish rounds</a> and the review comments of people. It puts together the same metric or the same review guide in two changes or more. The agent reads the rest, and finds the ones with the same cause.</li>
+  <li><strong>Compare.</strong> The repo can have the rule already, in a guide or in a check that is off.</li>
+  <li><strong>Select.</strong> The agent takes the strongest level that works, and says why no stronger one does.</li>
+  <li><strong>Ask.</strong> You see each mistake, its pull requests and the plan. The agent writes nothing before your answer.</li>
+  <li><strong>Write and prove.</strong> One commit for each lesson: the check, the corrected places, and less text in the agent instructions.</li>
+</ol>
+
+<h2 id="levels">The levels</h2>
+<div class="table-wrap" tabindex="0" role="group" aria-label="The levels of a lesson">
+  <table>
+    <thead><tr><th>Level</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Design</td><td>The mistake cannot be written. There is one way, and the old one is gone.</td></tr>
+      <tr><td>Type</td><td>The wrong code does not compile.</td></tr>
+      <tr><td>Lint</td><td>A linter fails, and its message names the correct way.</td></tr>
+      <tr><td>Test</td><td>A test fails.</td></tr>
+      <tr><td>Guide</td><td>The reviewer of the area reads it in a <a href="review-guide.html">review guide</a>. Use it when a mistake needs judgment.</td></tr>
+      <tr><td>Rule</td><td>An agent reads it in each task. This is the last choice.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="proof">The proof</h2>
+<p>
+  The agent puts a past mistake back in a temporary worktree, and runs the new check. The check must fail
+  and name the mistake. A check that stays green there stops nothing, and it is not a lesson.
+</p>
+
+<h2 id="back">When a mistake comes back</h2>
+<p>
+  <code>.skillsaw/lessons.json</code> pairs each rule with the thing that enforces it. When the mistake
+  comes back, that thing was too weak. <code>lessons add</code> then accepts only a stronger level. In
+  CI, <code>lessons check</code> fails when a lint rule, a test or a section that a lesson names is gone.
+</p>
+
+<h2 id="commands">The commands</h2>
+<pre><code>npx @skillsaw/cli lessons find --comments 200
+npx @skillsaw/cli lessons add --record lesson.json
+npx @skillsaw/cli lessons check</code></pre>

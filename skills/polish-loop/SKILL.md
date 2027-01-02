@@ -1,6 +1,6 @@
 ---
 name: polish-loop
-description: Repeat polish-once on the current diff until a round changes nothing, the quality score does not increase, or the loop is at the round limit of the interview. Use when you want to polish a change until it is stable.
+description: Repeat polish-once on the current diff until a round changes nothing, a round with no serious fix does not increase the quality score, or the loop is at the round limit of the interview. Use when you want to polish a change until it is stable.
 argument-hint: "[rounds=N] [level=low|medium|high] [comments=yes|no] [base=REF] [pr=NUMBER] [report=artifact|repo] [reviewer=self|auto|LAB/MODEL]"
 ---
 
@@ -56,13 +56,15 @@ For each round, from 1 to `rounds`:
    the round before it, or the baseline.
 3. Stop at the first condition that is true, in this order:
 
-| Condition | Test                                                            | Outcome  |
-| --------- | --------------------------------------------------------------- | -------- |
-| Stable    | The round changed no file.                                      | `STABLE` |
-| Score     | The round changed files, and the score did not increase.        | `SCORE`  |
-| Limit     | The round number is equal to `rounds`.                          | `LIMIT`  |
+| Condition | Test                                                                                                                 | Outcome  |
+| --------- | -------------------------------------------------------------------------------------------------------------------- | -------- |
+| Stable    | The round changed no file.                                                                                           | `STABLE` |
+| Score     | The round changed files, the score did not increase, and the round fixed no Critical and no Important finding.       | `SCORE`  |
+| Limit     | The round number is equal to `rounds`.                                                                               | `LIMIT`  |
 
-If no condition is true, start the next round.
+If no condition is true, start the next round. The fix of a defect usually does not change the
+score, and it can add a new defect. So after a Critical or Important fix, a next round reads
+that fix, also when the score is the same.
 
 - Each round saves one report and one history point (`polish-once`, "Round record"). The loop saves
   no report.
@@ -96,7 +98,7 @@ Do this one time, after the last round:
 ## Result
 
 - The outcome and its condition in one sentence, for example: "The loop stopped after round
-  3: the quality score did not increase (74, then 74)."
+  3: the quality score did not increase (74, then 74), and the round fixed only Nit findings."
 - For each round: the count of findings, the count fixed, the score, the time and the commit SHA.
 - The findings not fixed, each with `path:line` and the reason.
 - The accepted findings, each with its reason, and the path of `accepted.json`.
@@ -104,5 +106,6 @@ Do this one time, after the last round:
 - For `LIMIT` and `SCORE`: a recommended next step.
 - With `comments=no`: a note that nothing is committed.
 - With `comments=yes`: the review URL of each round, or in case (b) the paths of the review files.
+- When `npx @skillsaw/cli lessons find` gives a group with a finding of this loop: offer the `lessons` skill.
 - The link of the knowledge base, or a note that it is not published.
 - Each assumption that you made with no question.

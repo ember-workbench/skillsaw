@@ -49,8 +49,8 @@ e-mail address. If the reviewer lab is an author lab, tell the user. Do not stop
    minutes.
 3. If the status or the diff changed, stop. Tell the user which files the reviewer changed.
    Do not revert them.
-4. Each line is a claim. Make sure that it is real, as the method of the skill says. Then
-   record it and fix it as the skill says.
+4. Each line is a claim. Make sure that it is real, as the method of the skill says. For a
+   Critical or Important line, do `finding-proof.md`. Then record it and fix it as the skill says.
 5. If the CLI is missing or fails, do the pass yourself. Leave out `reviewer`, and write the
    reason in the notes of the round. If only an area review fails, do it as the other lines
    of its step 3 say, and keep `reviewer`.

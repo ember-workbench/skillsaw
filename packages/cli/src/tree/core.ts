@@ -43,6 +43,8 @@ export interface WorkItem {
   title: string
   /** The `data-issue` URL of the card, or ''. */
   issue: string
+  /** The ids of the work items that it waits for (`data-depends`). */
+  depends?: string[]
 }
 
 /** The state of the pull request of a ladder. */

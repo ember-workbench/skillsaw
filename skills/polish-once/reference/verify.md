@@ -6,7 +6,7 @@ A second reviewer checks each claim of the round before the post. The reviewer r
 diff of each fix and the record. It did not make the fixes, and it changes no file.
 
 - **If the agent can start a read-only subagent** (for example the `reviewer` agent of Claude
-  Code): give it the record and the fix commits.
+  Code), use the model of `models.verify`, if set: give it the record and the fix commits.
 - **If it cannot:** read each fix diff again yourself, as a new reader, before the post.
 
 For each finding the reviewer gives one result:
@@ -14,6 +14,7 @@ For each finding the reviewer gives one result:
 | Claim | Results |
 |-------|---------|
 | `fixed` | CONFIRMED, PARTIAL or NOT FIXED |
+| `proof` | The command, run again, does not show the failure. `unproven`: the reason is sound or not sound |
 | The reason of `accepted` or `not-fixed` | Sound or not sound |
 | Each sentence of the remediation | True or false |
 

@@ -20,6 +20,7 @@ import { ladderContext, reportPage, writeLadders } from '../tree/tree'
 import type { Exec } from './exec'
 import { resolveRepo } from './post'
 import { NO_REPORT_PAGE, STATES, readRecord, reportKey, type RoundRecord } from './record'
+import { readStack } from './stack'
 
 /** The pull request of `gh pr view`. */
 interface PrView {
@@ -124,15 +125,31 @@ const history = (old: Ladder | undefined): Pick<Ladder, 'state' | 'closed' | 'ru
     ? { state: old.state, ...(old.closed ? { closed: old.closed } : {}), rungs: old.rungs }
     : { state: 'open', rungs: [] }
 
-/**
- * The ladder of the branch, with its key: the old one with the facts of the pull request now.
- * `open` reads the pull request that the branch has now. `add` reads the one of the ladder.
- */
-function branchLadder(exec: Exec, args: Args, io: IO, action: 'open' | 'add') {
+/** One branch, with the number of its pull request when it is known. */
+interface Layer {
+  branch: string
+  pr?: string
+}
+
+/** The current branch, with the pull request of `--pr`. */
+function currentLayer(exec: Exec, args: Args, io: IO, action: 'open' | 'add'): Layer {
   const pr = flag(args, 'pr')
   checkPr(pr)
   const branch = git(exec, io.cwd, ['branch', '--show-current'])
   if (!branch) throw new UsageError(`polish ladder ${action} needs a branch: HEAD is detached`)
+  return { branch, ...(pr === undefined ? {} : { pr }) }
+}
+
+/**
+ * The ladder of the branch, with its key: the old one with the facts of the pull request now.
+ * `open` reads the pull request that the branch has now. `add` reads the one of the ladder.
+ */
+function branchLadder(
+  exec: Exec,
+  args: Args,
+  io: IO,
+  { action, branch, pr }: Layer & { action: 'open' | 'add' },
+) {
   const ctx = ladderContext(io.cwd)
   const given = flag(args, 'parent')
   // A bad --parent stops here, before the first call of gh.
@@ -159,18 +176,43 @@ const pullOf = (branch: string, view: PrView | undefined, repo: string | undefin
 /**
  * Records the pull request of the branch as a ladder with no rung, before its first polish round.
  * So the steps of a feature know each layer of its stack. A ladder that is there keeps its rungs.
- * A new pull request on the branch of a closed one opens the ladder again.
+ * A new pull request on the branch of a closed one opens the ladder again. With `--stack`, it
+ * records each pull request of the stack in one write, so the stack has one change of tree.json.
  */
 export function ladderOpen(exec: Exec, args: Args, io: IO): number {
-  const { key, ladder, old } = branchLadder(exec, args, io, 'open')
-  const again = old !== undefined && old.pr !== ladder.pr
-  const { closed, ...rest } = ladder
-  const next: Ladder = again ? { ...rest, state: 'open' } : ladder
-  const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: orderLadder(next) }))
-  io.out(`${key}: ${next.pr === undefined ? 'no pull request' : `#${next.pr}`}`)
-  io.out(parentLine(next))
+  const opened = args.flags.stack
+    ? openStack(exec, args, io)
+    : [openOne(exec, args, io, currentLayer(exec, args, io, 'open'))]
+  const paths = writeLadders(io.cwd, ladders => ({ ...ladders, ...Object.fromEntries(opened) }))
+  for (const [key, l] of opened) {
+    io.out(`${key}: ${l.pr === undefined ? 'no pull request' : `#${l.pr}`}`)
+    io.out(parentLine(l))
+  }
   written(io, paths)
   return 0
+}
+
+/** The key and the open ladder of one branch. */
+function openOne(exec: Exec, args: Args, io: IO, layer: Layer): [string, Ladder] {
+  const { key, ladder, old } = branchLadder(exec, args, io, { action: 'open', ...layer })
+  const again = old !== undefined && old.pr !== ladder.pr
+  const { closed, ...rest } = ladder
+  return [key, orderLadder(again ? { ...rest, state: 'open' } : ladder)]
+}
+
+/** The ladder of each pull request of the stack of the current branch, bottom up. */
+function openStack(exec: Exec, args: Args, io: IO): [string, Ladder][] {
+  const one = ['pr', 'parent'].find(name => flag(args, name) !== undefined)
+  if (one)
+    throw new UsageError(
+      `--${one} is for one pull request: with --stack, the parent comes from the body of each one`,
+    )
+  return readStack(exec, io.cwd, flag(args, 'repo')).map(p =>
+    openOne(exec, args, io, {
+      branch: p.head,
+      ...(p.number === undefined ? {} : { pr: String(p.number) }),
+    }),
+  )
 }
 
 /** "round 2 of 5", or "round 2" with no round limit. */
@@ -203,7 +245,10 @@ function publishedRecord(cwd: string, file: string): RoundRecord {
  */
 export function ladderAdd(exec: Exec, args: Args, io: IO, now: () => number): number {
   const record = publishedRecord(io.cwd, required(args, 'record'))
-  const { key, ladder } = branchLadder(exec, args, io, 'add')
+  const { key, ladder } = branchLadder(exec, args, io, {
+    action: 'add',
+    ...currentLayer(exec, args, io, 'add'),
+  })
   const author = `${git(exec, io.cwd, ['config', 'user.name']) || 'unknown'} (agent)`
   const rung = rungOf(record, { date: today(new Date(now())), author })
   const paths = writeLadders(io.cwd, ladders => ({ ...ladders, [key]: putRung(ladder, rung) }))

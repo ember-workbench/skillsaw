@@ -12,7 +12,7 @@ The round record is the result of one round: a JSON file that you write.
 
 - Write in ASD-STE100 Simplified Technical English.
 - Write each finding and each remediation in your own words. Do not paste the output of a
-  tool, a command or a log. Do not paste text from a file or from another person.
+  tool, a command or a log, except in `proof`. Do not paste text from a file or from another person.
 - Give `file` for each finding. Give `line` when the finding is on one line, so that it is an
   inline comment. The line is a line of the pull request head after the push of the round.
 - One finding is one entry, with one exception: put the broken limits of one function in one
@@ -22,7 +22,6 @@ The round record is the result of one round: a JSON file that you write.
   review does not show "None.": it shows the state and the reason.
 - Write each `reason` as a full sentence with a capital letter, for example "Below the level of
   this round." The reply shows it after the state.
-- Give counts for the gates (passed, failed).
 
 ## The record
 
@@ -60,11 +59,10 @@ user, and commit that file with the round.
 | `state`       | `fixed`, `accepted` (in `accepted.json`) or `not-fixed`.                 |
 | `reason`      | Necessary for `accepted` and `not-fixed`, for example "below the level". |
 | `sha`         | Optional. The SHA of the fix. Absent: `commit`.                          |
+| `proof`       | Necessary for a Critical or Important finding of a review (`../../../procedures/finding-proof.md`). |
 | `anchor`      | `{ "symbol", "snippet" }`, for each finding with a `line`: the function, class or field, and a short unique part of the line. `polish remap` uses it after a rebase. |
 
 Do not add a finding that an earlier round accepted. Give their count in `notes`.
-
-Put each explanation in `notes`. The report shows it.
 
 ```json
 {
@@ -84,6 +82,7 @@ Put each explanation in `notes`. The report shows it.
       "line": 42,
       "finding": "The retry count does not go back to zero after a success.",
       "remediation": "`finish()` now sets the count to zero. A new test shows the defect.",
+      "proof": { "command": "pnpm test retry", "output": "expected 0, got 3" },
       "state": "fixed"
     }
   ]
@@ -120,10 +119,8 @@ The CLI writes it, in this order:
    `<!-- skillsaw:polish {"round":2,"report":"quality/<folder>"} -->`, with `report` only for a
    page key.
 2. The title, the crumbs and the header table. The crumbs and the history come from the ladder of
-   the branch in `docs/tree.json`. The base is `--base`, else the base of the last quality report
-   of the branch.
+   the branch in `docs/tree.json`.
 3. Health, with the stop line. Passes, with `checked`. Then the time.
-4. The findings, by severity: 20 rows or fewer. One line names the other findings. 💬 marks an
-   inline comment. A finding with no inline comment has its reason and its remediation in its row.
+4. The findings, by severity: 20 rows or fewer. 💬 marks an inline comment, which has the proof.
 5. A `<details>` block: the notes, the guides, the gates and the verify result.
 6. The history of the branch.

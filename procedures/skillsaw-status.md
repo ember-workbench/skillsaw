@@ -17,7 +17,7 @@ a page. A skill moves the status only when it changes a fact:
 | Build | Each work item has a pull request in the polish ladders, open or merged, or the PRD is Shipped. | `implement`, then `pr` (`polish ladder open`) |
 | Polish | The pull request of each work item is merged or has a polish round. | `polish-stack` |
 | Prove | The feature has a Q/A steps page or a walkthrough. | `qa-steps`, `walkthrough` |
-| Rollout | The PRD has the status Shipped. The release one-pager comes first. | `one-pager`, then `deploy` |
+| Rollout | The PRD has the status Shipped. The release one-pager comes first. | `one-pager`, then `land`, then `deploy` |
 | Report, Repro, Fix, Release | The status of the bug report: Reported, Reproduced, Fixed, Released. | `bug-report`, `repro`, `quick`, `deploy` |
 
 When a skill ends, do this procedure:
