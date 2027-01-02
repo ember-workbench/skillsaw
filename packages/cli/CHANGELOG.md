@@ -1,5 +1,39 @@
 # @skillsaw/cli
 
+## 0.35.0
+
+### Minor Changes
+
+- d0a8c77: The independent tickets of a PRD now build at the same time, in waves. `implement` gives each ticket of a wave its own worktree and its own agent. Then the branches join one stack, and the pull requests open from the bottom up. An agent with no subagents gets the same stack, one ticket at a time.
+
+  - `next` prints the waves while Build is the next step, and `next --json` has them in `build`.
+  - `build join --top <branch> <branch>…` prints the git commands that put the branches of a wave on one stack.
+  - `polish ladder open --stack` records each pull request of a stack in one write.
+  - `agents set --parallel N` sets the largest number of builds at one time. The default is 3, and 1 is the build of before.
+  - `agents set --build MODEL --review MODEL --verify MODEL` selects the model of each role. With no value, each agent uses the model of the session.
+
+- 6f16a08: Each Critical or Important finding of a code review, a security review or an area review now has a proof in the round record. The new field `proof` has the command that shows the failure and the part of its output that shows it, or `unproven` with the reason. The pull request review and the quality report show it, with no secret value.
+
+  `polish review` refuses a round record with a serious finding and no `proof`. To post a record of an earlier version again, add the field to it. The new procedure `finding-proof` gives the steps.
+
+- cacd5d6: The new skill `land` merges a pull request or a stack of pull requests, one at a time from the bottom up. A verifier that did not write the code runs each change as a user does. A pull request merges only with its pass verdict and with green checks on the same head. After each merge, the next branch moves to the trunk.
+
+  The new command `land` gives the next action. `land start` opens the landing, `land status` prints the state of each pull request and the command to run, and `land verdict` keeps the verdict of a verifier. The command never merges and never pushes. The key `land.method` selects squash, merge or rebase.
+
+  `next` gives `land` as the skill of the Rollout step while the stack has an open pull request and the release one-pager is there.
+
+- 0121ca1: The new skill `lessons` finds the mistakes that come back in the reviews of a repo. It gives each one the strongest thing that can stop it: a design, a type, a lint rule, a test, or a line of a review guide. A proof shows that the check fails on a past mistake.
+
+  The new command `lessons find` lists the findings of the polish rounds and, with `--comments N`, the review comments of people. It puts together the same metric or the same guide in two changes or more. `lessons add` keeps the lesson in `.skillsaw/lessons.json`, and `lessons check` fails in CI when nothing enforces it now. A mistake that comes back needs a stronger level.
+
+- d61c35c: The new key `quality.product` of `.skillsaw/config.json` lists the folders of product code whose path has the name of a test folder, for example `["src/tests"]`. Before, the health score, the gate, the hints and `quality mutate` left out the code of such a folder. With no key, nothing changes.
+- f93eb03: `implement` writes a property test when a criterion is a rule for each input. `polish-once` runs `quality mutate` on the changed lines at the levels `medium` and `high`, one time for each pull request. The two new procedures are `property-tests.md` and `mutation-tests.md`. The `test-proof` review guide now finds a property test with no `await`, and one that refuses most of its inputs.
+
+### Patch Changes
+
+- daa0654: A step with an escaped quote in a `{string}` parameter, such as `the page says "Say \"hi\""`, now matches its step definition. Before, the page showed that the step had no definition.
+- 4c57621: `polish-loop` does not stop on the score after a round that fixed a Critical or an Important finding. Before, the fix of a defect did not change the score, so the loop stopped and no round read that fix. The round limit stays the same.
+
 ## 0.34.0
 
 ### Minor Changes
