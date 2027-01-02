@@ -118,6 +118,21 @@ export function stepDefinitions(root: string): StepDefinition[] {
   return repoFiles(root, CODE).flatMap(file => definitionsOf(root, file))
 }
 
+/**
+ * The lines with each doc string as its fence only. A doc string can hold a whole feature file, and
+ * its lines are not steps, tags or scenarios.
+ */
+function withoutDocs(lines: string[]): string[] {
+  let fence: string | undefined
+  return lines.map(l => {
+    const text = l.trim()
+    const mark = fence ?? /^(?:"""|```)/.exec(text)?.[0]
+    if (!mark) return l
+    fence = fence !== undefined && text === fence ? undefined : mark
+    return mark
+  })
+}
+
 /** The lines of a block that starts at `start`, to the next scenario, rule or feature. */
 function scenarioEnd(lines: string[], start: number): number {
   let end = lines.length
@@ -134,15 +149,16 @@ function scenarioEnd(lines: string[], start: number): number {
 
 /**
  * The Background of the feature, then the Background of the rule of the scenario at `start`, each
- * as its lines. The Background of a different rule does not go with the scenario.
+ * as its lines of `text`. The Background of a different rule does not go with the scenario. `lines`
+ * is the text with no doc string.
  */
-function backgroundsOf(lines: string[], start: number): string[][] {
+function backgroundsOf(text: string[], lines: string[], start: number): string[][] {
   const at = (line: RegExp) => lines.flatMap((l, i) => (line.test(l) ? [i] : []))
   const rules = at(/^\s*Rule:/)
   const rule = rules.findLast(i => i < start) ?? -1
   return at(/^\s*Background:/)
     .filter(i => i < (rules[0] ?? lines.length) || (i > rule && i < start))
-    .map(i => lines.slice(i, scenarioEnd(lines, i)))
+    .map(i => text.slice(i, scenarioEnd(lines, i)))
 }
 
 /** The tag lines (and comment lines) just above line `at`. */
@@ -178,7 +194,7 @@ const SCENARIO = /^\s*(?:Scenario(?: Outline| Template)?|Example):\s*(.*\S)\s*$/
 
 /** The name of each scenario of the text of a feature file. */
 export const scenarioNames = (text: string): string[] =>
-  text.split('\n').flatMap(l => SCENARIO.exec(l)?.[1] ?? [])
+  withoutDocs(text.split('\n')).flatMap(l => SCENARIO.exec(l)?.[1] ?? [])
 
 const dedent = (block: string[]) => {
   const indent = Math.min(...block.filter(l => l.trim()).map(l => /^\s*/.exec(l)![0].length))
@@ -199,21 +215,23 @@ export function findScenario(
 ): Scenario | undefined {
   const file = repoFile(root, ref.path)
   if (!file) return undefined
-  const lines = readFileSync(file, 'utf8').split('\n')
+  const text = readFileSync(file, 'utf8').split('\n')
+  const lines = withoutDocs(text)
   const name = new RegExp(
     `^\\s*(?:Scenario(?: Outline| Template)?|Example):\\s*${escape(ref.name)}\\s*$`,
   )
   const start = lines.findIndex(l => name.test(l))
   if (start < 0) return undefined
   const from = tagsAbove(lines, start)
-  const scenario = lines.slice(from, scenarioEnd(lines, start))
-  const blocks = [...backgroundsOf(lines, start), scenario]
+  const end = scenarioEnd(lines, start)
+  const scenario = lines.slice(from, end)
+  const blocks = [...backgroundsOf(text, lines, start), text.slice(from, end)]
   const feature = lines.findIndex(l => /^\s*Feature:/.test(l))
   const tags = tagLines([
     ...lines.slice(tagsAbove(lines, Math.max(feature, 0)), Math.max(feature, 0)),
     ...scenario,
   ])
-  const steps = blocks.flat().flatMap(l => {
+  const steps = withoutDocs(blocks.flat()).flatMap(l => {
     const m = STEP.exec(l)
     return m ? [{ keyword: m[1]!, text: m[2]! }] : []
   })
