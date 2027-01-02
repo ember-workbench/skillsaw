@@ -104,6 +104,7 @@
 <li><a href="polish-stack.html">polish-stack</a></li>
 <li><a href="pr.html">pr</a></li>
 <li><a href="remediate-comments.html">remediate-comments</a></li>
+<li><a href="lessons.html">lessons</a></li>
 </ul></li>
 <li><p>Prove</p><ul>
 <li><a href="walkthrough.html">walkthrough</a></li>
@@ -113,6 +114,7 @@
 </ul></li>
 <li><p>Rollout</p><ul>
 <li><a href="one-pager.html">one-pager</a></li>
+<li><a href="land.html">land</a></li>
 <li><a href="deploy.html">deploy</a></li>
 <li><a href="release-checklist.html">release-checklist</a></li>
 </ul></li>
@@ -304,6 +306,16 @@
   <a href="test-audit.html">test-audit</a>: they break the product in a temporary worktree before
   the correction, and again after it. A test that fails for the break before the correction stays
   as it is. With no proof, the round does not change the test, and its record says Not proven.
+</p>
+
+<h2 id="finding-proof"><a class="anchor" href="#finding-proof">The proof of a finding</a></h2>
+<p><code>finding-proof.md</code></p>
+<p>
+  A finding can sound correct and be false. So each Critical or Important finding of a review has a
+  proof. The proof is a command that shows the failure, and the part of its output that shows it. The agent runs it before the fix, and again after it. When no run is
+  possible, the finding has the reason, and the review shows the word Unproven. A finding that the run
+  shows to be false does not go in the record. <code>polish review</code> refuses a record with a
+  serious finding and no proof.
 </p>
 
 <h2 id="cross-lab"><a class="anchor" href="#cross-lab">Cross-lab review</a></h2>

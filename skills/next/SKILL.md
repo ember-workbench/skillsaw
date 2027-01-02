@@ -15,7 +15,7 @@ The status has one home for each process:
 |---------|--------------------------------|-----------|
 | Feature | The idea page | Idea, PRD, Decisions, Tickets, Build, Polish, Prove, Rollout |
 | Bug | The bug report | Report, Repro, Fix, Release |
-| Quick win | The pull request, with the label of its rung | Change, Pull request, Polish, Deploy |
+| Quick win | The pull request, with the label of its rung | Change, Pull request, Polish, Merge, Deploy |
 
 **Language and rules.** Write in ASD-STE100 (`simplified-technical-english.md`). Find each named rule in `.claude/rules/`, `.agents/rules/` or `${CLAUDE_PLUGIN_ROOT}/rules/`, in that order.
 
@@ -59,16 +59,17 @@ yes first.
 | Feature | PRD | `prd` | The idea page, or the PRD when it is a draft. |
 | Feature | Decisions | `adr` | The ADR that has the status Proposed (`next.path`). |
 | Feature | Tickets | `tickets` | The PRD. |
-| Feature | Build | `implement` | The first ticket with no pull request, in the order of the stack. Then `pr`. |
-| Feature | Polish | `polish-stack` | The branch of the top pull request. Then the user pushes, and merges from the bottom up. With one pull request, use `polish-loop`. |
+| Feature | Build | `implement` | The tickets of the first wave (`build.waves` of the JSON), with `../implement/reference/wave.md`. Then `pr`. |
+| Feature | Polish | `polish-stack` | The branch of the top pull request. Then the user pushes. With one pull request, use `polish-loop`. |
 | Feature | Prove | `qa-steps` | The PRD. Use `walkthrough` when the user wants a tour or a video. |
-| Feature | Rollout | `one-pager`, then `deploy` | The PRD for `one-pager`. The target for `deploy`. |
+| Feature | Rollout | `one-pager`, then `land`, then `deploy` | The PRD for `one-pager`. The top pull request for `land`. The target for `deploy`. |
 | Bug | Repro | `repro` | The bug report. |
 | Bug | Fix | `quick` | The bug report and its failing test. |
 | Bug | Release | `deploy` | The target of the fix. Then `bug status <page> released`. |
 | Quick win | Change | `quick` | The request of the user. The work has no pull request yet. |
 | Quick win | Pull request | `pr` | The branch. It has commits and no pull request. |
 | Quick win | Polish | `polish-once` | The pull request. Its ladder has no rung. |
+| Quick win | Merge | `land` | The pull request. It is polished and open. |
 | Quick win | Deploy | `deploy` | The target. The pull request is merged. |
 
 For a quick win, read the state of the pull request with `gh pr view --json state,labels`, and
@@ -78,6 +79,7 @@ the rungs of its ladder in `artifacts` of `tree.json`. With no `gh`, ask the use
 
 When the skill of the step ends, run `npx @skillsaw/cli next <page>` again. Tell the user the
 new status and the next step. Do not start a second step: the user runs `/skillsaw:next` again.
+The waves of a feature are one step: Build ends when each ticket has a pull request.
 
 ## Checklist
 

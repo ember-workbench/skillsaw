@@ -1,7 +1,7 @@
 <!--
 title: polish-loop
 nav: polish-loop
-description: The polish-loop skill repeats polish-once. It stops when a round changes nothing or the quality score does not increase. It also stops at its round limit. See a real loop: 64, then 69, then 74.
+description: The polish-loop skill repeats polish-once. It stops when a round changes nothing, or when a round with no serious fix does not increase the score. It also stops at its round limit. See a real loop: 64, then 69, then 74.
 -->
 <h1><code>polish-loop</code></h1>
 <p class="lead">Polish rounds until the diff is stable, with three clear stop conditions.</p>
@@ -40,11 +40,12 @@ description: The polish-loop skill repeats polish-once. It stops when a round ch
     <thead><tr><th>Condition</th><th>Test</th><th>Outcome</th></tr></thead>
     <tbody>
       <tr><td>Stable</td><td>The round changed no file.</td><td><code>STABLE</code></td></tr>
-      <tr><td>Score</td><td>The round changed files, and the score after the round is not higher than the score before it.</td><td><code>SCORE</code></td></tr>
+      <tr><td>Score</td><td>The round changed files, and the score after the round is not higher than the score before it. The round also fixed no Critical and no Important finding.</td><td><code>SCORE</code></td></tr>
       <tr><td>Limit</td><td>The round number is equal to the round limit.</td><td><code>LIMIT</code></td></tr>
     </tbody>
   </table>
 </div>
+<p>The fix of a defect usually does not change the score, and it can add a new defect. So after a Critical or Important fix, a next round always reads that fix, up to the round limit.</p>
 <p>For <code>LIMIT</code> and <code>SCORE</code>, the result has a recommended next step. It also has each finding that is not fixed, with the reason.</p>
 
 <h2 id="scope">What a later round reads</h2>

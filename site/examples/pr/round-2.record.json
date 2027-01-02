@@ -226,6 +226,9 @@
       "file": "docs-app/package.json",
       "line": 14,
       "finding": "The `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\".",
+      "proof": {
+        "unproven": "This round is older than the proof of a finding."
+      },
       "remediation": "The script calls `node ../packages/cli/dist/cli.js`. The script failed in this clone before the change, and it builds the two pages now.",
       "state": "fixed",
       "sha": "38a5b0f"
@@ -236,6 +239,9 @@
       "file": ".prettierignore",
       "line": 21,
       "finding": "The round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.",
+      "proof": {
+        "unproven": "This round is older than the proof of a finding."
+      },
       "remediation": "`.skillsaw/polish/` is in `.prettierignore`.",
       "state": "fixed",
       "sha": "38a5b0f"

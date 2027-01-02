@@ -5,6 +5,7 @@ import { isAbsolute, normalize, posix } from 'node:path'
 import { UsageError } from '../core/command'
 import { textBlocks, type Block } from '../prose/prose'
 import { text } from '../quality/report-types'
+import { goodProof, shortProof, type Proof } from './proof'
 
 export const PASSES = ['Simplify', 'Code quality', 'Code review', 'Security review'] as const
 /** The steps of a round that `polish time` measures. */
@@ -86,6 +87,8 @@ export interface RoundFinding {
   /** The SHA of the fix. Absent: the commit of the round. */
   sha?: string
   anchor?: Anchor
+  /** The run that shows the failure. `missingProofs` tells which findings need it. */
+  proof?: Proof
 }
 
 export interface RoundRecord {
@@ -211,6 +214,14 @@ const FINDING_CHECKS: Check[] = [
     f => f.anchor !== undefined && !goodAnchor(f.anchor),
     '"anchor" must have "symbol" or "snippet", each a text',
   ],
+  [
+    f => f.proof !== undefined && !goodProof(f.proof),
+    '"proof" must be {"command", "output"}, or {"unproven"} with the reason, each a text',
+  ],
+  [
+    f => goodProof(f.proof) && !shortProof(f.proof),
+    '"proof": the command must be one line, and the output 10 lines and 1000 characters or fewer. Keep only the lines that show the failure',
+  ],
 ]
 
 const isScore = (v: unknown) => v === null || typeof v === 'number'
@@ -311,6 +322,12 @@ export function recordBlocks(r: RoundRecord): Block[] {
   return [
     ...r.findings.flatMap((f, i) =>
       keys.flatMap(k => textBlocks(`finding ${i + 1} (${f.file}) ${k}`, f[k])),
+    ),
+    // A command and its output are not text of the agent. The reason for no run is.
+    ...r.findings.flatMap((f, i) =>
+      f.proof && 'unproven' in f.proof
+        ? textBlocks(`finding ${i + 1} (${f.file}) unproven`, f.proof.unproven)
+        : [],
     ),
     ...(r.notes ?? []).flatMap((n, i) => textBlocks(`notes ${i + 1}`, n)),
     ...(r.stop ? textBlocks('stop', r.stop) : []),
