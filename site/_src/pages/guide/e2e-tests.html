@@ -283,6 +283,42 @@ npx @skillsaw/cli e2e verify</code></pre>
   design step.
 </p>
 
+<h2 id="live">A command line program</h2>
+<p>
+  A command line program has no screen, so its scenarios start the real program. The check reads
+  the exit code, the output and the files that changed. A program that only says that it saved a
+  note does not pass.
+</p>
+<div class="install">
+  <pre><code>Scenario: A new note gets its page
+  Given a git repository
+  When I run `shelf note new "Hold quota"`
+  Then the exit code is 0
+  And the file "notes/*-hold-quota.md" contains "# Hold quota"
+  And only these files changed:
+    | notes/*-hold-quota.md |</code></pre>
+</div>
+<div class="install" data-copy-block>
+  <pre><code>npx @skillsaw/cli live verify</code></pre>
+  <button type="button" class="copy" data-copy aria-label="Copy the live check command">Copy</button>
+</div>
+<p>
+  The steps are in the CLI, and a repo cannot add one. Each scenario runs in an empty folder with an
+  empty home folder, after a new build. The program gets no variable of yours. The folders are not a
+  sandbox: a program can still use the network, so write no scenario for a command that changes a
+  remote system.
+</p>
+<div class="install">
+  <pre><code>"live": {
+  "build": "pnpm build",
+  "programs": { "shelf": "node {root}/dist/bin.js" }
+}</code></pre>
+</div>
+<p>
+  The check only warns at first: the exit code is 0 when a scenario fails. Add
+  <code>"block": true</code> to the section to make it fail.
+</p>
+
 <h2 id="links">The links</h2>
 <p>
   The ref of a scenario is the path of its feature file from the repo root, <code>#</code>, and

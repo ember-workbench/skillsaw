@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { findScenario, stepPattern } from '../../src/tests/gherkin'
+import { findScenario, scenarioNames, stepPattern } from '../../src/tests/gherkin'
 import { highlight, renderFold, resolveTest } from '../../src/tests/render'
 
 const FEATURE = `@holds
@@ -205,5 +205,31 @@ describe('the Background of a Rule', () => {
     writeFileSync(join(root, 'e2e/features/rules.feature'), text)
     const s = findScenario(root, { path: 'e2e/features/rules.feature', name: 'A reader' })!
     expect(s.steps.map(x => x.text)).toEqual(['a reader comes in'])
+  })
+})
+
+describe('a doc string', () => {
+  const DOC = `Feature: Check
+  Scenario: Outer
+    Given a file with:
+      """
+      Feature: Inner
+        @smoke
+        Scenario: Inner one
+          When something happens
+
+      """
+    Then the check passes
+`
+
+  it('holds no scenario, tag or step of its own, and stays in the text of the scenario', () => {
+    writeFileSync(join(root, 'e2e/doc.feature'), DOC)
+    expect(scenarioNames(DOC)).toEqual(['Outer'])
+    expect(findScenario(root, { path: 'e2e/doc.feature', name: 'Inner one' })).toBeUndefined()
+    const s = findScenario(root, { path: 'e2e/doc.feature', name: 'Outer' })!
+    expect(s.tags).toEqual([])
+    expect(s.steps.map(t => t.text)).toEqual(['a file with:', 'the check passes'])
+    expect(s.source).toContain('Scenario: Inner one')
+    expect(s.source).toContain('Then the check passes')
   })
 })
