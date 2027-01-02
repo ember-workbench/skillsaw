@@ -24,6 +24,7 @@ after the round before.
 - **The metrics:** `quality measure` measures the full diff. Fix each violation that the level
   includes, in each file.
 - **The gates:** they run on the full repo.
+- **The mutation tests:** only round 1 runs them (`../../../procedures/mutation-tests.md`).
 - **The rules:** a change of the scope must obey the root `REVIEW.md` and each rule of the repo.
 
 ## The record

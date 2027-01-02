@@ -1,6 +1,6 @@
 {
   "name": "@skillsaw/analysis",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "The static analysis of skillsaw: the metrics and their limits, the readers of the open tools, the health score, the edit hints and the review guides.",
   "keywords": [
     "static-analysis",

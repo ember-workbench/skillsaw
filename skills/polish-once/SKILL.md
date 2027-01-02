@@ -127,8 +127,8 @@ nothing, do `../../procedures/corrected-tests.md` with `../test-audit/SKILL.md`.
 ### 7. Gates
 
 Run `npx @skillsaw/cli gates run`. With no `polish.gates`, add `--cmd "<command>"` for each gate of
-the agent instructions, manifest or CI config. Fix the cause of each failure, then run it again.
-Record the pass and fail counts.
+the agent instructions, manifest or CI config. Fix the cause of each failure, then repeat it.
+Record the counts. Then, above `low`, do `../../procedures/mutation-tests.md`.
 
 ### 8. Round record, then the report
 
