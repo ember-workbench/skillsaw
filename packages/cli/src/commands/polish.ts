@@ -179,10 +179,12 @@ const USAGE = `skillsaw polish <action>
                        the link of the published page into "report" of the ledger, and builds no
                        page.
 
-  ladder open [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
+  ladder open [--parent DIR[#WI-n]] [--pr NUMBER] [--stack] [--repo OWNER/NAME]
                        Record the pull request of the current branch as a ladder with no round, then
                        build the tree. Run it when the pull request opens: \`skillsaw next\` then
                        knows that the layer is built. It finds the parent as \`ladder add\` does.
+                       --stack records each pull request of the stack of the current branch, in
+                       one write. The parent of each one then comes from its body or its ticket.
 
   ladder add --record FILE [--parent DIR[#WI-n]] [--pr NUMBER] [--repo OWNER/NAME]
                        Record the round as one rung of the ladder of the current branch, in
@@ -643,7 +645,9 @@ export function polishCommand(exec: Exec, deps: AppDeps = realAppDeps()): Comman
     summary:
       'Post the findings of a polish round as a GitHub review, list the review guides of a diff, measure the time of each step of a round, remap the findings after a rebase, list a stack and keep the ledger of its rounds, show who posts, record the rounds in the knowledge base',
     run(argv, io) {
-      const args = parseArgs(argv, { booleans: ['post', 'write', 'json', 'finish', 'areas'] })
+      const args = parseArgs(argv, {
+        booleans: ['post', 'write', 'json', 'finish', 'areas', 'stack'],
+      })
       const action = ACTIONS.get(args.positionals[0])
       checkRepo(args)
       if (action) return action(exec, args, io, deps)

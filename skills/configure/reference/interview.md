@@ -35,6 +35,7 @@ Ask in this order. The option that you recommend is first.
 | Which targets deploy on their own? | Multi-select. **The targets that you found** (recommended): each one with its deploy file. For example, a site from a Pages workflow, or a server from a container file. | **Required.** Removed when the user did not ask about the deploy and `deploy` is set. | `deploy.targets`. |
 | Which items block the deploy of (target)? | Multi-select. The items that you propose from the repo: CI, the migrations, a snapshot of the database, the settings, the flag. Recommend the items that protect data and users. | `deploy.targets.<target>.checklist` is set. | The `blocking` key of each item. |
 | Where do the pictures of visual work go? | **A media repo that the user names** (recommended): `owner/name`, the branch and the folder. It is not the repo of the work. **No media store**: the `implement` skill asks one time when it needs one. | `pr.media` is set, or the repo has no user interface. | `pr.media`. |
+| How many tickets of a feature build at the same time? | **3** (recommended): one worktree for each ticket. **1**: the repo has one fixed port or test database, or the machine is small. **A different number**, 8 or fewer: a usage limit comes sooner. | `build.parallel` is set, or the user did not ask about the speed of a build. | `agents set --parallel`. |
 | Who can accept a blocking item that is not done? | **The owner that you found** (recommended): from `CODEOWNERS`, as a GitHub login. **You**. | `deploy.owner` is set. | `deploy.owner`. |
 
 ## Record

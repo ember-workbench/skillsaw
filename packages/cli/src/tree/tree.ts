@@ -15,7 +15,9 @@ import { buildText, inlineJson } from '../core/runtime'
 import { pageUrl } from '../core/tracker'
 import { pageLink, withPart, type ShareData } from '../share/links'
 import { factsOf } from './facts'
-import { nextStep, stepsOf, type Step } from './steps'
+import { buildItems, nextStep, stepsOf, type Step } from './steps'
+import { agentSettings, type AgentSettings } from '../build/settings'
+import { planWaves, type WavePlan } from '../build/waves'
 import { LINKS_FILE, linksOf, linksText } from './links'
 import {
   CLAUDE_URL,
@@ -122,6 +124,7 @@ function workItemsOf(doc: Node): WorkItem[] {
       id: a.attrs.id!,
       title: cardTitle(a.findAll('h3')[0]).replace(/^WI-\d+\s*/, ''),
       issue: a.attrs['data-issue'] ?? '',
+      depends: (a.attrs['data-depends'] ?? '').split(/\s+/).filter(Boolean),
     }))
 }
 
@@ -1202,9 +1205,17 @@ export interface Work {
   process: 'feature' | 'bug'
   steps: (Step & { path?: string })[]
   next?: Step & { path?: string }
+  /** The waves of the tickets, while the Build step is the next one. */
+  build?: WavePlan & AgentSettings
 }
 
 const PROCESS: Record<string, Work['process']> = { idea: 'feature', bug: 'bug' }
+
+/** The waves of the work items of a feature, with the settings of the build. */
+function buildOf(repo: Repo, tree: TreeFile, n: TreeNode): Work['build'] {
+  const settings = agentSettings(repo.config.raw)
+  return { ...planWaves(buildItems(n, laddersOf(tree)), settings.parallel), ...settings }
+}
 
 function workOfNode(repo: Repo, tree: TreeFile, n: TreeNode): Work {
   const steps = stepsOf(n, laddersOf(tree), repo.pages).map(s => ({
@@ -1220,6 +1231,7 @@ function workOfNode(repo: Repo, tree: TreeFile, n: TreeNode): Work {
     process: PROCESS[n.page.kind]!,
     steps,
     ...(next ? { next } : {}),
+    ...(next?.id === 'build' ? { build: buildOf(repo, tree, n) } : {}),
   }
 }
 

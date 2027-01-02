@@ -16,8 +16,8 @@ branch. `<ledger>` is the path of the ledger.
 
 All loops review at one time, against the snapshot. No loop changes a file.
 
-- **You can start subagents:** start all of these at the same time, each one read-only and
-  with only its prompt. For each loop, one subagent with the loop prompt below. For each
+- **You can start subagents:** start all at the same time, read-only, each with the model of
+  `models.review` and only its prompt. For each loop, one subagent with the loop prompt below. For each
   review guide that matches the changed files of a pull request, one subagent with the prompt
   of `polish-once/reference/area-review.md`. Its `{base}` is `git merge-base <below> HEAD` in
   the folder of the loop.

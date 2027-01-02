@@ -141,6 +141,44 @@ describe('polish ladder open', () => {
     expect((await run(root, open, git('').exec)).out).not.toContain(idea)
   })
 
+  it('records each pull request of a stack in one write', async () => {
+    const root = await ladderRepo()
+    const list = [
+      { number: 219, headRefName: BRANCH, baseRefName: 'main' },
+      { number: 220, headRefName: 'wi-5-clean-up', baseRefName: BRANCH },
+    ]
+    const bodies: Record<string, string> = { 219: 'WI-3', 220: 'WI-5' }
+    const { exec } = git('', c => {
+      if (c.cmd !== 'gh') return undefined
+      if (c.args[0] === 'stack') return { code: 1 }
+      if (c.args[1] === 'list') return { stdout: JSON.stringify(list) }
+      const wi = bodies[c.args[2]!]
+      const body = `Builds [${wi}](${PRD_DIR}/index.html#${wi}).`
+      return { stdout: JSON.stringify({ number: Number(c.args[2]), title: wi, body, url: '' }) }
+    })
+    const r = await run(root, ['ladder', 'open', '--stack'], exec)
+    expect(r.out.split('\n').filter(l => l.startsWith('polish/'))).toEqual([
+      'polish/wi-3-export-dialog: #219',
+      'polish/wi-5-clean-up: #220',
+    ])
+    expect(r.out.match(/tree\.json: written/g)).toHaveLength(1)
+    expect(treeJson(root).artifacts).toMatchObject({
+      'polish/wi-3-export-dialog': { pr: 219, parent: `${PRD}#WI-3` },
+      'polish/wi-5-clean-up': { pr: 220, parent: `${PRD}#WI-5` },
+    })
+  })
+
+  it('refuses the facts of one pull request with --stack', async () => {
+    const root = await ladderRepo()
+    for (const one of [
+      ['--pr', '219'],
+      ['--parent', PRD_DIR],
+    ])
+      await expect(
+        run(root, ['ladder', 'open', '--stack', ...one], git(LINK).exec),
+      ).rejects.toThrow(/is for one pull request/)
+  })
+
   it('needs a branch', async () => {
     const root = await ladderRepo()
     const detached = git(LINK, c =>

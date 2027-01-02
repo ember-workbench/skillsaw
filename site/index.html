@@ -211,7 +211,7 @@
 </ol>
 <div class="lc-rung lc-skills">
 <ol data-phase="start" aria-label="Skills of Start">
-<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">15 steps · 8 always</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="configure"><b>configure</b><span>The livery, the folders, the tracker and the design system of the mock-ups.</span><span class="lc-count">16 steps · 8 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="feature"><b>feature</b><span>Start a feature: the check that it is one, then the idea.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="quick-win"><b>quick-win</b><span>Start a small change on the change ladder.</span><span class="lc-count">2 steps</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="bug"><b>bug</b><span>Start a bug: the report, then the test that fails.</span><span class="lc-count">2 steps</span></button></li>
@@ -270,7 +270,7 @@
 </div>
 <div class="lc-rung lc-detail">
 <section data-skill="configure" id="lc-configure" aria-label="Steps of configure">
-<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>15 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
+<header><h3>configure<a class="section-link" href="#lc-configure" aria-label="Link to the steps of configure">#</a></h3><span>16 steps · 8 always</span><a href="guide/configure.html">The guide →</a></header>
 <ol class="lc-steps">
 <li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
 <li class="lc-step lc-choice lc-must" id="lc-configure-1">
@@ -403,7 +403,16 @@
 <span class="lc-num" aria-hidden="true">15</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-15" aria-label="Link to step 15 of configure">#</a></p>
+<p class="lc-q">How many tickets of a feature build at the same time?<a class="section-link" href="#lc-configure-15" aria-label="Link to step 15 of configure">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>3<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>1</li><li><span class="lc-mark" aria-hidden="true"></span>A different number</li></ul>
+<p class="lc-rule">Skipped when: <code>build.parallel</code> is set, or the user did not ask about the speed of a build.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-configure-16">
+<span class="lc-num" aria-hidden="true">16</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">Who can accept a blocking item that is not done?<a class="section-link" href="#lc-configure-16" aria-label="Link to step 16 of configure">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The owner that you found<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>You</li></ul>
 <p class="lc-rule">Skipped when: <code>deploy.owner</code> is set.</p>
 </div>
@@ -499,9 +508,9 @@
 <span class="lc-num" aria-hidden="true">2</span>
 <div class="lc-body">
 <p class="lc-meta"><span class="lc-kind">Pick one</span></p>
-<p class="lc-q">Which ticket do you want to build next?<a class="section-link" href="#lc-next-2" aria-label="Link to step 2 of next">#</a></p>
-<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The first ticket that nothing blocks<em>found in the repo</em></li></ul>
-<p class="lc-rule">Skipped when: The next step is not Build, or only one ticket has no pull request.</p>
+<p class="lc-q">What do you want to build now?<a class="section-link" href="#lc-next-2" aria-label="Link to step 2 of next">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>The wave<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>One ticket</li></ul>
+<p class="lc-rule">Skipped when: The next step is not Build, or only one ticket can start.</p>
 </div>
 </li>
 </ol>
