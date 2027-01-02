@@ -6,7 +6,7 @@ dist/
 coverage/
 test-results/
 .stryker-tmp/
-reports/mutation/
+**/reports/mutation/
 tmp/
 packages/cli/assets/payload/
 packages/cli/assets/analysis/
