@@ -35,6 +35,7 @@ import {
   type RoundFinding,
   type RoundRecord,
 } from '../polish/record'
+import { missingProofs } from '../polish/proof'
 import { moveFinding, type Move } from '../polish/remap'
 import { buildPlan, type ReviewFacts } from '../polish/review'
 import {
@@ -66,8 +67,8 @@ const USAGE = `skillsaw polish <action>
                        links it in the bundle (tree.json), else under tracker.pagesUrl, else gives
                        its path, also in a line after the round table. Exit code 1: the text of the
                        record is not STE (\`prose check\`), "guides" does not list a review guide of
-                       the diff (\`polish guides\`), or the page key names no report page; nothing
-                       posts.
+                       the diff (\`polish guides\`), a Critical or Important finding of a review has
+                       no "proof", or the page key names no report page; nothing posts.
 
   --record FILE        The round record, as JSON (polish-once/reference/round-comment.md).
   --pr NUMBER          The pull request. The diff comes from \`gh pr diff\`.
@@ -401,6 +402,8 @@ function review(exec: Exec, args: Args, io: IO, deps: AppDeps): Promise<number> 
   // People read this text on the pull request: it must be STE before the plan or the post.
   const prose = lintBlocks(recordBlocks(record)).map(formatProblem)
   if (prose.length) return refuse(io, file, prose)
+  const unproven = missingProofs(record.findings)
+  if (unproven.length) return refuse(io, file, unproven)
   // A page key must name a report page of the quality folder, so the link of the review opens.
   const page = pageOf(io.cwd, record)
   if (page && !existsSync(join(io.cwd, page.path)))

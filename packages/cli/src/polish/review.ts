@@ -3,6 +3,7 @@
 // response). No I/O here.
 import { escapeTablePipes } from '../markdown/core'
 import { roundWords, type ReviewPlace } from '../tree/ladders'
+import { proofCell, proofText } from './proof'
 import {
   LEVELS,
   PASSES,
@@ -333,11 +334,15 @@ function findingRow(at: { f: RoundFinding; n: number; here: boolean }, r: RoundR
   ]
 }
 
-/** The text of a finding in the table, with its remediation when no reply has it. */
+/** The text of a finding in the table, with its proof and its remediation when no comment has them. */
 function findingText(f: RoundFinding, here: boolean): string {
   const fix = here || f.state === 'not-fixed' ? '' : remedy(f)
   const id = f.id ? `\`${f.id}\` ` : ''
-  return `${id}${cell(f.finding)}${fix ? `<br>Remediation: ${cell(fix)}` : ''}`
+  // The inline comment of a finding has its proof.
+  const proof = here ? '' : proofCell(f)
+  return [`${id}${cell(f.finding)}`, proof, fix && `Remediation: ${cell(fix)}`]
+    .filter(Boolean)
+    .join('<br>')
 }
 
 /** The line of the findings that are not in the table, or nothing. */
@@ -514,7 +519,9 @@ export function buildPlan(r: RoundRecord, ctx: PlanContext): Plan {
     path: f.file,
     line: f.line!,
     side: 'RIGHT',
-    body: sign(`${commentHead(f, number.get(i)!, r)}\n\n${f.finding}`),
+    body: sign(
+      [commentHead(f, number.get(i)!, r), f.finding, proofText(f)].filter(Boolean).join('\n\n'),
+    ),
   }))
   return {
     review: {

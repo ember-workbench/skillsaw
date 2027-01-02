@@ -260,6 +260,9 @@
       "file": "packages/cli/src/design/analyze.ts",
       "line": 705,
       "finding": "When `design.ts` threw as it loaded, `switchyard design check` gave a stack trace from a cache file. The other commands print one message.",
+      "proof": {
+        "unproven": "This round is older than the proof of a finding."
+      },
       "remediation": "`loadDesign` now gives a `DesignError` with the path and the message. A new test (`packages/cli/tests/design.test.ts:132`) failed before the change.",
       "state": "fixed",
       "sha": "debe71e"
@@ -270,6 +273,9 @@
       "file": "packages/interop/src/orm.ts",
       "line": 171,
       "finding": "`toDrizzle` with the option `table: '2024_orders'` wrote source with a constant name that starts with a digit. That source does not compile.",
+      "proof": {
+        "unproven": "This round is older than the proof of a finding."
+      },
       "remediation": "The constant name now goes through `identifier()`, which throws a clear error. A new test (`packages/interop/tests/orm.test.ts:313`) failed before the change.",
       "state": "fixed",
       "sha": "debe71e"
@@ -290,6 +296,9 @@
       "file": "packages/cli/src/design/analyze.ts",
       "line": 314,
       "finding": "`isSafeLink` accepted a link with a tab or a line break in its scheme. A browser removes those characters, so such a link can run script when a reader clicks it. The author of a design writes the links, so this is not Critical.",
+      "proof": {
+        "unproven": "This round is older than the proof of a finding."
+      },
       "remediation": "The function refuses each link with a tab or a line break. A new test (`packages/cli/tests/design.test.ts:255`) failed before the change.",
       "state": "fixed",
       "sha": "debe71e"

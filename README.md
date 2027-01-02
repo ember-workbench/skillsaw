@@ -122,7 +122,8 @@ others in this list load only for the files of their `paths`.
 The procedures that the skills share load only when a skill names one: the interviews, the setup
 of a repo, the publish step, the mock-ups, the status, the tests, `cross-lab-review` (a code
 review by the CLI of a different AI lab), `changed-behaviour` (a review of the code that a
-change can break and does not touch) and `corrected-tests` (the proof of a corrected test).
+change can break and does not touch), `finding-proof` (the run that shows that a serious finding is
+real) and `corrected-tests` (the proof of a corrected test).
 
 ## Install
 

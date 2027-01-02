@@ -110,13 +110,13 @@
         "path": "docs-app/package.json",
         "line": 14,
         "side": "RIGHT",
-        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 24 · round 2 · level medium\n\nThe `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\"."
+        "body": "🟠 **Important** · 🔍 Code review · finding 9 of 24 · round 2 · level medium\n\nThe `designs` script called the `switchyard` command by name. In a clone where the install ran before the first build, the command has no link, and `pnpm --filter docs-app start` stopped with \"command not found\".\n\n**Unproven** This round is older than the proof of a finding."
       },
       {
         "path": ".prettierignore",
         "line": 21,
         "side": "RIGHT",
-        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 24 · round 2 · level medium\n\nThe round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format."
+        "body": "🟠 **Important** · 🔍 Code review · finding 10 of 24 · round 2 · level medium\n\nThe round comment of round 1 made `pnpm format:check` fail: the gate reads each Markdown file, and the comment table is not in the Prettier format.\n\n**Unproven** This round is older than the proof of a finding."
       },
       {
         "path": "packages/cli/src/design/tours.ts",

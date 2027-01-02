@@ -325,7 +325,7 @@ describe('buildPlan: comments and replies use the words of the report (FR-11)', 
 
   it('starts a comment with the severity, the metric ID, the pass and the place of the finding', () => {
     expect(p.review.comments.map(c => c.body)).toEqual([
-      '🟠 **Important** · 🔍 Code review · finding 1 of 3 · round 2 · level medium\n\nThe retry count does not go back to zero after a success.',
+      '🟠 **Important** · 🔍 Code review · finding 1 of 3 · round 2 · level medium\n\nThe retry count does not go back to zero after a success.\n\n**Proof**\n\n```console\n$ pnpm test retry\nexpected 0, got 3\n```',
       '🟠 **Important** · `CQ-CC` · 📏 Code quality · finding 2 of 3 · round 2 · level medium\n\n`nextJob` breaks CQ-CC (14).',
     ])
   })
@@ -477,7 +477,7 @@ describe('buildPlan: links, commits and cells', () => {
     const r = rec()
     r.findings = [{ ...r.findings[0]!, line: undefined, finding: 'a | b' }]
     expect(body(r)).toContain(
-      `[\`src/jobs/retry.ts\`](${BLOB}/src/jobs/retry.ts) | a \\| b<br>Remediation:`,
+      `[\`src/jobs/retry.ts\`](${BLOB}/src/jobs/retry.ts) | a \\| b<br>Proof: \`pnpm test retry\`: \`expected 0, got 3\`<br>Remediation:`,
     )
     expect(plan(r).review.comments).toEqual([])
   })
