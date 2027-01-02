@@ -1,6 +1,0 @@
-{
-  "repo": "ember-workbench/skillsaw",
-  "npm": {
-    "packages": "packages/*"
-  }
-}

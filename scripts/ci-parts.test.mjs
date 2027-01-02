@@ -64,7 +64,7 @@ test('the job with the name of the full run fails unless each part passed', () =
   const [, job] = /^ {2}test:\n([\s\S]*?)(?=^ {2}[\w-]+:\n)/m.exec(ci)
   assert.match(job, /^ {4}name: unit \(node \$\{\{ matrix\.node \}\}\)$/m)
   assert.match(job, /^ {4}needs: \[unit-tests, browser-tests\]$/m)
-  assert.match(job, /^ {4}if: always\(\)$/m)
+  assert.match(job, /^ {4}if: always\(\) && github\.event\.pull_request\.draft != true$/m)
   for (const part of ['unit-tests', 'browser-tests'])
     assert.ok(job.includes(`needs.${part}.result`), part)
 })
