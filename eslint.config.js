@@ -22,9 +22,8 @@ export default tseslint.config(
       'site/examples/**',
       'site/docs/**',
       'skills/**',
-      // Locked copies: the footer kit, the release kit and the Scribe palette.
+      // Locked copies: the footer kit and the Scribe palette.
       'scripts/workbench-footer/**',
-      'scripts/release-kit/**',
       'scripts/scribe-palette/build-index.mjs',
       'site/vendor/**',
       '.claude/**',

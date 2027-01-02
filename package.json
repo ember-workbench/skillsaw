@@ -16,8 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sync:switchyard": "node scripts/sync-switchyard.mjs",
-    "site": "node scripts/site-examples.mjs && node scripts/build-site.mjs",
-    "release": "pnpm build && node scripts/release-kit/publish.mjs"
+    "site": "node scripts/site-examples.mjs && node scripts/build-site.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

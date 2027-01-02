@@ -7,9 +7,9 @@ paths:
 
 ## Ember Workbench repos: one way to build each tool
 
-This rule applies only in a repo of the Ember Workbench. A Workbench repo has
-`release-kit.json` and `workbench-footer.json` in its root. In all other repos, ignore this
-rule.
+This rule applies only in a repo of the Ember Workbench. Look for `workbench-footer.json`
+and either a caller of `ember-workbench/release-kit` in `.github/workflows/release.yml` or the
+legacy `release-kit.json`. In all other repos, ignore this rule.
 
 The Workbench is many repos with one maintainer and many agents. When each repo has the same
 gate, the same layout and the same rules, an agent that knows one repo knows them all. The
