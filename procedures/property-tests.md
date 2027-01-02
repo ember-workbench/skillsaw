@@ -48,6 +48,9 @@ when the user agrees. With no agreement, write example tests for the edges of th
 5. Test the public function. Use no network, no clock and no database in the property.
 6. In fast-check 5 and later, `fc.assert` gives a promise. Write `await fc.assert(…)`. With no
    `await`, the runner shows a failed property as a passed test.
+7. Most libraries make 100 inputs. That can miss a defect that needs a rare input, and the test then
+   fails only some of the time. When the inputs have many forms, such as trees or sequences of
+   events, use 1000 or more, if the test stays below some seconds.
 
 ### 4. Prove the test
 
