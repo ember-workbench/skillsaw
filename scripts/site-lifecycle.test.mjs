@@ -237,7 +237,8 @@ describe('workflows', () => {
 
   it('puts remediate-comments in the Review phase of the skills map, after pr', () => {
     const review = PHASES.find(([id]) => id === 'review')
-    assert.deepEqual(review[3].slice(-2), ['pr', 'remediate-comments'])
+    assert.deepEqual(review[3].slice(-3), ['pr', 'remediate-comments', 'lessons'])
+    assert.equal(entry('review', 'lessons').page, 'lessons')
     const skill = entry('review', 'remediate-comments')
     assert.equal(skill.page, 'remediate-comments')
     assert.match(skill.lead, /review comment/)

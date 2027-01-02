@@ -56,7 +56,7 @@ description: skillsaw is a set of skills for AI coding agents. It has skills for
       <li>
         <h3>The review</h3>
         <p>Without it, a person reads 7,000 new lines, or nobody does.</p>
-        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a></p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a>, <a href="guide/lessons.html"><code>lessons</code></a></p>
       </li>
       <li>
         <h3>The proof that it works</h3>
@@ -979,6 +979,7 @@ The tests run these lines, and no test failed:
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>land start</code>, <code>status</code>, <code>verdict</code></td><td>Give the next action to merge a stack from the bottom up: verify, merge, move the next branch, wait or stop.</td></tr>
+          <tr><td><code>lessons find</code>, <code>add</code>, <code>check</code></td><td>List the mistakes that come back in the reviews, and check that each lesson still has the thing that enforces it.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>

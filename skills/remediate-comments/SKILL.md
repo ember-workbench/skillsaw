@@ -163,7 +163,8 @@ stop after one round.
   the link of the reply (case (b): the path of the reply file).
 - Each comment that got no fix, with its reason: declined, a ticket, an answer, or no request.
 - The counts of the comments that were not in the queue, and each warning of the command.
-- The gate commands, with pass and fail counts.
+- The gate commands, with their counts.
+- For a comment that an earlier pull request also got: offer `lessons`.
 - The outcome of the branch review of step 6, with each finding that is open.
 - If the commits are pushed, and if a thread was resolved.
 - Each assumption that you made with no question.

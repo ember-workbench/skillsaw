@@ -18,6 +18,7 @@ import { command as index } from './commands/index-cmd'
 import { command as install } from './commands/install'
 import { command as ladder } from './commands/ladder'
 import { command as land } from './commands/land'
+import { command as lessons } from './commands/lessons'
 import { command as local } from './commands/local'
 import { command as markdown } from './commands/markdown'
 import { command as next } from './commands/next'
@@ -58,6 +59,7 @@ export const COMMANDS: Command[] = [
   polish,
   remediate,
   land,
+  lessons,
   gates,
   hints,
   prose,

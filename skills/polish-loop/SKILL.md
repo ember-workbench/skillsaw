@@ -106,5 +106,6 @@ Do this one time, after the last round:
 - For `LIMIT` and `SCORE`: a recommended next step.
 - With `comments=no`: a note that nothing is committed.
 - With `comments=yes`: the review URL of each round, or in case (b) the paths of the review files.
+- When `npx @skillsaw/cli lessons find` gives a group with a finding of this loop: offer the `lessons` skill.
 - The link of the knowledge base, or a note that it is not published.
 - Each assumption that you made with no question.

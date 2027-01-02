@@ -520,6 +520,7 @@ describe('build', () => {
       'guide/polish-stack.html',
       'guide/pr.html',
       'guide/remediate-comments.html',
+      'guide/lessons.html',
       'guide/rules.html',
       'guide/switchyard.html',
       'sitemap.xml',
@@ -542,12 +543,13 @@ describe('build', () => {
   it('puts remediate-comments in the Review group after pr, in the sitemap and in llms.txt', () => {
     assert.match(
       first.get('guide/index.html'),
-      /<li><a href="pr\.html">pr<\/a><\/li>\n<li><a href="remediate-comments\.html">remediate-comments<\/a><\/li>\n<\/ul><\/li>\n<li><p>Prove<\/p>/,
+      /<li><a href="pr\.html">pr<\/a><\/li>\n<li><a href="remediate-comments\.html">remediate-comments<\/a><\/li>\n<li><a href="lessons\.html">lessons<\/a><\/li>\n<\/ul><\/li>\n<li><p>Prove<\/p>/,
     )
     const url = 'https://ember-workbench.dev/skillsaw/guide/remediate-comments.html'
     assert.ok(first.get('sitemap.xml').includes(`<loc>${url}</loc>`))
     assert.ok(first.get('llms.txt').includes(`- [remediate-comments](${url}): `))
     assert.equal(groupOf('remediate-comments'), 'Review')
+    assert.equal(groupOf('lessons'), 'Review')
   })
 
   it('shows the queue and the replies of a real run on the remediate-comments page', () => {

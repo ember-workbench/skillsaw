@@ -113,7 +113,7 @@
       <li>
         <h3>The review</h3>
         <p>Without it, a person reads 7,000 new lines, or nobody does.</p>
-        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a></p>
+        <p><a href="guide/code-quality.html"><code>code-quality</code></a>, <a href="guide/review-guide.html"><code>review-guide</code></a>, <a href="guide/polish-loop.html"><code>polish-loop</code></a>, <a href="guide/polish-stack.html"><code>polish-stack</code></a>, <a href="guide/pr.html"><code>pr</code></a>, <a href="guide/remediate-comments.html"><code>remediate-comments</code></a>, <a href="guide/lessons.html"><code>lessons</code></a></p>
       </li>
       <li>
         <h3>The proof that it works</h3>
@@ -250,6 +250,7 @@
 <li><button type="button" class="lc-pick" data-skill="polish-stack"><b>polish-stack</b><span>A stack of pull requests, polished as one change.</span><span class="lc-count">5 steps · 5 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="pr"><b>pr</b><span>The pull request, with one inline review for each polish round.</span><span class="lc-count">12 steps · 10 always</span></button></li>
 <li><button type="button" class="lc-pick" data-skill="remediate-comments"><b>remediate-comments</b><span>Each review comment gets a verdict, a fix in its own commit and a reply.</span><span class="lc-count">7 steps</span></button></li>
+<li><button type="button" class="lc-pick" data-skill="lessons"><b>lessons</b><span>The mistakes that come back, each with a type, a lint or a test that stops it.</span><span class="lc-count">3 steps · 1 always</span></button></li>
 </ol>
 <ol data-phase="prove" aria-label="Skills of Prove">
 <li><button type="button" class="lc-pick" data-skill="walkthrough"><b>walkthrough</b><span>A test script and a help guide from real screenshots, and a video.</span><span class="lc-count">26 steps · 7 always</span></button></li>
@@ -2439,6 +2440,39 @@
 <p class="lc-q">The commits are ready. Do you want to push them?<a class="section-link" href="#lc-remediate-comments-7" aria-label="Link to step 7 of remediate-comments">#</a></p>
 <ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>yes<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>no</li></ul>
 <p class="lc-rule">Skipped when: <code>push=yes</code> or <code>push=no</code>. In case (b), ask only if the user asked for a push.</p>
+</div>
+</li>
+</ol>
+</section>
+<section data-skill="lessons" id="lc-lessons" aria-label="Steps of lessons">
+<header><h3>lessons<a class="section-link" href="#lc-lessons" aria-label="Link to the steps of lessons">#</a></h3><span>3 steps · 1 always</span><a href="guide/lessons.html">The guide →</a></header>
+<ol class="lc-steps">
+<li class="lc-step lc-agent"><span class="lc-num" aria-hidden="true">↳</span><div class="lc-body"><p class="lc-q">The agent reads the repo first</p><p class="lc-rule">The code, the diff, the linked pages and the config. Each answer that it finds is the first option.</p></div></li>
+<li class="lc-step lc-multi lc-must" id="lc-lessons-1">
+<span class="lc-num" aria-hidden="true">1</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick any</span></p>
+<p class="lc-q">Which mistakes do I stop now?<a class="section-link" href="#lc-lessons-1" aria-label="Link to step 1 of lessons">#</a></p>
+<p class="lc-note">One option for each class, the most frequent first: the mistake, the number of changes, the level and what you will write. Recommend each class that a type, a lint or a test can stop. Show 4 or fewer, and say how many more there are.</p>
+<p class="lc-rule">Required</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-lessons-2">
+<span class="lc-num" aria-hidden="true">2</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q"><code>&lt;count&gt;</code> places break the new check now. What do I do with them?<a class="section-link" href="#lc-lessons-2" aria-label="Link to step 2 of lessons">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Correct them in this change<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Put them in a list of the check</li><li><span class="lc-mark" aria-hidden="true"></span>Correct them in a different change</li></ul>
+<p class="lc-rule">Skipped when: The check finds no place, or each class has 10 places or fewer.</p>
+</div>
+</li>
+<li class="lc-step lc-choice" id="lc-lessons-3">
+<span class="lc-num" aria-hidden="true">3</span>
+<div class="lc-body">
+<p class="lc-meta"><span class="lc-kind">Pick one</span></p>
+<p class="lc-q">The mistake is a matter of judgment. Is it a rule of the team?<a class="section-link" href="#lc-lessons-3" aria-label="Link to step 3 of lessons">#</a></p>
+<ul class="lc-opts lc-choice"><li class="lc-rec"><span class="lc-mark" aria-hidden="true"></span>Yes, for this area<em>found in the repo</em></li><li><span class="lc-mark" aria-hidden="true"></span>Yes, for all the code</li><li><span class="lc-mark" aria-hidden="true"></span>No</li></ul>
+<p class="lc-rule">Skipped when: Each class has a check.</p>
 </div>
 </li>
 </ol>
@@ -7200,6 +7234,7 @@ The tests run these lines, and no test failed:
           <tr><td><code>polish review</code>, <code>guides</code></td><td>Post a polish round as one GitHub review, and list the review guides of a diff.</td></tr>
           <tr><td><code>remediate threads</code>, <code>reply</code></td><td>List the review comments of a pull request that need an answer, and post the reply to each one.</td></tr>
           <tr><td><code>land start</code>, <code>status</code>, <code>verdict</code></td><td>Give the next action to merge a stack from the bottom up: verify, merge, move the next branch, wait or stop.</td></tr>
+          <tr><td><code>lessons find</code>, <code>add</code>, <code>check</code></td><td>List the mistakes that come back in the reviews, and check that each lesson still has the thing that enforces it.</td></tr>
           <tr><td><code>polish stack</code></td><td>List a stack of pull requests, keep the ledger of its rounds, write its stack report, and print its one push command.</td></tr>
           <tr><td><code>polish ladder add</code>, <code>sync</code></td><td>Record a polish round as a rung of the ladder of its branch, and write the state of each pull request.</td></tr>
           <tr><td><code>hints</code></td><td>Structure hints on the files that an agent changed, and the review guides of each file. It never stops the agent.</td></tr>
